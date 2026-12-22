@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { JetBrains_Mono, Noto_Sans_KR } from "next/font/google";
+import { JetBrains_Mono } from "next/font/google";
 import { ActivityBar } from "@/components/editor/activity-bar";
 import { BottomNav } from "@/components/editor/bottom-nav";
 import { Drawer } from "@/components/editor/drawer";
@@ -11,9 +11,9 @@ import { absoluteUrl, site } from "@/config/site";
 import { getPosts } from "@/lib/posts";
 import { getExplorer, getRecentUpdates } from "@/lib/posts/explorer";
 import { preferenceScript } from "@/lib/preferences";
+import "pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css";
 import "./globals.css";
 
-const sans = Noto_Sans_KR({ variable: "--font-noto-sans-kr", weight: "variable", preload: false });
 const mono = JetBrains_Mono({ variable: "--font-jetbrains-mono", subsets: ["latin"] });
 
 export const metadata: Metadata = {
@@ -46,7 +46,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   const folders = getExplorer();
   const recent = getRecentUpdates();
   return (
-    <html lang="ko-KR" className={`${sans.variable} ${mono.variable}`} suppressHydrationWarning>
+    <html lang="ko-KR" className={mono.variable} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: preferenceScript }} />
         <script

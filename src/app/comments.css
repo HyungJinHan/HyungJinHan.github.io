@@ -47,7 +47,7 @@ main {
 main,
 main button,
 main textarea {
-  font-family: "Noto Sans KR", system-ui, sans-serif;
+  font-family: "Pretendard Variable", Pretendard, system-ui, sans-serif;
 }
 
 /* 편집기의 버튼 · 입력 칸처럼 모서리를 거의 각지게 한다 */
