@@ -29,7 +29,7 @@ export function Sidebar({ recent }: { recent: RecentUpdate[] }) {
             <Icon name="collapse" size={16} />
           </button>
         </div>
-        <nav aria-label="글" className="thin-scroll min-h-0 flex-1 overflow-x-hidden overflow-y-auto pb-2">
+        <nav aria-label="글" className="thin-scroll hover-scroll min-h-0 flex-1 overflow-x-hidden overflow-y-auto pb-2">
           <ExplorerTree folders={folders} open={open} onToggle={toggle} />
         </nav>
         <Timeline post={post} recent={recent} defaultOpen />
