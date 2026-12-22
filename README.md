@@ -25,6 +25,17 @@ bundle exec jekyll serve --livereload
 bundle update
 ```
 
+### Next.js (전환 중)
+
+배포되는 사이트는 아직 Jekyll입니다. 새 화면은 아래 명령으로 확인합니다. (Node.js 22 이상)
+
+```bash
+npm install
+npm run dev
+```
+
+검사는 `npm run lint`, `npm run typecheck`, `npm test`, 전체 빌드는 `npm run build`(결과는 `out/`)입니다.
+
 ## ✍️ 포스팅 가이드
 
 이 블로그에 글을 게시하는 방법은 크게 두 가지가 있습니다.

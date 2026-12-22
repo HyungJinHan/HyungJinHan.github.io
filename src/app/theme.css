@@ -1,0 +1,73 @@
+/* 색은 이 파일 한 곳에만 둔다. 어두움은 One Dark Pro Darker, 밝음은 Atom One Light. */
+:root,
+[data-theme="dark"] {
+  color-scheme: dark;
+  --shell: #1e2227;
+  --editor: #23272e;
+  --line: #333842;
+  --text: #abb2bf;
+  --text-dim: #949cab;
+  --text-strong: #d7dae0;
+  --heading: #d7dae0;
+  --accent: #61afef;
+  --link: #61afef;
+  --selected: #2c313a;
+  --hover: #292e36;
+  --field: #1d1f23;
+  --field-line: #3e4452;
+  --widget: #1e2227;
+  --guide: #3e4452;
+  --folder: #e5c07b;
+  --file: #61afef;
+  --hash: #e06c75;
+  --line-number: #8089a0;
+  --remote: #4d78cc;
+  --button: #404754;
+  --primary: #4269b8;
+  --danger: #b8434c;
+  --skeleton: #2c313a;
+  --skeleton-shine: #3a404b;
+  --code: #98c379;
+  --code-bg: #2c313c;
+  --syntax-keyword: #c678dd;
+  --syntax-string: #98c379;
+  --syntax-number: #d19a66;
+  --syntax-function: #61afef;
+  --syntax-class: #e5c07b;
+}
+
+[data-theme="light"] {
+  color-scheme: light;
+  --shell: #eaeaeb;
+  --editor: #fafafa;
+  --line: #dbdbdc;
+  --text: #383a42;
+  --text-dim: #595b63;
+  --text-strong: #121417;
+  --heading: #232529;
+  --accent: #526fff;
+  --link: #2b5ccc;
+  --selected: #d6d7db;
+  --hover: #e2e2e4;
+  --field: #ffffff;
+  --field-line: #cdcdd0;
+  --widget: #f4f4f5;
+  --guide: #c8c8cc;
+  --folder: #c18401;
+  --file: #2452bb;
+  --hash: #c93c30;
+  --line-number: #676971;
+  --remote: #526fff;
+  --button: #4a62dd;
+  --primary: #4a62dd;
+  --danger: #c0362b;
+  --skeleton: #e6e6e8;
+  --skeleton-shine: #f3f3f4;
+  --code: #2f6e2e;
+  --code-bg: #ececed;
+  --syntax-keyword: #a626a4;
+  --syntax-string: #2f6e2e;
+  --syntax-number: #865b00;
+  --syntax-function: #2b5ccc;
+  --syntax-class: #865b00;
+}

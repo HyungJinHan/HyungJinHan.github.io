@@ -225,6 +225,15 @@ exclude:
   - docs
   - tools
   - login-worker
+  - src
+  - scripts
+  - public
+  - out
+  - components.json
+  - tsconfig*
+  - next-env.d.ts
+  - "*.config.ts"
+  - "*.config.mjs"
   - README.md
   - LICENSE
   - "*.config.js"
