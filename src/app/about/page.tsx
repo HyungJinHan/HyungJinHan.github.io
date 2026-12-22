@@ -2,10 +2,12 @@ import { EditorPage } from "@/components/editor/editor-page";
 import { GitHubIcon, Icon } from "@/components/icons";
 import { AboutTabs } from "@/components/section/about-tabs";
 import { ChipList, DetailFacts, DetailHeader, DetailSection } from "@/components/section/detail";
+import { PostCalendar } from "@/components/section/post-calendar";
 import { ChipLink } from "@/components/post/tag-link";
 import { site } from "@/config/site";
 import { getAbout } from "@/lib/about";
 import { getPosts } from "@/lib/posts";
+import { getCalendarYears, getCategoryLegend } from "@/lib/posts/categories";
 import { formatDate } from "@/lib/posts/date";
 import { getExplorer } from "@/lib/posts/explorer";
 import { categoryPath } from "@/lib/posts/paths";
@@ -23,7 +25,7 @@ const LINKS = [
 ];
 
 export default function AboutPage() {
-  const { intro, tech, contact } = getAbout();
+  const { intro, cover, tech, contact } = getAbout();
   const posts = getPosts();
   const categories = getExplorer().flatMap(({ folders }) => folders);
   const topCategories = categories.toSorted((a, b) => b.count - a.count).slice(0, TOP_CATEGORIES);
@@ -83,10 +85,28 @@ export default function AboutPage() {
       />
       <AboutTabs
         tabs={[
-          { name: "소개", html: intro },
-          { name: "기술", html: tech },
-        ].filter(({ html }) => html)}
+          {
+            name: "소개",
+            content: (
+              <>
+                <Prose html={intro} />
+                <section className="mt-[30px] mb-8">
+                  <div className="post-content about-content">
+                    <h2>글 기록 🌱</h2>
+                  </div>
+                  <PostCalendar years={getCalendarYears()} legend={getCategoryLegend()} />
+                </section>
+                <Prose html={cover} />
+              </>
+            ),
+          },
+          { name: "기술", content: <Prose html={tech} /> },
+        ]}
       />
     </EditorPage>
   );
 }
+
+const Prose = ({ html }: { html: string }) => (
+  <div className="post-content about-content" dangerouslySetInnerHTML={{ __html: html }} />
+);

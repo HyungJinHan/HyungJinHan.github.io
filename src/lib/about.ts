@@ -17,8 +17,10 @@ export function getAbout() {
   const tech = rest.findIndex(({ level, name }) => level === 2 && name.startsWith("Tech"));
   const split = tech < 0 ? rest.length : tech;
   return {
-    intro: render(rest.slice(0, split)),
-    tech: render(rest.slice(split)),
+    intro: renderSections(rest.slice(0, split)),
+    /** 큰 제목(Introduce)에 딸린 그림 */
+    cover: renderMarkdown(bodyOfHeadings(rest.slice(0, split))),
+    tech: renderSections(rest.slice(split)),
     contact: contact && renderMarkdown(contact.body),
   };
 }
@@ -35,11 +37,14 @@ function readSections(): Section[] {
   });
 }
 
-/** 탭 이름이 큰 제목을 대신하므로 작은 제목을 한 단계 올리고, 큰 제목에 딸린 그림은 끝에 둔다 */
-const render = (sections: Section[]) =>
+/** 탭 이름이 큰 제목을 대신하므로 작은 제목을 한 단계 올린다 */
+const renderSections = (sections: Section[]) =>
   renderMarkdown(
     sections
-      .toSorted((a, b) => b.level - a.level)
-      .map(({ level, heading, body }) => (level === 2 ? body : `${heading.slice(1)}\n\n${body}`))
+      .filter(({ level }) => level === 3)
+      .map(({ heading, body }) => `${heading.slice(1)}\n\n${body}`)
       .join("\n\n"),
   );
+
+const bodyOfHeadings = (sections: Section[]) =>
+  sections.filter(({ level }) => level === 2).map(({ body }) => body).join("\n\n");

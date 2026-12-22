@@ -455,7 +455,7 @@
   p > img:only-child {
     width: 100%;
     max-width: 520px;
-    margin: 22px 0 0;
+    margin: 0;
   }
 }
 
