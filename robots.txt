@@ -2,4 +2,4 @@ User-agent: *
 
 Disallow: /norobots/
 
-Sitemap: https://hyungjinhan.github.io/sitemap-v2.xml
+Sitemap: https://hyungjinhan.github.io/sitemap.xml
