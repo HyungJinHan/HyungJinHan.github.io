@@ -1,5 +1,10 @@
 /* 댓글(giscus) 모양. 다른 주소의 틀 안에서 쓰이므로 앱에 넣지 않고,
    scripts/copy-static.mjs 가 색(theme.css)과 합쳐 public/comments/ 에 파일로 만든다. */
+/* giscus 틀은 기기의 밝기 설정을 따른다. 블로그에서 고른 테마와 다르면 브라우저가 뒤에 바탕을 칠하므로 맞춰 둔다 */
+:root {
+  color-scheme: light dark;
+}
+
 main {
   --color-fg-default: var(--text);
   --color-fg-muted: var(--text-dim);

@@ -20,5 +20,5 @@ const comments = readFileSync("src/app/comments.css", "utf8");
 mkdirSync("public/comments", { recursive: true });
 for (const theme of ["dark", "light"]) {
   const base = `@import url("https://giscus.app/themes/${theme}.css");\n`;
-  writeFileSync(`public/comments/${theme}.css`, base + colors.replace(`[data-theme="${theme}"]`, ":root") + comments);
+  writeFileSync(`public/comments/${theme}.css`, base + colors.replace(`[data-theme="${theme}"]`, "main") + comments);
 }
