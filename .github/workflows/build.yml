@@ -1,6 +1,6 @@
 name: Build
 
-# 검사하고 사이트를 만드는 일은 여기 한 곳에만 있다. ci · pages-deploy · pages-deploy-notion 이 불러 쓴다.
+# 검사하고 사이트를 만드는 일은 여기 한 곳에만 있다. ci · pages-deploy 가 불러 쓴다.
 on:
   workflow_call:
     inputs:
