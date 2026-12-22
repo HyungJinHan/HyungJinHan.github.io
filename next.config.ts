@@ -1,0 +1,17 @@
+import type { NextConfig } from "next";
+
+const nextConfig: NextConfig = {
+  output: "export",
+  agentRules: false, // 개발 모드가 AGENTS.md 를 만들지 않게 한다
+  // GitHub Pages 에서 /posts/observer/ 주소가 그대로 열리도록 폴더마다 index.html 을 만든다
+  trailingSlash: true,
+  // 연결이 끊기면 하려던 이동을 붙잡아 두었다가 다시 연결되면 이어서 간다
+  experimental: { useOffline: true, agentUpgrade: false },
+  images: { unoptimized: true },
+  turbopack: {
+    root: import.meta.dirname,
+    rules: { "*.css": { loaders: ["@tailwindcss/turbopack"], as: "*.css" } },
+  },
+};
+
+export default nextConfig;

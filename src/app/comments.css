@@ -1,0 +1,87 @@
+/* 댓글(giscus) 모양. 다른 주소의 틀 안에서 쓰이므로 앱에 넣지 않고,
+   scripts/copy-static.mjs 가 색(theme.css)과 합쳐 public/comments/ 에 파일로 만든다. */
+/* giscus 틀은 기기의 밝기 설정을 따른다. 블로그에서 고른 테마와 다르면 브라우저가 뒤에 바탕을 칠하므로 맞춰 둔다 */
+:root {
+  color-scheme: light dark;
+}
+
+main {
+  --color-fg-default: var(--text);
+  --color-fg-muted: var(--text-dim);
+  --color-fg-subtle: var(--text-dim);
+  --color-canvas-default: var(--shell);
+  --color-canvas-overlay: var(--widget);
+  --color-canvas-inset: var(--shell);
+  --color-canvas-subtle: var(--shell);
+  --color-border-default: var(--field-line);
+  --color-border-muted: var(--line);
+  --color-accent-fg: var(--link);
+  --color-accent-emphasis: var(--accent);
+  --color-accent-muted: var(--accent);
+  --color-accent-subtle: var(--selected);
+  --color-btn-text: var(--text);
+  --color-btn-bg: var(--shell);
+  --color-btn-border: var(--field-line);
+  --color-btn-hover-bg: var(--hover);
+  --color-btn-hover-border: var(--field-line);
+  --color-btn-active-bg: var(--selected);
+  --color-btn-active-border: var(--field-line);
+  --color-btn-selected-bg: var(--selected);
+  --color-btn-primary-text: #fff;
+  --color-btn-primary-bg: var(--primary);
+  --color-btn-primary-border: transparent;
+  --color-btn-primary-hover-bg: var(--remote);
+  --color-btn-primary-hover-border: transparent;
+  --color-btn-primary-selected-bg: var(--primary);
+  --color-btn-primary-disabled-text: #fff;
+  --color-btn-primary-disabled-bg: color-mix(in srgb, var(--primary) 55%, var(--shell));
+  --color-btn-primary-disabled-border: transparent;
+  --color-action-list-item-default-hover-bg: var(--hover);
+  --color-segmented-control-bg: var(--shell);
+  --color-segmented-control-button-bg: var(--selected);
+  --color-segmented-control-button-selected-border: var(--field-line);
+  --color-social-reaction-bg-hover: var(--hover);
+  --color-social-reaction-bg-reacted-hover: var(--hover);
+}
+
+main,
+main button,
+main textarea {
+  font-family: "Pretendard Variable", Pretendard, system-ui, sans-serif;
+}
+
+/* 편집기의 버튼 · 입력 칸처럼 모서리를 거의 각지게 한다 */
+main :is(.btn, .BtnGroup-item, .gsc-comment-box, .gsc-comment-box-write, .gsc-comment-box-textarea) {
+  border-radius: 3px;
+}
+
+main .gsc-reactions-button,
+main .gsc-social-reaction-summary-item {
+  border-radius: 3px;
+}
+
+/* 댓글은 상자 대신 왼쪽 선 하나로 구분한다 */
+main .gsc-comment > div {
+  /* giscus 가 테두리를 #__next 로 정해 두어 !important 가 필요하다 */
+  border-width: 0 0 0 2px !important;
+  border-color: var(--accent);
+  border-radius: 0 !important;
+}
+
+main .gsc-comment-box-textarea {
+  background: var(--field);
+  color: var(--text);
+}
+
+/* 반응 수는 버튼에 이미 나오므로 제목은 감추고 왼쪽에 붙인다 */
+main .gsc-reactions {
+  align-items: flex-start;
+}
+
+main .gsc-reactions-count {
+  display: none;
+}
+
+main .gsc-main {
+  gap: 1.25rem;
+}

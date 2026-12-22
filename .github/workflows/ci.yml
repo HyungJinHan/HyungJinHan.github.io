@@ -1,0 +1,19 @@
+name: CI
+
+# feature/* · fix/* → develop(PR, squash) → main(릴리스 PR, merge 커밋)
+# PR 과 develop 푸시에서 돈다. main 은 pages-deploy.yml 이 배포 직전에 같은 검사를 한다.
+on:
+  push:
+    branches: [develop]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    uses: ./.github/workflows/build.yml
