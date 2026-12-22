@@ -1,6 +1,6 @@
 # [devlog.hhj](https://hyungjinhan.github.io/) Tech Blog
 
-안녕하세요! 개발과 학습 내용을 기록하고 공유하는 개인 블로그입니다. 이 블로그는 [Jekyll](https://jekyllrb.com/)과 [Chirpy](https://github.com/cotes2020/jekyll-theme-chirpy/) 테마를 기반으로 구축되었습니다.
+안녕하세요! 개발과 학습 내용을 기록하고 공유하는 개인 블로그입니다. 이 블로그는 [Next.js](https://nextjs.org/)로 만듭니다. (이전 [Jekyll](https://jekyllrb.com/) · [Chirpy](https://github.com/cotes2020/jekyll-theme-chirpy/) 코드는 당분간 남겨 둡니다.)
 
 ## 📚 블로그 주요 내용
 
@@ -15,26 +15,28 @@
 
 ## 🚀 로컬에서 실행하기
 
-로컬 환경에서 블로그를 실행하고 테스트하려면 다음 명령어를 사용하세요.
+Node.js 22 이상이 필요합니다.
 
 ```bash
-# Jekyll 서버 실행 (실시간 리로드 포함)
-bundle exec jekyll serve --livereload
-
-# Bundler Gem 업데이트
-bundle update
-```
-
-### Next.js (전환 중)
-
-배포되는 사이트는 아직 Jekyll입니다. 새 화면은 아래 명령으로 확인합니다. (Node.js 22 이상)
-
-```bash
-npm install
+npm ci
 npm run dev
 ```
 
-검사는 `npm run lint`, `npm run typecheck`, `npm test`, 전체 빌드는 `npm run build`(결과는 `out/`)입니다.
+http://localhost:3000 에서 봅니다. 검사는 `npm run lint`, `npm test`, `npm run typecheck`, 전체 빌드는 `npm run build`(결과는 `out/`), 만들어진 사이트의 링크 검사는 `npm run check:links`입니다.
+
+## 🔁 브랜치와 배포
+
+`feature/*` · `fix/*` → `develop` → `main` 순서로 올립니다. 글만 `main`에 바로 커밋합니다.
+
+| 워크플로 | 언제 | 하는 일 |
+| :-- | :-- | :-- |
+| `ci.yml` | PR, `develop` 푸시 | 검사와 빌드 |
+| `pages-deploy.yml` | `main` 푸시 | 검사와 빌드 → 배포 |
+| `pages-deploy-notion.yml` | 노션에서 실행 | 글 가져오기 → `main` 커밋 → 배포 |
+| `sync-develop.yml` | 배포가 끝난 뒤 | `develop`을 `main`에 맞추기 |
+| `release.yml` | `main`의 `package.json` 버전이 오를 때 | 태그와 릴리스 노트 |
+
+검사와 빌드 과정은 `build.yml` 한 곳에 있습니다.
 
 ## ✍️ 포스팅 가이드
 

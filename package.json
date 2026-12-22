@@ -30,6 +30,7 @@
     "postbuild": "node scripts/fix-paths.mjs",
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
+    "check:links": "node scripts/check-links.mjs",
     "test": "vitest run",
     "release:notes": "tsx scripts/release-notes.ts"
   },
