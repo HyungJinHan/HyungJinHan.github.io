@@ -95,9 +95,68 @@
   }
 }
 
+/* 스크롤 바: 편집기처럼 화면은 10px, 안쪽 목록은 8px. 휴대폰은 기본 모양을 쓴다 */
+@media (pointer: fine) {
+  :root {
+    --thumb: color-mix(in srgb, var(--text-dim) 40%, transparent);
+    --thumb-hover: color-mix(in srgb, var(--text-dim) 65%, transparent);
+  }
+
+  html::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+
+  html::-webkit-scrollbar-track {
+    background: var(--editor);
+  }
+
+  html::-webkit-scrollbar-thumb {
+    background: var(--thumb);
+  }
+
+  html::-webkit-scrollbar-thumb:hover {
+    background: var(--thumb-hover);
+  }
+
+  /* 크기를 정할 수 없는 브라우저(Firefox) */
+  @supports not selector(::-webkit-scrollbar) {
+    html {
+      scrollbar-width: thin;
+      scrollbar-color: var(--thumb) var(--editor);
+    }
+  }
+}
+
 @utility thin-scroll {
-  scrollbar-width: thin;
-  scrollbar-color: var(--guide) transparent;
+  @media (pointer: fine) {
+    &::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+
+    &::-webkit-scrollbar-thumb {
+      background: var(--thumb);
+    }
+
+    &::-webkit-scrollbar-thumb:hover {
+      background: var(--thumb-hover);
+    }
+
+    @supports not selector(::-webkit-scrollbar) {
+      scrollbar-width: thin;
+      scrollbar-color: var(--thumb) transparent;
+    }
+  }
+}
+
+/* 마우스를 올리거나 키보드로 고를 때만 막대가 보인다 */
+@utility hover-scroll {
+  @media (pointer: fine) {
+    &:not(:hover, :has(:focus-visible)) {
+      --thumb: transparent;
+    }
+  }
 }
 
 /* 카메라 자리가 있는 휴대폰을 눕혔을 때 내용이 가려지지 않게 한다 */
