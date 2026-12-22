@@ -6,6 +6,7 @@ const files = [
   "assets/img",
   "ads.txt",
   "google761ce7e3bcb1a1d4.html",
+  "naver0fc121f9cdb0a3ec7525193ceef43a8c.html",
   "naver2eb4783208d6d785eb17e43ba1a55782.html",
 ];
 
