@@ -4,7 +4,7 @@ import { getTags } from "@/lib/posts";
 import { tagPath } from "@/lib/posts/paths";
 import { pageMetadata } from "@/lib/seo/metadata";
 
-export const metadata = pageMetadata({ path: "/tags/", title: "Tags" });
+export const metadata = pageMetadata({ path: "/tags/", title: "태그" });
 
 export default function TagsPage() {
   const tags = getTags().filter(({ posts }) => posts.some((post) => post.listed));

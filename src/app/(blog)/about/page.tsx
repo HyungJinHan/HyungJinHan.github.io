@@ -12,7 +12,7 @@ import { getExplorer } from "@/lib/posts/explorer";
 import { categoryPath } from "@/lib/posts/paths";
 import { pageMetadata } from "@/lib/seo/metadata";
 
-export const metadata = pageMetadata({ path: "/about/", title: "About" });
+export const metadata = pageMetadata({ path: "/about/", title: "정보" });
 
 const TOP_CATEGORIES = 4;
 
