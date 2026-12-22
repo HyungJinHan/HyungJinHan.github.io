@@ -1,0 +1,38 @@
+"use client";
+
+import { useOffline } from "next/offline";
+import { Icon } from "@/components/icons";
+import { useLoading } from "@/hooks/use-navigation";
+import { useScrollPercent } from "@/hooks/use-scroll";
+import { cn } from "@/lib/utils";
+
+export function StatusBar({ postCount }: { postCount: number }) {
+  const percent = useScrollPercent();
+  const offline = useOffline();
+  const { path } = useLoading();
+  return (
+    <footer className="fixed inset-x-0 bottom-0 z-20 hidden h-status items-center gap-[18px] border-t bg-shell pr-4 text-xs text-text-dim lg:flex">
+      <span
+        aria-hidden="true"
+        className={cn("flex h-status w-[34px] items-center justify-center text-white", offline ? "bg-danger" : "bg-remote")}
+      >
+        <Icon name={offline ? "offline" : "code"} size={14} />
+      </span>
+      <span className="flex items-center gap-[5px]">
+        <Icon name="branch" size={13} />
+        main
+      </span>
+      {offline && <span className="text-hash">연결 끊김</span>}
+      {path && (
+        <span className="flex items-center gap-1.5">
+          <Icon name="sync" size={12} className="animate-spin" />
+          {path.startsWith("/posts/") ? "글을" : "글 목록을"} 불러오는 중
+        </span>
+      )}
+      <span className="ml-auto tabular-nums">{percent}%</span>
+      <span>글 {postCount}개</span>
+      <span>UTF-8</span>
+      <span>Markdown</span>
+    </footer>
+  );
+}

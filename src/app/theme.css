@@ -1,0 +1,105 @@
+/* 색은 이 파일 한 곳에만 둔다. 어두움은 One Dark Pro Darker, 밝음은 Atom One Light. */
+:root,
+[data-theme="dark"] {
+  color-scheme: dark;
+  --shell: #1e2227;
+  --editor: #23272e;
+  --line: #333842;
+  --text: #abb2bf;
+  --text-dim: #949cab;
+  --text-strong: #d7dae0;
+  --heading: #d7dae0;
+  --accent: #61afef;
+  --link: #61afef;
+  --selected: #2c313a;
+  --hover: #292e36;
+  --field: #1d1f23;
+  --field-line: #3e4452;
+  --widget: #1e2227;
+  --guide: #3e4452;
+  --folder: #e5c07b;
+  --file: #61afef;
+  --hash: #e06c75;
+  --line-number: #8089a0;
+  --remote: #4d78cc;
+  --button: #404754;
+  --primary: #4269b8;
+  --danger: #b8434c;
+  --squiggle: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='5'%3E%3Cpath d='M0 4q2-4 4-2t4-2' fill='none' stroke='%23e06c75' stroke-width='1.3'/%3E%3C/svg%3E");
+  /* 큰 카테고리의 색. 처음 글을 쓴 순서대로 쓴다 */
+  --category-1: #c678dd;
+  --category-2: #98c379;
+  --category-3: #61afef;
+  --category-4: #e06c75;
+  --category-5: #56b6c2;
+  --category-6: #d19a66;
+  --category-7: #e5c07b;
+  --category-8: #8b93f8;
+  --skeleton: #2c313a;
+  --skeleton-shine: #3a404b;
+  --code: #98c379;
+  --code-bg: #2c313c;
+  --syntax-keyword: #c678dd;
+  --syntax-string: #98c379;
+  --syntax-number: #d19a66;
+  --syntax-function: #61afef;
+  --syntax-class: #e5c07b;
+  --syntax-comment: #8089a0;
+  --prompt-info: #61afef;
+  --prompt-tip: #98c379;
+  --prompt-warning: #e5c07b;
+  --prompt-danger: #e06c75;
+  --marker-cursor: url("/assets/img/cursor_dark.png");
+}
+
+[data-theme="light"] {
+  color-scheme: light;
+  --shell: #eaeaeb;
+  --editor: #fafafa;
+  --line: #dbdbdc;
+  --text: #383a42;
+  --text-dim: #595b63;
+  --text-strong: #121417;
+  --heading: #232529;
+  --accent: #526fff;
+  --link: #2b5ccc;
+  --selected: #d6d7db;
+  --hover: #e2e2e4;
+  --field: #ffffff;
+  --field-line: #cdcdd0;
+  --widget: #f4f4f5;
+  --guide: #c8c8cc;
+  --folder: #c18401;
+  --file: #2452bb;
+  --hash: #c93c30;
+  --line-number: #676971;
+  --remote: #526fff;
+  --button: #4a62dd;
+  --primary: #4a62dd;
+  --danger: #c0362b;
+  --squiggle: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='5'%3E%3Cpath d='M0 4q2-4 4-2t4-2' fill='none' stroke='%23c93c30' stroke-width='1.3'/%3E%3C/svg%3E");
+  /* 큰 카테고리의 색. 처음 글을 쓴 순서대로 쓴다 */
+  --category-1: #a626a4;
+  --category-2: #2f6e2e;
+  --category-3: #2b5ccc;
+  --category-4: #c93c30;
+  --category-5: #0b7285;
+  --category-6: #865b00;
+  --category-7: #b0428f;
+  --category-8: #5b4bc4;
+  --skeleton: #e6e6e8;
+  --skeleton-shine: #f3f3f4;
+  --code: #2f6e2e;
+  --code-bg: #ececed;
+  --syntax-keyword: #a626a4;
+  --syntax-string: #2f6e2e;
+  --syntax-number: #865b00;
+  --syntax-function: #2b5ccc;
+  --syntax-class: #865b00;
+  --syntax-comment: #676971;
+  --prompt-info: #2b5ccc;
+  --prompt-tip: #3c8a3a;
+  --prompt-warning: #b07800;
+  --prompt-danger: #c93c30;
+  --marker-cursor: url("/assets/img/cursor_light.png");
+}

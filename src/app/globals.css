@@ -1,0 +1,111 @@
+@import "tailwindcss";
+@import "./theme.css";
+@import "./motion.css";
+@import "./post-content.css";
+
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+@custom-variant explorer-closed (&:where([data-explorer="closed"] *));
+
+/* 눕힌 휴대폰처럼 높이가 낮은 화면 */
+@custom-variant short (@media (height < 480px));
+
+@theme {
+  --spacing-title: 36px;
+  --spacing-tabs: 36px;
+  --spacing-status: 24px;
+  --spacing-sidebar: 260px;
+}
+
+@theme inline {
+  /* 휴대폰의 아래 메뉴가 차지하는 높이. 1px 은 위쪽 테두리 */
+  --spacing-nav: calc(var(--nav-row) + env(safe-area-inset-bottom) + 1px);
+  --font-sans: "Pretendard Variable", Pretendard, -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  --font-mono: var(--font-jetbrains-mono), "Pretendard Variable", monospace;
+  --color-shell: var(--shell);
+  --color-editor: var(--editor);
+  --color-line: var(--line);
+  --color-text: var(--text);
+  --color-text-dim: var(--text-dim);
+  --color-text-strong: var(--text-strong);
+  --color-heading: var(--heading);
+  --color-accent: var(--accent);
+  --color-link: var(--link);
+  --color-selected: var(--selected);
+  --color-hover: var(--hover);
+  --color-field: var(--field);
+  --color-field-line: var(--field-line);
+  --color-widget: var(--widget);
+  --color-guide: var(--guide);
+  --color-folder: var(--folder);
+  --color-file: var(--file);
+  --color-hash: var(--hash);
+  --color-line-number: var(--line-number);
+  --color-remote: var(--remote);
+  --color-button: var(--button);
+  --color-primary: var(--primary);
+  --color-danger: var(--danger);
+  --color-skeleton: var(--skeleton);
+  --color-skeleton-shine: var(--skeleton-shine);
+  --color-code: var(--code);
+  --color-code-bg: var(--code-bg);
+  --color-syntax-keyword: var(--syntax-keyword);
+  --color-syntax-string: var(--syntax-string);
+  --color-syntax-number: var(--syntax-number);
+  --color-syntax-function: var(--syntax-function);
+  --color-syntax-class: var(--syntax-class);
+}
+
+@layer base {
+  :root {
+    --nav-row: 56px;
+
+    @variant short {
+      --nav-row: 44px;
+    }
+  }
+
+  * {
+    @apply border-line;
+  }
+
+  html {
+    scroll-padding-top: 72px;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    @apply bg-editor font-sans text-text;
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+  }
+
+  time,
+  dd {
+    font-variant-numeric: tabular-nums;
+  }
+
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+  }
+}
+
+@utility thin-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: var(--guide) transparent;
+}
+
+/* 카메라 자리가 있는 휴대폰을 눕혔을 때 내용이 가려지지 않게 한다 */
+@utility px-safe {
+  padding-inline: env(safe-area-inset-left) env(safe-area-inset-right);
+}
+
+/* 편집기가 틀린 낱말 아래에 긋는 물결줄 */
+@utility squiggle {
+  background: var(--squiggle) repeat-x 0 100% / 8px 5px;
+}

@@ -1,0 +1,216 @@
+@theme {
+  --animate-fade-in: fade-in 0.2s ease;
+  --animate-fade-out: fade-in 0.2s ease reverse forwards;
+  --animate-slide-in-left: slide-left 0.24s ease;
+  --animate-slide-out-left: slide-left 0.2s ease reverse forwards;
+  --animate-slide-in-bottom: slide-bottom 0.24s ease;
+  --animate-slide-out-bottom: slide-bottom 0.2s ease reverse forwards;
+  --animate-late-in: fade-in 0.2s ease 0.2s backwards;
+  --animate-toast: toast 0.24s ease both;
+  --animate-draw: draw 0.7s ease 0.2s both;
+  --animate-typing: draw 1s linear both;
+  --animate-appear: fade-in 0.15s ease both;
+  --animate-cursor: blink 1.1s steps(1) infinite;
+  --animate-token: token 1.8s ease-in-out infinite;
+  --animate-pop-in: pop 0.15s ease;
+  --animate-pop-out: pop 0.12s ease reverse forwards;
+
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+  }
+
+  @keyframes slide-left {
+    from {
+      transform: translateX(-100%);
+    }
+  }
+
+  @keyframes slide-bottom {
+    from {
+      transform: translateY(100%);
+    }
+  }
+
+  @keyframes toast {
+    from {
+      opacity: 0;
+      transform: translateY(12px);
+    }
+  }
+
+  /* 왼쪽부터 드러난다 */
+  @keyframes draw {
+    from {
+      clip-path: inset(0 100% 0 0);
+    }
+
+    to {
+      clip-path: inset(0);
+    }
+  }
+
+  @keyframes blink {
+    50% {
+      opacity: 0;
+    }
+  }
+
+  @keyframes token {
+    50% {
+      opacity: 0.16;
+    }
+  }
+
+  @keyframes pop {
+    from {
+      opacity: 0;
+      transform: translateY(6px) scale(0.98);
+    }
+  }
+}
+
+.skeleton {
+  border-radius: 3px;
+  background: linear-gradient(90deg, var(--skeleton) 25%, var(--skeleton-shine) 50%, var(--skeleton) 75%) 0 0 / 200% 100%;
+  animation: shine 1.4s linear infinite;
+}
+
+@keyframes shine {
+  from {
+    background-position: 100% 0;
+  }
+
+  to {
+    background-position: -100% 0;
+  }
+}
+
+/* 불러오는 동안 편집기 위쪽을 지나가는 줄 */
+.progress {
+  position: relative;
+  z-index: 2;
+  height: 2px;
+  margin-bottom: -2px;
+  overflow: hidden;
+}
+
+.progress::before {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 18%;
+  background: var(--accent);
+  content: "";
+  animation: progress 2.2s ease-in-out infinite;
+}
+
+@keyframes progress {
+  from {
+    transform: translateX(-100%);
+  }
+
+  to {
+    transform: translateX(560%);
+  }
+}
+
+/* 거북이와 벌레는 왼쪽 밖에서 들어와 오른쪽 끝까지 간다 */
+.walk {
+  animation: walk 9s linear infinite;
+}
+
+.walk > span {
+  animation: bob 0.5s ease-in-out infinite;
+}
+
+.walk-trail {
+  transform-origin: left;
+  animation: trail 9s linear infinite;
+}
+
+.crawl {
+  animation: walk 11s linear 1s infinite both;
+}
+
+.crawl > span {
+  transform: rotate(90deg);
+  animation: wiggle 0.28s ease-in-out infinite;
+}
+
+@keyframes walk {
+  from {
+    transform: translateX(-24px);
+  }
+
+  to {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes bob {
+  from,
+  to {
+    transform: scaleX(-1);
+  }
+
+  50% {
+    transform: translateY(-1.5px) scaleX(-1) rotate(3deg);
+  }
+}
+
+@keyframes trail {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes wiggle {
+  50% {
+    transform: rotate(84deg);
+  }
+}
+
+.collapse-panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  visibility: hidden;
+  opacity: 0;
+  transition: grid-template-rows 0.22s ease, opacity 0.18s ease, visibility 0s 0.22s;
+}
+
+.collapse-panel[data-open="true"] {
+  grid-template-rows: 1fr;
+  visibility: visible;
+  opacity: 1;
+  transition: grid-template-rows 0.22s ease, opacity 0.22s ease, visibility 0s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after,
+  ::backdrop {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
+  }
+  /* 움직이지 않을 때는 가운데에 서 있는다 */
+  .walk,
+  .crawl {
+    animation: none !important;
+    transform: translateX(45%);
+  }
+
+  .walk > span {
+    animation: none !important;
+    transform: scaleX(-1);
+  }
+
+  .walk-trail {
+    animation: none !important;
+    transform: scaleX(0.5);
+  }
+}

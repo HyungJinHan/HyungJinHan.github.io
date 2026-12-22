@@ -1,0 +1,183 @@
+import type { SVGProps } from "react";
+
+const PATHS = {
+  files: (
+    <>
+      <path d="M8 7V4h8l4 4v9h-4"/><path d="M4 7h8l4 4v9H4z"/>
+    </>
+  ),
+  home: (
+    <>
+      <path d="M3 11l9-8 9 8"/><path d="M6 9.5V20h12V9.5"/>
+    </>
+  ),
+  category: (
+    <>
+      <path d="M4 6h16M4 12h11M4 18h16"/>
+    </>
+  ),
+  tag: (
+    <>
+      <path d="M3 4h8l9 9-7 7-10-9z"/><circle cx="7.5" cy="8" r="1"/>
+    </>
+  ),
+  archive: (
+    <>
+      <path d="M3 5h18v4H3zM5 9v11h14V9M10 13h4"/>
+    </>
+  ),
+  info: (
+    <>
+      <circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/>
+    </>
+  ),
+  search: (
+    <>
+      <circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/>
+    </>
+  ),
+  theme: (
+    <>
+      <circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/>
+    </>
+  ),
+  menu: (
+    <>
+      <path d="M4 6h16M4 12h16M4 18h16"/>
+    </>
+  ),
+  outline: (
+    <>
+      <path d="M9 6h12M9 12h12M9 18h12M4 6h.5M4 12h.5M4 18h.5"/>
+    </>
+  ),
+  close: (
+    <>
+      <path d="M6 6l12 12M18 6L6 18"/>
+    </>
+  ),
+  chevron: (
+    <>
+      <path d="M9 5l7 7-7 7"/>
+    </>
+  ),
+  calendar: (
+    <>
+      <path d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4"/>
+    </>
+  ),
+  folder: (
+    <>
+      <path d="M3 6h7l2 2h9v11H3z"/>
+    </>
+  ),
+  rss: (
+    <>
+      <path d="M5 11a8 8 0 0 1 8 8M5 5a14 14 0 0 1 14 14M5.5 18.5h.5"/>
+    </>
+  ),
+  branch: (
+    <>
+      <circle cx="7" cy="5" r="2"/><circle cx="7" cy="19" r="2"/><circle cx="17" cy="8" r="2"/><path d="M7 7v10M17 10c0 4-10 2-10 6"/>
+    </>
+  ),
+  code: (
+    <>
+      <path d="M8 7l-5 5 5 5M16 7l5 5-5 5"/>
+    </>
+  ),
+  copy: (
+    <>
+      <path d="M9 4h6v3H9zM6 5h3M15 5h3v15H6V5"/>
+    </>
+  ),
+  collapse: (
+    <>
+      <path d="M8 8V4h12v12h-4M4 8h12v12H4zM7 14h6"/>
+    </>
+  ),
+  external: (
+    <>
+      <path d="M14 4h6v6M20 4l-9 9M18 14v6H4V6h6"/>
+    </>
+  ),
+  linkedin: (
+    <>
+      <path d="M3 3h18v18H3zM7.5 11v6M7.5 7.5v.1M11.5 17v-6M11.5 13.5c0-3.2 5-3.5 5 0V17"/>
+    </>
+  ),
+  resume: (
+    <>
+      <path d="M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6" />
+    </>
+  ),
+  sync: (
+    <>
+      <path d="M20 11a8 8 0 0 0-14.5-4L3 9.5M3 4v5.5h5.5M4 13a8 8 0 0 0 14.5 4l2.5-2.5M21 20v-5.5h-5.5" />
+    </>
+  ),
+  offline: (
+    <>
+      <path d="M2 8.5a15 15 0 0 1 6-3.3M22 8.5a15 15 0 0 0-9-4M5 12a10 10 0 0 1 4-2.4M19 12a10 10 0 0 0-3-2M8.5 15.5a5 5 0 0 1 7 0M12 19v.1M3 3l18 18" />
+    </>
+  ),
+  bug: (
+    <>
+      <path d="M8 9a4 4 0 0 1 8 0v5a4 4 0 0 1-8 0zM8 9h8M9.5 5.5L8 3M14.5 5.5L16 3M8 11H4M8 14l-3.5 2.5M16 11h4M16 14l3.5 2.5" />
+    </>
+  ),
+  share: (
+    <>
+      <path d="M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1" />
+      <path d="M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1" />
+    </>
+  ),
+};
+
+export type IconName = keyof typeof PATHS;
+
+type IconProps = SVGProps<SVGSVGElement> & { name: IconName; size?: number };
+
+export function Icon({ name, size = 18, ...props }: IconProps) {
+  return (
+    <svg
+      aria-hidden="true"
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={1.8}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className="shrink-0"
+      {...props}
+    >
+      {PATHS[name]}
+    </svg>
+  );
+}
+
+export function FolderIcon({ size = 16 }: { size?: number }) {
+  return (
+    <svg aria-hidden="true" width={size} height={size} viewBox="0 0 24 24" className="shrink-0 fill-folder">
+      <path d="M2 5h8l2 3h10v12H2z" />
+    </svg>
+  );
+}
+
+export function GitHubIcon({ size = 18 }: { size?: number }) {
+  return (
+    <svg aria-hidden="true" width={size} height={size} viewBox="0 0 16 16" fill="currentColor" className="shrink-0">
+      <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8"/>
+    </svg>
+  );
+}
+
+export function MarkdownIcon({ size = 10 }: { size?: number }) {
+  return (
+    <span aria-hidden="true" className="shrink-0 font-mono font-bold text-file" style={{ fontSize: size }}>
+      M↓
+    </span>
+  );
+}
