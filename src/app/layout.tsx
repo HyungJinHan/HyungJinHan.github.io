@@ -7,9 +7,11 @@ import { ShellProvider } from "@/components/editor/shell-context";
 import { Sidebar } from "@/components/editor/sidebar";
 import { StatusBar } from "@/components/editor/status-bar";
 import { TitleBar } from "@/components/editor/title-bar";
+import { SearchPanel } from "@/components/search/search-panel";
 import { absoluteUrl, site } from "@/config/site";
 import { getPosts } from "@/lib/posts";
 import { getExplorer, getRecentUpdates } from "@/lib/posts/explorer";
+import { getPopularTags } from "@/lib/posts/related";
 import { preferenceScript } from "@/lib/preferences";
 import "pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css";
 import "./globals.css";
@@ -45,6 +47,7 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   const folders = getExplorer();
   const recent = getRecentUpdates();
+  const popularTags = getPopularTags(5).map(({ name }) => name);
   return (
     <html lang="ko-KR" className={mono.variable} suppressHydrationWarning>
       <head>
@@ -66,6 +69,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           </div>
           <StatusBar postCount={getPosts().length} />
           <BottomNav />
+          <SearchPanel popularTags={popularTags} />
           <Drawer folders={folders} recent={recent} />
         </ShellProvider>
       </body>

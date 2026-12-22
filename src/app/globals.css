@@ -86,3 +86,8 @@
   scrollbar-width: thin;
   scrollbar-color: var(--guide) transparent;
 }
+
+/* 편집기가 틀린 낱말 아래에 긋는 물결줄 */
+@utility squiggle {
+  background: var(--squiggle) repeat-x 0 100% / 8px 5px;
+}

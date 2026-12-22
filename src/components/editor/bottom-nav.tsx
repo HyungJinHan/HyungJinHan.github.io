@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Icon, type IconName } from "@/components/icons";
+import { SEARCH_TOGGLE } from "@/components/search/search-panel";
 import { isCurrent } from "@/config/navigation";
 import { cn } from "@/lib/utils";
 import { useShell } from "./shell-context";
@@ -34,7 +35,12 @@ export function BottomNav() {
     >
       {link("home", "홈", "/")}
       {button("files", "탐색기", "drawer")}
-      <button type="button" className={ITEM}>
+      <button
+        type="button"
+        {...SEARCH_TOGGLE}
+        onClick={() => setPanel(panel === "search" ? null : "search")}
+        className={cn(ITEM, panel === "search" && ACTIVE)}
+      >
         <Icon name="search" size={21} />
         검색
       </button>

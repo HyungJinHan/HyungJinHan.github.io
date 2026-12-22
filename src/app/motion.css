@@ -5,6 +5,7 @@
   --animate-slide-out-left: slide-left 0.2s ease reverse forwards;
   --animate-slide-in-bottom: slide-bottom 0.24s ease;
   --animate-slide-out-bottom: slide-bottom 0.2s ease reverse forwards;
+  --animate-late-in: fade-in 0.2s ease 0.2s backwards;
   --animate-pop-in: pop 0.15s ease;
   --animate-pop-out: pop 0.12s ease reverse forwards;
 
@@ -31,6 +32,22 @@
       opacity: 0;
       transform: translateY(6px) scale(0.98);
     }
+  }
+}
+
+.skeleton {
+  border-radius: 3px;
+  background: linear-gradient(90deg, var(--skeleton) 25%, var(--skeleton-shine) 50%, var(--skeleton) 75%) 0 0 / 200% 100%;
+  animation: shine 1.4s linear infinite;
+}
+
+@keyframes shine {
+  from {
+    background-position: 100% 0;
+  }
+
+  to {
+    background-position: -100% 0;
   }
 }
 

@@ -1,0 +1,37 @@
+import { expect, test } from "vitest";
+import { search, toWords, type SearchItem } from "./match";
+
+const item = (title: string, text = "", tags: string[] = []): SearchItem => ({
+  title,
+  text,
+  tags,
+  categories: [],
+  url: `/posts/${title}/`,
+});
+const titles = (items: SearchItem[], query: string) => search(items, query).map(({ title }) => title);
+
+test("제목, 태그, 본문 순으로 앞에 온다", () => {
+  const items = [item("가", "트리 이야기"), item("나", "", ["트리"]), item("트리")];
+  expect(titles(items, "트리")).toEqual(["트리", "나", "가"]);
+});
+
+test("낱말로 시작하는 것이 낱말 속에 든 것보다 앞에 온다", () => {
+  const items = [item("가", "스트리밍 서비스"), item("나", "스트리밍과 트리 구조")];
+  expect(titles(items, "트리")).toEqual(["나", "가"]);
+  expect(search(items, "트리")[0].excerpt).toBe("스트리밍과 트리 구조");
+});
+
+test("낱말이 모두 있는 글만 찾고 대소문자는 가리지 않는다", () => {
+  const items = [item("트리 (Tree)", "이진"), item("그래프", "이진")];
+  expect(titles(items, "TREE 이진")).toEqual(["트리 (Tree)"]);
+});
+
+test("치는 중인 낱자는 빼고 찾는다", () => {
+  expect(toWords("이진 트ㄹ")).toEqual(["이진", "트"]);
+  expect(toWords("ㅌ")).toEqual([]);
+});
+
+test("미리보기는 찾은 낱말 가까이에서 시작한다", () => {
+  const [result] = search([item("글", `${"앞말 ".repeat(50)}트리 뒷말`)], "트리");
+  expect(result.excerpt).toMatch(/^…(앞말 )+트리 뒷말$/);
+});

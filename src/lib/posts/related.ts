@@ -28,10 +28,10 @@ export function getNeighbors(post: Post) {
   return { older: posts[index + 1], newer: posts[index - 1] };
 }
 
-export const getPopularTags = () =>
+export const getPopularTags = (limit = POPULAR_LIMIT) =>
   getTags()
     .toSorted((a, b) => b.posts.length - a.posts.length)
-    .slice(0, POPULAR_LIMIT);
+    .slice(0, limit);
 
 /** 이 카테고리 · 태그의 글에 많이 붙은 다른 태그 */
 export function getTagsUsedWith({ slug, posts }: Term) {

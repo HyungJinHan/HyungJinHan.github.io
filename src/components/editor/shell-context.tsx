@@ -2,12 +2,12 @@
 
 import { createContext, use, useState, type ReactNode } from "react";
 
-type Panel = "drawer" | "outline" | null;
+type Panel = "drawer" | "outline" | "search" | null;
 type Shell = { panel: Panel; setPanel: (panel: Panel) => void };
 
 const ShellContext = createContext<Shell | null>(null);
 
-/** 휴대폰에서 한 번에 하나만 열리는 창(탐색기 · 목차)을 기억한다 */
+/** 한 번에 하나만 열리는 창(탐색기 · 목차 · 검색)을 기억한다 */
 export function ShellProvider({ children }: { children: ReactNode }) {
   const [panel, setPanel] = useState<Panel>(null);
   return <ShellContext value={{ panel, setPanel }}>{children}</ShellContext>;
