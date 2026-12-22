@@ -29,6 +29,25 @@ const SECTION_TITLE: Record<SectionKind, string> = {
 
 export const RELEASES: Release[] = [
   {
+    version: "2.2.2",
+    date: "2026-12-23",
+    title: "새 아이콘과 공유 그림",
+    sections: [
+      {
+        kind: "ui",
+        items: [
+          { title: "공유 그림", text: "블로그 주소를 카카오톡 등에 보내면 그림과 한글 소개가 나와요. 글은 지금처럼 대표 이미지가 나와요." },
+          { title: "아이콘", text: "브라우저 탭과 휴대폰 홈 화면의 아이콘을 또렷하게 바꿨어요." },
+          { text: "카테고리 · 태그 · 아카이브 · 정보 화면의 탭 제목을 한글로 바꿨어요." },
+        ],
+      },
+      {
+        kind: "fix",
+        items: [{ text: "글 관리에서 이미 올린 작은 사진을 고르면 미리보기가 깨지던 문제" }],
+      },
+    ],
+  },
+  {
     version: "2.2.1",
     date: "2026-12-23",
     title: "새 주소 hyungjinhan.com",

@@ -5,7 +5,7 @@ import type { ExplorerFolder, ExplorerPost } from "@/lib/posts/explorer-tree";
 import { categoryPath } from "@/lib/posts/paths";
 import { pageMetadata } from "@/lib/seo/metadata";
 
-export const metadata = pageMetadata({ path: "/categories/", title: "Categories" });
+export const metadata = pageMetadata({ path: "/categories/", title: "카테고리" });
 
 /** 한 줄에 다 보이지 않으므로 제목은 최근 글 몇 개만 넣는다 */
 const SUMMARY_LIMIT = 4;

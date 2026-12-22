@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import type { PhotoRequest, PickedPhoto } from "@/components/admin/editor/photo/types";
 import { TokenRejectedError } from "@/lib/admin/github";
 import { PLAIN, type ImageStyle } from "@/lib/admin/photos/image-text";
-import { fileName, listPhotos, nextNumber, photoPrefix, thumbnailPath } from "@/lib/admin/photos/library";
+import { fileName, listPhotos, nextNumber, photoPrefix } from "@/lib/admin/photos/library";
 import { PhotoError, preparePhoto } from "@/lib/admin/photos/prepare";
 import { photoStore } from "@/lib/admin/photos/store";
 import { toImageUrl } from "@/lib/admin/preview";
@@ -69,7 +69,7 @@ export function usePickedPhotos({ request, id, slug, token, onExpire }: Options)
   const addPaths = (paths: string[]) => {
     for (const path of paths) {
       const local = photoStore.all().get(path);
-      add({ path, name: fileName(path), src: local?.url ?? toImageUrl(thumbnailPath(path)), detail: local?.detail ?? "이미 올린 사진", style: PLAIN });
+      add({ path, name: fileName(path), src: local?.url ?? toImageUrl(path), detail: local?.detail ?? "이미 올린 사진", style: PLAIN });
     }
   };
 
