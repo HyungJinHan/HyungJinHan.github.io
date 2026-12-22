@@ -29,6 +29,20 @@ const SECTION_TITLE: Record<SectionKind, string> = {
 
 export const RELEASES: Release[] = [
   {
+    version: "2.2.3",
+    date: "2026-12-23",
+    title: "움직이는 연락처 이모지",
+    sections: [
+      {
+        kind: "ui",
+        items: [
+          { text: "정보 화면의 연락처와 글 기록 제목 옆 이모지도 움직여요." },
+          { title: "연락처 제목", text: "글 관리의 정보 화면에서 연락처 제목과 이모지를 고칠 수 있어요." },
+        ],
+      },
+    ],
+  },
+  {
     version: "2.2.2",
     date: "2026-12-23",
     title: "새 아이콘과 공유 그림",
