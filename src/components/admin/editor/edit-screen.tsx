@@ -1,0 +1,159 @@
+"use client";
+
+import { Tabs } from "radix-ui";
+import { useRef, useState } from "react";
+import { flushSync } from "react-dom";
+import { Icon, MarkdownIcon } from "@/components/icons";
+import { TabTrigger } from "@/components/ui/tab-trigger";
+import { useSaveFailed } from "@/hooks/use-drafts";
+import { useIsDesktop } from "@/hooks/use-media";
+import { usePostDocument } from "@/hooks/use-post-document";
+import { useVisibleArea } from "@/hooks/use-visible-area";
+import { titleOf } from "@/lib/admin/document";
+import type { Draft } from "@/lib/admin/drafts";
+import { insertSnippet, placeAfter, type Snippet } from "@/lib/admin/insert";
+import type { ManagedPost } from "@/lib/admin/posts";
+import { LIST_PATH } from "@/lib/admin/route";
+import type { Target } from "@/lib/admin/rows";
+import type { Account } from "../account-menu";
+import { AdminShell } from "../admin-shell";
+import { ChangedDot } from "../changed-dot";
+import { EditorTools } from "./editor-tools";
+import { GuidePane } from "./guide-pane";
+import { InfoPane } from "./info-pane";
+import { LoadFailed } from "./load-failed";
+import { PostSidebar } from "./post-sidebar";
+import { PreviewPane } from "./preview-pane";
+import { TextEditor } from "./text-editor";
+
+const PANES = [
+  { value: "preview", label: "미리보기" },
+  { value: "info", label: "글 정보" },
+  { value: "guide", label: "문법" },
+];
+const PANE = "min-h-0 outline-none [grid-area:pane] data-[state=inactive]:hidden";
+
+type EditScreenProps = {
+  target: Target;
+  posts: ManagedPost[];
+  drafts: Draft[];
+  token: string;
+  account: Account;
+  onNew: () => void;
+  onExpire: () => void;
+};
+
+/** PC 는 왼쪽에 쓰고 오른쪽에서 확인한다. 휴대폰은 탭으로 한 번에 하나씩 본다 */
+export function EditScreen({ target, posts, drafts, token, account, onNew, onExpire }: EditScreenProps) {
+  const { document, update, changed, failure, retry } = usePostDocument({ target, token, onExpire });
+  const field = useRef<HTMLTextAreaElement>(null);
+  const isDesktop = useIsDesktop();
+  const [tab, setTab] = useState(target.post || target.draft ? "write" : "info");
+  const shown = isDesktop && tab === "write" ? "preview" : tab;
+  const area = useVisibleArea(!isDesktop);
+  const saveFailed = useSaveFailed();
+
+  const insert = (snippet: Snippet) => {
+    if (field.current) insertSnippet(field.current, snippet);
+  };
+  /** 문법 탭에서 고른 예시. 본문에 골라 둔 글자를 덮지 않는다. 휴대폰은 쓰기 탭으로 옮긴 다음 넣는다 */
+  const insertExample = (snippet: Snippet) => {
+    if (!isDesktop) flushSync(() => setTab("write"));
+    if (field.current) insertSnippet(field.current, snippet, placeAfter(field.current.value, field.current.selectionEnd, snippet));
+  };
+
+  const title = document ? titleOf(document) : (target.post?.title ?? "");
+  const saved = saveFailed ? "저장하지 못했습니다. 브라우저의 저장 공간을 확인하세요" : changed ? "이 브라우저에 임시 저장됨" : "바뀐 내용 없음";
+  const count = `${document?.body.replace(/\s/g, "").length ?? 0}자`;
+  const isPrivate = document ? !document.published : target.post?.status === "private";
+
+  return (
+    <AdminShell
+      account={account}
+      isEditing
+      isLoading={!document && !failure}
+      status={
+        document && (
+          <>
+            <span role="status" className={saveFailed ? "text-hash" : undefined}>
+              {saved}
+            </span>
+            <span className="ml-auto tabular-nums">{count}</span>
+            <span>UTF-8</span>
+            <span>Markdown</span>
+          </>
+        )
+      }
+    >
+      <main style={area} className="fixed inset-x-0 z-10 flex h-dvh bg-editor px-safe lg:top-title lg:bottom-status lg:left-12 lg:h-auto">
+        <PostSidebar target={target} posts={posts} drafts={drafts} onNew={onNew} />
+        <div className="flex min-w-0 flex-1 flex-col">
+          <div className="border-b bg-shell pt-[env(safe-area-inset-top)] lg:hidden">
+            <div className="flex h-12 items-center">
+              <a href={LIST_PATH} aria-label="글 목록으로" className="flex size-12 items-center justify-center text-text-dim">
+                <Icon name="back" size={20} />
+              </a>
+              <span className="flex-1 truncate text-center font-medium text-text-strong">{title}</span>
+              <span className="w-12" />
+            </div>
+          </div>
+          <div className="hidden h-tabs shrink-0 bg-shell shadow-[inset_0_-1px_var(--line)] lg:flex">
+            <h1 className="flex max-w-80 items-center gap-2 border-t-2 border-r border-t-accent bg-editor px-3.5 text-[13px] text-text-strong">
+              <MarkdownIcon size={11} />
+              <span className="truncate">{title}</span>
+              {isPrivate && (
+                <span role="img" aria-label="비공개" title="비공개" className="text-text-dim">
+                  <Icon name="lock" size={13} />
+                </span>
+              )}
+              {changed && <ChangedDot />}
+            </h1>
+          </div>
+          {!document && !failure && <div aria-hidden="true" className="progress" />}
+          {!document && failure && <LoadFailed message={failure} onRetry={retry} />}
+          {document && (
+            <Tabs.Root
+              value={shown}
+              onValueChange={setTab}
+              className="grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)] grid-rows-[auto_minmax(0,1fr)_auto] [grid-template-areas:'tabs'_'pane'_'tools'] lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:grid-rows-[40px_minmax(0,1fr)] lg:[grid-template-areas:'tools_tabs'_'text_pane']"
+            >
+              <Tabs.List aria-label="글 쓰기" className="flex border-b bg-shell [grid-area:tabs] lg:gap-6 lg:bg-transparent lg:px-[26px]">
+                {!isDesktop && <PaneTab value="write" label="쓰기" />}
+                {PANES.map((pane) => (
+                  <PaneTab key={pane.value} {...pane} />
+                ))}
+              </Tabs.List>
+              <div hidden={!isDesktop && shown !== "write"} className="min-h-0 [grid-area:pane] lg:border-r lg:[grid-area:text]">
+                <TextEditor field={field} value={document.body} onChange={(body) => update({ body })} />
+              </div>
+              <div hidden={!isDesktop && shown !== "write"} className="min-w-0 border-t bg-shell [grid-area:tools] lg:border-t-0 lg:border-r lg:border-b lg:bg-transparent">
+                <EditorTools onInsert={insert} onCancel={() => field.current?.focus()} />
+              </div>
+              <Tabs.Content value="preview" className={PANE}>
+                <PreviewPane document={document} />
+              </Tabs.Content>
+              <Tabs.Content value="info" className={PANE}>
+                <InfoPane document={document} isAddressFixed={target.post?.status === "published"} onChange={update} />
+              </Tabs.Content>
+              <Tabs.Content value="guide" className={PANE}>
+                <GuidePane onInsert={insertExample} />
+              </Tabs.Content>
+            </Tabs.Root>
+          )}
+          {document && (
+            <div className="flex justify-between border-t bg-shell px-4 pt-1.5 pb-[calc(8px+env(safe-area-inset-bottom))] text-xs text-text-dim lg:hidden">
+              <span className={saveFailed ? "text-hash" : undefined}>{saved}</span>
+              <span className="tabular-nums">{count}</span>
+            </div>
+          )}
+        </div>
+      </main>
+    </AdminShell>
+  );
+}
+
+const PaneTab = ({ value, label }: { value: string; label: string }) => (
+  <TabTrigger value={value} className="h-11 flex-1 justify-center after:hidden lg:h-10 lg:flex-none lg:text-[13px]">
+    {label}
+  </TabTrigger>
+);

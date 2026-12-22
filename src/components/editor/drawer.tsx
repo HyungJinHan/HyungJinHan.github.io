@@ -7,7 +7,7 @@ import { isCurrent, navigation } from "@/config/navigation";
 import { useCurrentPath } from "@/hooks/use-navigation";
 import { findPost } from "@/lib/posts/find";
 import { cn } from "@/lib/utils";
-import { ExplorerTree, useOpenFolders } from "./explorer";
+import { ExplorerTree, useExplorer } from "./explorer";
 import { useShell } from "./shell-context";
 import { Timeline, type RecentUpdate } from "./timeline";
 
@@ -22,7 +22,7 @@ function showCurrentPost(box: HTMLDivElement | null) {
 export function Drawer({ recent }: { recent: RecentUpdate[] }) {
   const { panel, setPanel, folders } = useShell();
   const pathname = useCurrentPath();
-  const { open, toggle, closeAll } = useOpenFolders(folders);
+  const { open, toggle, closeAll } = useExplorer(folders);
   const close = () => setPanel(null);
   return (
     <Sheet side="left" title="탐색기" open={panel === "drawer"} onOpenChange={(next) => setPanel(next ? "drawer" : null)}>

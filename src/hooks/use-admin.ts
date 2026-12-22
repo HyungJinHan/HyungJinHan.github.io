@@ -87,6 +87,12 @@ export function useAdmin(deployed: DeployedPost[]) {
     login: async (options: Parameters<typeof startLogin>[0]) => location.assign(await startLogin(options)),
     /** 저장된 로그인이 있으면 이어서 확인하고, 없으면 처음부터 */
     retry: () => (currentSession() ? check(null) : setState({ name: "login" })),
+    /** 쓰는 도중에 로그인이 끝났다. 쓰던 글은 이 브라우저에 남아 있다 */
+    expire: useCallback(() => {
+      run.current++;
+      forgetSession();
+      setState({ name: "login" });
+    }, []),
     logout: () => {
       run.current++;
       const session = currentSession();

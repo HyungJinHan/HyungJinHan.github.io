@@ -1,0 +1,36 @@
+/** 본문에 넣는 문법. text 자리는 고른 글자가 있으면 그것으로 바뀐다 */
+export type Snippet = { before: string; text: string; after: string; block?: boolean };
+type Range = { from: number; to: number };
+
+/** 넣을 글과 넣은 뒤 골라 둘 자리를 정한다. 상자처럼 한 덩어리인 문법은 앞뒤 줄과 띄운다 */
+export function planInsert(source: string, { from, to }: Range, { before, text, after, block }: Snippet, keepSelected = true) {
+  const head = source.slice(0, from);
+  const lead = !block || head === "" || head.endsWith("\n\n") ? "" : head.endsWith("\n") ? "\n" : "\n\n";
+  const middle = (keepSelected && source.slice(from, to)) || text;
+  const start = from + lead.length + before.length;
+  return {
+    value: `${lead}${before}${middle}${after}${block ? "\n" : ""}`,
+    select: { from: start, to: start + middle.length },
+  };
+}
+
+/** 쓰던 문단 안이 아니라 그 다음에 넣을 자리. 덩어리가 아니면 커서 자리 */
+export function placeAfter(source: string, caret: number, { block }: Snippet): Range {
+  const end = block ? source.indexOf("\n\n", caret) : caret;
+  const at = end < 0 ? source.length : end;
+  return { from: at, to: at };
+}
+
+/** 고른 자리에 넣는다. replace 를 주면 그 자리를 지우고 넣는다 */
+export function insertSnippet(field: HTMLTextAreaElement, snippet: Snippet, replace?: Range) {
+  const range = replace ?? { from: field.selectionStart, to: field.selectionEnd };
+  const { value, select } = planInsert(field.value, range, snippet, !replace);
+  field.focus();
+  field.setSelectionRange(range.from, range.to);
+  // 브라우저의 입력 기능으로 넣어야 되돌리기(⌘Z)가 이어진다
+  if (!document.execCommand("insertText", false, value)) {
+    field.setRangeText(value, range.from, range.to, "end");
+    field.dispatchEvent(new InputEvent("input", { bubbles: true }));
+  }
+  field.setSelectionRange(select.from, select.to);
+}

@@ -1,7 +1,7 @@
 import "server-only";
 
 import { readFileSync } from "node:fs";
-import { renderMarkdown } from "./markdown";
+import { renderPage } from "./markdown";
 
 /** 소개 글의 원본은 지금 블로그와 같은 _tabs/about.md 다 */
 const SOURCE = "_tabs/about.md";
@@ -19,9 +19,9 @@ export function getAbout() {
   return {
     intro: renderSections(rest.slice(0, split)),
     /** 큰 제목(Introduce)에 딸린 그림 */
-    cover: renderMarkdown(bodyOfHeadings(rest.slice(0, split))),
+    cover: renderPage(bodyOfHeadings(rest.slice(0, split))),
     tech: renderSections(rest.slice(split)),
-    contact: contact && renderMarkdown(contact.body),
+    contact: contact && renderPage(contact.body),
   };
 }
 
@@ -39,7 +39,7 @@ function readSections(): Section[] {
 
 /** 탭 이름이 큰 제목을 대신하므로 작은 제목을 한 단계 올린다 */
 const renderSections = (sections: Section[]) =>
-  renderMarkdown(
+  renderPage(
     sections
       .filter(({ level }) => level === 3)
       .map(({ heading, body }) => `${heading.slice(1)}\n\n${body}`)

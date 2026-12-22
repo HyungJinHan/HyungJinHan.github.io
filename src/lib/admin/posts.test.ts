@@ -2,9 +2,9 @@ import { beforeEach, expect, test, vi } from "vitest";
 import { loadPosts, type DeployedPost } from "./posts";
 
 const deployed: DeployedPost[] = [
-  { file: "_posts/a/2025-01-02-same.md", sha: "1", title: "그대로", category: "A", date: "2025.01.02", url: "/posts/same/" },
-  { file: "_posts/a/2025-01-01-changed.md", sha: "1", title: "옛 제목", category: "A", date: "2025.01.01", url: "/posts/changed/" },
-  { file: "_posts/a/2024-01-01-gone.md", sha: "1", title: "지운 글", category: "A", date: "2024.01.01", url: "/posts/gone/" },
+  { file: "_posts/a/2025-01-02-same.md", sha: "1", done: true, title: "그대로", categories: ["A"], date: "2025.01.02", url: "/posts/same/" },
+  { file: "_posts/a/2025-01-01-changed.md", sha: "1", done: true, title: "옛 제목", categories: ["A"], date: "2025.01.01", url: "/posts/changed/" },
+  { file: "_posts/a/2024-01-01-gone.md", sha: "1", done: true, title: "지운 글", categories: ["A"], date: "2024.01.01", url: "/posts/gone/" },
 ];
 
 const matter = (title: string, extra = "") =>
@@ -37,10 +37,10 @@ beforeEach(() => {
 
 test("지금 main 에 있는 글을 최신순으로, 비공개까지 보인다", async () => {
   const posts = await loadPosts("t", deployed);
-  expect(posts.map(({ title, category, date, status }) => [title, category, date, status])).toEqual([
-    ["숨긴 글", "Sub", "2025.03.04", "private"],
+  expect(posts.map(({ title, categories, date, status }) => [title, categories.join("/"), date, status])).toEqual([
+    ["숨긴 글", "Top/Sub", "2025.03.04", "private"],
     ["그대로", "A", "2025.01.02", "published"],
-    ["새 제목", "Sub", "2025.01.01", "published"],
+    ["새 제목", "Top/Sub", "2025.01.01", "published"],
     ["broken", "", "2023.01.01", "private"],
   ]);
 });

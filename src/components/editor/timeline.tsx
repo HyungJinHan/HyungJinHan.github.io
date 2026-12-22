@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { Icon } from "@/components/icons";
 import { Collapse } from "@/components/ui/collapse";
-import type { ExplorerPost } from "@/lib/posts/explorer";
+import type { ExplorerPost } from "@/lib/posts/explorer-tree";
 import { cn } from "@/lib/utils";
 
 export type RecentUpdate = { title: string; url: string; date: string };

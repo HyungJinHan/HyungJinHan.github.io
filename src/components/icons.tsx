@@ -111,6 +111,32 @@ const PATHS = {
       <path d="M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6" />
     </>
   ),
+  back: (
+    <>
+      <path d="M15 5l-7 7 7 7" />
+    </>
+  ),
+  plus: (
+    <>
+      <path d="M12 5v14M5 12h14" />
+    </>
+  ),
+  pen: (
+    <>
+      <path d="M4 20l1-5L16 4l4 4L9 19zM13.5 6.5l4 4" />
+    </>
+  ),
+  trash: (
+    <>
+      <path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5" />
+    </>
+  ),
+  image: (
+    <>
+      <path d="M3 5h18v14H3zM3 16l5-5 4 4 3-3 6 6" />
+      <circle cx="15.5" cy="9.5" r="1.2" />
+    </>
+  ),
   list: (
     <>
       <path d="M9 6h12M9 12h12M9 18h12M4 6h.5M4 12h.5M4 18h.5" />

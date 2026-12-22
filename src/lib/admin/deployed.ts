@@ -14,11 +14,12 @@ function blobSha(file: string) {
 
 /** 비공개 글은 넣지 않는다. 이 목록은 로그인하지 않은 사람의 브라우저에도 간다 */
 export const getDeployedPosts = (): DeployedPost[] =>
-  getPosts().map(({ file, title, categories, date, url }) => ({
+  getPosts().map(({ file, title, categories, date, url, listed }) => ({
     file,
     title,
-    category: categories.at(-1) ?? "",
+    categories,
     date: formatDate(date),
     url,
+    done: listed,
     sha: blobSha(file),
   }));

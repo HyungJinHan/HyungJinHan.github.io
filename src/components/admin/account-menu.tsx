@@ -3,7 +3,9 @@
 import { Popover } from "radix-ui";
 import { site } from "@/config/site";
 
-type AccountMenuProps = { login: string; onLogout: () => void; side: "right" | "bottom"; className: string; imageSize: number };
+export type Account = { login: string; onLogout: () => void };
+
+type AccountMenuProps = Account & { side: "right" | "bottom"; className: string; imageSize: number };
 
 export function AccountMenu({ login, onLogout, side, className, imageSize }: AccountMenuProps) {
   return (

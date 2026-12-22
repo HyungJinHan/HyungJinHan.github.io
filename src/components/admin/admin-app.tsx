@@ -2,13 +2,14 @@
 
 import { useAdmin } from "@/hooks/use-admin";
 import type { DeployedPost } from "@/lib/admin/posts";
+import { AdminHome } from "./admin-home";
 import { AdminShell } from "./admin-shell";
+import { ListScreen } from "./list-screen";
 import { CheckingScreen, DeniedScreen, LoginScreen } from "./login-screens";
-import { PostList } from "./post-list";
 import { PostListSkeleton } from "./post-list-skeleton";
 
 export function AdminApp({ deployed }: { deployed: DeployedPost[] }) {
-  const { state, login, retry, logout } = useAdmin(deployed);
+  const { state, login, retry, logout, expire } = useAdmin(deployed);
   switch (state.name) {
     case "starting":
       return null;
@@ -18,17 +19,17 @@ export function AdminApp({ deployed }: { deployed: DeployedPost[] }) {
       return <CheckingScreen step={state.step} failed={state.failed} onRetry={retry} />;
     case "denied":
       return <DeniedScreen onLogin={() => login({ keep: false, chooseAccount: true })} />;
-    case "loading":
+    case "loading": {
+      const account = { login: state.session.login, onLogout: logout };
       return (
-        <AdminShell login={state.session.login} onLogout={logout} title="글 목록" isLoading>
-          <PostListSkeleton />
+        <AdminShell account={account} status={<span>{account.login} 로그인됨</span>} isLoading>
+          <ListScreen account={account} isLoading>
+            <PostListSkeleton />
+          </ListScreen>
         </AdminShell>
       );
+    }
     case "ready":
-      return (
-        <AdminShell login={state.session.login} onLogout={logout} title="글 목록" postCount={state.posts.length}>
-          <PostList posts={state.posts} />
-        </AdminShell>
-      );
+      return <AdminHome session={state.session} posts={state.posts} onLogout={logout} onExpire={expire} />;
   }
 }

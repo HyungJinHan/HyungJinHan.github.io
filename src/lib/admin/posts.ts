@@ -8,23 +8,35 @@ import { listFiles, readFile, type RepoFile } from "./github";
 z.config({ jitless: true });
 
 export type PostStatus = "published" | "private";
-export type ManagedPost = { file: string; title: string; category: string; date: string; url: string; status: PostStatus };
+export type ManagedPost = {
+  file: string;
+  /** 파일 내용의 지문. 내용이 같으면 같다 */
+  sha: string;
+  title: string;
+  categories: string[];
+  date: string;
+  url: string;
+  status: PostStatus;
+  /** 다 쓴 글 */
+  done: boolean;
+};
 
-/** 배포된 블로그에 있는 글. sha 는 배포할 때 파일 내용의 지문이다 */
-export type DeployedPost = Omit<ManagedPost, "status"> & { sha: string };
+/** 배포된 블로그에 있는 글 */
+export type DeployedPost = Omit<ManagedPost, "status">;
 
-function readPost(file: string, source: string): ManagedPost {
+function readPost({ path: file, sha }: RepoFile, source: string): ManagedPost {
   const name = parseFileName(file)!;
-  const post = { file, url: name.url, title: name.slug, category: "", date: formatDate(parseKst(name.date)) };
+  const post = { file, sha, url: name.url, done: true, title: name.slug, categories: [], date: formatDate(parseKst(name.date)) };
   try {
     const parsed = parseFrontMatter(source, file);
     if (!parsed) return { ...post, status: "private" };
-    const { title, categories, date, published } = parsed.data;
+    const { title, categories, date, published, done } = parsed.data;
     return {
       ...post,
       title,
-      category: categories.at(-1) ?? "",
+      categories,
       date: date ? formatDate(parseKst(date)) : post.date,
+      done,
       status: published ? "published" : "private",
     };
   } catch {
@@ -36,13 +48,9 @@ function readPost(file: string, source: string): ManagedPost {
 /** main 에 지금 있는 글, 최신순. 배포한 뒤로 바뀌지 않은 글은 이미 아는 정보를 쓰고 나머지만 읽어 온다 */
 export async function loadPosts(token: string, deployed: DeployedPost[]) {
   const known = new Map(deployed.map((post) => [post.file, post]));
-  const load = async ({ path, sha }: RepoFile): Promise<ManagedPost> => {
-    const post = known.get(path);
-    if (post?.sha === sha) {
-      const { file, title, category, date, url } = post;
-      return { file, title, category, date, url, status: "published" };
-    }
-    return readPost(path, await readFile(token, sha));
+  const load = async (file: RepoFile): Promise<ManagedPost> => {
+    const post = known.get(file.path);
+    return post?.sha === file.sha ? { ...post, status: "published" } : readPost(file, await readFile(token, file.sha));
   };
   const files = (await listFiles(token)).filter(({ path }) => path.startsWith("_posts/") && parseFileName(path));
   const order = new Map(deployed.map(({ file }, index) => [file, index]));

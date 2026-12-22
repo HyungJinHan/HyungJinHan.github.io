@@ -1,6 +1,7 @@
 import { CategoryGroup, type CategoryItem } from "@/components/section/category-group";
 import { SectionPage } from "@/components/section/section-page";
-import { getExplorer, type ExplorerFolder, type ExplorerPost } from "@/lib/posts/explorer";
+import { getExplorer } from "@/lib/posts/explorer";
+import type { ExplorerFolder, ExplorerPost } from "@/lib/posts/explorer-tree";
 import { categoryPath } from "@/lib/posts/paths";
 import { pageMetadata } from "@/lib/seo/metadata";
 

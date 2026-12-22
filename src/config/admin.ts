@@ -19,6 +19,7 @@ export const adminPolicy = [
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob: https:",
   `connect-src 'self' ${admin.loginServer} https://api.github.com`,
+  "frame-src https://www.youtube.com", // 미리보기의 동영상
   "object-src 'none'",
   "base-uri 'none'",
   "form-action 'none'",
