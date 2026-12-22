@@ -17,6 +17,13 @@ export const site = {
   adsenseClient: "ca-pub-7686311955969765",
   googleVerification: "google-site-verification: google761ce7e3bcb1a1d4.html",
   favicons: "/assets/img/favicons",
+  /** 댓글은 GitHub Discussions 에 글 주소로 저장된다. 바꾸면 기존 댓글과 연결이 끊긴다 */
+  comments: {
+    repo: "HyungJinHan/HyungJinHan.github.io",
+    repoId: "R_kgDOMW21zA",
+    category: "Announcements",
+    categoryId: "DIC_kwDOMW21zM4Cg2cS",
+  },
   postsPerPage: 10,
 } as const;
 

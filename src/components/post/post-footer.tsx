@@ -1,8 +1,8 @@
 import Link from "next/link";
+import { Icon, MarkdownIcon } from "@/components/icons";
 import { absoluteUrl, site } from "@/config/site";
 import type { Post } from "@/lib/posts";
-import { formatDate, toKstIso } from "@/lib/posts/date";
-import { getNeighbors, getRelatedPosts } from "@/lib/posts/related";
+import { getNeighbors } from "@/lib/posts/related";
 import { cn } from "@/lib/utils";
 import { CopyLink } from "./copy-link";
 import { TagLink } from "./tag-link";
@@ -19,13 +19,14 @@ function shareLinks(post: Post) {
 
 export function PostFooter({ post }: { post: Post }) {
   return (
-    <footer className="mt-16 text-sm text-text-dim">
-      <div className="flex flex-wrap gap-x-1.5 gap-y-2">
+    <footer className="mt-12 text-sm text-text-dim">
+      <div className="flex flex-wrap items-center gap-2">
+        <Icon name="tag" size={17} />
         {post.tags.map((name) => (
-          <TagLink key={name} name={name} />
+          <TagLink key={name} name={name} className="px-2.5 text-[13px] max-lg:py-[7px] max-lg:text-sm" />
         ))}
       </div>
-      <div className="mt-6 flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-b pb-5">
+      <div className="mt-4 flex flex-wrap items-center justify-between gap-x-6 gap-y-1">
         <p>
           이 기사는 저작권자의{" "}
           <a href={site.license.url} target="_blank" rel="noopener noreferrer" className="font-bold hover:underline">
@@ -33,68 +34,50 @@ export function PostFooter({ post }: { post: Post }) {
           </a>{" "}
           라이센스를 따릅니다.
         </p>
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-4 max-lg:leading-[44px]">
           <span>공유하기</span>
           {shareLinks(post).map(({ name, href }) => (
-            <a key={name} href={href} target="_blank" rel="noopener noreferrer" className="hover:text-text-strong">
+            <a key={name} href={href} target="_blank" rel="noopener noreferrer" className="transition-colors hover:text-text-strong">
               {name}
             </a>
           ))}
           <CopyLink url={absoluteUrl(post.url)} />
         </div>
       </div>
-      <RelatedPosts post={post} />
       <Neighbors post={post} />
     </footer>
   );
 }
 
-function RelatedPosts({ post }: { post: Post }) {
-  const posts = getRelatedPosts(post);
-  if (posts.length === 0) return null;
+function Neighbors({ post }: { post: Post }) {
+  const { older, newer } = getNeighbors(post);
   return (
-    <section className="mt-10">
-      <h2 className="mb-4 text-lg font-bold text-heading">관련된 글</h2>
-      <ul className="grid gap-3 @min-[640px]:grid-cols-3">
-        {posts.map((related) => (
-          <li key={related.slug}>
-            <Link
-              href={related.url}
-              prefetch={false}
-              className="block h-full rounded-lg border bg-shell p-4 transition-colors hover:bg-hover active:bg-selected"
-            >
-              <time dateTime={toKstIso(related.date)} className="text-xs">
-                {formatDate(related.date)}
-              </time>
-              <h3 className="mt-1 mb-2 text-base leading-snug font-medium text-heading">{related.title}</h3>
-              <p className="line-clamp-3">{related.description}</p>
-            </Link>
-          </li>
-        ))}
-      </ul>
-    </section>
+    <nav
+      aria-label="앞뒤 글"
+      className="mt-3 flex divide-line overflow-hidden rounded border bg-shell max-sm:flex-col max-sm:divide-y sm:divide-x lg:mt-6"
+    >
+      {older && <Neighbor post={older} label="이전 글" arrow="←" />}
+      {newer && <Neighbor post={newer} label="다음 글" arrow="→" className="sm:flex-row-reverse" />}
+    </nav>
   );
 }
 
-function Neighbors({ post }: { post: Post }) {
-  const { older, newer } = getNeighbors(post);
-  const item = (target: Post | undefined, label: string, className?: string) =>
-    target ? (
-      <Link
-        href={target.url}
-        prefetch={false}
-        className={cn("rounded-lg border p-4 transition-colors hover:bg-hover active:bg-selected", className)}
-      >
-        <span className="block text-xs">{label}</span>
-        <span className="mt-1 block text-[15px] text-text-strong">{target.title}</span>
-      </Link>
-    ) : (
-      <span className="max-sm:hidden" />
-    );
+type NeighborProps = { post: Post; label: string; arrow: string; className?: string };
+
+function Neighbor({ post, label, arrow, className }: NeighborProps) {
   return (
-    <nav aria-label="앞뒤 글" className="mt-10 grid gap-3 sm:grid-cols-2">
-      {item(older, "← 이전 글")}
-      {item(newer, "다음 글 →", "sm:text-right")}
-    </nav>
+    <Link
+      href={post.url}
+      prefetch={false}
+      className={cn(
+        "flex h-[52px] min-w-0 flex-1 items-center gap-2.5 px-3.5 text-[15px] transition-colors hover:bg-hover active:bg-selected max-sm:flex-none lg:h-11 lg:text-sm",
+        className,
+      )}
+    >
+      <span aria-hidden="true">{arrow}</span>
+      <MarkdownIcon size={12} />
+      <span className="truncate text-text-strong">{post.title}</span>
+      <span className="shrink-0 text-xs">{label}</span>
+    </Link>
   );
 }

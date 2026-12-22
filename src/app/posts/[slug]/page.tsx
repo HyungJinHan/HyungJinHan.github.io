@@ -5,6 +5,7 @@ import { JsonLd } from "@/components/json-ld";
 import { OutlineSheet } from "@/components/post/outline-sheet";
 import { PostContent } from "@/components/post/post-content";
 import { PostFooter } from "@/components/post/post-footer";
+import { PostPanel } from "@/components/post/post-panel";
 import { PostHeader } from "@/components/post/post-header";
 import { Toc } from "@/components/post/toc";
 import { renderPlain, renderPost } from "@/lib/markdown";
@@ -34,6 +35,7 @@ export default async function PostPage(props: PageProps<"/posts/[slug]">) {
       icon={<MarkdownIcon size={11} />}
       crumbs={[...post.categories.map((label) => ({ label, href: categoryPath(label) })), { label: post.title }]}
       aside={toc.length > 0 && <Toc items={toc} />}
+      panel={<PostPanel post={post} />}
     >
       <JsonLd data={postJsonLd(post)} />
       <article>

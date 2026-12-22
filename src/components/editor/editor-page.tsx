@@ -13,13 +13,15 @@ type EditorPageProps = {
   crumbs: Crumb[];
   /** 넓은 화면에서 오른쪽에 두는 것 (목차 · 인기 태그) */
   aside?: ReactNode;
+  /** 본문이 끝난 뒤 편집기 폭 전체에 놓는 아래 패널 */
+  panel?: ReactNode;
   children: ReactNode;
 };
 
 const TAB = "flex h-tabs max-w-80 items-center gap-2 border-r border-t-2 px-3 text-[13px]";
 
 /** 편집기 한 칸: 탭, 위치 표시, 본문, 오른쪽 칸 */
-export function EditorPage({ title, icon, crumbs, aside, children }: EditorPageProps) {
+export function EditorPage({ title, icon, crumbs, aside, panel, children }: EditorPageProps) {
   const home = <Icon name="home" size={14} />;
   const isHome = title === "홈";
   return (
@@ -56,7 +58,7 @@ export function EditorPage({ title, icon, crumbs, aside, children }: EditorPageP
         ))}
       </nav>
       <div className="@container">
-        <div className="mx-auto flex max-w-[1240px] gap-13 px-4 pt-[18px] pb-16 sm:px-6 lg:pt-7 lg:pr-8 lg:pl-9">
+        <div className="mx-auto flex max-w-[1240px] gap-13 px-4 pt-[18px] pb-10 sm:px-6 lg:pt-7 lg:pr-8 lg:pl-9">
           <main className="min-w-0 flex-1">{children}</main>
           {aside && (
             <aside className="thin-scroll sticky top-[calc(var(--spacing-title)+var(--spacing-tabs)+20px)] hidden max-h-[calc(100dvh-var(--spacing-title)-var(--spacing-tabs)-var(--spacing-status)-40px)] w-60 shrink-0 self-start overflow-y-auto @min-[860px]:block">
@@ -65,6 +67,7 @@ export function EditorPage({ title, icon, crumbs, aside, children }: EditorPageP
           )}
         </div>
       </div>
+      {panel}
     </>
   );
 }

@@ -1,6 +1,6 @@
 // 저장소 맨 위의 이미지와 확인 파일을 Next.js 가 내보내는 public/ 으로 옮긴다.
 // 원본은 그대로 두므로 글과 노션 가져오기는 지금처럼 assets/img 를 쓴다.
-import { cpSync, mkdirSync, rmSync } from "node:fs";
+import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 
 const files = [
   "assets/img",
@@ -13,3 +13,12 @@ rmSync("public", { recursive: true, force: true });
 mkdirSync("public/assets", { recursive: true });
 cpSync("src/static", "public", { recursive: true });
 for (const file of files) cpSync(file, `public/${file}`, { recursive: true });
+
+// 댓글(giscus)은 다른 주소의 틀 안에 있어 블로그의 CSS 를 쓸 수 없다. 같은 색으로 된 파일을 따로 만들어 준다.
+const colors = readFileSync("src/app/theme.css", "utf8");
+const comments = readFileSync("src/app/comments.css", "utf8");
+mkdirSync("public/comments", { recursive: true });
+for (const theme of ["dark", "light"]) {
+  const base = `@import url("https://giscus.app/themes/${theme}.css");\n`;
+  writeFileSync(`public/comments/${theme}.css`, base + colors.replace(`[data-theme="${theme}"]`, ":root") + comments);
+}
