@@ -32,6 +32,7 @@ export default async function PostPage(props: PageProps<"/posts/[slug]">) {
   return (
     <EditorPage
       title={post.title}
+      homeTab
       icon={<MarkdownIcon size={11} />}
       crumbs={[...post.categories.map((label) => ({ label, href: categoryPath(label) })), { label: post.title }]}
       aside={toc.length > 0 && <Toc items={toc} />}

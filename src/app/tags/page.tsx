@@ -1,9 +1,29 @@
-import { TermList } from "@/components/post/term-list";
+import Link from "next/link";
+import { SectionPage } from "@/components/section/section-page";
 import { getTags } from "@/lib/posts";
+import { tagPath } from "@/lib/posts/paths";
 import { pageMetadata } from "@/lib/seo/metadata";
 
 export const metadata = pageMetadata({ path: "/tags/", title: "Tags" });
 
 export default function TagsPage() {
-  return <TermList base="/tags" terms={getTags()} />;
+  const tags = getTags().filter(({ posts }) => posts.some((post) => post.listed));
+  return (
+    <SectionPage href="/tags/">
+      <ul className="flex flex-wrap gap-2.5 lg:gap-[9px]">
+        {tags.map(({ name, slug, posts }) => (
+          <li key={slug}>
+            <Link
+              href={tagPath(name)}
+              prefetch={false}
+              className="flex h-9 items-center gap-[7px] rounded border border-field-line px-[11px] text-[15px] text-link transition-colors hover:bg-hover active:bg-selected lg:h-[30px] lg:px-2.5 lg:text-sm"
+            >
+              {name}
+              <span className="text-xs text-text-dim">{posts.length}</span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </SectionPage>
+  );
 }

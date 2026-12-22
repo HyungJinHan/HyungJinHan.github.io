@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { PostList } from "@/components/post/post-list";
+import { TermPage } from "@/components/section/section-page";
 import { getCategories } from "@/lib/posts";
 import { pageMetadata } from "@/lib/seo/metadata";
 
@@ -18,11 +18,5 @@ export async function generateMetadata(props: PageProps<"/categories/[slug]">) {
 }
 
 export default async function CategoryPage(props: PageProps<"/categories/[slug]">) {
-  const { name, posts } = await findCategory(props);
-  return (
-    <>
-      <h1>{name}</h1>
-      <PostList posts={posts} />
-    </>
-  );
+  return <TermPage kind="category" term={await findCategory(props)} />;
 }

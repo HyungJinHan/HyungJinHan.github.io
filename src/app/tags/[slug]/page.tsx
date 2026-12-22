@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { PostList } from "@/components/post/post-list";
+import { TermPage } from "@/components/section/section-page";
 import { getTags } from "@/lib/posts";
 import { pageMetadata } from "@/lib/seo/metadata";
 
@@ -18,11 +18,5 @@ export async function generateMetadata(props: PageProps<"/tags/[slug]">) {
 }
 
 export default async function TagPage(props: PageProps<"/tags/[slug]">) {
-  const { name, posts } = await findTag(props);
-  return (
-    <>
-      <h1>{name}</h1>
-      <PostList posts={posts} />
-    </>
-  );
+  return <TermPage kind="tag" term={await findTag(props)} />;
 }

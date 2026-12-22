@@ -288,6 +288,15 @@
     cursor: pointer;
   }
 
+  /* 제목 속 움직이는 이모지 */
+  :is(h2, h3, h4) img:not(.left, .right) {
+    display: inline-block;
+    margin: 0;
+    border-radius: 0;
+    vertical-align: -0.15em;
+    cursor: auto;
+  }
+
   p:has(> img:only-child) {
     text-align: center;
   }
@@ -427,6 +436,19 @@
 
   :is(.footnotes li, sup):target {
     background: var(--selected);
+  }
+}
+
+/* 정보 화면: 기술 · 연락처 그림은 글자처럼 왼쪽부터 놓는다 */
+.about-content {
+  a > img:not(.normal, .left, .right) {
+    display: inline-block;
+    margin: 0;
+  }
+
+  p > img:only-child {
+    width: 100%;
+    max-width: 640px;
   }
 }
 

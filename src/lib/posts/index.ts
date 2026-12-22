@@ -87,7 +87,13 @@ function groupBy(names: (post: Post) => string[]): Term[] {
       else terms.set(name, { name, slug: slugify(name), posts: [post] });
     }
   }
-  return [...terms.values()].sort((a, b) => a.name.localeCompare(b.name, "ko"));
+  return [...terms.values()].map(hideUnlisted).sort((a, b) => a.name.localeCompare(b.name, "en"));
+}
+
+/** 작성 중인 글은 목록에서 뺀다. 그런 글뿐이면 이미 있는 주소가 비지 않게 그대로 보인다 */
+function hideUnlisted(term: Term): Term {
+  const listed = term.posts.filter((post) => post.listed);
+  return listed.length > 0 ? { ...term, posts: listed } : term;
 }
 
 export const getCategories = cache(() => groupBy((post) => post.categories));

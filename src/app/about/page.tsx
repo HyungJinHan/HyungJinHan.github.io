@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
-import { renderKramdown } from "@/lib/markdown/kramdown/render";
+import { SectionPage } from "@/components/section/section-page";
+import { renderMarkdown } from "@/lib/markdown";
 import { pageMetadata } from "@/lib/seo/metadata";
 
 export const metadata = pageMetadata({ path: "/about/", title: "About" });
@@ -8,5 +9,9 @@ export const metadata = pageMetadata({ path: "/about/", title: "About" });
 const readAbout = () => readFileSync("_tabs/about.md", "utf8").replace(/^---[\s\S]*?\n---\n/, "");
 
 export default function AboutPage() {
-  return <article dangerouslySetInnerHTML={{ __html: renderKramdown(readAbout()) }} />;
+  return (
+    <SectionPage href="/about/">
+      <article className="post-content about-content" dangerouslySetInnerHTML={{ __html: renderMarkdown(readAbout()) }} />
+    </SectionPage>
+  );
 }

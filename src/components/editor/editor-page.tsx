@@ -11,6 +11,8 @@ type EditorPageProps = {
   title: string;
   icon: ReactNode;
   crumbs: Crumb[];
+  /** 홈 탭을 함께 연다 (글 화면) */
+  homeTab?: boolean;
   /** 넓은 화면에서 오른쪽에 두는 것 (목차 · 인기 태그) */
   aside?: ReactNode;
   /** 본문이 끝난 뒤 편집기 폭 전체에 놓는 아래 패널 */
@@ -21,14 +23,14 @@ type EditorPageProps = {
 const TAB = "flex h-tabs max-w-80 items-center gap-2 border-r border-t-2 px-3 text-[13px]";
 
 /** 편집기 한 칸: 탭, 위치 표시, 본문, 오른쪽 칸 */
-export function EditorPage({ title, icon, crumbs, aside, panel, children }: EditorPageProps) {
+export function EditorPage({ title, icon, crumbs, homeTab, aside, panel, children }: EditorPageProps) {
   const home = <Icon name="home" size={14} />;
   const isHome = title === "홈";
   return (
     <>
       <MobileBar title={isHome ? site.title : title} />
       <div className="sticky top-title z-10 hidden h-tabs bg-shell shadow-[inset_0_-1px_var(--line)] lg:flex">
-        {!isHome && (
+        {homeTab && (
           <Link href="/" className={cn(TAB, "border-t-transparent text-text-dim transition-colors hover:text-text-strong")}>
             {home}홈
           </Link>
