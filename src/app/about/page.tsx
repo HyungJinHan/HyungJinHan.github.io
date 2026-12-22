@@ -89,14 +89,16 @@ export default function AboutPage() {
             name: "소개",
             content: (
               <>
-                <Prose html={intro} />
-                <section className="mt-[30px] mb-8">
+                <Prose html={cover} />
+                <div className="mt-[30px]">
+                  <Prose html={intro} />
+                </div>
+                <section className="mt-[30px]">
                   <div className="post-content about-content">
                     <h2>글 기록 🌱</h2>
                   </div>
                   <PostCalendar years={getCalendarYears()} legend={getCategoryLegend()} />
                 </section>
-                <Prose html={cover} />
               </>
             ),
           },
