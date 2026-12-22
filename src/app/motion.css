@@ -1,0 +1,61 @@
+@theme {
+  --animate-fade-in: fade-in 0.2s ease;
+  --animate-fade-out: fade-in 0.2s ease reverse forwards;
+  --animate-slide-in-left: slide-left 0.24s ease;
+  --animate-slide-out-left: slide-left 0.2s ease reverse forwards;
+  --animate-slide-in-bottom: slide-bottom 0.24s ease;
+  --animate-slide-out-bottom: slide-bottom 0.2s ease reverse forwards;
+  --animate-pop-in: pop 0.15s ease;
+  --animate-pop-out: pop 0.12s ease reverse forwards;
+
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+  }
+
+  @keyframes slide-left {
+    from {
+      transform: translateX(-100%);
+    }
+  }
+
+  @keyframes slide-bottom {
+    from {
+      transform: translateY(100%);
+    }
+  }
+
+  @keyframes pop {
+    from {
+      opacity: 0;
+      transform: translateY(6px) scale(0.98);
+    }
+  }
+}
+
+.collapse-panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  visibility: hidden;
+  opacity: 0;
+  transition: grid-template-rows 0.22s ease, opacity 0.18s ease, visibility 0s 0.22s;
+}
+
+.collapse-panel[data-open="true"] {
+  grid-template-rows: 1fr;
+  visibility: visible;
+  opacity: 1;
+  transition: grid-template-rows 0.22s ease, opacity 0.22s ease, visibility 0s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after,
+  ::backdrop {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
+  }
+}

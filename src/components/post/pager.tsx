@@ -1,0 +1,48 @@
+import Link from "next/link";
+import { Icon } from "@/components/icons";
+import { homePath } from "@/lib/posts/paths";
+import { cn } from "@/lib/utils";
+
+const ITEM = "flex size-9 items-center justify-center rounded text-sm transition-colors max-sm:size-11";
+
+/** 1 … 4 [5] 6 … 10 — 처음 · 끝 · 지금 앞뒤만 보인다 */
+export function pageNumbers(current: number, total: number) {
+  const near = Array.from({ length: total }, (_, index) => index + 1).filter(
+    (page) => page === 1 || page === total || Math.abs(page - current) <= 1,
+  );
+  return near.flatMap((page, index) => (index > 0 && page - near[index - 1] > 1 ? [null, page] : [page]));
+}
+
+export function Pager({ current, total }: { current: number; total: number }) {
+  const arrow = (page: number, label: string, className?: string) =>
+    page >= 1 && page <= total ? (
+      <Link href={homePath(page)} aria-label={label} className={cn(ITEM, "text-text-dim hover:bg-hover")}>
+        <Icon name="chevron" size={14} className={className} />
+      </Link>
+    ) : (
+      <span className={ITEM} />
+    );
+  return (
+    <nav aria-label="쪽 이동" className="mt-6 flex items-center justify-center gap-1 sm:border-t sm:pt-6">
+      {arrow(current - 1, "이전 쪽", "rotate-180")}
+      {pageNumbers(current, total).map((page, index) =>
+        page === null ? (
+          <span key={`gap-${index}`} className="px-1 text-text-dim">
+            …
+          </span>
+        ) : (
+          <Link
+            key={page}
+            href={homePath(page)}
+            aria-label={`${page}쪽`}
+            aria-current={page === current ? "page" : undefined}
+            className={cn(ITEM, page === current ? "bg-selected font-bold text-text-strong" : "text-text-dim hover:bg-hover")}
+          >
+            {page}
+          </Link>
+        ),
+      )}
+      {arrow(current + 1, "다음 쪽")}
+    </nav>
+  );
+}

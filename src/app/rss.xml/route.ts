@@ -1,5 +1,5 @@
 import { absoluteUrl, site } from "@/config/site";
-import { renderPost } from "@/lib/markdown";
+import { renderPlain } from "@/lib/markdown";
 import { getPosts } from "@/lib/posts";
 import { escapeXml, xmlResponse } from "@/lib/seo/xml";
 
@@ -12,7 +12,7 @@ export function GET() {
     const url = absoluteUrl(post.url);
     return `<item>
 <title>${escapeXml(post.title)}</title>
-<description>${escapeXml(renderPost(post))}</description>
+<description>${escapeXml(renderPlain(post.markdown))}</description>
 <pubDate>${post.date.toUTCString()}</pubDate>
 <link>${url}</link>
 <guid isPermaLink="true">${url}</guid>

@@ -1,8 +1,17 @@
 import { notFound } from "next/navigation";
+import { EditorPage } from "@/components/editor/editor-page";
+import { MarkdownIcon } from "@/components/icons";
 import { JsonLd } from "@/components/json-ld";
-import { renderPost } from "@/lib/markdown";
+import { OutlineSheet } from "@/components/post/outline-sheet";
+import { PostContent } from "@/components/post/post-content";
+import { PostFooter } from "@/components/post/post-footer";
+import { PostHeader } from "@/components/post/post-header";
+import { Toc } from "@/components/post/toc";
+import { renderPlain, renderPost } from "@/lib/markdown";
+import { extractToc } from "@/lib/markdown/toc";
 import { getPost, getPosts } from "@/lib/posts";
-import { formatDate } from "@/lib/posts/date";
+import { categoryPath } from "@/lib/posts/paths";
+import { readingMinutes } from "@/lib/posts/reading-time";
 import { postJsonLd, postMetadata } from "@/lib/seo/metadata";
 
 export const dynamicParams = false;
@@ -17,13 +26,22 @@ export const generateMetadata = async (props: PageProps<"/posts/[slug]">) => pos
 
 export default async function PostPage(props: PageProps<"/posts/[slug]">) {
   const post = await findPost(props);
+  const html = renderPost(post.slug);
+  const toc = extractToc(html);
   return (
-    <article>
+    <EditorPage
+      title={post.title}
+      icon={<MarkdownIcon size={11} />}
+      crumbs={[...post.categories.map((label) => ({ label, href: categoryPath(label) })), { label: post.title }]}
+      aside={toc.length > 0 && <Toc items={toc} />}
+    >
       <JsonLd data={postJsonLd(post)} />
-      <h1>{post.title}</h1>
-      <p>{post.description}</p>
-      <time dateTime={post.date.toISOString()}>{formatDate(post.date)}</time>
-      <div dangerouslySetInnerHTML={{ __html: renderPost(post) }} />
-    </article>
+      <article>
+        <PostHeader post={post} minutes={readingMinutes(renderPlain(post.markdown))} />
+        <PostContent html={html} />
+      </article>
+      <PostFooter post={post} />
+      <OutlineSheet items={toc} />
+    </EditorPage>
   );
 }

@@ -1,0 +1,70 @@
+import Link from "next/link";
+import { Fragment, type ReactNode } from "react";
+import { Icon } from "@/components/icons";
+import { site } from "@/config/site";
+import { cn } from "@/lib/utils";
+import { MobileBar } from "./mobile-bar";
+
+type Crumb = { label: string; href?: string };
+
+type EditorPageProps = {
+  title: string;
+  icon: ReactNode;
+  crumbs: Crumb[];
+  /** 넓은 화면에서 오른쪽에 두는 것 (목차 · 인기 태그) */
+  aside?: ReactNode;
+  children: ReactNode;
+};
+
+const TAB = "flex h-tabs max-w-80 items-center gap-2 border-r border-t-2 px-3 text-[13px]";
+
+/** 편집기 한 칸: 탭, 위치 표시, 본문, 오른쪽 칸 */
+export function EditorPage({ title, icon, crumbs, aside, children }: EditorPageProps) {
+  const home = <Icon name="home" size={14} />;
+  const isHome = title === "홈";
+  return (
+    <>
+      <MobileBar title={isHome ? site.title : title} />
+      <div className="sticky top-title z-10 hidden h-tabs bg-shell shadow-[inset_0_-1px_var(--line)] lg:flex">
+        {!isHome && (
+          <Link href="/" className={cn(TAB, "border-t-transparent text-text-dim transition-colors hover:text-text-strong")}>
+            {home}홈
+          </Link>
+        )}
+        <div className={cn(TAB, "border-t-accent bg-editor text-text-strong")}>
+          {isHome ? home : icon}
+          <span className="truncate">{title}</span>
+          {!isHome && (
+            <Link href="/" aria-label="탭 닫기" title="탭 닫기" className="rounded transition-colors hover:bg-hover">
+              <Icon name="close" size={14} />
+            </Link>
+          )}
+        </div>
+      </div>
+      <nav aria-label="현재 위치" className="truncate px-4 pt-3 text-sm text-text-dim lg:py-[5px] lg:text-[13px]">
+        {[{ label: site.title, href: "/" }, ...crumbs].map(({ label, href }, index) => (
+          <Fragment key={label}>
+            {index > 0 && <span className="px-1 lg:px-2">›</span>}
+            {href ? (
+              <Link href={href} className="transition-colors hover:text-text-strong">
+                {label}
+              </Link>
+            ) : (
+              <span aria-current="page">{label}</span>
+            )}
+          </Fragment>
+        ))}
+      </nav>
+      <div className="@container">
+        <div className="mx-auto flex max-w-[1240px] gap-13 px-4 pt-[18px] pb-16 sm:px-6 lg:pt-7 lg:pr-8 lg:pl-9">
+          <main className="min-w-0 flex-1">{children}</main>
+          {aside && (
+            <aside className="thin-scroll sticky top-[calc(var(--spacing-title)+var(--spacing-tabs)+20px)] hidden max-h-[calc(100dvh-var(--spacing-title)-var(--spacing-tabs)-var(--spacing-status)-40px)] w-60 shrink-0 self-start overflow-y-auto @min-[860px]:block">
+              {aside}
+            </aside>
+          )}
+        </div>
+      </div>
+    </>
+  );
+}

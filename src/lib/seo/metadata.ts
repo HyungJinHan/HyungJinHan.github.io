@@ -54,7 +54,7 @@ export const siteJsonLd = {
   headline: site.title,
   description: siteDescription,
   url: absoluteUrl("/"),
-  sameAs: Object.values(site.links),
+  sameAs: [site.links.github, site.links.linkedin],
 };
 
 export const postJsonLd = (post: Post) => ({

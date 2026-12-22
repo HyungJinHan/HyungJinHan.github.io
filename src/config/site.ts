@@ -9,7 +9,11 @@ export const site = {
   links: {
     github: "https://github.com/HyungJinHan",
     linkedin: "https://www.linkedin.com/in/hyungjinhan",
+    homepage: "https://han-hyungjin.notion.site/About-Me-90215f2a91c783e98744014ec34da3b5",
   },
+  logo: "/assets/img/H_main.png",
+  avatar: "/assets/img/profile.png",
+  license: { name: "CC BY 4.0", url: "https://creativecommons.org/licenses/by/4.0/" },
   adsenseClient: "ca-pub-7686311955969765",
   googleVerification: "google-site-verification: google761ce7e3bcb1a1d4.html",
   favicons: "/assets/img/favicons",

@@ -1,7 +1,18 @@
 @import "tailwindcss";
 @import "./theme.css";
+@import "./motion.css";
+@import "./post-content.css";
 
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+@custom-variant explorer-closed (&:where([data-explorer="closed"] *));
+
+@theme {
+  --spacing-title: 36px;
+  --spacing-tabs: 36px;
+  --spacing-status: 24px;
+  --spacing-sidebar: 260px;
+}
 
 @theme inline {
   --font-sans: var(--font-noto-sans-kr), sans-serif;
@@ -45,7 +56,28 @@
     @apply border-line;
   }
 
+  html {
+    scroll-padding-top: 72px;
+    -webkit-tap-highlight-color: transparent;
+  }
+
   body {
     @apply bg-editor font-sans text-text;
+    word-break: keep-all;
+    overflow-wrap: anywhere;
   }
+
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+  }
+}
+
+@utility thin-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: var(--guide) transparent;
 }

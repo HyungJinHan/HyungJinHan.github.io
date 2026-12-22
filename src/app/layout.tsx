@@ -1,7 +1,16 @@
 import type { Metadata, Viewport } from "next";
 import { JetBrains_Mono, Noto_Sans_KR } from "next/font/google";
+import { ActivityBar } from "@/components/editor/activity-bar";
+import { BottomNav } from "@/components/editor/bottom-nav";
+import { Drawer } from "@/components/editor/drawer";
+import { ShellProvider } from "@/components/editor/shell-context";
+import { Sidebar } from "@/components/editor/sidebar";
+import { StatusBar } from "@/components/editor/status-bar";
+import { TitleBar } from "@/components/editor/title-bar";
 import { absoluteUrl, site } from "@/config/site";
-import { themeScript } from "@/lib/theme";
+import { getPosts } from "@/lib/posts";
+import { getExplorer, getRecentUpdates } from "@/lib/posts/explorer";
+import { preferenceScript } from "@/lib/preferences";
 import "./globals.css";
 
 const sans = Noto_Sans_KR({ variable: "--font-noto-sans-kr", weight: "variable", preload: false });
@@ -34,10 +43,12 @@ export const viewport: Viewport = {
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
+  const folders = getExplorer();
+  const recent = getRecentUpdates();
   return (
     <html lang="ko-KR" className={`${sans.variable} ${mono.variable}`} suppressHydrationWarning>
       <head>
-        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+        <script dangerouslySetInnerHTML={{ __html: preferenceScript }} />
         <script
           async
           src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${site.adsenseClient}`}
@@ -46,7 +57,17 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <link rel="alternate" type="application/atom+xml" title={site.title} href={absoluteUrl("/feed.xml")} />
       </head>
       <body>
-        <main>{children}</main>
+        <ShellProvider>
+          <TitleBar />
+          <ActivityBar />
+          <Sidebar folders={folders} recent={recent} />
+          <div className="pb-[calc(3.5rem+env(safe-area-inset-bottom))] transition-[padding] duration-200 lg:pt-title lg:pb-status lg:pl-[calc(3rem+var(--spacing-sidebar))] lg:explorer-closed:pl-12">
+            {children}
+          </div>
+          <StatusBar postCount={getPosts().length} />
+          <BottomNav />
+          <Drawer folders={folders} recent={recent} />
+        </ShellProvider>
       </body>
     </html>
   );

@@ -1,0 +1,52 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { Icon } from "@/components/icons";
+import { Sheet } from "@/components/ui/sheet";
+import { isCurrent, navigation } from "@/config/navigation";
+import type { ExplorerFolder } from "@/lib/posts/explorer";
+import { cn } from "@/lib/utils";
+import { ExplorerTree, findPost, useOpenFolders } from "./explorer";
+import { useShell } from "./shell-context";
+import { Timeline, type RecentUpdate } from "./timeline";
+
+type DrawerProps = { folders: ExplorerFolder[]; recent: RecentUpdate[] };
+
+export function Drawer({ folders, recent }: DrawerProps) {
+  const { panel, setPanel } = useShell();
+  const pathname = usePathname();
+  const { open, toggle } = useOpenFolders(folders);
+  const close = () => setPanel(null);
+  return (
+    <Sheet side="left" title="탐색기" open={panel === "drawer"} onOpenChange={(next) => setPanel(next ? "drawer" : null)}>
+      <div className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto">
+        <div aria-hidden="true" className="px-4 pt-3.5 pb-2 text-sm text-text-dim">
+          탐색기
+        </div>
+        <nav aria-label="메뉴">
+          {navigation.map(({ icon, label, href }) => {
+            const current = isCurrent(href, pathname);
+            return (
+              <Link
+                key={href}
+                href={href}
+                onClick={close}
+                aria-current={current ? "page" : undefined}
+                className={cn("flex h-11 items-center gap-2 px-4 text-[15px]", current ? "bg-selected text-text-strong" : "active:bg-selected")}
+              >
+                <Icon name={icon} className="shrink-0 text-text-dim" />
+                {label}
+              </Link>
+            );
+          })}
+        </nav>
+        <div className="mt-2 border-t px-4 pt-3 pb-1 text-[15px] font-bold">posts</div>
+        <nav aria-label="글">
+          <ExplorerTree folders={folders} open={open} onToggle={toggle} onNavigate={close} />
+        </nav>
+      </div>
+      <Timeline post={findPost(folders, pathname)?.post} recent={recent} defaultOpen={false} onNavigate={close} />
+    </Sheet>
+  );
+}
