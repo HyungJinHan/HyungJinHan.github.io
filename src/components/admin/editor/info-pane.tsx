@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useState, type ComponentProps, type KeyboardEvent } from "react";
+import { useId, useState, type KeyboardEvent } from "react";
 import { Icon } from "@/components/icons";
 import { Switch } from "@/components/ui/switch";
 import type { PostDocument } from "@/lib/admin/document";
@@ -8,6 +8,7 @@ import { postPath } from "@/lib/posts/paths";
 import { cn } from "@/lib/utils";
 import { CoverField } from "./cover-field";
 import { FIELD } from "./field";
+import { TextField } from "./text-field";
 
 const SWITCHES = [
   { key: "pin", label: "맨 위에 고정", help: "홈 목록 맨 위에 둡니다" },
@@ -82,15 +83,6 @@ export function InfoPane({ document, isAddressFixed, onChange, onCover }: InfoPa
     </div>
   );
 }
-
-type TextFieldProps = Omit<ComponentProps<"input">, "onChange"> & { label: string; onValue: (value: string) => void };
-
-const TextField = ({ label, onValue, ...props }: TextFieldProps) => (
-  <label className="mb-3.5 block flex-1 text-[13px] text-text-dim">
-    {label}
-    <input type="text" {...props} onChange={(event) => onValue(event.target.value)} className={cn(FIELD, "mt-[5px] block h-11 lg:h-8")} />
-  </label>
-);
 
 function TagField({ tags, onChange }: { tags: string[]; onChange: (tags: string[]) => void }) {
   const [text, setText] = useState("");

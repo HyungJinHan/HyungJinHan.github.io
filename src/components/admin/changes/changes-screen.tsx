@@ -8,7 +8,7 @@ import type { usePublish } from "@/hooks/use-publish";
 import { defaultMessage, type Change } from "@/lib/admin/changes";
 import { findLinking } from "@/lib/admin/check";
 import { discardDraft } from "@/lib/admin/discard";
-import { draftStore, removalStore } from "@/lib/admin/drafts";
+import { draftStore, profileStore, removalStore } from "@/lib/admin/drafts";
 import type { RepoFile } from "@/lib/admin/github";
 import type { ManagedPost } from "@/lib/admin/posts";
 import { cn } from "@/lib/utils";
@@ -38,6 +38,14 @@ type ChangesScreenProps = {
 function toUndo(change: Change): Confirm | null {
   if (change.kind === "delete") return null;
   const run = () => discardDraft(change.id);
+  if (change.kind === "profile") {
+    return {
+      title: "정보 화면을 되돌릴까요?",
+      description: "이 브라우저에서 고친 내용을 버리고 GitHub에 있는 내용으로 돌아갑니다. 버린 내용은 되살릴 수 없습니다.",
+      action: "되돌리기",
+      run,
+    };
+  }
   return change.kind === "new"
     ? {
         title: `«${change.title}» 글을 삭제할까요?`,
@@ -53,13 +61,14 @@ function toUndo(change: Change): Confirm | null {
       };
 }
 
-/** 바뀐 것을 GitHub 의 지금 글에 덮어쓰기로 한다 */
+/** GitHub 에 지금 있는 것에 덮어쓰기로 한다 */
 function accept(change: Change) {
   if (change.kind === "edit") draftStore.save({ ...change.draft, sha: change.post.sha });
+  if (change.kind === "profile") profileStore.save({ ...change.draft, sha: change.sha });
   if (change.kind === "delete") removalStore.save({ ...change.removal, sha: change.post.sha });
 }
 
-/** 한 번에 고른 글 하나를 발행한다. 쓰다 만 다른 글이 함께 올라가지 않는다 */
+/** 한 번에 고른 것 하나를 발행한다. 쓰다 만 다른 글이 함께 올라가지 않는다 */
 export function ChangesScreen({ id, changes, posts, token, account, editPath, publisher, refresh, onExpire }: ChangesScreenProps) {
   const change = changes.find((item) => item.id === id) ?? changes[0];
   const { checked, failure, retry } = usePlan({ change, posts, token, refresh, onExpire });
@@ -119,9 +128,9 @@ export function ChangesScreen({ id, changes, posts, token, account, editPath, pu
           {change && !checked && !failure && <div aria-hidden="true" className="progress" />}
           <section aria-label="달라진 부분" className="thin-scroll flex min-h-0 flex-1 flex-col py-3.5 lg:overflow-y-auto">
             {!change ? (
-              <p className="m-auto py-12 text-[15px] text-text-dim">바뀐 글이 없습니다.</p>
+              <p className="m-auto py-12 text-[15px] text-text-dim">바뀐 내용이 없습니다.</p>
             ) : failure ? (
-              <LoadFailed message={failure} onRetry={retry} />
+              <LoadFailed what={change.kind === "profile" ? "정보를" : "글을"} message={failure} onRetry={retry} />
             ) : (
               checked && (
                 <>
@@ -201,11 +210,11 @@ const SMALL = cn(buttonStyle("outline"), "h-11 px-3 text-sm lg:h-[30px] lg:px-3 
 function StaleNotice({ change, onAccept, onUndo }: { change: Change; onAccept: () => void; onUndo: () => void }) {
   return (
     <Notice color="border-syntax-number/60">
-      <p className="font-bold text-syntax-number">그 사이 GitHub의 글이 바뀌었습니다</p>
+      <p className="font-bold text-syntax-number">그 사이 GitHub의 {change.kind === "profile" ? "정보가" : "글이"} 바뀌었습니다</p>
       <p className="mt-1">달라진 부분을 확인하고 어떻게 할지 골라 주세요.</p>
       <div className="mt-2.5 flex gap-2">
         <button type="button" onClick={onAccept} className={SMALL}>
-          {change.kind === "delete" ? "그래도 삭제" : "내 글로 덮어쓰기"}
+          {change.kind === "delete" ? "그래도 삭제" : change.kind === "profile" ? "내 것으로 덮어쓰기" : "내 글로 덮어쓰기"}
         </button>
         <button type="button" onClick={onUndo} className={SMALL}>
           되돌리기
@@ -217,6 +226,7 @@ function StaleNotice({ change, onAccept, onUndo }: { change: Change; onAccept: (
 
 /** 블로그에서 사라지는 글을 다른 글이 링크하고 있으면 알린다 */
 function LinkNotice({ change, posts }: { change: Change; posts: ManagedPost[] }) {
+  if (change.kind === "profile") return null;
   const leaves = change.post?.status === "published" && (change.kind === "delete" || !change.draft?.document.published);
   const linking = leaves ? findLinking(change.id, posts) : [];
   if (!linking.length) return null;

@@ -1,10 +1,11 @@
 import { slugify } from "@/lib/posts/slug";
 import { parseFileName } from "@/lib/posts/file-name";
+import type { Profile } from "@/lib/profile";
 import type { PostDocument } from "./document";
 import type { RepoFile } from "./github";
 import type { Plan } from "./plan";
 import type { ManagedPost } from "./posts";
-import { renderPreview } from "./preview";
+import { renderPreview, type PreviewSource } from "./preview";
 
 const SLUG = /^[\p{L}\p{N}][\p{L}\p{N}_-]*$/u;
 
@@ -34,13 +35,13 @@ const decode = (text: string) => {
 };
 
 /** 블로그를 만들 때 하는 검사를 미리 한다. 없는 파일이나 글을 가리키면 블로그를 새로 만들지 못한다 */
-async function checkAddresses(html: string, slug: string, paths: Set<string>, slugs: Set<string>) {
+async function checkAddresses(html: string, pageUrl: string, paths: Set<string>, slugs: Set<string>) {
   const nodes = new DOMParser().parseFromString(html, "text/html").querySelectorAll("[href], [src]");
   const addresses = new Set([...nodes].map((node) => node.getAttribute("src") ?? node.getAttribute("href")!));
   const broken = await Promise.all(
     [...addresses].map(async (address) => {
       if (/^(#|blob:|data:)/.test(address)) return [];
-      const base = `${location.origin}/posts/${encodeURIComponent(slug)}/`;
+      const base = location.origin + pageUrl;
       if (!URL.canParse(address, base)) return [address];
       const url = new URL(address, base);
       // 바깥 주소와, 앞에 블로그 주소까지 적은 링크는 블로그를 만들 때도 보지 않는다
@@ -56,23 +57,46 @@ async function checkAddresses(html: string, slug: string, paths: Set<string>, sl
   return broken.flat();
 }
 
+const NAMES = { github: "GitHub", linkedin: "LinkedIn", resume: "Resume" } as const;
+const isWebAddress = (text: string) => /^https?:\/\//.test(text) && URL.canParse(text);
+const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+/** 이름과 직업, 한 줄 소개는 블로그 여러 곳에 나와 비울 수 없다 */
+function checkProfile({ name, job, tagline, links }: Profile) {
+  const problems = [];
+  if (!name) problems.push("이름을 적어 주세요.");
+  if (!job) problems.push("직업을 적어 주세요.");
+  if (!tagline) problems.push("한 줄 소개를 적어 주세요.");
+  for (const key of ["github", "linkedin", "resume"] as const) {
+    if (links[key] && !isWebAddress(links[key])) problems.push(`${NAMES[key]} 주소는 https:// 로 시작해야 합니다.`);
+  }
+  if (links.email && !EMAIL.test(links.email)) problems.push("이메일 주소를 확인해 주세요.");
+  return problems;
+}
+
 /** 이대로 올리면 안 되는 까닭. 비공개 글은 블로그에 만들지 않으므로 글 정보만 본다 */
-export async function findProblems({ post, photos }: Plan, original: ManagedPost | undefined, files: RepoFile[], posts: ManagedPost[]) {
+export async function findProblems({ post, profile, photos }: Plan, original: ManagedPost | undefined, files: RepoFile[], posts: ManagedPost[]) {
+  const paths = new Set([...files.map(({ path }) => `/${path}`), ...photos.map(({ path }) => path)]);
+  const slugs = new Set(posts.filter(({ status }) => status === "published").map(({ file }) => parseFileName(file)!.slug));
+  const findBroken = async (document: PreviewSource, pageUrl: string, picture?: string) => {
+    const html = await renderPreview(document).catch((error: Error) => error);
+    if (html instanceof Error) return [`본문에 잘못 쓴 문법이 있습니다. ${html.message}`];
+    const broken = await checkAddresses(html, pageUrl, paths, slugs);
+    if (picture?.startsWith("/") && !paths.has(picture) && !paths.has(decode(picture).replace(/\/{2,}/g, "/"))) broken.unshift(picture);
+    return broken.map((address) => `없는 사진이나 글을 가리킵니다: ${decode(address)}`);
+  };
+  if (profile) {
+    const problems = checkProfile(profile);
+    if (problems.length) return problems;
+    return findBroken({ body: profile.intro.content.join("\n"), imagePath: "", math: false, mermaid: false }, "/about/", profile.image?.path);
+  }
   if (!post) return [];
   const { document } = post;
   const problems = checkInfo(document, original?.file, posts);
   if (!document.published || problems.length) return problems;
-  const paths = new Set([...files.map(({ path }) => `/${path}`), ...photos.map(({ path }) => path)]);
-  const slugs = new Set([document.slug, ...posts.filter(({ status }) => status === "published").map(({ file }) => parseFileName(file)!.slug)]);
-  const cover = document.image?.path;
-  const html = await renderPreview(document).catch((error: Error) => error);
-  if (html instanceof Error) return [error(html)];
-  const broken = await checkAddresses(html, document.slug, paths, slugs);
-  if (cover?.startsWith("/") && !paths.has(cover) && !paths.has(decode(cover).replace(/\/{2,}/g, "/"))) broken.unshift(cover);
-  return broken.map((address) => `없는 사진이나 글을 가리킵니다: ${decode(address)}`);
+  slugs.add(document.slug);
+  return findBroken(document, `/posts/${encodeURIComponent(document.slug)}/`, document.image?.path);
 }
-
-const error = ({ message }: Error) => `본문에 잘못 쓴 문법이 있습니다. ${message}`;
 
 /** 글이 블로그에서 사라지면 열리지 않게 되는 링크가 있는 글 */
 export function findLinking(file: string, posts: ManagedPost[]) {

@@ -6,7 +6,7 @@ import { ThemeButton } from "@/components/editor/theme-button";
 import { WindowLights } from "@/components/editor/window-lights";
 import { admin } from "@/config/admin";
 import { useRootData } from "@/hooks/use-root-data";
-import { changesPath, LIST_PATH } from "@/lib/admin/route";
+import { ABOUT_PATH, changesPath, LIST_PATH } from "@/lib/admin/route";
 import { cn } from "@/lib/utils";
 import { AccountMenu, type Account } from "./account-menu";
 
@@ -18,8 +18,8 @@ export const BLOG = { href: "/", target: "_blank", rel: "noopener" };
 
 type AdminShellProps = {
   account: Account;
-  screen: "list" | "edit" | "changes";
-  /** 아직 올리지 않은 글의 수 */
+  screen: "list" | "edit" | "changes" | "about";
+  /** 아직 올리지 않은 것의 수 */
   changeCount?: number;
   /** 목록에서 글 쓰기 메뉴를 누르면 갈 곳 */
   editPath?: string;
@@ -79,6 +79,15 @@ export function AdminShell({ account, screen, changeCount = 0, editPath, status,
                 {changeCount}
               </span>
             )}
+          </a>
+          <a
+            href={ABOUT_PATH}
+            aria-label="정보"
+            title="정보"
+            aria-current={screen === "about" ? "page" : undefined}
+            className={cn(SIDE, screen === "about" && ACTIVE)}
+          >
+            <Icon name="info" size={22} />
           </a>
         </nav>
         <div className="pb-1.5">

@@ -8,15 +8,16 @@ import { cn } from "@/lib/utils";
 const KIND = {
   new: { label: "새 글", color: "text-code" },
   edit: { label: "수정", color: "text-syntax-number" },
+  profile: { label: "수정", color: "text-syntax-number" },
   delete: { label: "삭제", color: "text-hash" },
 };
 
 type ChangeListProps = { changes: Change[]; current?: string; onUndo: (change: Change) => void };
 
 export const ChangeList = ({ changes, current, onUndo }: ChangeListProps) => (
-  <section aria-label="바뀐 글">
+  <section aria-label="바뀐 내용">
     <h2 className="flex h-10 items-center justify-between px-4 text-[13px] font-bold lg:h-[30px] lg:px-3.5">
-      바뀐 글<span className="font-normal text-text-dim">{changes.length}</span>
+      바뀐 내용<span className="font-normal text-text-dim">{changes.length}</span>
     </h2>
     <ul>
       {changes.map((change) => {
@@ -30,7 +31,7 @@ export const ChangeList = ({ changes, current, onUndo }: ChangeListProps) => (
               isCurrent ? "bg-selected text-text-strong" : "hover:bg-hover",
             )}
           >
-            <MarkdownIcon />
+            {change.kind === "profile" ? <Icon name="info" size={14} /> : <MarkdownIcon />}
             <a
               href={changesPath(change.id)}
               title={change.title}

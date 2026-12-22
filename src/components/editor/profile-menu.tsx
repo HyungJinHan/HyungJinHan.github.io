@@ -7,12 +7,16 @@ import { Avatar } from "@/components/ui/avatar";
 import { site } from "@/config/site";
 import { cn } from "@/lib/utils";
 
-const LINKS: { icon: ReactNode; name: string; detail: string; href: string }[] = [
-  { icon: <GitHubIcon />, name: "GitHub", detail: "HyungJinHan", href: site.links.github },
-  { icon: <Icon name="linkedin" />, name: "LinkedIn", detail: "hyungjinhan", href: site.links.linkedin },
+/** 주소의 마지막 부분이 그곳에서 쓰는 이름이다 */
+const accountName = (url: string) => url.split("/").filter(Boolean).at(-1) ?? "";
+
+const ALL_LINKS: { icon: ReactNode; name: string; detail: string; href: string }[] = [
+  { icon: <GitHubIcon />, name: "GitHub", detail: accountName(site.links.github), href: site.links.github },
+  { icon: <Icon name="linkedin" />, name: "LinkedIn", detail: accountName(site.links.linkedin), href: site.links.linkedin },
   { icon: <Icon name="resume" />, name: "Resume", detail: "About Me", href: site.links.resume },
   { icon: <Icon name="rss" />, name: "RSS", detail: "feed.xml", href: "/feed.xml" },
 ];
+const LINKS = ALL_LINKS.filter(({ href }) => href);
 
 type ProfileMenuProps = { side: "right" | "bottom"; className: string; imageClass: string };
 

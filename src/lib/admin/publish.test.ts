@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { ConnectionError } from "./auth";
-import { defaultMessage, toChanges } from "./changes";
+import { defaultMessage, toChanges, toProfileChange } from "./changes";
 import { followDeploy } from "./deploy";
 import { diffLines } from "./diff";
 import { BLANK, toDocument, type PostDocument } from "./document";
@@ -11,6 +11,7 @@ import type { LocalPhoto } from "./photos/store";
 import { assertFresh, ConflictError, makePlan } from "./plan";
 import { replacePost, type ManagedPost } from "./posts";
 import { writeSource } from "./source";
+import { PROFILE_FILE, writeProfile, type Profile } from "@/lib/profile";
 
 const SOURCE = `---
 title: 트리 (Tree)
@@ -215,4 +216,45 @@ test("발행한 글을 목록의 제자리에 넣는다", () => {
 
 test("다른 글로 가는 링크를 찾는다", () => {
   expect(findPostLinks("[a]({{site.url}}/posts/graph) [b]: https://x.io/posts/%ED%8A%B8%EB%A6%AC/#a ![](/assets/img/posts/tree/1.png)")).toEqual(["graph", "트리"]);
+});
+
+const PROFILE: Profile = {
+  avatar: "/assets/img/profile.png",
+  name: "이름",
+  job: "직업",
+  tagline: "한 줄",
+  links: { github: "", linkedin: "", resume: "", email: "" },
+  image: null,
+  intro: { title: "소개", content: ["글"] },
+  tech: { title: "기술", icons: ["react"] },
+  tools: { title: "도구", icons: [] },
+};
+const planProfile = (document: Profile, files: RepoFile[] = [], ...photos: LocalPhoto[]) => {
+  vi.stubGlobal("fetch", async () => new Response(writeProfile(PROFILE)));
+  const [change] = toProfileChange({ id: "profile", sha: "old", savedAt: 1, document }, "old");
+  return makePlan(change, { files, posts: [], photos: makePhotos(...photos) }, "t").then((plan) => ({ change, plan }));
+};
+
+test("정보 화면은 고친 줄만 바뀌고 쓰는 사진만 함께 올라간다", async () => {
+  const [avatar, unused] = ["/assets/img/about/about-1.png", "/assets/img/about/about-2.png"];
+  const document = { ...PROFILE, avatar, name: " 새 이름 ", intro: { title: "소개", content: ["글", "", ""] } };
+  const { change, plan } = await planProfile(document, [], photo(avatar, "1"), photo(unused, "2"));
+  expect(plan.after).toBe(plan.before.replace("이름", "새 이름").replace("/assets/img/profile.png", avatar));
+  expect(plan.files.map(({ path }) => path)).toEqual([PROFILE_FILE, avatar.slice(1)]);
+  expect(defaultMessage(change)).toBe("정보 화면 수정");
+  expect(() => assertFresh(change, plan, [{ path: PROFILE_FILE, sha: "old" }])).not.toThrow();
+  expect(() => assertFresh(change, plan, [{ path: PROFILE_FILE, sha: "new" }])).toThrow(ConflictError);
+});
+
+test("정보 화면의 사진 이름이 저장소에 이미 있으면 다른 이름으로 올린다", async () => {
+  const path = "/assets/img/about/about-1.gif";
+  const { plan } = await planProfile({ ...PROFILE, image: { path, alt: "그림" } }, [{ path: path.slice(1), sha: "다른 사진" }], photo(path, "1"));
+  expect(plan.profile?.image).toEqual({ path: "/assets/img/about/about-2.gif", alt: "그림" });
+  expect(plan.files[1].path).toBe("assets/img/about/about-2.gif");
+});
+
+test("그 사이 저장소의 정보가 바뀌었으면 알아본다", () => {
+  const draft = { id: "profile", sha: "old", savedAt: 1, document: PROFILE };
+  expect(toProfileChange(draft, "new")[0].isStale).toBe(true);
+  expect(toProfileChange(undefined, "new")).toEqual([]);
 });

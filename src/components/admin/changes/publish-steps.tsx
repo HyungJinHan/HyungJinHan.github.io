@@ -4,7 +4,7 @@ import { cn } from "@/lib/utils";
 import { BLOG } from "../admin-shell";
 
 const STEPS = [
-  { step: "save", name: "글을 GitHub에 저장" },
+  { step: "save", name: "GitHub에 저장" },
   { step: "build", name: "블로그 새로 만들기" },
   { step: "site", name: "사이트에 반영" },
 ];
@@ -42,6 +42,7 @@ export function PublishSteps({ publishing }: { publishing: Publishing | null }) 
 function Result({ publishing }: { publishing: Publishing | null }) {
   if (!publishing) return <Note>발행하기를 누르면 진행 상황이 여기에 나옵니다. 보통 몇 분 걸립니다.</Note>;
   const { title, kind, step, url, failure } = publishing;
+  const subject = kind === "profile" ? "정보 화면을" : `«${title}» 글을`;
   if (failure) {
     return (
       <Note>
@@ -57,13 +58,13 @@ function Result({ publishing }: { publishing: Publishing | null }) {
       </Note>
     );
   }
-  if (step !== "done") return <Note>«{title}» 글을 발행하고 있습니다. 다른 화면으로 옮겨도 이어집니다.</Note>;
+  if (step !== "done") return <Note>{subject} 발행하고 있습니다. 다른 화면으로 옮겨도 이어집니다.</Note>;
   return (
     <div className="mt-3.5 flex flex-wrap items-center gap-x-3.5 text-sm">
-      {kind === "delete" ? `«${title}» 글을 지웠습니다.` : url ? `«${title}» 글을 블로그에 반영했습니다.` : `«${title}» 글을 비공개로 저장했습니다.`}
+      {subject} {kind === "delete" ? "지웠습니다." : url ? "블로그에 반영했습니다." : "비공개로 저장했습니다."}
       {url && (
         <a {...BLOG} href={url} className="text-link">
-          글 보기
+          {kind === "profile" ? "정보 보기" : "글 보기"}
         </a>
       )}
     </div>

@@ -35,5 +35,8 @@ export const renderPost = cache((slug: string) => {
 /** RSS 처럼 화면 밖에서 읽는 곳에 줄 꾸밈없는 HTML */
 export const renderPlain = (markdown: string) => renderKramdown(markdown);
 
+/** 글이 아닌 화면(정보)에 넣는 그림 하나 */
+export const renderPicture = ({ path, alt }: { path: string; alt: string }) => `<p>${renderImage({ src: path, alt })}</p>`;
+
 /** 글이 아닌 화면(정보)에 쓰는 마크다운 */
 export const renderPage = (markdown: string) => renderMarkdown(markdown, { image: renderImage });

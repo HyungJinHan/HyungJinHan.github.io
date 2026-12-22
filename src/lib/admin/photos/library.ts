@@ -21,6 +21,9 @@ export function photoPrefix(slug: string, id: string) {
   return `/assets/img/posts/${name}/${name}-`;
 }
 
+/** 정보 화면에 넣는 사진 */
+export const ABOUT_PREFIX = "/assets/img/about/about-";
+
 /** 이미 쓴 번호 다음부터 붙인다. 지운 사진의 번호를 다시 쓰면 브라우저에 남은 옛 사진이 보일 수 있다 */
 export function nextNumber(prefix: string, paths: Iterable<string>) {
   const numbers = [...paths].filter((path) => path.startsWith(prefix)).map((path) => parseInt(path.slice(prefix.length)) || 0);

@@ -2,7 +2,7 @@
 
 import { ThemeButton } from "@/components/editor/theme-button";
 import { Icon } from "@/components/icons";
-import { changesPath, LIST_PATH } from "@/lib/admin/route";
+import { ABOUT_PATH, changesPath, LIST_PATH } from "@/lib/admin/route";
 import { cn } from "@/lib/utils";
 import { BLOG, changesLabel } from "./admin-shell";
 
@@ -11,7 +11,7 @@ const ITEM =
 const CURRENT = "border-accent text-text-strong";
 
 /** 휴대폰의 아래 메뉴 */
-export const MobileNav = ({ screen, changeCount = 0 }: { screen: "list" | "changes"; changeCount?: number }) => (
+export const MobileNav = ({ screen, changeCount = 0 }: { screen: "list" | "changes" | "about"; changeCount?: number }) => (
   <nav aria-label="아래 메뉴" className="fixed inset-x-0 bottom-0 z-20 flex h-nav items-start border-t bg-shell px-safe lg:hidden">
     <a href={LIST_PATH} aria-current={screen === "list" ? "page" : undefined} className={cn(ITEM, screen === "list" && CURRENT)}>
       <Icon name="list" size={21} />글 목록
@@ -24,6 +24,10 @@ export const MobileNav = ({ screen, changeCount = 0 }: { screen: "list" | "chang
     >
       <Icon name="branch" size={21} />
       <span>변경 사항{changeCount > 0 && ` ${changeCount}`}</span>
+    </a>
+    <a href={ABOUT_PATH} aria-current={screen === "about" ? "page" : undefined} className={cn(ITEM, screen === "about" && CURRENT)}>
+      <Icon name="info" size={21} />
+      정보
     </a>
     <a {...BLOG} className={ITEM}>
       <Icon name="home" size={21} />

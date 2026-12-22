@@ -50,7 +50,7 @@ async function redraw(image: ImageBitmap, type: string, width: number, height: n
 }
 
 /** 큰 사진은 줄이고, 저장소가 공개라 촬영 위치 같은 정보는 지운다. 움직이는 GIF 는 그대로 둔다 */
-export async function preparePhoto(file: File): Promise<PreparedPhoto> {
+export async function preparePhoto(file: File, maxWidth = MAX_WIDTH): Promise<PreparedPhoto> {
   if (file.type.startsWith("video/")) throw new PhotoError("동영상은 올릴 수 없습니다. 유튜브에 올린 뒤 «유튜브» 탭에서 넣어 주세요.");
   if (!EXTENSIONS[file.type]) throw new PhotoError("PNG · JPG · WebP · GIF 사진만 올릴 수 있습니다.");
   if (file.size > MAX_SIZE) throw new PhotoError(`${formatSize(file.size)}입니다. 10MB까지 올릴 수 있습니다.`);
@@ -60,7 +60,7 @@ export async function preparePhoto(file: File): Promise<PreparedPhoto> {
     throw new PhotoError("사진을 열 수 없습니다. 파일이 깨졌는지 확인해 주세요.");
   });
   try {
-    const scale = file.type === "image/gif" ? 1 : Math.min(1, MAX_WIDTH / image.width);
+    const scale = file.type === "image/gif" ? 1 : Math.min(1, maxWidth / image.width);
     const width = Math.round(image.width * scale);
     const height = Math.max(1, Math.round(image.height * scale));
     const keep = file.type === "image/gif" ? file : file.type === "image/png" && scale === 1 ? new Blob(stripPng(bytes), { type: file.type }) : null;

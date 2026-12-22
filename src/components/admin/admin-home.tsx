@@ -1,17 +1,18 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { useDrafts, useRemovals } from "@/hooks/use-drafts";
+import { useDrafts, useProfileDraft, useRemovals } from "@/hooks/use-drafts";
 import { usePublish } from "@/hooks/use-publish";
 import { useRoute } from "@/hooks/use-route";
 import type { Session } from "@/lib/admin/auth";
-import { toChanges } from "@/lib/admin/changes";
-import { createId, draftStore } from "@/lib/admin/drafts";
+import { toChanges, toProfileChange } from "@/lib/admin/changes";
+import type { Content } from "@/lib/admin/content";
+import { createId, draftStore, profileStore } from "@/lib/admin/drafts";
 import { photoStore } from "@/lib/admin/photos/store";
 import type { RepoFile } from "@/lib/admin/github";
-import type { ManagedPost } from "@/lib/admin/posts";
 import { editPath } from "@/lib/admin/route";
 import { findTarget, toRows } from "@/lib/admin/rows";
+import { AboutScreen } from "./about/about-screen";
 import { AdminShell } from "./admin-shell";
 import { ChangesScreen } from "./changes/changes-screen";
 import { EditScreen } from "./editor/edit-screen";
@@ -20,12 +21,12 @@ import { PostList } from "./post-list";
 
 type AdminHomeProps = {
   session: Session;
-  posts: ManagedPost[];
+  content: Content;
   onLogout: () => void;
   expire: () => void;
   renew: () => Promise<string | null>;
   refresh: (token: string) => Promise<RepoFile[]>;
-  changePosts: (change: (posts: ManagedPost[]) => ManagedPost[]) => void;
+  changeContent: (change: (content: Content) => Partial<Content>) => void;
 };
 
 const openNew = () => {
@@ -33,23 +34,24 @@ const openNew = () => {
 };
 
 /** 목록은 글을 고치는 동안에도 남겨 두어 돌아왔을 때 찾던 말과 보던 자리가 그대로다 */
-export function AdminHome({ session, posts: saved, onLogout, expire, renew, refresh, changePosts }: AdminHomeProps) {
+export function AdminHome({ session, content: { posts: saved, profileSha }, onLogout, expire, renew, refresh, changeContent }: AdminHomeProps) {
   const written = useDrafts();
   const removals = useRemovals();
-  const changes = toChanges(saved, written, removals);
+  const profileDraft = useProfileDraft();
+  const changes = [...toProfileChange(profileDraft, profileSha), ...toChanges(saved, written, removals)];
   // 지우기로 한 글은 발행하기 전에도 목록에서 뺀다
   const removed = new Set(changes.filter(({ kind }) => kind === "delete").map(({ id }) => id));
   const posts = saved.filter(({ file }) => !removed.has(file));
   const drafts = written.filter(({ id }) => !removed.has(id));
   const route = useRoute();
   const target = findTarget(route.screen === "edit" ? route.id : null, posts, drafts);
-  const isList = !target && route.screen !== "changes";
-  const publisher = usePublish({ posts: saved, token: session.token, renew, refresh, onPosts: changePosts, onExpire: expire });
+  const isList = !target && route.screen !== "changes" && route.screen !== "about";
+  const publisher = usePublish({ posts: saved, token: session.token, renew, refresh, onContent: changeContent, onExpire: expire });
   const rows = toRows(posts, drafts);
   const [lastId, setLastId] = useState<string>();
   if (target && target.id !== lastId) setLastId(target.id);
   useEffect(() => {
-    photoStore.sweep(draftStore.all().map(({ id }) => id)).catch(() => {});
+    photoStore.sweep([...draftStore.all(), ...profileStore.all()].map(({ id }) => id)).catch(() => {});
   }, []);
   const list = useScrollMemory(isList);
 
@@ -86,6 +88,18 @@ export function AdminHome({ session, posts: saved, onLogout, expire, renew, refr
           onNew={openNew}
           onExpire={expire}
           changeCount={changes.length}
+        />
+      )}
+      {route.screen === "about" && (
+        <AboutScreen
+          sha={profileSha}
+          draft={profileDraft}
+          postCount={saved.filter(({ status }) => status === "published").length}
+          token={session.token}
+          account={account}
+          changeCount={changes.length}
+          editPath={last && editPath(last)}
+          onExpire={expire}
         />
       )}
       {route.screen === "changes" && (

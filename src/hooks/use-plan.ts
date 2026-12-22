@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { usePhotos } from "./use-photos";
 import { ConnectionError } from "@/lib/admin/auth";
-import type { Change } from "@/lib/admin/changes";
+import { savedFile, type Change } from "@/lib/admin/changes";
 import { findProblems } from "@/lib/admin/check";
 import { TokenRejectedError, type RepoFile } from "@/lib/admin/github";
 import { makePlan } from "@/lib/admin/plan";
@@ -46,7 +46,7 @@ export function usePlan({ change, posts, token, refresh, onExpire }: Options) {
   }, [token, refresh, attempt, fail]);
 
   // 목록은 그릴 때마다 새로 만들어진다. 내용이 바뀌었을 때만 다시 확인한다
-  const key = change && JSON.stringify([change.id, change.kind, change.post?.sha, change.kind === "delete" || change.draft.savedAt]);
+  const key = change && JSON.stringify([change.id, change.kind, savedFile(change)?.sha, change.kind === "delete" || change.draft.savedAt]);
   useEffect(() => {
     if (!files || !change) return;
     let stale = false;

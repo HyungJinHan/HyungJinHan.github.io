@@ -50,9 +50,13 @@ export function PostHeader({ post, minutes }: { post: Post; minutes: number }) {
       <div className="mt-4 flex justify-between text-sm text-text-dim">
         <span>
           By{" "}
-          <a href={site.links.github} target="_blank" rel="noopener noreferrer" className="font-bold text-text hover:underline">
-            {site.author}
-          </a>
+          {site.links.github ? (
+            <a href={site.links.github} target="_blank" rel="noopener noreferrer" className="font-bold text-text hover:underline">
+              {site.author}
+            </a>
+          ) : (
+            <b className="text-text">{site.author}</b>
+          )}
         </span>
         <span>
           약 <b>{minutes}분</b> 소요

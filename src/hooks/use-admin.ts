@@ -13,8 +13,9 @@ import {
   takeLoginCode,
   type Session,
 } from "@/lib/admin/auth";
-import { listFiles, TokenRejectedError } from "@/lib/admin/github";
-import { loadPosts, type DeployedPost, type ManagedPost } from "@/lib/admin/posts";
+import { loadContent, type Content } from "@/lib/admin/content";
+import { TokenRejectedError } from "@/lib/admin/github";
+import type { DeployedPost } from "@/lib/admin/posts";
 
 /** 확인하는 순서. 화면에도 이 순서로 보인다 */
 export type CheckStep = "owner" | "posts";
@@ -27,7 +28,7 @@ export type AdminState =
   /** 로그인해 둔 채로 다시 열었다 */
   | { name: "loading"; session: Session }
   /** expired 는 쓰는 도중에 로그인이 끝난 것이다. 쓰던 화면은 그대로 둔다 */
-  | { name: "ready"; session: Session; posts: ManagedPost[]; expired?: { keep: boolean } };
+  | { name: "ready"; session: Session; content: Content; expired?: { keep: boolean } };
 
 type LoginCode = ReturnType<typeof takeLoginCode>;
 
@@ -60,7 +61,7 @@ export function useAdmin(deployed: DeployedPost[]) {
         if (!session) return show({ name: "login" });
         step = "posts";
         showStep();
-        show({ name: "ready", session, posts: await loadPosts(session.token, await listFiles(session.token), deployed) });
+        show({ name: "ready", session, content: (await loadContent(session.token, deployed)).content });
       } catch (error) {
         const denied = error instanceof NotOwnerError;
         if (denied || error instanceof TokenRejectedError) {
@@ -114,13 +115,15 @@ export function useAdmin(deployed: DeployedPost[]) {
     /** 쓰는 도중에 GitHub 이 토큰을 받아 주지 않았다. 새 토큰을 받으면 하던 일이 이어진다 */
     expire: useCallback(() => void renew(true).catch(() => {}), [renew]),
     dismissExpired: () => update((last) => ({ ...last, expired: undefined })),
-    changePosts: useCallback((change: (posts: ManagedPost[]) => ManagedPost[]) => update((last) => ({ ...last, posts: change(last.posts) })), [update]),
+    changeContent: useCallback(
+      (change: (content: Content) => Partial<Content>) => update((last) => ({ ...last, content: { ...last.content, ...change(last.content) } })),
+      [update],
+    ),
     /** 저장소를 다시 읽는다 */
     refresh: useCallback(
       async (token: string) => {
-        const files = await listFiles(token);
-        const posts = await loadPosts(token, files, deployed);
-        update((last) => ({ ...last, posts }));
+        const { files, content } = await loadContent(token, deployed);
+        update((last) => ({ ...last, content }));
         return files;
       },
       [deployed, update],

@@ -3,6 +3,10 @@
 import { useEffect, useState } from "react";
 import { Icon } from "@/components/icons";
 
+/** 늘 보이는 짧은 문구 */
+export const savedText = (hasFailed: boolean, isChanged: boolean) =>
+  hasFailed ? "저장하지 못했습니다. 브라우저의 저장 공간을 확인하세요" : isChanged ? "이 브라우저에 임시 저장됨" : "바뀐 내용 없음";
+
 type SavedNoticeProps = { hasFailed: boolean; isChanged: boolean };
 
 /** 저장을 누르면 잠깐 보인다. 블로그에 올라간 것으로 잘못 알지 않게 한다 */

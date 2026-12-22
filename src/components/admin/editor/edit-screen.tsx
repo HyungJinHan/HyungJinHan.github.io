@@ -1,16 +1,16 @@
 "use client";
 
 import { Tabs } from "radix-ui";
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { Icon, MarkdownIcon } from "@/components/icons";
 import { buttonStyle } from "@/components/ui/button";
 import { TabTrigger } from "@/components/ui/tab-trigger";
 import { useSaveFailed } from "@/hooks/use-drafts";
-import { useIsMac } from "@/hooks/use-is-mac";
 import { useIsDesktop } from "@/hooks/use-media";
 import { usePhotos } from "@/hooks/use-photos";
 import { usePostDocument } from "@/hooks/use-post-document";
+import { useSaveShortcuts } from "@/hooks/use-save-shortcuts";
 import { useTextHistory } from "@/hooks/use-text-history";
 import { useVisibleArea } from "@/hooks/use-visible-area";
 import { titleOf } from "@/lib/admin/document";
@@ -21,7 +21,6 @@ import { fileName } from "@/lib/admin/photos/library";
 import type { ManagedPost } from "@/lib/admin/posts";
 import { changesPath, LIST_PATH } from "@/lib/admin/route";
 import type { Target } from "@/lib/admin/rows";
-import { readShortcut } from "@/lib/admin/shortcuts";
 import { cn } from "@/lib/utils";
 import type { Account } from "../account-menu";
 import { AdminShell } from "../admin-shell";
@@ -35,7 +34,7 @@ import { PhotoDialog } from "./photo/photo-dialog";
 import type { PhotoRequest } from "./photo/types";
 import { PostSidebar } from "./post-sidebar";
 import { PreviewPane } from "./preview-pane";
-import { SavedNotice } from "./saved-notice";
+import { SavedNotice, savedText } from "./saved-notice";
 import { ShortcutPane } from "./shortcut-pane";
 import { TextEditor } from "./text-editor";
 
@@ -74,27 +73,14 @@ export function EditScreen({ target, posts, drafts, token, account, changeCount,
   const afterClose = useRef<(() => void) | null>(null);
 
   const history = useTextHistory(field, document?.body ?? "", (body) => update({ body }));
-  const isMac = useIsMac();
-  /** 저장을 누른 횟수. 누를 때마다 알림을 새로 띄운다 */
-  const [saves, setSaves] = useState(0);
-
-  // 제목이나 태그를 쓰는 중에도 저장과 발행 준비는 된다
-  useEffect(() => {
-    if (!document) return;
-    const handle = (event: KeyboardEvent) => {
-      const id = readShortcut(event, isMac);
-      if (id !== "save" && id !== "publish") return;
-      event.preventDefault();
-      if (event.repeat || request) return;
-      if (id === "save") {
-        // 쓰는 대로 저장하고 있어, 저장하지 못했을 때만 다시 저장한다
-        if (saveFailed) update({});
-        setSaves((count) => count + 1);
-      } else if (changed) location.hash = changesPath(target.id);
-    };
-    window.addEventListener("keydown", handle);
-    return () => window.removeEventListener("keydown", handle);
-  }, [document, isMac, request, saveFailed, changed, update, target.id]);
+  const saves = useSaveShortcuts({
+    id: target.id,
+    isReady: document !== undefined,
+    isBlocked: request !== null,
+    isChanged: changed,
+    hasFailed: saveFailed,
+    onRetry: () => update({}),
+  });
 
   const insert = (snippet: Snippet) => {
     if (field.current) insertSnippet(field.current, snippet);
@@ -129,7 +115,7 @@ export function EditScreen({ target, posts, drafts, token, account, changeCount,
   };
 
   const title = document ? titleOf(document) : (target.post?.title ?? "");
-  const saved = saveFailed ? "저장하지 못했습니다. 브라우저의 저장 공간을 확인하세요" : changed ? "이 브라우저에 임시 저장됨" : "바뀐 내용 없음";
+  const saved = savedText(saveFailed, changed);
   const count = `${document?.body.replace(/\s/g, "").length ?? 0}자`;
   const isPrivate = document ? !document.published : target.post?.status === "private";
 

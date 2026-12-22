@@ -33,7 +33,7 @@ export function AdminApp({ deployed }: { deployed: DeployedPost[] }) {
     case "ready":
       return (
         <>
-          <AdminHome session={state.session} posts={state.posts} onLogout={logout} {...repository} />
+          <AdminHome session={state.session} content={state.content} onLogout={logout} {...repository} />
           <ExpiredDialog
             open={state.expired !== undefined}
             onLogin={() => login({ keep: state.expired?.keep ?? false })}

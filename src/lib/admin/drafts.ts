@@ -1,3 +1,4 @@
+import type { Profile } from "@/lib/profile";
 import type { PostDocument } from "./document";
 
 /** 아직 발행하지 않은 글. 쓰는 대로 이 브라우저에 저장한다 */
@@ -11,6 +12,10 @@ export type Draft = {
 
 /** 다음에 발행할 때 지울 글. 고치던 내용은 그대로 두어 되돌리면 이어서 쓴다 */
 export type Removal = { id: string; /** 지우기로 했을 때의 지문 */ sha: string; savedAt: number };
+
+/** 정보 화면은 하나뿐이다. 사진도 이 이름으로 묶는다 */
+export const PROFILE_ID = "profile";
+export type ProfileDraft = { id: string; /** 고치기 시작한 파일의 지문 */ sha?: string; savedAt: number; document: Profile };
 
 const NEW = "new-";
 
@@ -96,4 +101,5 @@ function createStore<T extends Item>(prefix: string, isValid: (item: T) => boole
 const byLatest = (a: Item, b: Item) => b.savedAt - a.savedAt;
 
 export const draftStore = createStore<Draft>("admin-draft:", ({ document }) => Boolean(document));
+export const profileStore = createStore<ProfileDraft>("admin-profile:", ({ document }) => Boolean(document));
 export const removalStore = createStore<Removal>("admin-removal:", ({ sha }) => Boolean(sha));
