@@ -7,7 +7,7 @@
 
 const CLIENT_ID = 'Iv23liUy6czZ7AbwFLPb';
 const OWNER_ID = 104360734; // HyungJinHan — 이름은 바뀔 수 있어 번호로 확인한다
-const BLOG = 'https://hyungjinhan.github.io';
+const BLOG = 'https://hyungjinhan.com';
 const ADMIN = BLOG + '/admin/';
 
 const reply = (status, body) =>
