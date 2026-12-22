@@ -3,9 +3,6 @@ import { absoluteUrl, site } from "@/config/site";
 import { toKstIso } from "@/lib/posts/date";
 import type { Post } from "@/lib/posts";
 
-/** 지금 블로그(jekyll-seo-tag)가 글마다 설명의 곧은 따옴표를 굽은 따옴표로 바꾸던 것과 같게 둔다 */
-const siteDescription = site.description.replace("'", "’").replace("...", "…");
-
 type PageMeta = {
   path: string;
   title?: string;
@@ -16,9 +13,10 @@ type PageMeta = {
   next?: string;
 };
 
-export function pageMetadata({ path, title, description = siteDescription, image, article, previous, next }: PageMeta): Metadata {
+export function pageMetadata({ path, title, description = site.description, image, article, previous, next }: PageMeta): Metadata {
   const url = absoluteUrl(path);
-  const images = image && [{ url: absoluteUrl(image.path), alt: image.alt }];
+  const { path: src, ...size } = image ?? site.shareImage;
+  const images = [{ url: absoluteUrl(src), ...size }];
   const social = { title: title ?? site.title, description, images };
   return {
     title: title ? `${title} | ${site.title}` : site.title,
@@ -34,7 +32,7 @@ export function pageMetadata({ path, title, description = siteDescription, image
         ? { type: "article", publishedTime: toKstIso(article.published), modifiedTime: toKstIso(article.modified) }
         : { type: "website" }),
     },
-    twitter: { ...social, card: image ? "summary_large_image" : "summary" },
+    twitter: { ...social, card: "summary_large_image" },
   };
 }
 
@@ -52,7 +50,7 @@ export const siteJsonLd = {
   "@type": "WebSite",
   name: site.author,
   headline: site.title,
-  description: siteDescription,
+  description: site.description,
   url: absoluteUrl("/"),
   sameAs: [site.links.github, site.links.linkedin].filter(Boolean),
 };
