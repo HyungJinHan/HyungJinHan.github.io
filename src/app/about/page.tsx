@@ -90,7 +90,7 @@ export default function AboutPage() {
             content: (
               <>
                 <Prose html={cover} />
-                <div className="mt-[30px]">
+                <div className="mt-12">
                   <Prose html={intro} />
                 </div>
                 <section className="mt-[30px]">
