@@ -16,7 +16,7 @@
   },
   "private": true,
   "name": "hyungjinhan.github.io",
-  "version": "2.2.1",
+  "version": "2.2.2",
   "scripts": {
     "dev": "next dev",
     "build": "next build",

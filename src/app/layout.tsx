@@ -12,8 +12,8 @@ export const metadata: Metadata = {
   verification: { google: site.googleVerification },
   icons: {
     icon: [
-      { url: `${site.favicons}/favicon-32x32.png`, sizes: "32x32", type: "image/png" },
-      { url: `${site.favicons}/favicon-16x16.png`, sizes: "16x16", type: "image/png" },
+      { url: `${site.favicons}/favicon.svg`, type: "image/svg+xml" },
+      { url: `${site.favicons}/favicon-96x96.png`, sizes: "96x96", type: "image/png" },
     ],
     shortcut: `${site.favicons}/favicon.ico`,
     apple: { url: `${site.favicons}/apple-touch-icon.png`, sizes: "180x180" },
