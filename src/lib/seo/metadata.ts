@@ -62,7 +62,7 @@ export const postJsonLd = (post: Post) => ({
   "@type": "BlogPosting",
   headline: post.title,
   description: post.description,
-  image: absoluteUrl(post.image.path),
+  image: post.image && absoluteUrl(post.image.path),
   datePublished: toKstIso(post.date),
   dateModified: toKstIso(post.updatedAt ?? post.date),
   author: { "@type": "Person", name: site.author, url: site.links.github },
