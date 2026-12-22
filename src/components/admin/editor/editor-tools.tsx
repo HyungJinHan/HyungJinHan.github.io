@@ -28,11 +28,11 @@ const PROMPTS = [
 const toPrompt = (type: string): Snippet => ({ before: "> ", text: "내용", after: `\n{: .prompt-${type}}`, block: true });
 
 const CODE: Snippet = { before: "```ts\n", text: "코드를 입력하세요", after: '\n```\n{: file="파일이름.ts"}', block: true };
-const IMAGE: Snippet = { before: "![", text: "이미지 설명", after: "](/assets/img/이미지.png)", block: true };
 
-type EditorToolsProps = { onInsert: (snippet: Snippet) => void; onCancel: () => void };
+type PromptMenuProps = { onInsert: (snippet: Snippet) => void; onCancel: () => void };
+type EditorToolsProps = PromptMenuProps & { onPhoto: () => void };
 
-export function EditorTools({ onInsert, onCancel }: EditorToolsProps) {
+export function EditorTools({ onInsert, onCancel, onPhoto }: EditorToolsProps) {
   return (
     // 누르는 동안 입력칸이 초점을 잃지 않아야 휴대폰의 키보드가 내려가지 않는다
     <div
@@ -55,7 +55,7 @@ export function EditorTools({ onInsert, onCancel }: EditorToolsProps) {
           <Icon name="code" size={16} className="hidden lg:block" />
           코드 상자
         </button>
-        <button type="button" aria-label="이미지" onClick={() => onInsert(IMAGE)} className={LABELED}>
+        <button type="button" aria-label="이미지" aria-haspopup="dialog" onClick={onPhoto} className={LABELED}>
           <Icon name="image" size={16} />
           <span className="hidden lg:inline">이미지</span>
         </button>
@@ -64,7 +64,7 @@ export function EditorTools({ onInsert, onCancel }: EditorToolsProps) {
   );
 }
 
-function PromptMenu({ onInsert, onCancel }: EditorToolsProps) {
+function PromptMenu({ onInsert, onCancel }: PromptMenuProps) {
   const chosen = useRef<Snippet | null>(null);
   return (
     <DropdownMenu.Root modal={false}>

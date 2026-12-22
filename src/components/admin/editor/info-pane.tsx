@@ -4,12 +4,10 @@ import { useId, useState, type ComponentProps, type KeyboardEvent } from "react"
 import { Icon } from "@/components/icons";
 import { Switch } from "@/components/ui/switch";
 import type { PostDocument } from "@/lib/admin/document";
-import { toImageUrl } from "@/lib/admin/preview";
 import { postPath } from "@/lib/posts/paths";
 import { cn } from "@/lib/utils";
-
-const FIELD =
-  "w-full rounded border border-field-line bg-field px-2.5 text-base text-text-strong outline-none placeholder:text-text-dim focus:border-accent lg:text-sm";
+import { CoverField } from "./cover-field";
+import { FIELD } from "./field";
 
 const SWITCHES = [
   { key: "pin", label: "맨 위에 고정", help: "홈 목록 맨 위에 둡니다" },
@@ -22,9 +20,10 @@ type InfoPaneProps = {
   /** 블로그에 나온 글은 주소를 바꾸지 않는다 */
   isAddressFixed: boolean;
   onChange: (change: Partial<PostDocument>) => void;
+  onCover: (files?: File[]) => void;
 };
 
-export function InfoPane({ document, isAddressFixed, onChange }: InfoPaneProps) {
+export function InfoPane({ document, isAddressFixed, onChange, onCover }: InfoPaneProps) {
   const { title, description, slug, categories, tags, image } = document;
   const [main = "", sub = "", ...rest] = categories;
   const setCategories = (...names: string[]) => {
@@ -61,16 +60,7 @@ export function InfoPane({ document, isAddressFixed, onChange }: InfoPaneProps) 
         <TextField label="작은 카테고리" placeholder="Data Structure" value={sub} onValue={(value) => setCategories(main, value, ...rest)} />
       </div>
       <TagField tags={tags} onChange={(next) => onChange({ tags: next })} />
-      {image && (
-        <div className="mb-4 text-[13px] text-text-dim">
-          대표 이미지
-          <img
-            src={toImageUrl(image.path)}
-            alt={image.alt}
-            className="mt-[5px] h-[130px] w-full rounded-md border bg-white object-contain"
-          />
-        </div>
-      )}
+      <CoverField image={image} onPick={onCover} onRemove={() => onChange({ image: undefined })} />
       <SwitchRow
         label="공개"
         help="끄면 블로그에 나오지 않습니다. 저장소가 공개라 GitHub에서는 볼 수 있습니다"

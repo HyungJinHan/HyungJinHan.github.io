@@ -3,11 +3,18 @@
 import { AlertDialog } from "radix-ui";
 import { buttonStyle } from "@/components/ui/button";
 import { draftStore } from "@/lib/admin/drafts";
+import { photoStore } from "@/lib/admin/photos/store";
 import type { Row } from "@/lib/admin/rows";
 import { cn } from "@/lib/utils";
 
 /** GitHub 에 올린 적 없는 글을 지운다 */
 export function DeleteDialog({ row, onClose }: { row: Row | null; onClose: () => void }) {
+  const remove = () => {
+    if (!row) return;
+    draftStore.remove(row.id);
+    // 지우지 못한 사진은 다음에 열 때 치운다
+    photoStore.removeOf(row.id).catch(() => {});
+  };
   return (
     <AlertDialog.Root open={row !== null} onOpenChange={(open) => !open && onClose()}>
       <AlertDialog.Portal>
@@ -19,7 +26,7 @@ export function DeleteDialog({ row, onClose }: { row: Row | null; onClose: () =>
             </AlertDialog.Description>
             <div className="flex justify-end gap-2">
               <AlertDialog.Cancel className={cn(buttonStyle("outline"), "h-11 text-sm")}>취소</AlertDialog.Cancel>
-              <AlertDialog.Action onClick={() => row && draftStore.remove(row.id)} className={cn(buttonStyle(), "h-11 bg-danger text-sm")}>
+              <AlertDialog.Action onClick={remove} className={cn(buttonStyle(), "h-11 bg-danger text-sm")}>
                 삭제
               </AlertDialog.Action>
             </div>

@@ -137,6 +137,11 @@ const PATHS = {
       <circle cx="15.5" cy="9.5" r="1.2" />
     </>
   ),
+  upload: (
+    <>
+      <path d="M12 16V4M7 9l5-5 5 5M4 20h16" />
+    </>
+  ),
   list: (
     <>
       <path d="M9 6h12M9 12h12M9 18h12M4 6h.5M4 12h.5M4 18h.5" />

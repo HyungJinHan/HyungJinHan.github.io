@@ -21,14 +21,23 @@ export function placeAfter(source: string, caret: number, { block }: Snippet): R
   return { from: at, to: at };
 }
 
+/** 사진처럼 한 줄을 차지하는 것을 커서 자리에 넣는다. 글 중간이면 쓰던 문단 다음에 넣고, 뒤에 오는 글과 띄운다 */
+export function insertBlock(field: HTMLTextAreaElement, text: string) {
+  const { value, selectionEnd: caret } = field;
+  const isLineStart = caret === 0 || value[caret - 1] === "\n";
+  const at = isLineStart ? caret : placeAfter(value, caret, { before: "", text: "", after: "", block: true }).from;
+  const rest = value.slice(at);
+  insertSnippet(field, { before: text, text: "", after: rest && !rest.startsWith("\n") ? "\n" : "", block: true }, { from: at, to: at });
+}
+
 /** 고른 자리에 넣는다. replace 를 주면 그 자리를 지우고 넣는다 */
 export function insertSnippet(field: HTMLTextAreaElement, snippet: Snippet, replace?: Range) {
   const range = replace ?? { from: field.selectionStart, to: field.selectionEnd };
   const { value, select } = planInsert(field.value, range, snippet, !replace);
   field.focus();
   field.setSelectionRange(range.from, range.to);
-  // 브라우저의 입력 기능으로 넣어야 되돌리기(⌘Z)가 이어진다
-  if (!document.execCommand("insertText", false, value)) {
+  // 브라우저의 입력 기능으로 넣어야 되돌리기(⌘Z)가 이어진다. 휴대폰에서 다른 탭을 보는 동안에는 입력칸이 감춰져 있어 쓸 수 없다
+  if (!field.offsetParent || !document.execCommand("insertText", false, value)) {
     field.setRangeText(value, range.from, range.to, "end");
     field.dispatchEvent(new InputEvent("input", { bubbles: true }));
   }

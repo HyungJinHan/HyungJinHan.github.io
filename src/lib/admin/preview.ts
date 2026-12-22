@@ -1,5 +1,7 @@
 import type { Attrs } from "@/lib/markdown/kramdown/types";
 import type { PostDocument } from "./document";
+import { markImages, readMark, removeMarks } from "./photos/image-text";
+import { photoStore } from "./photos/store";
 
 export type PreviewSource = Pick<PostDocument, "body" | "imagePath" | "math" | "mermaid">;
 
@@ -15,6 +17,11 @@ async function loadCleaner() {
   cleaner.removeAllHooks();
   cleaner.addHook("afterSanitizeAttributes", (node) => {
     if (node.nodeName === "IFRAME" && !YOUTUBE.test(node.getAttribute("src") ?? "")) node.remove();
+    // 아직 올리지 않은 사진은 이 브라우저에 있는 것을 보인다. 걸러 내는 규칙이 blob: 주소를 막아 그 다음에 바꾼다
+    if (node.nodeName === "IMG") {
+      const photo = photoStore.all().get(node.getAttribute("src") ?? "");
+      if (photo) node.setAttribute("src", photo.url);
+    }
     // 새 탭으로 연다. 이 탭에서 열면 쓰던 화면을 떠나고 로그인 정보가 블로그의 광고 스크립트와 섞인다
     if (node.nodeName === "A" && !node.getAttribute("href")?.startsWith("#")) {
       node.setAttribute("target", "_blank");
@@ -36,8 +43,12 @@ export async function renderPreview({ body, imagePath, math, mermaid }: PreviewS
     mermaid && body.includes("mermaid") ? import("@/lib/markdown/diagram") : undefined,
     math ? import("@/lib/markdown/math") : undefined,
   ]);
-  const image = ({ src = "", ...attrs }: Attrs) => `<img${attributes({ src: toImageUrl(src), ...attrs, alt: attrs.alt ?? "" })} />`;
-  const html = renderMarkdown(expandLiquid(body, imagePath, "이 글"), { image, diagram: diagram?.renderDiagram });
+  const image = ({ src = "", ...attrs }: Attrs) => {
+    const { index, alt } = readMark(attrs.alt);
+    return `<img${attributes({ src: toImageUrl(src), ...attrs, alt, ...(index && { "data-image": index, role: "button", tabindex: "0" }) })} />`;
+  };
+  const markdown = expandLiquid(markImages(body), imagePath, "이 글");
+  const html = removeMarks(renderMarkdown(markdown, { image, diagram: diagram?.renderDiagram }));
   return clean(formula ? formula.renderMath(html) : html);
 }
 

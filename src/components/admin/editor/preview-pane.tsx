@@ -4,7 +4,9 @@ import { usePreview } from "@/hooks/use-preview";
 import { titleOf, type PostDocument } from "@/lib/admin/document";
 import { PreviewContent } from "./preview-content";
 
-export function PreviewPane({ document }: { document: PostDocument }) {
+type PreviewPaneProps = { document: PostDocument; onImage: (index: number, element: HTMLImageElement) => void };
+
+export function PreviewPane({ document, onImage }: PreviewPaneProps) {
   const preview = usePreview(document);
   return (
     <div className="thin-scroll h-full overflow-x-hidden overflow-y-auto px-5 pt-[18px] pb-10 lg:px-7 lg:pt-[22px]">
@@ -16,7 +18,10 @@ export function PreviewPane({ document }: { document: PostDocument }) {
         </p>
       )}
       {document.body.trim() ? (
-        preview && <PreviewContent html={preview.html} />
+        preview && (
+          // 아직 다시 그리기 전이면 사진의 번호가 본문과 어긋난다
+          <PreviewContent html={preview.html} onImage={(...image) => preview.body === document.body && onImage(...image)} />
+        )
       ) : (
         <p className="mt-6 text-[15px] text-text-dim">본문을 쓰면 블로그에 나올 모습이 여기에 보입니다.</p>
       )}

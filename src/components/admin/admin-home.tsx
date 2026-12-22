@@ -4,7 +4,8 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useDrafts } from "@/hooks/use-drafts";
 import { useEditingId } from "@/hooks/use-route";
 import type { Session } from "@/lib/admin/auth";
-import { createId } from "@/lib/admin/drafts";
+import { createId, draftStore } from "@/lib/admin/drafts";
+import { photoStore } from "@/lib/admin/photos/store";
 import type { ManagedPost } from "@/lib/admin/posts";
 import { editPath } from "@/lib/admin/route";
 import { findTarget, toRows } from "@/lib/admin/rows";
@@ -26,6 +27,9 @@ export function AdminHome({ session, posts, onLogout, onExpire }: AdminHomeProps
   const rows = toRows(posts, drafts);
   const [lastId, setLastId] = useState<string>();
   if (target && target.id !== lastId) setLastId(target.id);
+  useEffect(() => {
+    photoStore.sweep(draftStore.all().map(({ id }) => id)).catch(() => {});
+  }, []);
   const list = useScrollMemory(target === null);
 
   const account = { login: session.login, onLogout };

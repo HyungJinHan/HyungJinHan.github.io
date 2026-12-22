@@ -7,11 +7,14 @@ import { Icon, MarkdownIcon } from "@/components/icons";
 import { TabTrigger } from "@/components/ui/tab-trigger";
 import { useSaveFailed } from "@/hooks/use-drafts";
 import { useIsDesktop } from "@/hooks/use-media";
+import { usePhotos } from "@/hooks/use-photos";
 import { usePostDocument } from "@/hooks/use-post-document";
 import { useVisibleArea } from "@/hooks/use-visible-area";
 import { titleOf } from "@/lib/admin/document";
 import type { Draft } from "@/lib/admin/drafts";
-import { insertSnippet, placeAfter, type Snippet } from "@/lib/admin/insert";
+import { insertBlock, insertSnippet, placeAfter, type Snippet } from "@/lib/admin/insert";
+import { findImages } from "@/lib/admin/photos/image-text";
+import { fileName } from "@/lib/admin/photos/library";
 import type { ManagedPost } from "@/lib/admin/posts";
 import { LIST_PATH } from "@/lib/admin/route";
 import type { Target } from "@/lib/admin/rows";
@@ -19,9 +22,12 @@ import type { Account } from "../account-menu";
 import { AdminShell } from "../admin-shell";
 import { ChangedDot } from "../changed-dot";
 import { EditorTools } from "./editor-tools";
+import { blockFileDrop } from "./file-drop";
 import { GuidePane } from "./guide-pane";
 import { InfoPane } from "./info-pane";
 import { LoadFailed } from "./load-failed";
+import { PhotoDialog } from "./photo/photo-dialog";
+import type { PhotoRequest } from "./photo/types";
 import { PostSidebar } from "./post-sidebar";
 import { PreviewPane } from "./preview-pane";
 import { TextEditor } from "./text-editor";
@@ -52,6 +58,10 @@ export function EditScreen({ target, posts, drafts, token, account, onNew, onExp
   const shown = isDesktop && tab === "write" ? "preview" : tab;
   const area = useVisibleArea(!isDesktop);
   const saveFailed = useSaveFailed();
+  const photos = usePhotos();
+  const [request, setRequest] = useState<PhotoRequest | null>(null);
+  /** 사진 창이 닫히며 초점을 옮긴 다음에 넣어야 커서가 넣은 자리에 있다 */
+  const afterClose = useRef<(() => void) | null>(null);
 
   const insert = (snippet: Snippet) => {
     if (field.current) insertSnippet(field.current, snippet);
@@ -60,6 +70,29 @@ export function EditScreen({ target, posts, drafts, token, account, onNew, onExp
   const insertExample = (snippet: Snippet) => {
     if (!isDesktop) flushSync(() => setTab("write"));
     if (field.current) insertSnippet(field.current, snippet, placeAfter(field.current.value, field.current.selectionEnd, snippet));
+  };
+
+  const pickPhoto = (next: PhotoRequest) => {
+    afterClose.current = () => field.current?.focus();
+    setRequest(next);
+  };
+  const finishPhoto = (run?: () => void) => {
+    if (run) afterClose.current = run;
+    setRequest(null);
+  };
+  const insertPhoto = (text: string) =>
+    finishPhoto(() => {
+      if (!field.current) return;
+      if (request?.for === "edit") insertSnippet(field.current, { before: text, text: "", after: "" }, request.image);
+      else insertBlock(field.current, text);
+    });
+  const editPhoto = (index: number, element: HTMLImageElement) => {
+    const image = document && findImages(document.body)[index];
+    if (!image) return;
+    const photo = [...photos.values()].find(({ url }) => url === element.src);
+    const name = photo ? fileName(photo.path) : fileName(decodeURIComponent(new URL(element.src).pathname));
+    setRequest({ for: "edit", image, name, src: element.src, detail: photo?.detail ?? `${element.naturalWidth}×${element.naturalHeight}` });
+    afterClose.current = null;
   };
 
   const title = document ? titleOf(document) : (target.post?.title ?? "");
@@ -85,7 +118,11 @@ export function EditScreen({ target, posts, drafts, token, account, onNew, onExp
         )
       }
     >
-      <main style={area} className="fixed inset-x-0 z-10 flex h-dvh bg-editor px-safe lg:top-title lg:bottom-status lg:left-12 lg:h-auto">
+      <main
+        style={area}
+        onDragOver={blockFileDrop}
+        onDrop={blockFileDrop}
+        className="fixed inset-x-0 z-10 flex h-dvh bg-editor px-safe lg:top-title lg:bottom-status lg:left-12 lg:h-auto">
         <PostSidebar target={target} posts={posts} drafts={drafts} onNew={onNew} />
         <div className="flex min-w-0 flex-1 flex-col">
           <div className="border-b bg-shell pt-[env(safe-area-inset-top)] lg:hidden">
@@ -124,16 +161,16 @@ export function EditScreen({ target, posts, drafts, token, account, onNew, onExp
                 ))}
               </Tabs.List>
               <div hidden={!isDesktop && shown !== "write"} className="min-h-0 [grid-area:pane] lg:border-r lg:[grid-area:text]">
-                <TextEditor field={field} value={document.body} onChange={(body) => update({ body })} />
+                <TextEditor field={field} value={document.body} onChange={(body) => update({ body })} onFiles={(files) => pickPhoto({ for: "body", files })} />
               </div>
               <div hidden={!isDesktop && shown !== "write"} className="min-w-0 border-t bg-shell [grid-area:tools] lg:border-t-0 lg:border-r lg:border-b lg:bg-transparent">
-                <EditorTools onInsert={insert} onCancel={() => field.current?.focus()} />
+                <EditorTools onInsert={insert} onCancel={() => field.current?.focus()} onPhoto={() => pickPhoto({ for: "body" })} />
               </div>
               <Tabs.Content value="preview" className={PANE}>
-                <PreviewPane document={document} />
+                <PreviewPane document={document} onImage={editPhoto} />
               </Tabs.Content>
               <Tabs.Content value="info" className={PANE}>
-                <InfoPane document={document} isAddressFixed={target.post?.status === "published"} onChange={update} />
+                <InfoPane document={document} isAddressFixed={target.post?.status === "published"} onChange={update} onCover={(files) => setRequest({ for: "cover", files })} />
               </Tabs.Content>
               <Tabs.Content value="guide" className={PANE}>
                 <GuidePane onInsert={insertExample} />
@@ -148,6 +185,25 @@ export function EditScreen({ target, posts, drafts, token, account, onNew, onExp
           )}
         </div>
       </main>
+      {document && (
+        <PhotoDialog
+          request={request}
+          id={target.id}
+          document={document}
+          token={token}
+          onInsert={insertPhoto}
+          onCover={(image) => {
+            update({ image });
+            finishPhoto();
+          }}
+          onClose={() => finishPhoto()}
+          onClosed={() => {
+            afterClose.current?.();
+            afterClose.current = null;
+          }}
+          onExpire={onExpire}
+        />
+      )}
     </AdminShell>
   );
 }

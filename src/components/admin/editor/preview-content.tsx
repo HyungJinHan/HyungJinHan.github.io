@@ -1,6 +1,7 @@
 "use client";
 
-import type { MouseEvent } from "react";
+import { useRef, useState, type KeyboardEvent, type MouseEvent } from "react";
+import { Icon } from "@/components/icons";
 import { PostContent } from "@/components/post/post-content";
 import { hasKatex } from "@/lib/admin/preview";
 
@@ -13,10 +14,57 @@ function followAnchor(event: MouseEvent<HTMLElement>) {
   event.currentTarget.querySelector(`[id="${CSS.escape(id)}"]`)?.scrollIntoView({ block: "center" });
 }
 
-export const PreviewContent = ({ html }: { html: string }) => (
-  <div onClickCapture={followAnchor}>
-    {/* eslint-disable-next-line @next/next/no-css-tags -- 수식을 그릴 때만 받는다 */}
-    {hasKatex(html) && <link rel="stylesheet" href="/katex/katex.min.css" precedence="default" />}
-    <PostContent html={html} />
-  </div>
-);
+const findImage = (target: EventTarget) => (target as HTMLElement).closest<HTMLImageElement>("img[data-image]");
+
+type PreviewContentProps = {
+  html: string;
+  /** 본문에 적은 사진을 눌렀다. 주지 않으면 크게 보기만 된다 */
+  onImage?: (index: number, element: HTMLImageElement) => void;
+};
+
+export function PreviewContent({ html, onImage }: PreviewContentProps) {
+  const box = useRef<HTMLDivElement>(null);
+  const [badge, setBadge] = useState<{ top: number; right: number } | null>(null);
+
+  const open = (event: MouseEvent | KeyboardEvent) => {
+    const image = onImage && findImage(event.target);
+    if (!image) return false;
+    event.preventDefault();
+    event.stopPropagation();
+    setBadge(null);
+    onImage(Number(image.dataset.image), image);
+    return true;
+  };
+  const follow = (event: MouseEvent) => {
+    const image = onImage && findImage(event.target);
+    if (!image || !box.current) return setBadge(null);
+    const area = box.current.getBoundingClientRect();
+    const { top, right } = image.getBoundingClientRect();
+    setBadge({ top: top - area.top + 8, right: area.right - right + 8 });
+  };
+
+  return (
+    <div
+      ref={box}
+      onClickCapture={(event) => open(event) || followAnchor(event)}
+      onKeyDownCapture={(event) => event.key === "Enter" && open(event)}
+      onMouseOver={follow}
+      onMouseLeave={() => setBadge(null)}
+      className="relative [&_img[data-image]]:cursor-pointer!"
+    >
+      {/* eslint-disable-next-line @next/next/no-css-tags -- 수식을 그릴 때만 받는다 */}
+      {hasKatex(html) && <link rel="stylesheet" href="/katex/katex.min.css" precedence="default" />}
+      <PostContent html={html} />
+      {badge && (
+        <span
+          aria-hidden="true"
+          style={badge}
+          className="pointer-events-none absolute flex h-7 items-center gap-1.5 rounded border border-field-line bg-widget px-2.5 text-[13px] text-text-strong [@media(hover:none)]:hidden"
+        >
+          <Icon name="pen" size={14} />
+          꾸미기
+        </span>
+      )}
+    </div>
+  );
+}
