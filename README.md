@@ -22,7 +22,7 @@ npm ci
 npm run dev
 ```
 
-http://localhost:3000 에서 봅니다. 검사는 `npm run lint`, `npm test`, `npm run typecheck`, 전체 빌드는 `npm run build`(결과는 `out/`), 만들어진 사이트의 링크 검사는 `npm run check:links`입니다.
+http://localhost:3000 에서 봅니다. 배포될 모습 그대로 보려면 `npm run build` 뒤에 `npx serve out`을 실행합니다. 검사는 `npm run lint`, `npm test`, `npm run typecheck`, 전체 빌드는 `npm run build`(결과는 `out/`), 만들어진 사이트의 링크 검사는 `npm run check:links`입니다.
 
 ## 🔁 브랜치와 배포
 
