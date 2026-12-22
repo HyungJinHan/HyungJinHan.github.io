@@ -41,10 +41,10 @@ export function DetailHeader({ icon, name, meta, description, actions }: DetailH
 }
 
 /** 상세 화면 오른쪽 칸의 한 묶음. 좁은 화면에서는 본문 아래에 놓인다 */
-export function DetailSection({ title, children }: { title: string; children: ReactNode }) {
+export function DetailSection({ title, children }: { title: ReactNode; children: ReactNode }) {
   return (
     <section className="mb-[22px] lg:mb-[26px]">
-      <h2 className="mb-2.5 text-[15px] font-bold text-heading lg:text-[13px]">{title}</h2>
+      {title && <h2 className="mb-2.5 text-[15px] font-bold text-heading lg:text-[13px]">{title}</h2>}
       {children}
     </section>
   );

@@ -1,6 +1,7 @@
 import { EditorPage } from "@/components/editor/editor-page";
 import { Icon } from "@/components/icons";
 import { ChipList, DetailFacts, DetailSection } from "@/components/section/detail";
+import { EmojiTitle } from "@/components/section/emoji-title";
 import { PostCalendar } from "@/components/section/post-calendar";
 import { ProfileContact, ProfileHeader, ProfileTabs } from "@/components/section/profile";
 import { ChipLink } from "@/components/post/tag-link";
@@ -37,7 +38,7 @@ export default function AboutPage() {
               ["최근 글", formatDate(posts[0].date)],
             ]}
           />
-          <ProfileContact links={profile.links} />
+          <ProfileContact {...profile} />
           <DetailSection title="많이 쓴 카테고리">
             <ChipList>
               {topCategories.map(({ name }) => (
@@ -54,7 +55,9 @@ export default function AboutPage() {
       <ProfileTabs profile={profile} cover={cover && <div dangerouslySetInnerHTML={{ __html: cover }} />} intro={intro}>
         <section className="mt-[30px]">
           <div className="post-content about-content">
-            <h2>글 기록 🌱</h2>
+            <h2>
+              <EmojiTitle text="글 기록 🌱" />
+            </h2>
           </div>
           <PostCalendar years={getCalendarYears()} legend={getCategoryLegend()} />
         </section>
