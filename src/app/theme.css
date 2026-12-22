@@ -44,6 +44,7 @@
   --syntax-number: #d19a66;
   --syntax-function: #61afef;
   --syntax-class: #e5c07b;
+  --syntax-comment: #8089a0;
   --prompt-info: #61afef;
   --prompt-tip: #98c379;
   --prompt-warning: #e5c07b;
@@ -95,6 +96,7 @@
   --syntax-number: #865b00;
   --syntax-function: #2b5ccc;
   --syntax-class: #865b00;
+  --syntax-comment: #676971;
   --prompt-info: #2b5ccc;
   --prompt-tip: #3c8a3a;
   --prompt-warning: #b07800;

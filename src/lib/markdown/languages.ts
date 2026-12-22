@@ -1,6 +1,6 @@
 const NAMES: Record<string, string> = {
   bash: "Bash", c: "C", docker: "Dockerfile", html: "HTML", http: "HTTP", java: "Java", js: "JavaScript",
-  json: "JSON", md: "Markdown", nix: "Nix", plaintext: "Text", sass: "Sass", sql: "SQL", text: "Text",
+  json: "JSON", md: "Markdown", mermaid: "Mermaid", nix: "Nix", plaintext: "Text", sass: "Sass", sql: "SQL", text: "Text",
   ts: "TypeScript", yaml: "YAML",
 };
 

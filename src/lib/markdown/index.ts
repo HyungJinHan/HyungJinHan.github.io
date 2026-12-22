@@ -2,20 +2,24 @@ import "server-only";
 
 import { cache } from "react";
 import { getPost } from "@/lib/posts";
+import { renderDiagram } from "./diagram";
+import { highlight } from "./highlight";
 import { getImageSize } from "./image";
 import { attributes, escapeHtml, renderKramdown, type CodeBlock } from "./kramdown/render";
 import type { Attrs } from "./kramdown/types";
 import { languageName } from "./languages";
+import { renderMath } from "./math";
 
 const COPY_BUTTON = '<button type="button" class="code-copy" data-copy aria-label="코드 복사"></button>';
 
 function renderCode({ code, lang, attrs: { file, class: names, ...attrs } }: CodeBlock) {
-  if (lang === "mermaid") return `<pre class="mermaid">${escapeHtml(code)}</pre>\n`;
+  const diagram = lang === "mermaid" && renderDiagram(code);
+  if (diagram) return `<div class="diagram" style="--width: ${diagram.width}px">${diagram.svg}</div>\n`;
   const text = code.replace(/\n+$/, "");
   const lines = text.split("\n").map((_, index) => index + 1).join("\n");
   return `<figure${attributes({ ...attrs, class: ["code-block", names].filter(Boolean).join(" ") })}>
 <figcaption>${escapeHtml(file ?? languageName(lang))}${COPY_BUTTON}</figcaption>
-<div class="code-body"><span class="code-lines" aria-hidden="true">${lines}</span><pre><code>${escapeHtml(text)}</code></pre></div>
+<div class="code-body"><span class="code-lines" aria-hidden="true">${lines}</span><pre><code>${highlight(text, lang)}</code></pre></div>
 </figure>\n`;
 }
 
@@ -32,8 +36,12 @@ const wrapTables = (html: string) =>
 export const renderMarkdown = (markdown: string) =>
   wrapTables(renderKramdown(markdown, { code: renderCode, image: renderImage }));
 
-/** 화면에 그릴 글. 같은 글을 여러 곳에서 불러도 한 번만 바꾼다 */
-export const renderPost = cache((slug: string) => renderMarkdown(getPost(slug)!.markdown));
+/** 화면에 그릴 글. 같은 글을 여러 곳에서 불러도 한 번만 바꾼다. 수식은 math: true 인 글에서만 읽는다 */
+export const renderPost = cache((slug: string) => {
+  const { markdown, math } = getPost(slug)!;
+  const html = renderMarkdown(markdown);
+  return math ? renderMath(html) : html;
+});
 
 /** RSS 처럼 화면 밖에서 읽는 곳에 줄 꾸밈없는 HTML */
 export const renderPlain = (markdown: string) => renderKramdown(markdown);

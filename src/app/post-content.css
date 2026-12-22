@@ -8,7 +8,7 @@
     margin-top: 0;
   }
 
-  :where(p, ul, ol, dl, blockquote, .table-wrapper, .code-block, details, .callout, pre) {
+  :where(p, ul, ol, dl, blockquote, .table-wrapper, .code-block, .diagram, details, .callout, pre) {
     margin: 0 0 1rem;
   }
 
@@ -426,9 +426,73 @@
     overflow-wrap: normal;
   }
 
-  .mermaid {
+  .tok-keyword { color: var(--syntax-keyword); }
+  .tok-string { color: var(--syntax-string); }
+  .tok-number { color: var(--syntax-number); }
+  .tok-function { color: var(--syntax-function); }
+  .tok-class { color: var(--syntax-class); }
+  .tok-tag { color: var(--hash); }
+  .tok-comment { color: var(--syntax-comment); }
+
+  /* ---- 그래프 · 수식 */
+  .diagram {
+    --mermaid-fontFamily: "Pretendard Variable", sans-serif;
+    --mermaid-background: var(--editor);
+    --mermaid-mainBkg: var(--shell);
+    --mermaid-nodeBorder: var(--guide);
+    --mermaid-nodeTextColor: var(--text-strong);
+    --mermaid-textColor: var(--text-strong);
+    --mermaid-titleColor: var(--text-strong);
+    --mermaid-lineColor: var(--text-dim);
+    --mermaid-strokeWidth: 1px;
+    --mermaid-dropShadow: none;
+    --mermaid-gridColor: var(--line);
+    --mermaid-sectionBkgColor: transparent;
+    --mermaid-altSectionBkgColor: transparent;
+    --mermaid-taskBkgColor: var(--primary);
+    --mermaid-taskBorderColor: var(--primary);
+    --mermaid-taskTextColor: #fff;
+    --mermaid-activeTaskBkgColor: var(--selected);
+    --mermaid-activeTaskBorderColor: var(--accent);
+    --mermaid-taskTextDarkColor: var(--text-strong);
+    --mermaid-critBkgColor: var(--danger);
+    --mermaid-critBorderColor: var(--danger);
+    --mermaid-critTextColor: #fff;
+
     overflow-x: auto;
     text-align: center;
+    scrollbar-width: thin;
+    scrollbar-color: var(--guide) transparent;
+
+    svg {
+      display: inline-block;
+      height: auto;
+      /* 좁은 화면에서는 3/4 까지 줄이고, 그래도 넘치면 옆으로 민다 */
+      max-width: max(100%, var(--width) * 0.75);
+    }
+
+    .red { fill: var(--hash); }
+    .blue { fill: var(--link); }
+  }
+
+  .katex {
+    font-size: 1.08em;
+
+    .hangul_fallback {
+      font-family: "Pretendard Variable", sans-serif;
+      font-size: 0.926em;
+    }
+  }
+
+  .math-long .katex-base {
+    display: inline;
+    width: auto;
+    white-space: normal;
+  }
+
+  .math {
+    overflow-x: auto;
+    overflow-y: hidden;
   }
 
   /* ---- 각주 */

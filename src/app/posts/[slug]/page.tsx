@@ -9,6 +9,7 @@ import { PostPanel } from "@/components/post/post-panel";
 import { PostHeader } from "@/components/post/post-header";
 import { Toc } from "@/components/post/toc";
 import { renderPlain, renderPost } from "@/lib/markdown";
+import { hasMath } from "@/lib/markdown/math";
 import { extractToc } from "@/lib/markdown/toc";
 import { getPost, getPosts } from "@/lib/posts";
 import { categoryPath } from "@/lib/posts/paths";
@@ -39,6 +40,8 @@ export default async function PostPage(props: PageProps<"/posts/[slug]">) {
       panel={<PostPanel post={post} />}
     >
       <JsonLd data={postJsonLd(post)} />
+      {/* eslint-disable-next-line @next/next/no-css-tags -- 수식이 있는 글 몇 개에서만 받도록 따로 부른다 */}
+      {hasMath(html) && <link rel="stylesheet" href="/katex/katex.min.css" precedence="default" />}
       <article>
         <PostHeader post={post} minutes={readingMinutes(renderPlain(post.markdown))} />
         <PostContent html={html} />

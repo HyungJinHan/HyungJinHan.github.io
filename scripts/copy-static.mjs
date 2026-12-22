@@ -14,6 +14,11 @@ mkdirSync("public/assets", { recursive: true });
 cpSync("src/static", "public", { recursive: true });
 for (const file of files) cpSync(file, `public/${file}`, { recursive: true });
 
+// 수식 모양과 글꼴. 수식이 있는 글에서만 불러온다
+const katex = "node_modules/katex/dist";
+cpSync(`${katex}/katex.min.css`, "public/katex/katex.min.css");
+cpSync(`${katex}/fonts`, "public/katex/fonts", { recursive: true, filter: (path) => !/\.(ttf|woff)$/.test(path) });
+
 // 댓글(giscus)은 다른 주소의 틀 안에 있어 블로그의 CSS 를 쓸 수 없다. 같은 색으로 된 파일을 따로 만들어 준다.
 const colors = readFileSync("src/app/theme.css", "utf8");
 const comments = readFileSync("src/app/comments.css", "utf8");
