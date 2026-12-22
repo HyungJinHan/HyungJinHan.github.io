@@ -20,7 +20,7 @@ export function PostContent({ html }: { html: string }) {
     const copy = target.closest<HTMLElement>("[data-copy]");
     if (copy) return void copyCode(copy);
     if (target instanceof HTMLImageElement && !target.closest("a")) {
-      setImage({ src: target.currentSrc || target.src, alt: target.alt });
+      setImage({ src: target.src, alt: target.alt });
       dialog.current?.showModal();
     }
   };

@@ -4,7 +4,7 @@ import { cache } from "react";
 import { getPost } from "@/lib/posts";
 import { renderDiagram } from "./diagram";
 import { highlight } from "./highlight";
-import { getImageSize } from "./image";
+import { getImageSize, getImageSources, toImageUrl } from "./image";
 import { attributes, escapeHtml, renderKramdown, type CodeBlock } from "./kramdown/render";
 import type { Attrs } from "./kramdown/types";
 import { languageName } from "./languages";
@@ -23,10 +23,20 @@ function renderCode({ code, lang, attrs: { file, class: names, ...attrs } }: Cod
 </figure>\n`;
 }
 
-function renderImage(attrs: Attrs) {
-  const size = getImageSize(attrs.src ?? "");
-  const known = size && !attrs.width && !attrs.height ? { width: `${size.width}`, height: `${size.height}` } : {};
-  return `<img${attributes({ ...attrs, ...known, alt: attrs.alt ?? "", loading: "lazy", decoding: "async" })} />`;
+function renderImage({ src: original = "", ...attrs }: Attrs) {
+  const src = toImageUrl(original);
+  const size = getImageSize(src);
+  if (size && !attrs.width && !attrs.height) Object.assign(attrs, { width: `${size.width}`, height: `${size.height}` });
+  const copies = attrs.width ? getImageSources(src) : null;
+  return `<img${attributes({
+    src,
+    ...attrs,
+    srcset: copies?.srcSet,
+    sizes: copies?.sizes,
+    alt: attrs.alt ?? "",
+    loading: "lazy",
+    decoding: "async",
+  })} />`;
 }
 
 /** 넓은 표는 화면을 넓히지 않고 상자 안에서 옆으로 민다 */

@@ -12,7 +12,7 @@ import { renderPlain, renderPost } from "@/lib/markdown";
 import { hasMath } from "@/lib/markdown/math";
 import { extractToc } from "@/lib/markdown/toc";
 import { getPost, getPosts } from "@/lib/posts";
-import { categoryPath } from "@/lib/posts/paths";
+import { categoryPath, decodeSlug } from "@/lib/posts/paths";
 import { readingMinutes } from "@/lib/posts/reading-time";
 import { postJsonLd, postMetadata } from "@/lib/seo/metadata";
 
@@ -21,7 +21,7 @@ export const dynamicParams = false;
 export const generateStaticParams = () => getPosts().map(({ slug }) => ({ slug }));
 
 async function findPost({ params }: PageProps<"/posts/[slug]">) {
-  return getPost(decodeURIComponent((await params).slug)) ?? notFound();
+  return getPost(decodeSlug((await params).slug)) ?? notFound();
 }
 
 export const generateMetadata = async (props: PageProps<"/posts/[slug]">) => postMetadata(await findPost(props));

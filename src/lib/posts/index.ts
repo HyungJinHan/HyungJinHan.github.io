@@ -4,9 +4,11 @@ import { globSync, readFileSync } from "node:fs";
 import { basename } from "node:path";
 import { cache } from "react";
 import { site } from "@/config/site";
+import { toImageUrl } from "@/lib/markdown/image";
 import { expandLiquid } from "@/lib/markdown/liquid";
 import { parseKst } from "./date";
 import { parseFrontMatter } from "./front-matter";
+import { postPath } from "./paths";
 import { slugify } from "./slug";
 import { readUpdatedDates } from "./updated-at";
 
@@ -28,7 +30,7 @@ export type Post = {
   listed: boolean;
   math: boolean;
   mermaid: boolean;
-  image: { path: string; alt: string };
+  image?: { path: string; alt: string };
   /** 화면에 그릴 마크다운 (사이트 주소 · 이미지 경로를 채운 뒤) */
   markdown: string;
 };
@@ -50,7 +52,7 @@ export const getPosts = cache((): Post[] => {
     posts.push({
       file,
       slug,
-      url: `/posts/${encodeURI(slug)}/`,
+      url: postPath(slug),
       title: data.title,
       description: data.description,
       categories: data.categories,
@@ -61,7 +63,7 @@ export const getPosts = cache((): Post[] => {
       listed: data.done,
       math: data.math,
       mermaid: data.mermaid,
-      image: data.image,
+      image: data.image && { ...data.image, path: toImageUrl(data.image.path) },
       markdown: expandLiquid(body, data["image-path"], file),
     });
   }

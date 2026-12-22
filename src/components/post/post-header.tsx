@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Icon } from "@/components/icons";
 import { site } from "@/config/site";
-import { getImageSize } from "@/lib/markdown/image";
+import { getImageSize, getImageSources } from "@/lib/markdown/image";
 import type { Post } from "@/lib/posts";
 import { formatDate, toKstIso } from "@/lib/posts/date";
 import { categoryPath } from "@/lib/posts/paths";
@@ -37,13 +37,16 @@ export function PostHeader({ post, minutes }: { post: Post; minutes: number }) {
         )}
         <img src={viewBadge(post)} alt="조회 수" height={20} className="ml-auto h-5" />
       </div>
-      <img
-        src={post.image.path}
-        alt={post.image.alt}
-        {...getImageSize(post.image.path)}
-        fetchPriority="high"
-        className="h-[200px] w-full rounded-md bg-white object-contain lg:h-[340px]"
-      />
+      {post.image && (
+        <img
+          src={post.image.path}
+          alt={post.image.alt}
+          {...getImageSize(post.image.path)}
+          {...getImageSources(post.image.path)}
+          fetchPriority="high"
+          className="h-[200px] w-full rounded-md bg-white object-contain lg:h-[340px]"
+        />
+      )}
       <div className="mt-4 flex justify-between text-sm text-text-dim">
         <span>
           By{" "}

@@ -25,8 +25,9 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "predev": "node scripts/copy-static.mjs",
-    "prebuild": "node scripts/copy-static.mjs",
+    "predev": "node scripts/copy-static.mjs && tsx scripts/make-images.ts",
+    "prebuild": "node scripts/copy-static.mjs && tsx scripts/make-images.ts",
+    "postbuild": "node scripts/fix-paths.mjs",
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
@@ -44,6 +45,7 @@
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "server-only": "^0.0.1",
+    "sharp": "^0.35.6",
     "shiki": "^4.8.1",
     "tailwind-merge": "^3.7.3",
     "zod": "^4.6.7"

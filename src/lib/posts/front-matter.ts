@@ -15,7 +15,8 @@ const schema = z.object({
   /** false 면 글은 열리지만 홈 목록에서 빠진다 */
   done: z.boolean().default(true),
   "image-path": z.string().default(""),
-  image: z.object({ path: z.string(), alt: z.string().default("Preview Image") }),
+  /** 노션에서 대표 이미지 없이 쓴 글에는 없다 */
+  image: z.object({ path: z.string(), alt: z.string().default("Preview Image") }).optional(),
 });
 
 export type FrontMatter = z.infer<typeof schema>;
