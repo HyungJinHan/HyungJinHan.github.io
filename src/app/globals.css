@@ -95,7 +95,7 @@
   }
 }
 
-/* 스크롤 바: 편집기처럼 화면은 10px, 안쪽 목록은 8px. 휴대폰은 기본 모양을 쓴다 */
+/* 스크롤 바: 보이는 막대는 화면 6px, 안쪽 목록 4px 이고 둘레 2px 은 비워 둔다. 휴대폰은 기본 모양을 쓴다 */
 @media (pointer: fine) {
   :root {
     --thumb: color-mix(in srgb, var(--text-dim) 40%, transparent);
@@ -112,11 +112,13 @@
   }
 
   html::-webkit-scrollbar-thumb {
-    background: var(--thumb);
+    border: 2px solid transparent;
+    border-radius: 5px;
+    background: var(--thumb) content-box;
   }
 
   html::-webkit-scrollbar-thumb:hover {
-    background: var(--thumb-hover);
+    background-color: var(--thumb-hover);
   }
 
   /* 크기를 정할 수 없는 브라우저(Firefox) */
@@ -136,11 +138,13 @@
     }
 
     &::-webkit-scrollbar-thumb {
-      background: var(--thumb);
+      border: 2px solid transparent;
+      border-radius: 5px;
+      background: var(--thumb) content-box;
     }
 
     &::-webkit-scrollbar-thumb:hover {
-      background: var(--thumb-hover);
+      background-color: var(--thumb-hover);
     }
 
     @supports not selector(::-webkit-scrollbar) {
