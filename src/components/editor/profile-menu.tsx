@@ -8,7 +8,7 @@ import { site } from "@/config/site";
 const LINKS: { icon: ReactNode; name: string; detail: string; href: string }[] = [
   { icon: <GitHubIcon />, name: "GitHub", detail: "HyungJinHan", href: site.links.github },
   { icon: <Icon name="linkedin" />, name: "LinkedIn", detail: "hyungjinhan", href: site.links.linkedin },
-  { icon: <Icon name="home" />, name: "홈페이지", detail: "About Me", href: site.links.homepage },
+  { icon: <Icon name="resume" />, name: "Resume", detail: "About Me", href: site.links.resume },
   { icon: <Icon name="rss" />, name: "RSS", detail: "feed.xml", href: "/feed.xml" },
 ];
 

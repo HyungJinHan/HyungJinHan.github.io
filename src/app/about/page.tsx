@@ -21,7 +21,7 @@ const TOP_CATEGORIES = 4;
 const LINKS = [
   { name: "GitHub", icon: <GitHubIcon size={15} />, href: site.links.github, primary: true },
   { name: "LinkedIn", icon: <Icon name="linkedin" size={15} />, href: site.links.linkedin },
-  { name: "홈페이지", icon: <Icon name="home" size={15} />, href: site.links.homepage },
+  { name: "Resume", icon: <Icon name="resume" size={15} />, href: site.links.resume },
 ];
 
 export default function AboutPage() {
