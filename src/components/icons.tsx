@@ -121,6 +121,11 @@ const PATHS = {
       <path d="M5 13l4 4L19 7" />
     </>
   ),
+  lock: (
+    <>
+      <path d="M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3" />
+    </>
+  ),
   key: (
     <>
       <circle cx="8" cy="15" r="4" />

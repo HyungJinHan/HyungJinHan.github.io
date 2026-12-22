@@ -16,10 +16,10 @@ const ACTIVE = "border-accent text-text-strong";
 /** 새 탭으로 연다. 같은 탭에서 열면 블로그의 광고 스크립트가 이 탭에 둔 로그인 정보에 닿을 수 있다 */
 const BLOG = { href: "/", target: "_blank", rel: "noopener" };
 
-type AdminShellProps = { login: string; onLogout: () => void; title: string; postCount: number; children: ReactNode };
+type AdminShellProps = { login: string; onLogout: () => void; title: string; postCount?: number; isLoading?: boolean; children: ReactNode };
 
 /** 글 관리 화면의 뼈대. 메뉴는 화면을 만들 때마다 하나씩 늘린다 */
-export function AdminShell({ login, onLogout, title, postCount, children }: AdminShellProps) {
+export function AdminShell({ login, onLogout, title, postCount, isLoading, children }: AdminShellProps) {
   const account = { login, onLogout };
   return (
     <>
@@ -56,6 +56,7 @@ export function AdminShell({ login, onLogout, title, postCount, children }: Admi
             {title}
           </div>
         </div>
+        {isLoading && <div aria-hidden="true" className="progress" />}
         <main id="posts">{children}</main>
       </div>
       <footer className="fixed inset-x-0 bottom-0 z-20 hidden h-status items-center gap-[18px] border-t bg-shell pr-4 text-xs text-text-dim lg:flex">
@@ -67,7 +68,13 @@ export function AdminShell({ login, onLogout, title, postCount, children }: Admi
           {admin.branch}
         </span>
         <span>{login} 로그인됨</span>
-        <span className="ml-auto">글 {postCount}개</span>
+        {isLoading && (
+          <span className="flex items-center gap-1.5">
+            <Icon name="sync" size={12} className="animate-spin" />
+            GitHub에서 불러오는 중
+          </span>
+        )}
+        {postCount !== undefined && <span className="ml-auto">글 {postCount}개</span>}
       </footer>
       <nav aria-label="아래 메뉴" className="fixed inset-x-0 bottom-0 z-20 flex h-nav items-start border-t bg-shell px-safe lg:hidden">
         <a href="#posts" aria-current="page" className={cn(BOTTOM, ACTIVE)}>

@@ -2,9 +2,9 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
+  currentSession,
   finishLogin,
   forgetSession,
-  hasSession,
   logout,
   NotOwnerError,
   restoreSession,
@@ -12,7 +12,8 @@ import {
   takeLoginCode,
   type Session,
 } from "@/lib/admin/auth";
-import { listPostFiles, TokenRejectedError } from "@/lib/admin/github";
+import { TokenRejectedError } from "@/lib/admin/github";
+import { loadPosts, type DeployedPost, type ManagedPost } from "@/lib/admin/posts";
 
 /** 확인하는 순서. 화면에도 이 순서로 보인다 */
 export type CheckStep = "owner" | "posts";
@@ -22,7 +23,9 @@ export type AdminState =
   | { name: "login" }
   | { name: "checking"; step: CheckStep; failed: boolean }
   | { name: "denied" }
-  | { name: "ready"; session: Session; files: Set<string> };
+  /** 로그인해 둔 채로 다시 열었다 */
+  | { name: "loading"; session: Session }
+  | { name: "ready"; session: Session; posts: ManagedPost[] };
 
 type LoginCode = ReturnType<typeof takeLoginCode>;
 
@@ -36,31 +39,38 @@ function receiveCode() {
 /** 확인 코드는 실패해도 다시 쓸 수 없다. 저장된 로그인은 연결되면 이어서 쓸 수 있다 */
 const openSession = (code: LoginCode) => (code ? finishLogin(code) : restoreSession());
 
-export function useAdmin() {
+export function useAdmin(deployed: DeployedPost[]) {
   const [state, setState] = useState<AdminState>({ name: "starting" });
 
-  const check = useCallback(async (code: LoginCode) => {
-    let step: CheckStep = "owner";
-    const show = (failed = false) => setState({ name: "checking", step, failed });
-    show();
-    try {
-      const session = await openSession(code);
-      if (!session) return setState({ name: "login" });
-      step = "posts";
-      show();
-      setState({ name: "ready", session, files: await listPostFiles(session.token) });
-    } catch (error) {
-      if (error instanceof NotOwnerError) {
-        forgetSession();
-        setState({ name: "denied" });
-      } else if (error instanceof TokenRejectedError) {
-        forgetSession();
-        setState({ name: "login" });
-      } else {
-        show(true);
+  /** 확인하는 도중에 로그아웃하면 뒤늦게 온 답을 버린다 */
+  const run = useRef(0);
+
+  const check = useCallback(
+    async (code: LoginCode) => {
+      const id = ++run.current;
+      const show = (next: AdminState) => id === run.current && setState(next);
+      const saved = code ? null : currentSession();
+      let step: CheckStep = "owner";
+      const showStep = () => show(saved ? { name: "loading", session: saved } : { name: "checking", step, failed: false });
+      showStep();
+      try {
+        const session = await openSession(code);
+        if (!session) return show({ name: "login" });
+        step = "posts";
+        showStep();
+        show({ name: "ready", session, posts: await loadPosts(session.token, deployed) });
+      } catch (error) {
+        const denied = error instanceof NotOwnerError;
+        if (denied || error instanceof TokenRejectedError) {
+          forgetSession();
+          show({ name: denied ? "denied" : "login" });
+        } else {
+          show({ name: "checking", step, failed: true });
+        }
       }
-    }
-  }, []);
+    },
+    [deployed],
+  );
 
   const started = useRef(false);
   useEffect(() => {
@@ -69,16 +79,18 @@ export function useAdmin() {
     started.current = true;
     const code = receiveCode();
     // 저장소와 주소는 브라우저에만 있어 화면이 뜬 다음에 본다
-    queueMicrotask(() => (code || hasSession() ? check(code) : setState({ name: "login" })));
+    queueMicrotask(() => (code || currentSession() ? check(code) : setState({ name: "login" })));
   }, [check]);
 
   return {
     state,
     login: async (options: Parameters<typeof startLogin>[0]) => location.assign(await startLogin(options)),
     /** 저장된 로그인이 있으면 이어서 확인하고, 없으면 처음부터 */
-    retry: () => (hasSession() ? check(null) : setState({ name: "login" })),
+    retry: () => (currentSession() ? check(null) : setState({ name: "login" })),
     logout: () => {
-      if (state.name === "ready") logout(state.session);
+      run.current++;
+      const session = currentSession();
+      if (session) logout(session);
       setState({ name: "login" });
     },
   };

@@ -114,7 +114,8 @@ function savedSession() {
   return null;
 }
 
-export const hasSession = () => savedSession() !== null;
+/** 이 브라우저에 둔 로그인. 아직 쓸 수 있는지는 확인하지 않았다 */
+export const currentSession = () => savedSession()?.session ?? null;
 
 /** 저장해 둔 로그인. 곧 끝나면 새로 받는다. 갱신 토큰은 한 번만 쓸 수 있어 탭 여러 개가 함께 쓰지 않게 줄을 세운다 */
 export async function restoreSession(): Promise<Session | null> {
