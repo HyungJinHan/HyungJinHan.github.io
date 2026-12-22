@@ -3,7 +3,9 @@
 import { Popover } from "radix-ui";
 import type { ReactNode } from "react";
 import { GitHubIcon, Icon } from "@/components/icons";
+import { Avatar } from "@/components/ui/avatar";
 import { site } from "@/config/site";
+import { cn } from "@/lib/utils";
 
 const LINKS: { icon: ReactNode; name: string; detail: string; href: string }[] = [
   { icon: <GitHubIcon />, name: "GitHub", detail: "HyungJinHan", href: site.links.github },
@@ -12,19 +14,13 @@ const LINKS: { icon: ReactNode; name: string; detail: string; href: string }[] =
   { icon: <Icon name="rss" />, name: "RSS", detail: "feed.xml", href: "/feed.xml" },
 ];
 
-type ProfileMenuProps = { side: "right" | "bottom"; className: string; imageSize: number };
+type ProfileMenuProps = { side: "right" | "bottom"; className: string; imageClass: string };
 
-export function ProfileMenu({ side, className, imageSize }: ProfileMenuProps) {
+export function ProfileMenu({ side, className, imageClass }: ProfileMenuProps) {
   return (
     <Popover.Root>
       <Popover.Trigger aria-label="프로필과 사이트 링크" title="프로필과 사이트 링크" className={className}>
-        <img
-          src={site.avatar}
-          alt=""
-          width={imageSize}
-          height={imageSize}
-          className="rounded-full bg-white ring-1 ring-field-line dark:ring-0"
-        />
+        <Avatar className={cn("ring-1 ring-field-line dark:ring-0", imageClass)} />
       </Popover.Trigger>
       <Popover.Portal>
         <Popover.Content
@@ -35,13 +31,7 @@ export function ProfileMenu({ side, className, imageSize }: ProfileMenuProps) {
           className="z-50 w-[272px] rounded-lg border border-field-line bg-widget p-1.5 text-text shadow-[0_4px_16px_rgb(0_0_0/.3)] outline-none data-[state=closed]:animate-pop-out data-[state=open]:animate-pop-in"
         >
           <div className="mb-1.5 flex items-center gap-3 border-b px-2.5 pt-2 pb-3">
-            <img
-              src={site.avatar}
-              alt=""
-              width={44}
-              height={44}
-              className="rounded-full border border-field-line bg-white"
-            />
+            <Avatar className="size-11 border border-field-line" />
             <div className="text-[15px] lg:text-xs">
               <div className="text-[17px] font-bold text-text-strong lg:text-sm">{site.author}</div>
               <div className="text-text-dim">{site.title}</div>

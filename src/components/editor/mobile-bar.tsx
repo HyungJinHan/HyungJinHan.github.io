@@ -15,7 +15,7 @@ export function MobileBar({ title }: { title: string }) {
           <Icon name="menu" size={20} />
         </button>
         <span className="flex-1 truncate text-center font-medium text-text-strong">{title}</span>
-        <ProfileMenu side="bottom" className={BUTTON} imageSize={20} />
+        <ProfileMenu side="bottom" className={BUTTON} imageClass="size-5" />
       </div>
     </div>
   );

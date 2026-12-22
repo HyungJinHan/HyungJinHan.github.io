@@ -18,7 +18,7 @@ export const ListScreen = ({ account, onNew, isLoading, children }: ListScreenPr
   <>
     <div className="sticky top-0 z-20 border-b bg-shell px-safe pt-[env(safe-area-inset-top)] lg:hidden">
       <div className="flex h-12 items-center">
-        <AccountMenu {...account} side="bottom" className="flex size-12 items-center justify-center" imageSize={20} />
+        <AccountMenu {...account} side="bottom" className="flex size-12 items-center justify-center" imageClass="size-5" />
         <span className="flex-1 truncate text-center font-medium text-text-strong">글 목록</span>
         {onNew ? (
           <button type="button" aria-label="새 글 쓰기" onClick={onNew} className="flex size-12 items-center justify-center text-link">

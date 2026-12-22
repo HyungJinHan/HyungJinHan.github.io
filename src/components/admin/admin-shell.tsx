@@ -59,7 +59,7 @@ export function AdminShell({ account, isEditing, editPath, status, isLoading, ch
           )}
         </nav>
         <div className="pb-1.5">
-          <AccountMenu {...account} side="right" className={SIDE} imageSize={18} />
+          <AccountMenu {...account} side="right" className={SIDE} imageClass="size-[18px]" />
           <ThemeButton className={SIDE} size={22} />
         </div>
       </div>

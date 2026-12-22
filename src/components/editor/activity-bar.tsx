@@ -48,7 +48,7 @@ export function ActivityBar() {
         </nav>
       </div>
       <div className="pb-1.5">
-        <ProfileMenu side="right" className={BUTTON} imageSize={18} />
+        <ProfileMenu side="right" className={BUTTON} imageClass="size-[18px]" />
         <ThemeButton className={BUTTON} size={22} />
       </div>
     </div>
