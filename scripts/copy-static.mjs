@@ -1,5 +1,5 @@
 // 저장소 맨 위의 이미지와 확인 파일을 Next.js 가 내보내는 public/ 으로 옮긴다.
-// 원본은 그대로 두므로 글과 노션 가져오기는 지금처럼 assets/img 를 쓴다.
+// 원본은 그대로 두므로 글은 지금처럼 assets/img 를 쓴다.
 import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 
 const files = [

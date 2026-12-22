@@ -10,7 +10,7 @@ const CONTENT_SIZES = "(min-width: 1024px) 772px, calc(100vw - 32px)";
 
 const PLAIN_PERCENT = /%(?![0-9A-Fa-f]{2})/g;
 
-/** 노션 글은 제목이 폴더 이름이라 ? # % 가 들어올 수 있다. 저장소에 있는 파일이면 주소가 끊기지 않게 바꾼다 */
+/** 노션에서 옮겨 온 글은 제목이 폴더 이름이라 ? # % 가 들어올 수 있다. 저장소에 있는 파일이면 주소가 끊기지 않게 바꾼다 */
 export function toImageUrl(src: string) {
   const escaped = src.replace(PLAIN_PERCENT, "%25").replace(/[?#]/g, encodeURIComponent);
   return escaped !== src && getImageSize(escaped) ? escaped : src;

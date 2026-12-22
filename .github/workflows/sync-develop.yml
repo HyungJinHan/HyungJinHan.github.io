@@ -6,7 +6,7 @@ name: Sync develop
 
 on:
   workflow_run:
-    workflows: ["Build and Deploy", "Build and Deploy (Notion)"]
+    workflows: ["Build and Deploy"]
     types: [completed]
     branches: [main]
 
