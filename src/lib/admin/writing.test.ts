@@ -1,0 +1,68 @@
+import { expect, test } from "vitest";
+import { BLANK, isSame, toDocument } from "./document";
+import type { Draft } from "./drafts";
+import { placeAfter, planInsert } from "./insert";
+import { readLines } from "./lines";
+import type { ManagedPost } from "./posts";
+import { changesPath, editPath, readRoute } from "./route";
+import { toRows } from "./rows";
+import { findSlash, searchSyntax } from "./syntax";
+
+const heading = { before: "## ", text: "제목", after: "", block: true };
+const bold = { before: "**", text: "굵게", after: "**" };
+
+test("덩어리 문법은 앞줄과 띄우고, 고른 글자는 남긴다", () => {
+  expect(planInsert("글", { from: 1, to: 1 }, heading)).toEqual({ value: "\n\n## 제목\n", select: { from: 6, to: 8 } });
+  expect(planInsert("글\n\n", { from: 3, to: 3 }, heading).value).toBe("## 제목\n");
+  expect(planInsert("가나다", { from: 1, to: 2 }, bold)).toEqual({ value: "**나**", select: { from: 3, to: 4 } });
+  expect(planInsert("a /굵", { from: 2, to: 4 }, bold, false).value).toBe("**굵게**");
+});
+
+test("문법 안내에서 고른 덩어리는 쓰던 문단 다음에 넣는다", () => {
+  expect(placeAfter("> 내용\n{: .prompt-info}\n\n다음", 4, heading).from).toBe(21);
+  expect(placeAfter("한 줄", 1, heading).from).toBe(3);
+  expect(placeAfter("한 줄", 1, bold).from).toBe(1);
+});
+
+test("/ 는 줄 앞이나 빈칸 뒤에서만 메뉴를 연다", () => {
+  expect(findSlash("글\n/표", 4)).toEqual({ from: 2, query: "표" });
+  expect(findSlash("/ ", 2)).toBeNull();
+  expect(findSlash("https://a", 9)).toBeNull();
+  expect(findSlash("2024/01", 7)).toBeNull();
+});
+
+test("문법은 영어로도 찾는다", () => {
+  expect(searchSyntax("footnote").map(({ name }) => name)).toEqual(["각주"]);
+  expect(searchSyntax("안내상자")).toHaveLength(4);
+});
+
+test("코드 안의 # 은 제목이 아니다", () => {
+  expect(readLines("# 제목\n```sh\n# 설명\n```\n> 인용").map(({ kind }) => kind)).toEqual(["heading", "fence", "code", "fence", "quote"]);
+});
+
+test("글의 위치에 한글과 괄호가 있어도 주소로 오간다", () => {
+  const id = "_posts/notion-post/2025-11-12-실기-(1)?.md";
+  expect(readRoute(editPath(id))).toEqual({ screen: "edit", id });
+  expect(readRoute(changesPath(id))).toEqual({ screen: "changes", id });
+  expect(readRoute(changesPath())).toEqual({ screen: "changes", id: "" });
+  expect(readRoute("#/edit/%")).toEqual({ screen: "list" });
+});
+
+test("새 글은 비공개로 맨 위에, 고치던 글은 제자리에 둔다", () => {
+  const post = (file: string, status: ManagedPost["status"]): ManagedPost => ({ file, sha: "1", done: file !== "c", title: file, categories: ["A"], date: "2025.01.01", url: "", links: [], status });
+  const draft = (id: string, title: string): Draft => ({ id, savedAt: 1, document: { ...BLANK, title } });
+  const rows = toRows([post("a", "published"), post("b", "private"), post("c", "private")], [draft("a", "고친 제목"), draft("new-1", "")]);
+  expect(rows.map(({ title, status, writing, changed, sha }) => [title, status, writing, changed, sha])).toEqual([
+    ["제목 없는 글", "private", true, true, undefined],
+    ["고친 제목", "published", false, true, "1"],
+    ["b", "private", false, false, "1"],
+    ["c", "private", true, false, "1"],
+  ]);
+});
+
+test("저장했다가 꺼낸 글도 원래와 같다고 본다", () => {
+  const document = toDocument("---\ntitle: t\ndescription: d\ncategories: [A]\ntags: []\n---\n\n본문\n", "slug");
+  expect(document).toMatchObject({ slug: "slug", body: "본문\n", published: true });
+  expect(isSame(JSON.parse(JSON.stringify(document)), document)).toBe(true);
+  expect(isSame({ ...document, body: "" }, document)).toBe(false);
+});

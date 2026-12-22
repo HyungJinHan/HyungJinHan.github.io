@@ -1,6 +1,6 @@
 import type { IconName } from "@/components/icons";
 import { isCurrent, navigation } from "@/config/navigation";
-import type { ExplorerFolder, ExplorerPost } from "./explorer";
+import type { ExplorerFolder, ExplorerPost } from "./explorer-tree";
 import { categoryPath } from "./paths";
 import { slugify } from "./slug";
 

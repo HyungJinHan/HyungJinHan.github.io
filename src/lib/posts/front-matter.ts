@@ -23,12 +23,17 @@ export type FrontMatter = z.infer<typeof schema>;
 
 const FENCE = /^---[ \t]*\n([\s\S]*?)\n---[ \t]*(?:\n|$)/;
 
-/** 머리말이 없으면 글이 아니므로 null */
-export function parseFrontMatter(source: string, name: string) {
+export function splitSource(source: string) {
   const text = source.replace(/^\uFEFF/, "").replace(/\r\n?/g, "\n");
   const match = FENCE.exec(text);
-  if (!match) return null;
-  const result = schema.safeParse(load(match[1]));
+  return match && { header: match[1], body: text.slice(match[0].length) };
+}
+
+/** 머리말이 없으면 글이 아니므로 null */
+export function parseFrontMatter(source: string, name: string) {
+  const parts = splitSource(source);
+  if (!parts) return null;
+  const result = schema.safeParse(load(parts.header));
   if (!result.success) throw new Error(`${name} 머리말 오류\n${z.prettifyError(result.error)}`);
-  return { data: result.data, body: text.slice(match[0].length) };
+  return { data: result.data, body: parts.body };
 }

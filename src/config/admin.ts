@@ -7,6 +7,8 @@ export const admin = {
   clientId: "Iv23liUy6czZ7AbwFLPb",
   repo: "HyungJinHan/HyungJinHan.github.io",
   branch: "main",
+  /** main 이 바뀌면 블로그를 새로 만들어 올리는 작업 */
+  deployWorkflow: "pages-deploy.yml",
 } as const;
 
 /**
@@ -19,6 +21,7 @@ export const adminPolicy = [
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob: https:",
   `connect-src 'self' ${admin.loginServer} https://api.github.com`,
+  "frame-src https://www.youtube.com", // 미리보기의 동영상
   "object-src 'none'",
   "base-uri 'none'",
   "form-action 'none'",

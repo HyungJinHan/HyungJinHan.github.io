@@ -1,0 +1,60 @@
+{
+  "avatar": "/assets/img/profile.png",
+  "name": "Hyung-Jin Han",
+  "job": "프론트엔드 개발자",
+  "tagline": "🐢 토끼보다 거북이처럼",
+  "links": {
+    "github": "https://github.com/HyungJinHan",
+    "linkedin": "https://www.linkedin.com/in/hyungjinhan",
+    "resume": "https://han-hyungjin.notion.site/About-Me-90215f2a91c783e98744014ec34da3b5",
+    "email": "hhj961210@gmail.com"
+  },
+  "image": {
+    "path": "https://user-images.githubusercontent.com/104360734/172914566-d48bc407-5401-441d-b049-ae66019d93d4.gif",
+    "alt": "인사하는 움짤"
+  },
+  "intro": {
+    "title": "About Me 🫡",
+    "content": [
+      "안녕하세요, 프론트엔드 개발자 한형진입니다!",
+      "",
+      "최고의 개발자가 되기 위해 노력하고 있습니다!",
+      "",
+      "Front-End, Back-End 모두 관심을 가지고 있으며 끊임없이 노력하고",
+      "",
+      "무엇이든 배우려는 사람이 되고자 열심히 공부하고 있습니다!"
+    ]
+  },
+  "tech": {
+    "title": "Studying Tech ➕",
+    "icons": [
+      "javascript",
+      "nodejs",
+      "react",
+      "typescript",
+      "electron",
+      "nextjs",
+      "tailwindcss",
+      "styledcomponents",
+      "threejs",
+      "python",
+      "aws",
+      "docker",
+      "firebase",
+      "fastapi",
+      "grafana"
+    ]
+  },
+  "tools": {
+    "title": "Tools ⚙️",
+    "icons": [
+      "vscode",
+      "figma",
+      "git",
+      "github",
+      "notion",
+      "androidstudio",
+      "gcp"
+    ]
+  }
+}

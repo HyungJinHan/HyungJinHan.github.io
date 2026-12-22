@@ -3,9 +3,9 @@
 import { useState, type ReactNode } from "react";
 import { GitHubIcon, Icon } from "@/components/icons";
 import { Turtle } from "@/components/state/turtle";
+import { Avatar } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
-import { site } from "@/config/site";
 import type { CheckStep } from "@/hooks/use-admin";
 import { cn } from "@/lib/utils";
 
@@ -14,8 +14,6 @@ const Card = ({ children }: { children: ReactNode }) => (
     <div className="w-full px-5 lg:w-[420px] lg:rounded-lg lg:border lg:bg-shell lg:p-8">{children}</div>
   </main>
 );
-
-const Avatar = () => <img src={site.avatar} alt="" width={64} height={64} className="rounded-full bg-white" />;
 
 const Title = ({ children }: { children: ReactNode }) => (
   <h1 className="mt-[18px] mb-1.5 text-2xl leading-snug font-medium text-heading">{children}</h1>
@@ -37,7 +35,7 @@ export function LoginScreen({ onLogin }: { onLogin: (keep: boolean) => void }) {
   const [keep, setKeep] = useState(false);
   return (
     <Card>
-      <Avatar />
+      <Avatar className="size-16" />
       <Title>글 관리 로그인</Title>
       <Detail>글 관리는 블로그 주인만 쓸 수 있습니다. GitHub 계정으로 로그인하세요.</Detail>
       <div className="mb-5 flex items-center gap-3">
@@ -92,7 +90,7 @@ export function CheckingScreen({ step, failed, onRetry }: { step: CheckStep; fai
   const current = step === "owner" ? 1 : 2;
   return (
     <Card>
-      <Avatar />
+      <Avatar className="size-16" />
       <Title>{failed ? "로그인을 확인하지 못했습니다" : "로그인을 확인하고 있습니다"}</Title>
       <ol aria-live="polite" className="mt-5 flex flex-col gap-3 text-[15px] lg:gap-2.5 lg:text-sm">
         {STEPS.map((name, index) => {

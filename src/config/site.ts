@@ -1,19 +1,21 @@
-/** 사이트 주소는 여기 한 곳에만 둔다. 개인 도메인을 연결할 때 url 만 바꾼다. */
+import profile from "./profile.json";
+
+/**
+ * 사이트 주소는 여기 한 곳에만 둔다. 개인 도메인을 연결할 때 url 만 바꾼다.
+ * 이름 · 링크처럼 정보 화면에 나오는 것은 profile.json 에 있고 글 관리에서 고친다.
+ */
 export const site = {
   url: "https://hyungjinhan.github.io",
   title: "devlog.hhj",
-  tagline: "🐢 토끼보다 거북이처럼",
+  tagline: profile.tagline,
   description: "Hyung-Jin Han's Tech Blog (for CS Study, Stack, etc...)",
-  author: "Hyung-Jin Han",
-  job: "프론트엔드 개발자",
+  author: profile.name,
+  job: profile.job,
   locale: "ko_KR",
-  links: {
-    github: "https://github.com/HyungJinHan",
-    linkedin: "https://www.linkedin.com/in/hyungjinhan",
-    resume: "https://han-hyungjin.notion.site/About-Me-90215f2a91c783e98744014ec34da3b5",
-  },
+  /** 비어 있는 것은 화면에 내지 않는다 */
+  links: profile.links,
   logo: "/assets/img/H_main.png",
-  avatar: "/assets/img/profile.png",
+  avatar: profile.avatar,
   license: { name: "CC BY 4.0", url: "https://creativecommons.org/licenses/by/4.0/" },
   adsenseClient: "ca-pub-7686311955969765",
   googleVerification: "google-site-verification: google761ce7e3bcb1a1d4.html",

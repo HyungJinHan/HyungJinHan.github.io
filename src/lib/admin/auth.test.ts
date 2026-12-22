@@ -2,8 +2,8 @@ import { createHash } from "node:crypto";
 import { beforeEach, expect, test, vi } from "vitest";
 import {
   ConnectionError,
+  currentSession,
   finishLogin,
-  hasSession,
   logout,
   NotOwnerError,
   restoreSession,
@@ -37,6 +37,7 @@ beforeEach(() => {
   vi.useRealTimers();
   vi.stubGlobal("sessionStorage", memory());
   vi.stubGlobal("localStorage", memory());
+  vi.stubGlobal("location", { hash: "#/edit/a" });
   let last: Promise<unknown> = Promise.resolve();
   const request = (_: string, work: () => Promise<unknown>) => (last = last.then(work, work));
   vi.stubGlobal("navigator", { locks: { request } });
@@ -46,7 +47,7 @@ test("돌아온 확인 코드를 내가 시작한 로그인과 맞춰 본다", a
   const url = new URL(await startLogin({ keep: true }));
   const state = url.searchParams.get("state");
   const taken = takeLoginCode(`?code=abc&state=${state}`);
-  expect(taken).toMatchObject({ code: "abc", keep: true });
+  expect(taken).toMatchObject({ code: "abc", keep: true, hash: "#/edit/a" });
   const challenge = createHash("sha256").update(taken!.verifier).digest("base64url");
   expect(url.searchParams.get("code_challenge")).toBe(challenge);
   expect(takeLoginCode(`?code=abc&state=${state}`)).toBeNull(); // 두 번 쓰지 못한다
@@ -72,7 +73,7 @@ test("로그인 유지를 켠 때만 창을 닫아도 남는 곳에 둔다", asy
 test("주인이 아니면 아무것도 남기지 않는다", async () => {
   server(answer(403, { error: "not_owner" }));
   await expect(login(true)).rejects.toThrow(NotOwnerError);
-  expect(hasSession()).toBe(false);
+  expect(currentSession()).toBeNull();
 });
 
 test("아직 쓸 수 있는 로그인은 서버에 묻지 않는다", async () => {
@@ -97,10 +98,10 @@ test("갱신을 거절당하면 지우고, 연결이 안 된 것이면 남겨 �
   await login(true);
   server(answer(502));
   await expect(restoreSession()).rejects.toThrow(ConnectionError);
-  expect(hasSession()).toBe(true);
+  expect(currentSession()).not.toBeNull();
   server(answer(401));
   expect(await restoreSession()).toBeNull();
-  expect(hasSession()).toBe(false);
+  expect(currentSession()).toBeNull();
 });
 
 test("로그아웃은 연결이 끊겨 있어도 이 브라우저에서는 지운다", async () => {
@@ -108,5 +109,5 @@ test("로그아웃은 연결이 끊겨 있어도 이 브라우저에서는 지�
   const session = await login(true);
   vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new TypeError()));
   await logout(session!);
-  expect(hasSession()).toBe(false);
+  expect(currentSession()).toBeNull();
 });

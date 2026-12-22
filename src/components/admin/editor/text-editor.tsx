@@ -1,0 +1,199 @@
+"use client";
+
+import { memo, useEffect, useRef, useState, type KeyboardEvent, type RefObject } from "react";
+import { Icon } from "@/components/icons";
+import { useIsMac } from "@/hooks/use-is-mac";
+import type { useTextHistory } from "@/hooks/use-text-history";
+import { indent, moveLines, outdent, removeBold, toggleComment, type Edit } from "@/lib/admin/edit-lines";
+import { BOLD, insertSnippet, LINK, replaceText } from "@/lib/admin/insert";
+import { readLines, type LineKind } from "@/lib/admin/lines";
+import { readShortcut, type ShortcutId } from "@/lib/admin/shortcuts";
+import { findSlash, searchSyntax, type Syntax } from "@/lib/admin/syntax";
+import { cn } from "@/lib/utils";
+import { FileDrop } from "./file-drop";
+import { SlashMenu } from "./slash-menu";
+
+const COLORS: Record<LineKind, string | undefined> = {
+  text: undefined,
+  heading: "text-hash",
+  quote: "text-text-dim",
+  attribute: "text-syntax-keyword",
+  fence: "text-text-dim",
+  code: "text-syntax-string",
+  image: "text-link",
+};
+
+const applyEdit = (edit: (source: string, selected: { from: number; to: number }) => Edit | null) => (field: HTMLTextAreaElement) => {
+  const result = edit(field.value, { from: field.selectionStart, to: field.selectionEnd });
+  if (result) replaceText(field, result.range, result.text, result.select);
+  return result !== null;
+};
+const unbold = applyEdit(removeBold);
+
+/** 본문의 글자를 바꾸는 단축키 */
+const EDITS: Partial<Record<ShortcutId, (field: HTMLTextAreaElement) => void>> = {
+  bold: (field) => unbold(field) || insertSnippet(field, BOLD),
+  link: (field) => insertSnippet(field, LINK),
+  indent: applyEdit(indent),
+  outdent: applyEdit(outdent),
+  moveUp: applyEdit((source, selected) => moveLines(source, selected, "up")),
+  moveDown: applyEdit((source, selected) => moveLines(source, selected, "down")),
+  comment: applyEdit(toggleComment),
+};
+
+type TextEditorProps = { field: RefObject<HTMLTextAreaElement | null>; value: string; history: ReturnType<typeof useTextHistory>; onFiles: (files: File[]) => void };
+type Slash = { from: number; query: string; line: number };
+
+/** 글자색은 아래에 깔린 줄들이 보이고, 그 위에 투명한 입력칸을 똑같은 크기로 겹친다 */
+export function TextEditor({ field, value, history, onFiles }: TextEditorProps) {
+  const [slash, setSlash] = useState<Slash | null>(null);
+  const [active, setActive] = useState(0);
+  /** Esc 로 닫은 자리에서는 다시 열지 않는다 */
+  const dismissed = useRef(-1);
+  const items = slash ? searchSyntax(slash.query) : [];
+  const isOpen = slash !== null && items.length > 0;
+
+  const follow = (element: HTMLTextAreaElement) => {
+    const { value: text, selectionStart: caret, selectionEnd } = element;
+    const found = caret === selectionEnd ? findSlash(text, caret) : null;
+    if (!found) dismissed.current = -1;
+    if (!found || found.from === dismissed.current) return setSlash(null);
+    if (slash?.from === found.from && slash.query === found.query) return;
+    setSlash({ ...found, line: text.slice(0, caret).split("\n").length - 1 });
+    setActive(0);
+  };
+
+  const choose = (item: Syntax) => {
+    const element = field.current;
+    if (!element || !slash) return;
+    insertSnippet(element, item, { from: slash.from, to: slash.from + 1 + slash.query.length });
+    setSlash(null);
+  };
+
+  /** 한글 한 글자를 만드는 동안의 두 번째 입력부터 true */
+  const isSameLetter = useRef(false);
+  /** Esc 다음의 Tab 은 들여쓰지 않고 다음 칸으로 넘어간다. 그러지 않으면 키보드로 본문을 벗어날 수 없다 */
+  const isLeaving = useRef(false);
+  const isMac = useIsMac();
+
+  // 메뉴나 휴대폰을 흔들어 되돌릴 때도 같은 기록을 쓴다
+  useEffect(() => {
+    const element = field.current;
+    const handle = (event: InputEvent) => {
+      if (event.inputType !== "historyUndo" && event.inputType !== "historyRedo") return;
+      event.preventDefault();
+      if (event.inputType === "historyUndo") history.undo();
+      else history.redo();
+    };
+    element?.addEventListener("beforeinput", handle);
+    return () => element?.removeEventListener("beforeinput", handle);
+  }, [field, history]);
+
+  const runShortcut = (event: KeyboardEvent<HTMLTextAreaElement>) => {
+    const element = event.currentTarget;
+    const id = readShortcut(event.nativeEvent, isMac);
+    const run = id && EDITS[id];
+    const isTab = event.key === "Tab";
+    if ((!run && id !== "undo" && id !== "redo") || (isTab && (isOpen || isLeaving.current))) {
+      if (event.key !== "Shift") isLeaving.current = event.key === "Escape" && !isOpen;
+      return false;
+    }
+    event.preventDefault();
+    // 만들던 한글을 끝맺은 다음에 고쳐야 그 글자가 엉뚱한 자리에 남지 않는다
+    if (event.nativeEvent.isComposing) {
+      element.blur();
+      element.focus();
+    }
+    if (run) run(element);
+    else if (id === "undo") history.undo();
+    else history.redo();
+    return true;
+  };
+
+  const handleKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>) => {
+    if (runShortcut(event)) return;
+    // 한글을 조합하는 중의 Enter 는 글자를 마치는 키다
+    if (!isOpen || event.nativeEvent.isComposing) return;
+    const move = { ArrowDown: 1, ArrowUp: -1 }[event.key];
+    if (move) setActive((active + move + items.length) % items.length);
+    else if (event.key === "Enter" || event.key === "Tab") choose(items[active]);
+    else if (event.key === "Escape") {
+      dismissed.current = slash.from;
+      setSlash(null);
+    } else return;
+    event.preventDefault();
+  };
+
+  return (
+    <FileDrop onFiles={onFiles} className="relative h-full">
+      {(count) => (
+        <>
+          <div className="thin-scroll h-full overflow-x-hidden overflow-y-auto overscroll-contain">
+            <div className="relative min-h-full pt-3 pb-24">
+              <div aria-hidden="true">
+                {readLines(value).map(({ text, kind }, index) => (
+                  <Line key={index} number={index + 1} text={text} kind={kind} />
+                ))}
+              </div>
+              <textarea
+                ref={field}
+                aria-label="본문"
+                aria-controls={isOpen ? "slash-menu" : undefined}
+                aria-activedescendant={isOpen ? `slash-${active}` : undefined}
+                placeholder="내용을 쓰거나 / 를 눌러 문법을 넣으세요"
+                spellCheck={false}
+                autoCapitalize="off"
+                autoCorrect="off"
+                autoComplete="off"
+                value={value}
+                onChange={(event) => {
+                  history.write(event.target.value, isSameLetter.current);
+                  isSameLetter.current = (event.nativeEvent as InputEvent).isComposing;
+                  follow(event.target);
+                }}
+                onSelect={(event) => follow(event.currentTarget)}
+                onKeyDown={handleKeyDown}
+                onCompositionStart={() => {
+                  isSameLetter.current = false;
+                }}
+                onCompositionEnd={() => {
+                  isSameLetter.current = false;
+                }}
+                onPaste={(event) => {
+                  const files = [...event.clipboardData.files];
+                  // 워드나 웹에서 복사한 글에는 그림도 함께 들어 있다. 그때는 글을 붙인다
+                  if (!files.length || event.clipboardData.types.includes("text/plain")) return;
+                  event.preventDefault();
+                  onFiles(files);
+                }}
+                onBlur={() => {
+                  setSlash(null);
+                  isLeaving.current = false;
+                }}
+                className="editor-text absolute inset-0 size-full resize-none overflow-hidden bg-transparent pt-3 pb-24 text-transparent caret-text-strong outline-none placeholder:text-text-dim selection:bg-accent/40 selection:text-transparent"
+              />
+            </div>
+          </div>
+          {isOpen && <SlashMenu items={items} active={active} line={slash.line} field={field} onChoose={choose} />}
+          {count > 0 && <DropNotice count={count} />}
+        </>
+      )}
+    </FileDrop>
+  );
+}
+
+const DropNotice = ({ count }: { count: number }) => (
+  <div className="pointer-events-none absolute inset-0 z-10 flex animate-fade-in flex-col items-center justify-center gap-2.5 rounded-lg border-2 border-dashed border-accent bg-[color-mix(in_srgb,var(--editor)_88%,var(--accent))] text-text-strong">
+    <Icon name="image" size={36} className="text-accent" />
+    <span className="font-medium">여기에 놓으면 커서 자리에 넣습니다</span>
+    <span className="text-[13px] text-text-dim">사진 {count}장</span>
+  </div>
+);
+
+const Line = memo(function Line({ number, text, kind }: { number: number; text: string; kind: LineKind }) {
+  return (
+    <div data-number={number} className={cn("editor-text editor-line", COLORS[kind])}>
+      {text || "\u200b"}
+    </div>
+  );
+});
