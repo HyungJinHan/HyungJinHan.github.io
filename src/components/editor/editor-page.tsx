@@ -80,7 +80,7 @@ export function EditorPage({ title, icon, crumbs, homeTab, aside, stackAside, pa
           {aside && (
             <aside
               className={cn(
-                "thin-scroll shrink-0 @min-[860px]:sticky @min-[860px]:top-[calc(var(--spacing-title)+var(--spacing-tabs)+20px)] @min-[860px]:block @min-[860px]:max-h-[calc(100dvh-var(--spacing-title)-var(--spacing-tabs)-var(--spacing-status)-40px)] @min-[860px]:w-60 @min-[860px]:self-start @min-[860px]:overflow-y-auto",
+                "thin-scroll hover-scroll shrink-0 @min-[860px]:sticky @min-[860px]:top-[calc(var(--spacing-title)+var(--spacing-tabs)+20px)] @min-[860px]:block @min-[860px]:max-h-[calc(100dvh-var(--spacing-title)-var(--spacing-tabs)-var(--spacing-status)-40px)] @min-[860px]:w-60 @min-[860px]:self-start @min-[860px]:overflow-y-auto",
                 !stackAside && "hidden",
               )}
             >

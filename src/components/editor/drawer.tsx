@@ -22,7 +22,7 @@ function showCurrentPost(box: HTMLDivElement | null) {
 export function Drawer({ recent }: { recent: RecentUpdate[] }) {
   const { panel, setPanel, folders } = useShell();
   const pathname = useCurrentPath();
-  const { open, toggle } = useOpenFolders(folders);
+  const { open, toggle, closeAll } = useOpenFolders(folders);
   const close = () => setPanel(null);
   return (
     <Sheet side="left" title="탐색기" open={panel === "drawer"} onOpenChange={(next) => setPanel(next ? "drawer" : null)}>
@@ -47,7 +47,17 @@ export function Drawer({ recent }: { recent: RecentUpdate[] }) {
             );
           })}
         </nav>
-        <div className="mt-2 border-t px-4 pt-3 pb-1 text-[15px] font-bold">posts</div>
+        <div className="sticky top-0 z-10 mt-2 flex h-11 items-center border-t bg-shell pl-4 text-[15px] font-bold">
+          <span className="flex-1">posts</span>
+          <button
+            type="button"
+            aria-label="폴더 모두 접기"
+            onClick={closeAll}
+            className="flex size-11 items-center justify-center text-text-dim active:text-text-strong"
+          >
+            <Icon name="collapse" size={18} />
+          </button>
+        </div>
         <nav aria-label="글">
           <ExplorerTree folders={folders} open={open} onToggle={toggle} onNavigate={close} />
         </nav>
