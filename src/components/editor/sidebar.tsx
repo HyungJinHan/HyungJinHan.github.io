@@ -1,16 +1,16 @@
 "use client";
 
-import { usePathname } from "next/navigation";
 import { Icon } from "@/components/icons";
-import type { ExplorerFolder } from "@/lib/posts/explorer";
-import { ExplorerTree, findPost, useOpenFolders } from "./explorer";
+import { useCurrentPath } from "@/hooks/use-navigation";
+import { findPost } from "@/lib/posts/find";
+import { ExplorerTree, useOpenFolders } from "./explorer";
+import { useShell } from "./shell-context";
 import { Timeline, type RecentUpdate } from "./timeline";
 
-type SidebarProps = { folders: ExplorerFolder[]; recent: RecentUpdate[] };
-
-export function Sidebar({ folders, recent }: SidebarProps) {
+export function Sidebar({ recent }: { recent: RecentUpdate[] }) {
+  const { folders } = useShell();
   const { open, toggle, closeAll } = useOpenFolders(folders);
-  const post = findPost(folders, usePathname())?.post;
+  const post = findPost(folders, useCurrentPath())?.post;
   return (
     <aside
       aria-label="글 탐색기"

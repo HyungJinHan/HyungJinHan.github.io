@@ -8,6 +8,8 @@ import { Sidebar } from "@/components/editor/sidebar";
 import { StatusBar } from "@/components/editor/status-bar";
 import { TitleBar } from "@/components/editor/title-bar";
 import { SearchPanel } from "@/components/search/search-panel";
+import { LoadingArea } from "@/components/state/loading-area";
+import { OfflineToast } from "@/components/state/offline-toast";
 import { absoluteUrl, site } from "@/config/site";
 import { getPosts } from "@/lib/posts";
 import { getExplorer, getRecentUpdates } from "@/lib/posts/explorer";
@@ -43,7 +45,7 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   const folders = getExplorer();
   const recent = getRecentUpdates();
-  const popularTags = getPopularTags(5).map(({ name }) => name);
+  const popularTags = getPopularTags().map(({ name }) => name);
   return (
     <html lang="ko-KR" className={mono.variable} suppressHydrationWarning>
       <head>
@@ -56,17 +58,18 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <link rel="alternate" type="application/atom+xml" title={site.title} href={absoluteUrl("/feed.xml")} />
       </head>
       <body>
-        <ShellProvider>
+        <ShellProvider folders={folders} popularTags={popularTags}>
           <TitleBar />
           <ActivityBar />
-          <Sidebar folders={folders} recent={recent} />
+          <Sidebar recent={recent} />
           <div className="px-safe pb-nav transition-[padding] duration-200 lg:pt-title lg:pb-status lg:pl-[calc(3rem+var(--spacing-sidebar))] lg:explorer-closed:pl-12">
-            {children}
+            <LoadingArea>{children}</LoadingArea>
           </div>
           <StatusBar postCount={getPosts().length} />
           <BottomNav />
-          <SearchPanel popularTags={popularTags} />
-          <Drawer folders={folders} recent={recent} />
+          <SearchPanel />
+          <OfflineToast />
+          <Drawer recent={recent} />
         </ShellProvider>
       </body>
     </html>

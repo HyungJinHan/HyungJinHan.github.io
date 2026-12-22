@@ -4,6 +4,8 @@ const nextConfig: NextConfig = {
   output: "export",
   // GitHub Pages 에서 /posts/observer/ 주소가 그대로 열리도록 폴더마다 index.html 을 만든다
   trailingSlash: true,
+  // 연결이 끊기면 하려던 이동을 붙잡아 두었다가 다시 연결되면 이어서 간다
+  experimental: { useOffline: true },
   images: { unoptimized: true },
   turbopack: {
     root: import.meta.dirname,

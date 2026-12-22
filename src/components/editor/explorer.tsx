@@ -1,34 +1,22 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { FolderIcon, Icon, MarkdownIcon } from "@/components/icons";
 import { Collapse } from "@/components/ui/collapse";
+import { useCurrentPath } from "@/hooks/use-navigation";
 import type { ExplorerFolder, ExplorerPost } from "@/lib/posts/explorer";
+import { findPost, samePath } from "@/lib/posts/find";
 import { cn } from "@/lib/utils";
 
 const ROW = "flex h-11 w-full items-center gap-[7px] pr-3.5 text-left text-[15px] lg:h-6 lg:text-[13px]";
 const INDENT = { base: 16, step: 12, post: 18 };
 
-/** 한글 주소는 화면에 따라 %EA… 로도 온다 */
-const samePath = (url: string, pathname: string) => decodeURI(url) === decodeURI(pathname);
-
-export function findPost(folders: ExplorerFolder[], pathname: string): { post: ExplorerPost; path: string[] } | null {
-  for (const folder of folders) {
-    const post = folder.posts.find(({ url }) => samePath(url, pathname));
-    if (post) return { post, path: [folder.name] };
-    const inner = findPost(folder.folders, pathname);
-    if (inner) return { post: inner.post, path: [folder.name, ...inner.path] };
-  }
-  return null;
-}
-
 /** ["CS", "OOP"] → ["CS", "CS/OOP"] */
 const ancestors = (path: string[]) => path.map((_, index) => path.slice(0, index + 1).join("/"));
 
 export function useOpenFolders(folders: ExplorerFolder[]) {
-  const pathname = usePathname();
+  const pathname = useCurrentPath();
   const current = () => ancestors(findPost(folders, pathname)?.path ?? []);
   const [state, setState] = useState(() => ({ pathname, open: new Set(current()) }));
   // 다른 글로 옮기면 그 글이 든 폴더를 펼친다
@@ -90,7 +78,7 @@ function Folder({ folder, parent, depth, ...tree }: FolderProps) {
 }
 
 function PostRow({ post, indent, onNavigate }: { post: ExplorerPost; indent: number; onNavigate?: () => void }) {
-  const current = samePath(post.url, usePathname());
+  const current = samePath(post.url, useCurrentPath());
   return (
     <Link
       href={post.url}

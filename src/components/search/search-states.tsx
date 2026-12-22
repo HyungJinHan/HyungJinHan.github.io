@@ -1,4 +1,5 @@
 import { TagLink } from "@/components/post/tag-link";
+import { Button } from "@/components/ui/button";
 
 const ROWS = [
   [44, 86],
@@ -48,13 +49,7 @@ export function SearchFailed({ onRetry }: { onRetry: () => void }) {
   return (
     <div className="flex min-h-full flex-col items-center justify-center py-10 text-center">
       <p className="mb-4 font-medium text-text-strong">글 목록을 불러오지 못했습니다.</p>
-      <button
-        type="button"
-        onClick={onRetry}
-        className="h-10 rounded-[3px] bg-remote px-4 text-sm text-white transition-[filter] hover:brightness-110 active:brightness-95 lg:h-7 lg:px-3 lg:text-[13px]"
-      >
-        다시 시도
-      </button>
+      <Button onClick={onRetry}>다시 시도</Button>
     </div>
   );
 }

@@ -1,8 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
 import { Icon } from "@/components/icons";
+import { useCurrentPath } from "@/hooks/use-navigation";
 import { isCurrent, navigation } from "@/config/navigation";
 import { useRootData } from "@/hooks/use-root-data";
 import { cn } from "@/lib/utils";
@@ -13,7 +13,7 @@ const BUTTON =
   "flex h-11 w-12 items-center justify-center border-l-2 border-transparent text-text-dim transition-colors hover:text-text-strong";
 
 export function ActivityBar() {
-  const pathname = usePathname();
+  const pathname = useCurrentPath();
   const [explorer, setExplorer] = useRootData("explorer", "open");
   const open = explorer === "open";
   return (

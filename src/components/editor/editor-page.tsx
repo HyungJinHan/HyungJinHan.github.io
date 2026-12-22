@@ -19,27 +19,39 @@ type EditorPageProps = {
   stackAside?: boolean;
   /** 본문이 끝난 뒤 편집기 폭 전체에 놓는 아래 패널 */
   panel?: ReactNode;
+  /** 본문을 화면 가운데에 놓고 아래 패널을 바닥에 붙인다 */
+  centered?: boolean;
+  /** 탭 이름을 VS Code 가 오류를 알릴 때처럼 붉게 한다 */
+  hasProblem?: boolean;
+  isLoading?: boolean;
   children: ReactNode;
 };
 
 const TAB = "flex h-tabs max-w-80 items-center gap-2 border-r border-t-2 px-3 text-[13px]";
 
 /** 편집기 한 칸: 탭, 위치 표시, 본문, 오른쪽 칸 */
-export function EditorPage({ title, icon, crumbs, homeTab, aside, stackAside, panel, children }: EditorPageProps) {
+export function EditorPage({ title, icon, crumbs, homeTab, aside, stackAside, panel, centered, hasProblem, isLoading, children }: EditorPageProps) {
   const home = <Icon name="home" size={14} />;
   const isHome = title === "홈";
   return (
-    <>
+    <div
+      className={cn(
+        centered &&
+          "flex min-h-[calc(100dvh-var(--spacing-nav))] flex-col lg:min-h-[calc(100dvh-var(--spacing-title)-var(--spacing-status))]",
+      )}
+    >
       <MobileBar title={isHome ? site.title : title} />
+      {isLoading && <div aria-hidden="true" className="progress lg:hidden" />}
       <div className="sticky top-title z-10 hidden h-tabs bg-shell shadow-[inset_0_-1px_var(--line)] lg:flex">
         {homeTab && (
           <Link href="/" className={cn(TAB, "border-t-transparent text-text-dim transition-colors hover:text-text-strong")}>
             {home}홈
           </Link>
         )}
-        <div className={cn(TAB, "border-t-accent bg-editor text-text-strong")}>
+        <div className={cn(TAB, "border-t-accent bg-editor", hasProblem ? "text-hash" : "text-text-strong")}>
           {isHome ? home : icon}
           <span className="truncate">{title}</span>
+          {hasProblem && <span className="text-xs">1</span>}
           {!isHome && (
             <Link href="/" aria-label="탭 닫기" title="탭 닫기" className="rounded transition-colors hover:bg-hover">
               <Icon name="close" size={14} />
@@ -61,8 +73,9 @@ export function EditorPage({ title, icon, crumbs, homeTab, aside, stackAside, pa
           </Fragment>
         ))}
       </nav>
-      <div className="@container">
-        <div className="mx-auto flex max-w-[1240px] flex-col gap-x-13 gap-y-7 px-4 pt-[18px] pb-10 sm:px-6 lg:pt-7 lg:pr-8 lg:pl-9 @min-[860px]:flex-row">
+      {isLoading && <div aria-hidden="true" className="progress max-lg:hidden" />}
+      <div className={cn("@container", centered && "flex flex-1 items-center")}>
+        <div className="mx-auto flex w-full max-w-[1240px] flex-col gap-x-13 gap-y-7 px-4 pt-[18px] pb-10 sm:px-6 lg:pt-7 lg:pr-8 lg:pl-9 @min-[860px]:flex-row">
           <main className="min-w-0 flex-1">{children}</main>
           {aside && (
             <aside
@@ -77,6 +90,6 @@ export function EditorPage({ title, icon, crumbs, homeTab, aside, stackAside, pa
         </div>
       </div>
       {panel}
-    </>
+    </div>
   );
 }

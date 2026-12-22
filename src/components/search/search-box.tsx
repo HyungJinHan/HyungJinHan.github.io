@@ -1,6 +1,5 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
 import { Icon } from "@/components/icons";
 import { site } from "@/config/site";
@@ -11,7 +10,6 @@ import { SearchResults } from "./search-results";
 type SearchBoxProps = { popularTags: string[]; onClose: () => void };
 
 export function SearchBox({ popularTags, onClose }: SearchBoxProps) {
-  const router = useRouter();
   const listId = useId();
   const input = useRef<HTMLInputElement>(null);
   const list = useRef<HTMLDivElement>(null);
@@ -35,8 +33,7 @@ export function SearchBox({ popularTags, onClose }: SearchBoxProps) {
     if (event.key === "ArrowDown") setActive((active + 1) % results.length);
     else if (event.key === "ArrowUp") setActive((active - 1 + results.length) % results.length);
     else if (event.key === "Enter") {
-      router.push(results[active].url);
-      onClose();
+      document.getElementById(optionId(active))?.click();
     } else return;
     event.preventDefault();
   };

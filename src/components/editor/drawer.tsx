@@ -1,13 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
 import { Icon } from "@/components/icons";
 import { Sheet } from "@/components/ui/sheet";
 import { isCurrent, navigation } from "@/config/navigation";
-import type { ExplorerFolder } from "@/lib/posts/explorer";
+import { useCurrentPath } from "@/hooks/use-navigation";
+import { findPost } from "@/lib/posts/find";
 import { cn } from "@/lib/utils";
-import { ExplorerTree, findPost, useOpenFolders } from "./explorer";
+import { ExplorerTree, useOpenFolders } from "./explorer";
 import { useShell } from "./shell-context";
 import { Timeline, type RecentUpdate } from "./timeline";
 
@@ -19,11 +19,9 @@ function showCurrentPost(box: HTMLDivElement | null) {
   if (bottom > box.clientHeight) box.scrollTop = bottom - box.clientHeight / 2;
 }
 
-type DrawerProps = { folders: ExplorerFolder[]; recent: RecentUpdate[] };
-
-export function Drawer({ folders, recent }: DrawerProps) {
-  const { panel, setPanel } = useShell();
-  const pathname = usePathname();
+export function Drawer({ recent }: { recent: RecentUpdate[] }) {
+  const { panel, setPanel, folders } = useShell();
+  const pathname = useCurrentPath();
   const { open, toggle } = useOpenFolders(folders);
   const close = () => setPanel(null);
   return (
