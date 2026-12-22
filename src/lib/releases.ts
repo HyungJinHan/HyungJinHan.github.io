@@ -29,6 +29,24 @@ const SECTION_TITLE: Record<SectionKind, string> = {
 
 export const RELEASES: Release[] = [
   {
+    version: "2.0.1",
+    date: "2026-12-22",
+    title: "가늘어진 스크롤 바",
+    sections: [
+      {
+        kind: "new",
+        items: [{ title: "모두 접기", text: "휴대폰 탐색기에서도 펼친 폴더를 한 번에 접어요. 목록을 내려도 버튼이 위에 남아 있어요." }],
+      },
+      {
+        kind: "ui",
+        items: [
+          { text: "스크롤 바를 가늘고 연하게 바꿨어요." },
+          { text: "글 탐색기와 목차의 스크롤 바는 마우스를 올릴 때만 보여요." },
+        ],
+      },
+    ],
+  },
+  {
     version: "2.0.0",
     date: "2026-12-22",
     title: "VS Code 를 닮은 새 블로그",
