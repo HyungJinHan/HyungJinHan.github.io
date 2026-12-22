@@ -45,6 +45,7 @@ export function renderKramdown(source: string, hooks: RenderHooks = {}) {
 class Renderer {
   private readonly notes = new Map<string, { number: number; repeat: number }>();
   private readonly path: Node[] = [];
+  private readonly fallbackIds = new Map<string, number>();
 
   constructor(
     private readonly parser: Parser,
@@ -81,7 +82,7 @@ class Renderer {
       case "p":
         return node.options.transparent ? this.inner(node) : `${this.wrap("p", node)}\n`;
       case "header":
-        return `${this.wrap(`h${node.options.level}`, node)}\n`;
+        return `${this.wrap(`h${node.options.level}`, node, { ...node.attr, id: node.attr.id ?? this.fallbackId(node) })}\n`;
       case "hr":
         return `<hr${attributes(node.attr)} />\n`;
       case "codeblock":
@@ -127,12 +128,26 @@ class Renderer {
     return options.category === "block" && !inRaw ? `${html}\n` : html;
   }
 
+  /** HTML 상자 안의 제목은 영문만 남겨 주소를 만든다(kramdown 기본 규칙) */
+  private fallbackId(node: Node) {
+    const id =
+      node.options
+        .rawText!.replace(/^[^a-zA-Z]+/, "")
+        .replace(/[^a-zA-Z0-9 -]/g, "")
+        .replace(/ /g, "-")
+        .toLowerCase() || "section";
+    const count = this.fallbackIds.get(id);
+    this.fallbackIds.set(id, (count ?? -1) + 1);
+    return count === undefined ? id : `${id}-${count + 1}`;
+  }
+
   private code(node: Node) {
     const { class: names, ...attrs } = node.attr;
     const lang = node.options.lang ?? /\blanguage-(\S+)/.exec(names ?? "")?.[1];
     const rest = names?.replace(/\blanguage-\S+\s*/, "").trim();
     if (rest) attrs.class = rest;
-    const block: CodeBlock = { code: node.value, lang, attrs };
+    // 브라우저는 <pre> 바로 뒤 줄바꿈 하나를 버린다
+    const block: CodeBlock = { code: node.value.replace(/^\n/, ""), lang, attrs };
     return (
       this.hooks.code?.(block) ??
       `<pre${attributes({ ...attrs, "data-lang": lang })}><code>${escapeHtml(node.value)}</code></pre>`
