@@ -36,7 +36,7 @@ export function AboutPreview({ profile, postCount }: { profile: Profile; postCou
         </p>
       </ProfileTabs>
       <div className="mt-7">
-        <ProfileContact links={profile.links} />
+        <ProfileContact {...profile} />
       </div>
     </div>
   );

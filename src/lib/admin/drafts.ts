@@ -1,4 +1,4 @@
-import type { Profile } from "@/lib/profile";
+import { parseProfile, type Profile } from "@/lib/profile";
 import type { PostDocument } from "./document";
 
 /** 아직 발행하지 않은 글. 쓰는 대로 이 브라우저에 저장한다 */
@@ -25,8 +25,8 @@ export const isNew = (id: string) => id.startsWith(NEW);
 
 type Item = { id: string; savedAt: number };
 
-/** 이 브라우저에 하나씩 나누어 저장하는 목록 */
-function createStore<T extends Item>(prefix: string, isValid: (item: T) => boolean) {
+/** 이 브라우저에 하나씩 나누어 저장하는 목록. read 가 읽지 못한 것은 없는 것으로 본다 */
+function createStore<T extends Item>(prefix: string, read: (item: T) => T | null) {
   const NONE: T[] = [];
   let items: T[] | undefined;
   let failed = false;
@@ -35,8 +35,9 @@ function createStore<T extends Item>(prefix: string, isValid: (item: T) => boole
 
   function parse(text: string | null): T[] {
     try {
-      const item = JSON.parse(text ?? "null");
-      return item && isValid(item) ? [item] : [];
+      const stored = JSON.parse(text ?? "null");
+      const item = stored && read(stored);
+      return item ? [item] : [];
     } catch {
       return [];
     }
@@ -100,6 +101,9 @@ function createStore<T extends Item>(prefix: string, isValid: (item: T) => boole
 
 const byLatest = (a: Item, b: Item) => b.savedAt - a.savedAt;
 
-export const draftStore = createStore<Draft>("admin-draft:", ({ document }) => Boolean(document));
-export const profileStore = createStore<ProfileDraft>("admin-profile:", ({ document }) => Boolean(document));
-export const removalStore = createStore<Removal>("admin-removal:", ({ sha }) => Boolean(sha));
+export const draftStore = createStore<Draft>("admin-draft:", (draft) => (draft.document ? draft : null));
+export const profileStore = createStore<ProfileDraft>("admin-profile:", (draft) => ({
+  ...draft,
+  document: parseProfile(JSON.stringify(draft.document)),
+}));
+export const removalStore = createStore<Removal>("admin-removal:", (removal) => (removal.sha ? removal : null));

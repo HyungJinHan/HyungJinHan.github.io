@@ -19,7 +19,7 @@ export function AnimatedEmoji({ emoji }: { emoji: string }) {
   return (
     <picture>
       <source srcSet={toUrl(emoji, "webp")} type="image/webp" />
-      <img ref={image} src={toUrl(emoji, "gif")} alt={emoji} width={20} height={20} onError={() => setFailed(true)} />
+      <img ref={image} src={toUrl(emoji, "gif")} alt={emoji} width={20} height={20} className="inline" onError={() => setFailed(true)} />
     </picture>
   );
 }

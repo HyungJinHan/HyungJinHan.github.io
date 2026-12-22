@@ -72,6 +72,7 @@ const tidyProfile = ({ links: { github, linkedin, resume, email }, ...profile }:
   job: profile.job.trim(),
   tagline: profile.tagline.trim(),
   links: { github: github.trim(), linkedin: linkedin.trim(), resume: resume.trim(), email: email.trim() },
+  contactTitle: profile.contactTitle.trim(),
   image: profile.image && { ...profile.image, alt: profile.image.alt.trim() },
   intro: { title: profile.intro.title.trim(), content: profile.intro.content.join("\n").trim().split("\n") },
   tech: { ...profile.tech, title: profile.tech.title.trim() },
