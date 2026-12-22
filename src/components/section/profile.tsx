@@ -1,12 +1,12 @@
 import type { ReactNode } from "react";
 import { GitHubIcon, Icon } from "@/components/icons";
 import { site } from "@/config/site";
-import type { Profile, ProfileLinks, ProfileSkills } from "@/lib/profile";
+import type { Profile, ProfileSkills } from "@/lib/profile";
 import { slugify } from "@/lib/posts/slug";
 import { skillName, skillsImage } from "@/lib/skills";
 import { cn } from "@/lib/utils";
 import { AboutTabs } from "./about-tabs";
-import { AnimatedEmoji } from "./animated-emoji";
+import { EmojiTitle, splitEmoji } from "./emoji-title";
 import { DetailHeader, DetailSection } from "./detail";
 
 /* 정보 화면과 글 관리의 미리보기가 함께 쓴다 */
@@ -89,21 +89,11 @@ export function ProfileTabs({ profile, cover, intro, children }: ProfileTabsProp
   );
 }
 
-const LAST_EMOJI = /^(.*?)\s*(\p{Extended_Pictographic}(?:\uFE0F|\p{Emoji_Modifier}|\u200D\p{Extended_Pictographic})*)$/u;
-
-/** 제목 끝의 이모지는 움직이는 그림으로 바꾼다 */
 function Title({ text }: { text: string }) {
   if (!text) return null;
-  const [, name = text, emoji] = LAST_EMOJI.exec(text) ?? [];
   return (
-    <h2 id={slugify(name) || undefined}>
-      <strong>{name}</strong>
-      {emoji && (
-        <>
-          {"\u00a0\u00a0"}
-          <AnimatedEmoji key={emoji} emoji={emoji} />
-        </>
-      )}
+    <h2 id={slugify(splitEmoji(text).name) || undefined}>
+      <EmojiTitle text={text} />
     </h2>
   );
 }
@@ -119,14 +109,14 @@ const Skills = ({ title, icons }: ProfileSkills) => (
   </>
 );
 
-export function ProfileContact({ links: { email, linkedin } }: { links: ProfileLinks }) {
+export function ProfileContact({ contactTitle, links: { email, linkedin } }: Pick<Profile, "contactTitle" | "links">) {
   const contacts = [
     { icon: "gmail", name: "이메일", href: email && `mailto:${email}` },
     { icon: "linkedin", name: "LinkedIn", href: linkedin },
   ].filter(({ href }) => href);
   if (!contacts.length) return null;
   return (
-    <DetailSection title="연락처 💌">
+    <DetailSection title={contactTitle && <EmojiTitle text={contactTitle} />}>
       <div className="flex gap-1.5">
         {contacts.map(({ icon, name, href }) => (
           <a key={icon} href={href} {...OUTSIDE}>

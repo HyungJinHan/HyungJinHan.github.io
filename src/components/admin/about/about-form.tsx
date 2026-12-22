@@ -43,6 +43,7 @@ export function AboutForm({ profile, token, onChange, onExpire }: AboutFormProps
           <TextField label="Resume" {...ADDRESS} value={links.resume} onValue={setLink("resume")} />
           <TextField label="이메일" {...ADDRESS} type="email" inputMode="email" value={links.email} onValue={setLink("email")} />
         </Pair>
+        <TextField label="연락처 제목" value={profile.contactTitle} onValue={(contactTitle) => onChange({ contactTitle })} />
       </Section>
       <Section id="image">
         <ImageField image={profile.image} token={token} onExpire={onExpire} onChange={(image) => onChange({ image })} />

@@ -11,6 +11,8 @@ const profileSchema = z.strictObject({
   job: z.string(),
   tagline: z.string(),
   links,
+  /** 나중에 더한 항목이라 이 항목이 없는 임시 저장도 읽는다 */
+  contactTitle: z.string().default("연락처 💌"),
   image: z.strictObject({ path: z.string(), alt: z.string() }).nullable(),
   /** 마크다운. 발행하기 전에 달라진 줄을 보여 줄 수 있게 한 줄씩 나누어 둔다 */
   intro: z.strictObject({ title: z.string(), content: z.array(z.string()) }),
@@ -19,7 +21,6 @@ const profileSchema = z.strictObject({
 });
 
 export type Profile = z.infer<typeof profileSchema>;
-export type ProfileLinks = Profile["links"];
 export type ProfileSkills = Profile["tech"];
 
 export const PROFILE_FILE = "src/config/profile.json";

@@ -224,6 +224,7 @@ const PROFILE: Profile = {
   job: "직업",
   tagline: "한 줄",
   links: { github: "", linkedin: "", resume: "", email: "" },
+  contactTitle: "연락처",
   image: null,
   intro: { title: "소개", content: ["글"] },
   tech: { title: "기술", icons: ["react"] },
