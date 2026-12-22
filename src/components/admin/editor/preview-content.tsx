@@ -52,8 +52,9 @@ export function PreviewContent({ html, onImage }: PreviewContentProps) {
       onMouseLeave={() => setBadge(null)}
       className="relative [&_img[data-image]]:cursor-pointer!"
     >
-      {/* eslint-disable-next-line @next/next/no-css-tags -- 수식을 그릴 때만 받는다 */}
-      {hasKatex(html) && <link rel="stylesheet" href="/katex/katex.min.css" precedence="default" />}
+      {/* 수식을 그릴 때만 받는다. precedence 를 주면 받는 동안 React 가 화면을 멈춰, 그때 친 글자가 사라진다 */}
+      {/* eslint-disable-next-line @next/next/no-css-tags */}
+      {hasKatex(html) && <link rel="stylesheet" href="/katex/katex.min.css" />}
       <PostContent html={html} />
       {badge && (
         <span
