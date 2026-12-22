@@ -224,6 +224,7 @@ exclude:
   - "*.gemspec"
   - docs
   - tools
+  - login-worker
   - README.md
   - LICENSE
   - "*.config.js"
