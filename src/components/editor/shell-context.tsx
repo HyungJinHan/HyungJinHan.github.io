@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, use, useState, type ReactNode } from "react";
-import type { ExplorerFolder } from "@/lib/posts/explorer";
+import type { ExplorerFolder } from "@/lib/posts/explorer-tree";
 
 export type Panel = "drawer" | "outline" | "search" | null;
 type SiteIndex = { folders: ExplorerFolder[]; popularTags: string[] };

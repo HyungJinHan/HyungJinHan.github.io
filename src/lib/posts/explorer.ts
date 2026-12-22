@@ -3,9 +3,7 @@ import "server-only";
 import { cache } from "react";
 import { getPosts, type Post } from ".";
 import { formatDate } from "./date";
-
-export type ExplorerPost = { title: string; url: string; date: string; updated: string | null };
-export type ExplorerFolder = { name: string; count: number; folders: ExplorerFolder[]; posts: ExplorerPost[] };
+import { buildExplorer, type ExplorerPost } from "./explorer-tree";
 
 const toItem = (post: Post): ExplorerPost => ({
   title: post.title,
@@ -14,27 +12,15 @@ const toItem = (post: Post): ExplorerPost => ({
   updated: post.updatedAt && formatDate(post.updatedAt),
 });
 
-/** 카테고리 → 하위 카테고리 → 글. 글은 쓴 순서대로 늘어놓고, 작성 중인 글은 뺀다 */
-export const getExplorer = cache((): ExplorerFolder[] => {
-  const root: ExplorerFolder = { name: "", count: 0, folders: [], posts: [] };
-  for (const post of getPosts().filter((item) => item.listed).reverse()) {
-    let folder = root;
-    for (const name of post.categories) {
-      let child = folder.folders.find((item) => item.name === name);
-      if (!child) folder.folders.push((child = { name, count: 0, folders: [], posts: [] }));
-      child.count += 1;
-      folder = child;
-    }
-    folder.posts.push(toItem(post));
-  }
-  sortFolders(root);
-  return root.folders;
-});
-
-function sortFolders({ folders }: ExplorerFolder) {
-  folders.sort((a, b) => (a.name < b.name ? -1 : 1));
-  folders.forEach(sortFolders);
-}
+/** 글은 쓴 순서대로 늘어놓고, 작성 중인 글은 뺀다 */
+export const getExplorer = cache(() =>
+  buildExplorer(
+    getPosts()
+      .filter((post) => post.listed)
+      .reverse()
+      .map((post) => ({ categories: post.categories, post: toItem(post) })),
+  ),
+);
 
 export const getRecentUpdates = cache((limit = 5) =>
   getPosts()

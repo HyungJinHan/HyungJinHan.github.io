@@ -1,19 +1,17 @@
 import "server-only";
 
 import { globSync, readFileSync } from "node:fs";
-import { basename } from "node:path";
 import { cache } from "react";
 import { site } from "@/config/site";
 import { toImageUrl } from "@/lib/markdown/image";
 import { expandLiquid } from "@/lib/markdown/liquid";
 import { parseKst } from "./date";
+import { parseFileName } from "./file-name";
 import { parseFrontMatter } from "./front-matter";
-import { postPath } from "./paths";
 import { slugify } from "./slug";
 import { readUpdatedDates } from "./updated-at";
 
 const DIRECTORY = "_posts";
-const FILE_NAME = /^(\d{4}-\d{1,2}-\d{1,2})-(.+)\.md$/;
 
 export type Post = {
   /** 저장소 안 위치. 글 관리에서 이 파일을 고친다 */
@@ -43,21 +41,20 @@ export const getPosts = cache((): Post[] => {
   const posts: Post[] = [];
   for (const path of globSync(`${DIRECTORY}/**/*.md`)) {
     const file = path.replaceAll("\\", "/");
-    const name = FILE_NAME.exec(basename(file));
+    const name = parseFileName(file);
     if (!name) continue;
     const parsed = parseFrontMatter(readFileSync(file, "utf8"), file);
     if (!parsed?.data.published) continue;
     const { data, body } = parsed;
-    const slug = name[2];
     posts.push({
       file,
-      slug,
-      url: postPath(slug),
+      slug: name.slug,
+      url: name.url,
       title: data.title,
       description: data.description,
       categories: data.categories,
       tags: data.tags,
-      date: parseKst(data.date ?? name[1]),
+      date: parseKst(data.date ?? name.date),
       updatedAt: updated.get(file) ?? null,
       pinned: data.pin,
       listed: data.done,

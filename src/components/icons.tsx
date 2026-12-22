@@ -111,6 +111,47 @@ const PATHS = {
       <path d="M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6" />
     </>
   ),
+  back: (
+    <>
+      <path d="M15 5l-7 7 7 7" />
+    </>
+  ),
+  plus: (
+    <>
+      <path d="M12 5v14M5 12h14" />
+    </>
+  ),
+  pen: (
+    <>
+      <path d="M4 20l1-5L16 4l4 4L9 19zM13.5 6.5l4 4" />
+    </>
+  ),
+  trash: (
+    <>
+      <path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5" />
+    </>
+  ),
+  image: (
+    <>
+      <path d="M3 5h18v14H3zM3 16l5-5 4 4 3-3 6 6" />
+      <circle cx="15.5" cy="9.5" r="1.2" />
+    </>
+  ),
+  undo: (
+    <>
+      <path d="M8 4L3.5 8.5 8 13M4 8.5h10a5.5 5.5 0 0 1 0 11H8" />
+    </>
+  ),
+  redo: (
+    <>
+      <path d="M16 4l4.5 4.5L16 13M20 8.5H10a5.5 5.5 0 0 0 0 11h6" />
+    </>
+  ),
+  upload: (
+    <>
+      <path d="M12 16V4M7 9l5-5 5 5M4 20h16" />
+    </>
+  ),
   list: (
     <>
       <path d="M9 6h12M9 12h12M9 18h12M4 6h.5M4 12h.5M4 18h.5" />
@@ -119,6 +160,11 @@ const PATHS = {
   check: (
     <>
       <path d="M5 13l4 4L19 7" />
+    </>
+  ),
+  lock: (
+    <>
+      <path d="M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3" />
     </>
   ),
   key: (

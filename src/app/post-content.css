@@ -529,16 +529,6 @@
   }
 }
 
-.about-contact p {
-  display: flex;
-  gap: 6px;
-
-  img {
-    width: 40px;
-    height: 40px;
-  }
-}
-
 /* 어두움 · 밝음에 따라 다른 그림을 보인다 */
 [data-theme="dark"] .post-content .light,
 [data-theme="light"] .post-content .dark {

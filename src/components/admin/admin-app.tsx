@@ -1,12 +1,16 @@
 "use client";
 
 import { useAdmin } from "@/hooks/use-admin";
+import type { DeployedPost } from "@/lib/admin/posts";
+import { AdminHome } from "./admin-home";
 import { AdminShell } from "./admin-shell";
+import { ExpiredDialog } from "./expired-dialog";
+import { ListScreen } from "./list-screen";
 import { CheckingScreen, DeniedScreen, LoginScreen } from "./login-screens";
-import { PostList, type KnownPost } from "./post-list";
+import { PostListSkeleton } from "./post-list-skeleton";
 
-export function AdminApp({ posts }: { posts: KnownPost[] }) {
-  const { state, login, retry, logout } = useAdmin();
+export function AdminApp({ deployed }: { deployed: DeployedPost[] }) {
+  const { state, login, retry, logout, dismissExpired, ...repository } = useAdmin(deployed);
   switch (state.name) {
     case "starting":
       return null;
@@ -16,14 +20,26 @@ export function AdminApp({ posts }: { posts: KnownPost[] }) {
       return <CheckingScreen step={state.step} failed={state.failed} onRetry={retry} />;
     case "denied":
       return <DeniedScreen onLogin={() => login({ keep: false, chooseAccount: true })} />;
-    case "ready": {
-      // 비공개 글과 아직 배포되지 않은 글은 목록을 완성할 때 다룬다
-      const published = posts.filter(({ file }) => state.files.has(file));
+    case "loading": {
+      const account = { login: state.session.login, onLogout: logout };
       return (
-        <AdminShell login={state.session.login} onLogout={logout} title="글 목록" postCount={published.length}>
-          <PostList posts={published} />
+        <AdminShell account={account} screen="list" status={<span>{account.login} 로그인됨</span>} isLoading>
+          <ListScreen account={account} isLoading>
+            <PostListSkeleton />
+          </ListScreen>
         </AdminShell>
       );
     }
+    case "ready":
+      return (
+        <>
+          <AdminHome session={state.session} content={state.content} onLogout={logout} {...repository} />
+          <ExpiredDialog
+            open={state.expired !== undefined}
+            onLogin={() => login({ keep: state.expired?.keep ?? false })}
+            onClose={dismissExpired}
+          />
+        </>
+      );
   }
 }
