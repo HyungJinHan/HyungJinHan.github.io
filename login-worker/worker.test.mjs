@@ -6,7 +6,7 @@ import { readFileSync } from 'node:fs';
 const source = readFileSync(new URL('./worker.js', import.meta.url), 'utf8');
 const worker = (await import('data:text/javascript,' + encodeURIComponent(source))).default;
 const OWNER_ID = Number(source.match(/OWNER_ID = (\d+)/)[1]);
-const BLOG = 'https://hyungjinhan.github.io';
+const BLOG = 'https://hyungjinhan.com';
 const HOST = 'https://login.test';
 const env = { GITHUB_CLIENT_SECRET: 'test-secret' };
 
