@@ -1,9 +1,11 @@
 import "server-only";
 
-import { getPosts, getTags, type Post } from ".";
+import { getPosts, getTags, type Post, type Term } from ".";
+import { slugify } from "./slug";
 
 const RELATED_LIMIT = 3;
 const POPULAR_LIMIT = 10;
+const USED_WITH_LIMIT = 8;
 
 const shared = (a: string[], b: string[]) => a.filter((name) => b.includes(name)).length;
 
@@ -30,3 +32,18 @@ export const getPopularTags = () =>
   getTags()
     .toSorted((a, b) => b.posts.length - a.posts.length)
     .slice(0, POPULAR_LIMIT);
+
+/** 이 카테고리 · 태그의 글에 많이 붙은 다른 태그 */
+export function getTagsUsedWith({ slug, posts }: Term) {
+  const tags = Map.groupBy(posts.flatMap((post) => post.tags), (name) => name);
+  return [...tags]
+    .filter(([name]) => slugify(name) !== slug)
+    .sort(([, a], [, b]) => b.length - a.length)
+    .slice(0, USED_WITH_LIMIT)
+    .map(([name]) => name);
+}
+
+export function getParentCategory({ name, posts }: Term): string | undefined {
+  const { categories } = posts[0];
+  return categories[categories.indexOf(name) - 1];
+}

@@ -5,6 +5,7 @@ export const site = {
   tagline: "🐢 토끼보다 거북이처럼",
   description: "Hyung-Jin Han's Tech Blog (for CS Study, Stack, etc...)",
   author: "Hyung-Jin Han",
+  job: "프론트엔드 개발자",
   locale: "ko_KR",
   links: {
     github: "https://github.com/HyungJinHan",

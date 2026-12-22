@@ -439,8 +439,14 @@
   }
 }
 
-/* 정보 화면: 기술 · 연락처 그림은 글자처럼 왼쪽부터 놓는다 */
+/* 정보 화면: 그림을 글자처럼 왼쪽부터 놓는다 */
 .about-content {
+  margin-top: 0;
+
+  h2 { font-size: 21px; }
+
+  p { margin-bottom: 0; }
+
   a > img:not(.normal, .left, .right) {
     display: inline-block;
     margin: 0;
@@ -448,7 +454,18 @@
 
   p > img:only-child {
     width: 100%;
-    max-width: 640px;
+    max-width: 520px;
+    margin: 22px 0 0;
+  }
+}
+
+.about-contact p {
+  display: flex;
+  gap: 6px;
+
+  img {
+    width: 40px;
+    height: 40px;
   }
 }
 

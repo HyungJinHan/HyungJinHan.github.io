@@ -5,7 +5,7 @@ import { formatDate, toKstIso } from "@/lib/posts/date";
 
 export function PostTable({ posts }: { posts: Post[] }) {
   return (
-    <ul className="divide-y border-t">
+    <ul className="-mt-2 divide-y border-b">
       {posts.map((post) => (
         <li key={post.slug}>
           <Link

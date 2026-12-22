@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { TermPage } from "@/components/section/section-page";
+import { TermPage } from "@/components/section/term-page";
 import { getTags } from "@/lib/posts";
 import { pageMetadata } from "@/lib/seo/metadata";
 

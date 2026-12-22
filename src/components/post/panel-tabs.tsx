@@ -2,6 +2,7 @@
 
 import { Tabs } from "radix-ui";
 import { useRef, useState, type ReactNode } from "react";
+import { TabTrigger } from "@/components/ui/tab-trigger";
 import { useNearScreen } from "@/hooks/use-near-screen";
 import { Comments } from "./comments";
 
@@ -38,16 +39,13 @@ export function PanelTabs({ relatedCount, related }: PanelTabsProps) {
 
 function PanelTab({ value, label, count }: { value: string; label: string; count?: number }) {
   return (
-    <Tabs.Trigger
-      value={value}
-      className="group flex h-[46px] items-center gap-2 border-b-2 border-transparent text-[15px] text-text-dim transition-colors outline-none hover:text-text-strong focus-visible:bg-hover data-[state=active]:border-accent data-[state=active]:text-text-strong lg:h-9 lg:text-[13px]"
-    >
+    <TabTrigger value={value} className="lg:h-9 lg:text-[13px]">
       {label}
       {count !== undefined && (
         <span className="min-w-[18px] rounded-full bg-selected px-[5px] text-[11px] leading-[18px] text-text group-data-[state=active]:bg-remote group-data-[state=active]:text-white">
           {count}
         </span>
       )}
-    </Tabs.Trigger>
+    </TabTrigger>
   );
 }

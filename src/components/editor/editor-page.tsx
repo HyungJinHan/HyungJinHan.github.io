@@ -15,6 +15,8 @@ type EditorPageProps = {
   homeTab?: boolean;
   /** 넓은 화면에서 오른쪽에 두는 것 (목차 · 인기 태그) */
   aside?: ReactNode;
+  /** 좁은 화면에서 오른쪽 칸을 감추지 않고 본문 아래에 놓는다 */
+  stackAside?: boolean;
   /** 본문이 끝난 뒤 편집기 폭 전체에 놓는 아래 패널 */
   panel?: ReactNode;
   children: ReactNode;
@@ -23,7 +25,7 @@ type EditorPageProps = {
 const TAB = "flex h-tabs max-w-80 items-center gap-2 border-r border-t-2 px-3 text-[13px]";
 
 /** 편집기 한 칸: 탭, 위치 표시, 본문, 오른쪽 칸 */
-export function EditorPage({ title, icon, crumbs, homeTab, aside, panel, children }: EditorPageProps) {
+export function EditorPage({ title, icon, crumbs, homeTab, aside, stackAside, panel, children }: EditorPageProps) {
   const home = <Icon name="home" size={14} />;
   const isHome = title === "홈";
   return (
@@ -60,10 +62,15 @@ export function EditorPage({ title, icon, crumbs, homeTab, aside, panel, childre
         ))}
       </nav>
       <div className="@container">
-        <div className="mx-auto flex max-w-[1240px] gap-13 px-4 pt-[18px] pb-10 sm:px-6 lg:pt-7 lg:pr-8 lg:pl-9">
+        <div className="mx-auto flex max-w-[1240px] flex-col gap-x-13 gap-y-7 px-4 pt-[18px] pb-10 sm:px-6 lg:pt-7 lg:pr-8 lg:pl-9 @min-[860px]:flex-row">
           <main className="min-w-0 flex-1">{children}</main>
           {aside && (
-            <aside className="thin-scroll sticky top-[calc(var(--spacing-title)+var(--spacing-tabs)+20px)] hidden max-h-[calc(100dvh-var(--spacing-title)-var(--spacing-tabs)-var(--spacing-status)-40px)] w-60 shrink-0 self-start overflow-y-auto @min-[860px]:block">
+            <aside
+              className={cn(
+                "thin-scroll shrink-0 @min-[860px]:sticky @min-[860px]:top-[calc(var(--spacing-title)+var(--spacing-tabs)+20px)] @min-[860px]:block @min-[860px]:max-h-[calc(100dvh-var(--spacing-title)-var(--spacing-tabs)-var(--spacing-status)-40px)] @min-[860px]:w-60 @min-[860px]:self-start @min-[860px]:overflow-y-auto",
+                !stackAside && "hidden",
+              )}
+            >
               {aside}
             </aside>
           )}
