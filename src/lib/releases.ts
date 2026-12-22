@@ -29,6 +29,20 @@ const SECTION_TITLE: Record<SectionKind, string> = {
 
 export const RELEASES: Release[] = [
   {
+    version: "2.1.0",
+    date: "2026-12-22",
+    title: "글 관리 로그인",
+    intro: "블로그 안에서 글을 쓰고 관리하기 위한 첫 단계예요. 읽는 화면은 그대로예요.",
+    sections: [
+      {
+        kind: "new",
+        items: [
+          { title: "글 관리", text: "블로그 주인만 GitHub 로 로그인해 발행한 글의 목록을 보고 찾을 수 있어요. 글쓰기는 다음에 넣어요." },
+        ],
+      },
+    ],
+  },
+  {
     version: "2.0.1",
     date: "2026-12-22",
     title: "가늘어진 스크롤 바",

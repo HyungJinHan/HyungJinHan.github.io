@@ -3,18 +3,13 @@
 import { Icon } from "@/components/icons";
 import { site } from "@/config/site";
 import { PANEL_BUTTONS, useShell } from "./shell-context";
-
-const LIGHTS = ["bg-[#ff5f57]", "bg-[#febc2e]", "bg-[#28c840]"];
+import { WindowLights } from "./window-lights";
 
 export function TitleBar() {
   const { setPanel } = useShell();
   return (
     <header className="fixed inset-x-0 top-0 z-30 hidden h-title items-center justify-center border-b bg-shell lg:flex">
-      <div aria-hidden="true" className="absolute left-3.5 flex gap-2">
-        {LIGHTS.map((color) => (
-          <span key={color} className={`size-3 rounded-full ${color}`} />
-        ))}
-      </div>
+      <WindowLights />
       <button
         type="button"
         {...PANEL_BUTTONS}

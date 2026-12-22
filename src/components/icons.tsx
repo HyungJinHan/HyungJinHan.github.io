@@ -111,6 +111,22 @@ const PATHS = {
       <path d="M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6" />
     </>
   ),
+  list: (
+    <>
+      <path d="M9 6h12M9 12h12M9 18h12M4 6h.5M4 12h.5M4 18h.5" />
+    </>
+  ),
+  check: (
+    <>
+      <path d="M5 13l4 4L19 7" />
+    </>
+  ),
+  key: (
+    <>
+      <circle cx="8" cy="15" r="4" />
+      <path d="M11 12l9-9M16 7l3 3" />
+    </>
+  ),
   sync: (
     <>
       <path d="M20 11a8 8 0 0 0-14.5-4L3 9.5M3 4v5.5h5.5M4 13a8 8 0 0 0 14.5 4l2.5-2.5M21 20v-5.5h-5.5" />
