@@ -2,8 +2,15 @@
 
 import { createContext, use, useState, type ReactNode } from "react";
 
-type Panel = "drawer" | "outline" | "search" | null;
+export type Panel = "drawer" | "outline" | "search" | null;
 type Shell = { panel: Panel; setPanel: (panel: Panel) => void };
+
+/** 창을 여닫는 버튼에 붙인다. 바깥을 누른 것으로 보고 닫았다가 다시 열지 않게 한다 */
+export const PANEL_BUTTONS = { "data-panel-buttons": "" };
+
+export function keepForPanelButtons(event: Event) {
+  if ((event.target as Element).closest?.("[data-panel-buttons]")) event.preventDefault();
+}
 
 const ShellContext = createContext<Shell | null>(null);
 

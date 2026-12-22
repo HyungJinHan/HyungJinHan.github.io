@@ -11,6 +11,14 @@ import { ExplorerTree, findPost, useOpenFolders } from "./explorer";
 import { useShell } from "./shell-context";
 import { Timeline, type RecentUpdate } from "./timeline";
 
+/** 읽던 글이 목록 아래쪽에 있으면 열자마자 보이게 한다 */
+function showCurrentPost(box: HTMLDivElement | null) {
+  const current = box?.querySelector<HTMLElement>('nav[aria-label="글"] [aria-current]');
+  if (!box || !current) return;
+  const bottom = current.getBoundingClientRect().bottom - box.getBoundingClientRect().top;
+  if (bottom > box.clientHeight) box.scrollTop = bottom - box.clientHeight / 2;
+}
+
 type DrawerProps = { folders: ExplorerFolder[]; recent: RecentUpdate[] };
 
 export function Drawer({ folders, recent }: DrawerProps) {
@@ -20,7 +28,7 @@ export function Drawer({ folders, recent }: DrawerProps) {
   const close = () => setPanel(null);
   return (
     <Sheet side="left" title="탐색기" open={panel === "drawer"} onOpenChange={(next) => setPanel(next ? "drawer" : null)}>
-      <div className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto">
+      <div ref={showCurrentPost} className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto">
         <div aria-hidden="true" className="px-4 pt-3.5 pb-2 text-sm text-text-dim">
           탐색기
         </div>

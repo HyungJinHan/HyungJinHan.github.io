@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 import { site } from "@/config/site";
+import { BROWSER_COLOR } from "@/lib/preferences";
 
 export const dynamic = "force-static";
 
@@ -13,7 +14,7 @@ export default function manifest(): MetadataRoute.Manifest {
       { src: `${site.favicons}/web-app-manifest-512x512.png`, sizes: "512x512", type: "image/png", purpose: "maskable" },
     ],
     start_url: "/",
-    theme_color: "#1e2227",
+    theme_color: BROWSER_COLOR.dark,
     background_color: "#23272e",
     display: "standalone",
   };

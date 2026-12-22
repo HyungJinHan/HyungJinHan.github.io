@@ -7,6 +7,9 @@
 
 @custom-variant explorer-closed (&:where([data-explorer="closed"] *));
 
+/* 눕힌 휴대폰처럼 높이가 낮은 화면 */
+@custom-variant short (@media (height < 480px));
+
 @theme {
   --spacing-title: 36px;
   --spacing-tabs: 36px;
@@ -15,6 +18,8 @@
 }
 
 @theme inline {
+  /* 휴대폰의 아래 메뉴가 차지하는 높이. 1px 은 위쪽 테두리 */
+  --spacing-nav: calc(var(--nav-row) + env(safe-area-inset-bottom) + 1px);
   --font-sans: "Pretendard Variable", Pretendard, -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
   --font-mono: var(--font-jetbrains-mono), "Pretendard Variable", monospace;
   --color-shell: var(--shell);
@@ -52,6 +57,14 @@
 }
 
 @layer base {
+  :root {
+    --nav-row: 56px;
+
+    @variant short {
+      --nav-row: 44px;
+    }
+  }
+
   * {
     @apply border-line;
   }
@@ -85,6 +98,11 @@
 @utility thin-scroll {
   scrollbar-width: thin;
   scrollbar-color: var(--guide) transparent;
+}
+
+/* 카메라 자리가 있는 휴대폰을 눕혔을 때 내용이 가려지지 않게 한다 */
+@utility px-safe {
+  padding-inline: env(safe-area-inset-left) env(safe-area-inset-right);
 }
 
 /* 편집기가 틀린 낱말 아래에 긋는 물결줄 */

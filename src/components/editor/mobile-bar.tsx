@@ -9,7 +9,7 @@ const BUTTON = "flex size-12 shrink-0 items-center justify-center text-text-dim"
 export function MobileBar({ title }: { title: string }) {
   const { setPanel } = useShell();
   return (
-    <div className="sticky top-0 z-20 border-b bg-shell pt-[env(safe-area-inset-top)] lg:hidden">
+    <div className="sticky top-0 z-20 mr-[calc(env(safe-area-inset-right)*-1)] ml-[calc(env(safe-area-inset-left)*-1)] border-b bg-shell px-safe pt-[env(safe-area-inset-top)] lg:hidden">
       <div className="flex h-12 items-center px-0.5">
         <button type="button" aria-label="탐색기 열기" onClick={() => setPanel("drawer")} className={BUTTON}>
           <Icon name="menu" size={20} />

@@ -47,12 +47,12 @@ export function EditorPage({ title, icon, crumbs, homeTab, aside, stackAside, pa
           )}
         </div>
       </div>
-      <nav aria-label="현재 위치" className="truncate px-4 pt-3 text-sm text-text-dim lg:py-[5px] lg:text-[13px]">
+      <nav aria-label="현재 위치" className="-mb-3 truncate px-4 py-3 text-sm text-text-dim lg:mb-0 lg:py-[5px] lg:text-[13px]">
         {[{ label: site.title, href: "/" }, ...crumbs].map(({ label, href }, index) => (
           <Fragment key={label}>
             {index > 0 && <span className="px-1 lg:px-2">›</span>}
             {href ? (
-              <Link href={href} className="transition-colors hover:text-text-strong">
+              <Link href={href} className="py-3 transition-colors hover:text-text-strong">
                 {label}
               </Link>
             ) : (

@@ -1,4 +1,4 @@
-import { Fragment, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
 type DetailHeaderProps = {
@@ -23,18 +23,16 @@ export function DetailHeader({ icon, name, meta, description, actions }: DetailH
       </div>
       <div className={cn("min-w-0", actions && "lg:self-end")}>
         <h1 className="text-[23px] leading-[1.3] font-bold text-heading lg:text-[28px]">{name}</h1>
-        <p className="my-1.5 flex flex-wrap gap-x-2.5 gap-y-1 text-sm text-text-dim">
-          {meta.map((item, index) => (
-            <Fragment key={item}>
-              {index > 0 && (
-                <span aria-hidden="true" className="text-guide">
-                  |
-                </span>
-              )}
-              <span>{item}</span>
-            </Fragment>
-          ))}
-        </p>
+        {/* 항목마다 앞에 막대를 두고 21px 을 가린다. 줄이 바뀌어도 막대가 줄 끝이나 앞에 남지 않는다 */}
+        <div className="my-1.5 overflow-hidden text-sm text-text-dim">
+          <p className="-ml-[21px] flex flex-wrap gap-y-1">
+            {meta.map((item) => (
+              <span key={item} className="flex items-center before:mx-2.5 before:h-3 before:w-px before:bg-guide">
+                {item}
+              </span>
+            ))}
+          </p>
+        </div>
         <p className="text-[15px] leading-normal break-keep lg:text-base">{description}</p>
       </div>
       {actions && <div className="col-span-2 flex flex-wrap gap-2 lg:col-span-1 lg:self-start">{actions}</div>}

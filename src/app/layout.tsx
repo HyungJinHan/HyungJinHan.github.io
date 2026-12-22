@@ -21,7 +21,7 @@ const mono = JetBrains_Mono({ variable: "--font-jetbrains-mono", subsets: ["lati
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
   applicationName: site.title,
-  appleWebApp: { capable: true, title: site.title, statusBarStyle: "black-translucent" },
+  appleWebApp: { capable: true, title: site.title, statusBarStyle: "default" },
   authors: [{ name: site.author, url: site.links.github }],
   verification: { google: site.googleVerification },
   icons: {
@@ -38,10 +38,6 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#eaeaeb" },
-    { media: "(prefers-color-scheme: dark)", color: "#1e2227" },
-  ],
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
@@ -64,7 +60,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <TitleBar />
           <ActivityBar />
           <Sidebar folders={folders} recent={recent} />
-          <div className="pb-[calc(3.5rem+env(safe-area-inset-bottom))] transition-[padding] duration-200 lg:pt-title lg:pb-status lg:pl-[calc(3rem+var(--spacing-sidebar))] lg:explorer-closed:pl-12">
+          <div className="px-safe pb-nav transition-[padding] duration-200 lg:pt-title lg:pb-status lg:pl-[calc(3rem+var(--spacing-sidebar))] lg:explorer-closed:pl-12">
             {children}
           </div>
           <StatusBar postCount={getPosts().length} />

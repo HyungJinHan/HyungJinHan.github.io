@@ -383,6 +383,12 @@
       mask: var(--icon-copy) center / contain no-repeat;
     }
 
+    /* 손가락으로 누르기 쉽게 넓힌다 */
+    @media (pointer: coarse) {
+      height: 36px;
+      padding: 0 10px;
+    }
+
     &[data-copied] {
       color: var(--syntax-string);
 

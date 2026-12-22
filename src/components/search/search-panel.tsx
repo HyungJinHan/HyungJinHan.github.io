@@ -2,11 +2,8 @@
 
 import { Dialog } from "radix-ui";
 import { useEffect } from "react";
-import { useShell } from "@/components/editor/shell-context";
+import { keepForPanelButtons, useShell } from "@/components/editor/shell-context";
 import { SearchBox } from "./search-box";
-
-/** 다시 누르면 닫는 검색 버튼에 붙인다. 바깥을 누른 것으로 보고 닫았다가 다시 열지 않게 한다 */
-export const SEARCH_TOGGLE = { "data-search-toggle": "" };
 
 /** 넓은 화면에서는 제목 줄 아래로 펼치고, 휴대폰에서는 아래 메뉴만 남기고 화면을 채운다 */
 export function SearchPanel({ popularTags }: { popularTags: string[] }) {
@@ -29,10 +26,8 @@ export function SearchPanel({ popularTags }: { popularTags: string[] }) {
       <Dialog.Portal>
         <Dialog.Content
           aria-describedby={undefined}
-          onInteractOutside={(event) => {
-            if ((event.target as Element).closest?.("[data-search-toggle]")) event.preventDefault();
-          }}
-          className="fixed inset-x-0 top-0 bottom-[calc(3.5rem+env(safe-area-inset-bottom)+1px)] z-30 flex flex-col bg-editor text-text outline-none data-[state=open]:animate-fade-in lg:right-auto lg:bottom-auto lg:left-1/2 lg:w-[704px] lg:-translate-x-1/2 lg:bg-transparent"
+          onInteractOutside={keepForPanelButtons}
+          className="fixed inset-x-0 top-0 bottom-nav z-30 flex flex-col px-safe bg-editor text-text outline-none data-[state=open]:animate-fade-in lg:right-auto lg:bottom-auto lg:left-1/2 lg:w-[704px] lg:-translate-x-1/2 lg:bg-transparent"
         >
           <Dialog.Title className="sr-only">글 검색</Dialog.Title>
           <SearchBox popularTags={popularTags} onClose={close} />

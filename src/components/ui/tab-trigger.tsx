@@ -9,7 +9,7 @@ export function TabTrigger({ className, ...props }: ComponentProps<typeof Tabs.T
   return (
     <Tabs.Trigger
       className={cn(
-        "group flex h-[46px] items-center gap-2 border-b-2 border-transparent text-[15px] text-text-dim transition-colors outline-none hover:text-text-strong focus-visible:bg-hover data-[state=active]:border-accent data-[state=active]:text-text-strong",
+        "group relative flex h-[46px] items-center gap-2 border-b-2 border-transparent text-[15px] text-text-dim after:absolute after:-inset-x-2.5 after:inset-y-0 transition-colors outline-none hover:text-text-strong focus-visible:bg-hover data-[state=active]:border-accent data-[state=active]:text-text-strong",
         className,
       )}
       {...props}
