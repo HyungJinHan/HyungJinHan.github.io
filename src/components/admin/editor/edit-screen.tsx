@@ -1,15 +1,17 @@
 "use client";
 
 import { Tabs } from "radix-ui";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { Icon, MarkdownIcon } from "@/components/icons";
 import { buttonStyle } from "@/components/ui/button";
 import { TabTrigger } from "@/components/ui/tab-trigger";
 import { useSaveFailed } from "@/hooks/use-drafts";
+import { useIsMac } from "@/hooks/use-is-mac";
 import { useIsDesktop } from "@/hooks/use-media";
 import { usePhotos } from "@/hooks/use-photos";
 import { usePostDocument } from "@/hooks/use-post-document";
+import { useTextHistory } from "@/hooks/use-text-history";
 import { useVisibleArea } from "@/hooks/use-visible-area";
 import { titleOf } from "@/lib/admin/document";
 import type { Draft } from "@/lib/admin/drafts";
@@ -19,6 +21,7 @@ import { fileName } from "@/lib/admin/photos/library";
 import type { ManagedPost } from "@/lib/admin/posts";
 import { changesPath, LIST_PATH } from "@/lib/admin/route";
 import type { Target } from "@/lib/admin/rows";
+import { readShortcut } from "@/lib/admin/shortcuts";
 import { cn } from "@/lib/utils";
 import type { Account } from "../account-menu";
 import { AdminShell } from "../admin-shell";
@@ -32,6 +35,8 @@ import { PhotoDialog } from "./photo/photo-dialog";
 import type { PhotoRequest } from "./photo/types";
 import { PostSidebar } from "./post-sidebar";
 import { PreviewPane } from "./preview-pane";
+import { SavedNotice } from "./saved-notice";
+import { ShortcutPane } from "./shortcut-pane";
 import { TextEditor } from "./text-editor";
 
 const PANES = [
@@ -39,6 +44,8 @@ const PANES = [
   { value: "info", label: "글 정보" },
   { value: "guide", label: "문법" },
 ];
+/** 키보드가 있는 PC 에만 보인다 */
+const SHORTCUT_PANE = { value: "shortcuts", label: "단축키" };
 const PANE = "min-h-0 outline-none [grid-area:pane] data-[state=inactive]:hidden";
 
 type EditScreenProps = {
@@ -58,13 +65,36 @@ export function EditScreen({ target, posts, drafts, token, account, changeCount,
   const field = useRef<HTMLTextAreaElement>(null);
   const isDesktop = useIsDesktop();
   const [tab, setTab] = useState(target.post || target.draft ? "write" : "info");
-  const shown = isDesktop && tab === "write" ? "preview" : tab;
+  const shown = isDesktop ? (tab === "write" ? "preview" : tab) : tab === SHORTCUT_PANE.value ? "write" : tab;
   const area = useVisibleArea(!isDesktop);
   const saveFailed = useSaveFailed();
   const photos = usePhotos();
   const [request, setRequest] = useState<PhotoRequest | null>(null);
   /** 사진 창이 닫히며 초점을 옮긴 다음에 넣어야 커서가 넣은 자리에 있다 */
   const afterClose = useRef<(() => void) | null>(null);
+
+  const history = useTextHistory(field, document?.body ?? "", (body) => update({ body }));
+  const isMac = useIsMac();
+  /** 저장을 누른 횟수. 누를 때마다 알림을 새로 띄운다 */
+  const [saves, setSaves] = useState(0);
+
+  // 제목이나 태그를 쓰는 중에도 저장과 발행 준비는 된다
+  useEffect(() => {
+    if (!document) return;
+    const handle = (event: KeyboardEvent) => {
+      const id = readShortcut(event, isMac);
+      if (id !== "save" && id !== "publish") return;
+      event.preventDefault();
+      if (event.repeat || request) return;
+      if (id === "save") {
+        // 쓰는 대로 저장하고 있어, 저장하지 못했을 때만 다시 저장한다
+        if (saveFailed) update({});
+        setSaves((count) => count + 1);
+      } else if (changed) location.hash = changesPath(target.id);
+    };
+    window.addEventListener("keydown", handle);
+    return () => window.removeEventListener("keydown", handle);
+  }, [document, isMac, request, saveFailed, changed, update, target.id]);
 
   const insert = (snippet: Snippet) => {
     if (field.current) insertSnippet(field.current, snippet);
@@ -176,12 +206,13 @@ export function EditScreen({ target, posts, drafts, token, account, changeCount,
                 {PANES.map((pane) => (
                   <PaneTab key={pane.value} {...pane} />
                 ))}
+                {isDesktop && <PaneTab {...SHORTCUT_PANE} />}
               </Tabs.List>
               <div hidden={!isDesktop && shown !== "write"} className="min-h-0 [grid-area:pane] lg:border-r lg:[grid-area:text]">
-                <TextEditor field={field} value={document.body} onChange={(body) => update({ body })} onFiles={(files) => pickPhoto({ for: "body", files })} />
+                <TextEditor field={field} value={document.body} history={history} onFiles={(files) => pickPhoto({ for: "body", files })} />
               </div>
               <div hidden={!isDesktop && shown !== "write"} className="min-w-0 border-t bg-shell [grid-area:tools] lg:border-t-0 lg:border-r lg:border-b lg:bg-transparent">
-                <EditorTools onInsert={insert} onCancel={() => field.current?.focus()} onPhoto={() => pickPhoto({ for: "body" })} />
+                <EditorTools can={history.can} onUndo={history.undo} onRedo={history.redo} onInsert={insert} onCancel={() => field.current?.focus()} onPhoto={() => pickPhoto({ for: "body" })} />
               </div>
               <Tabs.Content value="preview" className={PANE}>
                 <PreviewPane document={document} onImage={editPhoto} />
@@ -191,6 +222,9 @@ export function EditScreen({ target, posts, drafts, token, account, changeCount,
               </Tabs.Content>
               <Tabs.Content value="guide" className={PANE}>
                 <GuidePane onInsert={insertExample} />
+              </Tabs.Content>
+              <Tabs.Content value={SHORTCUT_PANE.value} className={PANE}>
+                <ShortcutPane />
               </Tabs.Content>
             </Tabs.Root>
           )}
@@ -202,6 +236,7 @@ export function EditScreen({ target, posts, drafts, token, account, changeCount,
           )}
         </div>
       </main>
+      {saves > 0 && <SavedNotice key={saves} hasFailed={saveFailed} isChanged={changed} />}
       {document && (
         <PhotoDialog
           request={request}

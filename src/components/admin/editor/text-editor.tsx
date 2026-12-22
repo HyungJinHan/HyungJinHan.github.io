@@ -1,9 +1,13 @@
 "use client";
 
-import { memo, useRef, useState, type KeyboardEvent, type RefObject } from "react";
+import { memo, useEffect, useRef, useState, type KeyboardEvent, type RefObject } from "react";
 import { Icon } from "@/components/icons";
-import { insertSnippet } from "@/lib/admin/insert";
+import { useIsMac } from "@/hooks/use-is-mac";
+import type { useTextHistory } from "@/hooks/use-text-history";
+import { indent, moveLines, outdent, removeBold, toggleComment, type Edit } from "@/lib/admin/edit-lines";
+import { BOLD, insertSnippet, LINK, replaceText } from "@/lib/admin/insert";
 import { readLines, type LineKind } from "@/lib/admin/lines";
+import { readShortcut, type ShortcutId } from "@/lib/admin/shortcuts";
 import { findSlash, searchSyntax, type Syntax } from "@/lib/admin/syntax";
 import { cn } from "@/lib/utils";
 import { FileDrop } from "./file-drop";
@@ -19,11 +23,29 @@ const COLORS: Record<LineKind, string | undefined> = {
   image: "text-link",
 };
 
-type TextEditorProps = { field: RefObject<HTMLTextAreaElement | null>; value: string; onChange: (value: string) => void; onFiles: (files: File[]) => void };
+const applyEdit = (edit: (source: string, selected: { from: number; to: number }) => Edit | null) => (field: HTMLTextAreaElement) => {
+  const result = edit(field.value, { from: field.selectionStart, to: field.selectionEnd });
+  if (result) replaceText(field, result.range, result.text, result.select);
+  return result !== null;
+};
+const unbold = applyEdit(removeBold);
+
+/** 본문의 글자를 바꾸는 단축키 */
+const EDITS: Partial<Record<ShortcutId, (field: HTMLTextAreaElement) => void>> = {
+  bold: (field) => unbold(field) || insertSnippet(field, BOLD),
+  link: (field) => insertSnippet(field, LINK),
+  indent: applyEdit(indent),
+  outdent: applyEdit(outdent),
+  moveUp: applyEdit((source, selected) => moveLines(source, selected, "up")),
+  moveDown: applyEdit((source, selected) => moveLines(source, selected, "down")),
+  comment: applyEdit(toggleComment),
+};
+
+type TextEditorProps = { field: RefObject<HTMLTextAreaElement | null>; value: string; history: ReturnType<typeof useTextHistory>; onFiles: (files: File[]) => void };
 type Slash = { from: number; query: string; line: number };
 
 /** 글자색은 아래에 깔린 줄들이 보이고, 그 위에 투명한 입력칸을 똑같은 크기로 겹친다 */
-export function TextEditor({ field, value, onChange, onFiles }: TextEditorProps) {
+export function TextEditor({ field, value, history, onFiles }: TextEditorProps) {
   const [slash, setSlash] = useState<Slash | null>(null);
   const [active, setActive] = useState(0);
   /** Esc 로 닫은 자리에서는 다시 열지 않는다 */
@@ -48,7 +70,48 @@ export function TextEditor({ field, value, onChange, onFiles }: TextEditorProps)
     setSlash(null);
   };
 
-  const handleKeyDown = (event: KeyboardEvent) => {
+  /** 한글 한 글자를 만드는 동안의 두 번째 입력부터 true */
+  const isSameLetter = useRef(false);
+  /** Esc 다음의 Tab 은 들여쓰지 않고 다음 칸으로 넘어간다. 그러지 않으면 키보드로 본문을 벗어날 수 없다 */
+  const isLeaving = useRef(false);
+  const isMac = useIsMac();
+
+  // 메뉴나 휴대폰을 흔들어 되돌릴 때도 같은 기록을 쓴다
+  useEffect(() => {
+    const element = field.current;
+    const handle = (event: InputEvent) => {
+      if (event.inputType !== "historyUndo" && event.inputType !== "historyRedo") return;
+      event.preventDefault();
+      if (event.inputType === "historyUndo") history.undo();
+      else history.redo();
+    };
+    element?.addEventListener("beforeinput", handle);
+    return () => element?.removeEventListener("beforeinput", handle);
+  }, [field, history]);
+
+  const runShortcut = (event: KeyboardEvent<HTMLTextAreaElement>) => {
+    const element = event.currentTarget;
+    const id = readShortcut(event.nativeEvent, isMac);
+    const run = id && EDITS[id];
+    const isTab = event.key === "Tab";
+    if ((!run && id !== "undo" && id !== "redo") || (isTab && (isOpen || isLeaving.current))) {
+      if (event.key !== "Shift") isLeaving.current = event.key === "Escape" && !isOpen;
+      return false;
+    }
+    event.preventDefault();
+    // 만들던 한글을 끝맺은 다음에 고쳐야 그 글자가 엉뚱한 자리에 남지 않는다
+    if (event.nativeEvent.isComposing) {
+      element.blur();
+      element.focus();
+    }
+    if (run) run(element);
+    else if (id === "undo") history.undo();
+    else history.redo();
+    return true;
+  };
+
+  const handleKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>) => {
+    if (runShortcut(event)) return;
     // 한글을 조합하는 중의 Enter 는 글자를 마치는 키다
     if (!isOpen || event.nativeEvent.isComposing) return;
     const move = { ArrowDown: 1, ArrowUp: -1 }[event.key];
@@ -84,11 +147,18 @@ export function TextEditor({ field, value, onChange, onFiles }: TextEditorProps)
                 autoComplete="off"
                 value={value}
                 onChange={(event) => {
-                  onChange(event.target.value);
+                  history.write(event.target.value, isSameLetter.current);
+                  isSameLetter.current = (event.nativeEvent as InputEvent).isComposing;
                   follow(event.target);
                 }}
                 onSelect={(event) => follow(event.currentTarget)}
                 onKeyDown={handleKeyDown}
+                onCompositionStart={() => {
+                  isSameLetter.current = false;
+                }}
+                onCompositionEnd={() => {
+                  isSameLetter.current = false;
+                }}
                 onPaste={(event) => {
                   const files = [...event.clipboardData.files];
                   // 워드나 웹에서 복사한 글에는 그림도 함께 들어 있다. 그때는 글을 붙인다
@@ -96,7 +166,10 @@ export function TextEditor({ field, value, onChange, onFiles }: TextEditorProps)
                   event.preventDefault();
                   onFiles(files);
                 }}
-                onBlur={() => setSlash(null)}
+                onBlur={() => {
+                  setSlash(null);
+                  isLeaving.current = false;
+                }}
                 className="editor-text absolute inset-0 size-full resize-none overflow-hidden bg-transparent pt-3 pb-24 text-transparent caret-text-strong outline-none placeholder:text-text-dim selection:bg-accent/40 selection:text-transparent"
               />
             </div>

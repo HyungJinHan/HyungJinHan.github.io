@@ -1,6 +1,9 @@
 /** 본문에 넣는 문법. text 자리는 고른 글자가 있으면 그것으로 바뀐다 */
 export type Snippet = { before: string; text: string; after: string; block?: boolean };
-type Range = { from: number; to: number };
+export type Range = { from: number; to: number };
+
+export const BOLD: Snippet = { before: "**", text: "굵은 글씨", after: "**" };
+export const LINK: Snippet = { before: "[", text: "링크 이름", after: "](https://)" };
 
 /** 넣을 글과 넣은 뒤 골라 둘 자리를 정한다. 상자처럼 한 덩어리인 문법은 앞뒤 줄과 띄운다 */
 export function planInsert(source: string, { from, to }: Range, { before, text, after, block }: Snippet, keepSelected = true) {
@@ -34,11 +37,15 @@ export function insertBlock(field: HTMLTextAreaElement, text: string) {
 export function insertSnippet(field: HTMLTextAreaElement, snippet: Snippet, replace?: Range) {
   const range = replace ?? { from: field.selectionStart, to: field.selectionEnd };
   const { value, select } = planInsert(field.value, range, snippet, !replace);
+  replaceText(field, range, value, select);
+}
+
+export function replaceText(field: HTMLTextAreaElement, range: Range, text: string, select: Range) {
   field.focus();
   field.setSelectionRange(range.from, range.to);
-  // 브라우저의 입력 기능으로 넣어야 되돌리기(⌘Z)가 이어진다. 휴대폰에서 다른 탭을 보는 동안에는 입력칸이 감춰져 있어 쓸 수 없다
-  if (!field.offsetParent || !document.execCommand("insertText", false, value)) {
-    field.setRangeText(value, range.from, range.to, "end");
+  // 브라우저의 입력 기능으로 넣어야 넣은 자리까지 화면이 따라간다. 휴대폰에서 다른 탭을 보는 동안에는 입력칸이 감춰져 있어 쓸 수 없다
+  if (!field.offsetParent || !document.execCommand(text ? "insertText" : "delete", false, text)) {
+    field.setRangeText(text, range.from, range.to, "end");
     field.dispatchEvent(new InputEvent("input", { bubbles: true }));
   }
   field.setSelectionRange(select.from, select.to);

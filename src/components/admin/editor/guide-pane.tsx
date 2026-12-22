@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Icon } from "@/components/icons";
+import { Key } from "@/components/ui/key";
 import { Collapse } from "@/components/ui/collapse";
 import { usePreview } from "@/hooks/use-preview";
 import type { Snippet } from "@/lib/admin/insert";
@@ -25,7 +26,7 @@ export function GuidePane({ onInsert }: { onInsert: (snippet: Snippet) => void }
           className="h-11 w-full rounded border border-field-line bg-field px-3 text-base outline-none placeholder:text-text-dim focus:border-accent lg:h-8 lg:text-sm"
         />
         <p className="mt-2 text-[13px] text-text-dim">
-          본문에서 <kbd className="rounded border border-field-line px-1.5 py-px font-mono text-text">/</kbd> 를 눌러도 바로 넣을 수 있습니다.
+          본문에서 <Key>/</Key> 를 눌러도 바로 넣을 수 있습니다.
         </p>
       </div>
       <div className="thin-scroll min-h-0 flex-1 overflow-x-hidden overflow-y-auto px-4 pb-8 lg:px-6">
