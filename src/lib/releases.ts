@@ -29,6 +29,18 @@ const SECTION_TITLE: Record<SectionKind, string> = {
 
 export const RELEASES: Release[] = [
   {
+    version: "2.2.1",
+    date: "2026-12-23",
+    title: "새 주소 hyungjinhan.com",
+    intro: "예전 주소로 들어와도 새 주소의 같은 글로 넘어가요. 댓글과 조회 수도 그대로예요.",
+    sections: [
+      {
+        kind: "ui",
+        items: [{ text: "글 공유와 구독, 검색에 쓰는 주소를 모두 hyungjinhan.com 으로 바꿨어요." }],
+      },
+    ],
+  },
+  {
     version: "2.2.0",
     date: "2026-12-23",
     title: "블로그 안에서 글 쓰기",

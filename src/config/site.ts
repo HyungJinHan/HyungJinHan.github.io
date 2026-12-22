@@ -1,11 +1,11 @@
 import profile from "./profile.json";
 
 /**
- * 사이트 주소는 여기 한 곳에만 둔다. 개인 도메인을 연결할 때 url 만 바꾼다.
+ * 사이트 주소는 여기 한 곳에만 둔다. 바꿀 때는 login-worker 의 BLOG 도 같이 바꾼다.
  * 이름 · 링크처럼 정보 화면에 나오는 것은 profile.json 에 있고 글 관리에서 고친다.
  */
 export const site = {
-  url: "https://hyungjinhan.github.io",
+  url: "https://hyungjinhan.com",
   title: "devlog.hhj",
   tagline: profile.tagline,
   description: "Hyung-Jin Han's Tech Blog (for CS Study, Stack, etc...)",

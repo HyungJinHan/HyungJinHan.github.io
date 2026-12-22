@@ -8,7 +8,7 @@ import { categoryPath } from "@/lib/posts/paths";
 import { slugify } from "@/lib/posts/slug";
 import { fullTitle } from "./post-title";
 
-/** 지금 블로그가 쓰던 조회 수. 주소를 그대로 써야 쌓인 숫자가 이어진다 */
+/** 조회 수는 예전 주소로 쌓여 있다. 도메인이 바뀌어도 그대로 써야 숫자가 이어진다 */
 const viewBadge = (post: Post) =>
   `https://myhits.vercel.app/api/hit/${slugify("https://hyungjinhan.github.io")}${encodeURIComponent(slugify(decodeURI(post.url)))}?color=blue&label=${encodeURIComponent("\u00a0VIEW\u00a0")}&size=medium`;
 

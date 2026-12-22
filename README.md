@@ -1,4 +1,4 @@
-# [devlog.hhj](https://hyungjinhan.github.io/) Tech Blog
+# [devlog.hhj](https://hyungjinhan.com/) Tech Blog
 
 안녕하세요! 개발과 학습 내용을 기록하고 공유하는 개인 블로그입니다. 이 블로그는 [Next.js](https://nextjs.org/)로 만듭니다. (이전 [Jekyll](https://jekyllrb.com/) · [Chirpy](https://github.com/cotes2020/jekyll-theme-chirpy/) 코드는 당분간 남겨 둡니다.)
 
