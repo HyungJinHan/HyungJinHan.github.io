@@ -13,7 +13,7 @@ export class NotOwnerError extends Error {}
 /** 로그인 서버나 GitHub 에 닿지 못했다. 다시 하면 될 수 있다 */
 export class ConnectionError extends Error {}
 
-type Pending = { state: string; verifier: string; keep: boolean };
+type Pending = { state: string; verifier: string; keep: boolean; /** 돌아와서 이어 볼 화면 */ hash: string };
 
 const PENDING = "admin-login";
 const SESSION = "admin-session";
@@ -38,7 +38,7 @@ const randomText = () => base64Url(crypto.getRandomValues(new Uint8Array(32)));
 
 /** GitHub 로그인 화면의 주소를 만들고, 돌아왔을 때 맞춰 볼 값을 이 탭에 둔다 */
 export async function startLogin({ keep, chooseAccount = false }: { keep: boolean; chooseAccount?: boolean }) {
-  const pending: Pending = { state: randomText(), verifier: randomText(), keep };
+  const pending: Pending = { state: randomText(), verifier: randomText(), keep, hash: location.hash };
   sessionStorage.setItem(PENDING, JSON.stringify(pending));
   const challenge = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(pending.verifier));
   const url = new URL("https://github.com/login/oauth/authorize");
@@ -61,7 +61,7 @@ export function takeLoginCode(search: string) {
   if (!code && !params.has("error")) return null;
   const pending = read<Pending>(sessionStorage, PENDING);
   sessionStorage.removeItem(PENDING);
-  return code && pending && pending.state === state ? { code, verifier: pending.verifier, keep: pending.keep } : null;
+  return code && pending && pending.state === state ? { code, verifier: pending.verifier, keep: pending.keep, hash: pending.hash } : null;
 }
 
 async function ask(path: "/token" | "/refresh" | "/logout", body: Record<string, string>) {
@@ -113,6 +113,9 @@ function savedSession() {
   }
   return null;
 }
+
+/** 창을 닫아도 로그인을 남겨 두기로 했는지 */
+export const isKept = () => savedSession()?.keep ?? false;
 
 /** 이 브라우저에 둔 로그인. 아직 쓸 수 있는지는 확인하지 않았다 */
 export const currentSession = () => savedSession()?.session ?? null;

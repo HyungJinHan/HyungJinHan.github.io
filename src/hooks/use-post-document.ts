@@ -27,7 +27,11 @@ export function usePostDocument({ target: { id, post, draft }, token, onExpire }
       .then((document) => !stale && setOriginal({ name: "ready", document }))
       .catch((error: Error) => {
         if (stale) return;
-        if (error instanceof TokenRejectedError) return onExpire();
+        // 새 토큰을 받으면 다시 읽어 이 문구는 사라진다
+        if (error instanceof TokenRejectedError) {
+          onExpire();
+          return setOriginal({ name: "failed", message: "로그인이 만료됐습니다." });
+        }
         const message = error instanceof ConnectionError ? "GitHub에 연결하지 못했습니다." : error.message;
         setOriginal({ name: "failed", message });
       });

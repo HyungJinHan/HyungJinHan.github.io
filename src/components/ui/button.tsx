@@ -10,7 +10,7 @@ export const buttonStyle = (variant: "primary" | "outline" = "primary") =>
       : "border border-field-line hover:bg-hover active:bg-selected",
   );
 
-type ButtonProps = { variant?: "primary" | "outline"; onClick: () => void; children: ReactNode };
+type ButtonProps = { variant?: "primary" | "outline"; onClick: () => void; disabled?: boolean; children: ReactNode };
 
 export const Button = ({ variant, ...props }: ButtonProps) => (
   <button type="button" className={buttonStyle(variant)} {...props} />

@@ -4,6 +4,7 @@ import { Tabs } from "radix-ui";
 import { useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { Icon, MarkdownIcon } from "@/components/icons";
+import { buttonStyle } from "@/components/ui/button";
 import { TabTrigger } from "@/components/ui/tab-trigger";
 import { useSaveFailed } from "@/hooks/use-drafts";
 import { useIsDesktop } from "@/hooks/use-media";
@@ -16,8 +17,9 @@ import { insertBlock, insertSnippet, placeAfter, type Snippet } from "@/lib/admi
 import { findImages } from "@/lib/admin/photos/image-text";
 import { fileName } from "@/lib/admin/photos/library";
 import type { ManagedPost } from "@/lib/admin/posts";
-import { LIST_PATH } from "@/lib/admin/route";
+import { changesPath, LIST_PATH } from "@/lib/admin/route";
 import type { Target } from "@/lib/admin/rows";
+import { cn } from "@/lib/utils";
 import type { Account } from "../account-menu";
 import { AdminShell } from "../admin-shell";
 import { ChangedDot } from "../changed-dot";
@@ -45,12 +47,13 @@ type EditScreenProps = {
   drafts: Draft[];
   token: string;
   account: Account;
+  changeCount: number;
   onNew: () => void;
   onExpire: () => void;
 };
 
 /** PC 는 왼쪽에 쓰고 오른쪽에서 확인한다. 휴대폰은 탭으로 한 번에 하나씩 본다 */
-export function EditScreen({ target, posts, drafts, token, account, onNew, onExpire }: EditScreenProps) {
+export function EditScreen({ target, posts, drafts, token, account, changeCount, onNew, onExpire }: EditScreenProps) {
   const { document, update, changed, failure, retry } = usePostDocument({ target, token, onExpire });
   const field = useRef<HTMLTextAreaElement>(null);
   const isDesktop = useIsDesktop();
@@ -103,7 +106,8 @@ export function EditScreen({ target, posts, drafts, token, account, onNew, onExp
   return (
     <AdminShell
       account={account}
-      isEditing
+      screen="edit"
+      changeCount={changeCount}
       isLoading={!document && !failure}
       status={
         document && (
@@ -122,7 +126,8 @@ export function EditScreen({ target, posts, drafts, token, account, onNew, onExp
         style={area}
         onDragOver={blockFileDrop}
         onDrop={blockFileDrop}
-        className="fixed inset-x-0 z-10 flex h-dvh bg-editor px-safe lg:top-title lg:bottom-status lg:left-12 lg:h-auto">
+        className="fixed inset-x-0 z-10 flex h-dvh bg-editor px-safe lg:top-title lg:bottom-status lg:left-12 lg:h-auto"
+      >
         <PostSidebar target={target} posts={posts} drafts={drafts} onNew={onNew} />
         <div className="flex min-w-0 flex-1 flex-col">
           <div className="border-b bg-shell pt-[env(safe-area-inset-top)] lg:hidden">
@@ -131,7 +136,13 @@ export function EditScreen({ target, posts, drafts, token, account, onNew, onExp
                 <Icon name="back" size={20} />
               </a>
               <span className="flex-1 truncate text-center font-medium text-text-strong">{title}</span>
-              <span className="w-12" />
+              {changed ? (
+                <a href={changesPath(target.id)} className="flex h-12 items-center px-3.5 text-[15px] text-link">
+                  발행
+                </a>
+              ) : (
+                <span className="w-12" />
+              )}
             </div>
           </div>
           <div className="hidden h-tabs shrink-0 bg-shell shadow-[inset_0_-1px_var(--line)] lg:flex">
@@ -145,6 +156,12 @@ export function EditScreen({ target, posts, drafts, token, account, onNew, onExp
               )}
               {changed && <ChangedDot />}
             </h1>
+            {changed && (
+              <a href={changesPath(target.id)} className={cn(buttonStyle(), "my-1 mr-2.5 ml-auto lg:h-7 lg:px-3.5 lg:text-[13px]")}>
+                <Icon name="upload" size={14} />
+                발행 준비
+              </a>
+            )}
           </div>
           {!document && !failure && <div aria-hidden="true" className="progress" />}
           {!document && failure && <LoadFailed message={failure} onRetry={retry} />}

@@ -4,7 +4,7 @@ import type { Draft } from "./drafts";
 import { placeAfter, planInsert } from "./insert";
 import { readLines } from "./lines";
 import type { ManagedPost } from "./posts";
-import { editPath, readRoute } from "./route";
+import { changesPath, editPath, readRoute } from "./route";
 import { toRows } from "./rows";
 import { findSlash, searchSyntax } from "./syntax";
 
@@ -42,19 +42,21 @@ test("코드 안의 # 은 제목이 아니다", () => {
 
 test("글의 위치에 한글과 괄호가 있어도 주소로 오간다", () => {
   const id = "_posts/notion-post/2025-11-12-실기-(1)?.md";
-  expect(readRoute(editPath(id))).toBe(id);
-  expect(readRoute("#/")).toBeNull();
+  expect(readRoute(editPath(id))).toEqual({ screen: "edit", id });
+  expect(readRoute(changesPath(id))).toEqual({ screen: "changes", id });
+  expect(readRoute(changesPath())).toEqual({ screen: "changes", id: "" });
+  expect(readRoute("#/edit/%")).toEqual({ screen: "list" });
 });
 
 test("새 글은 비공개로 맨 위에, 고치던 글은 제자리에 둔다", () => {
-  const post = (file: string, status: ManagedPost["status"]): ManagedPost => ({ file, sha: "1", done: file !== "c", title: file, categories: ["A"], date: "2025.01.01", url: "", status });
+  const post = (file: string, status: ManagedPost["status"]): ManagedPost => ({ file, sha: "1", done: file !== "c", title: file, categories: ["A"], date: "2025.01.01", url: "", links: [], status });
   const draft = (id: string, title: string): Draft => ({ id, savedAt: 1, document: { ...BLANK, title } });
   const rows = toRows([post("a", "published"), post("b", "private"), post("c", "private")], [draft("a", "고친 제목"), draft("new-1", "")]);
-  expect(rows.map(({ title, status, writing, changed, isLocal }) => [title, status, writing, changed, isLocal])).toEqual([
-    ["제목 없는 글", "private", true, true, true],
-    ["고친 제목", "published", false, true, false],
-    ["b", "private", false, false, false],
-    ["c", "private", true, false, false],
+  expect(rows.map(({ title, status, writing, changed, sha }) => [title, status, writing, changed, sha])).toEqual([
+    ["제목 없는 글", "private", true, true, undefined],
+    ["고친 제목", "published", false, true, "1"],
+    ["b", "private", false, false, "1"],
+    ["c", "private", true, false, "1"],
   ]);
 });
 

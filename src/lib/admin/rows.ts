@@ -12,8 +12,8 @@ export type Row = {
   writing: boolean;
   /** 이 브라우저에만 있고 아직 GitHub 에 올리지 않은 내용이 있다 */
   changed: boolean;
-  /** GitHub 에 아직 없는 글 */
-  isLocal: boolean;
+  /** 파일의 지문. GitHub 에 아직 없는 글에는 없다 */
+  sha?: string;
 };
 
 /** 새 글은 비공개로 맨 위에, 고치던 글은 원래 자리에 둔다. 저장소에서 사라진 글을 고치고 있었다면 새 글로 남긴다 */
@@ -30,9 +30,8 @@ export function toRows(posts: ManagedPost[], drafts: Draft[]): Row[] {
       status: "private",
       writing: !document.done,
       changed: true,
-      isLocal: true,
     }));
-  const saved = posts.map(({ file, title, categories, date, status, done }): Row => {
+  const saved = posts.map(({ file, sha, title, categories, date, status, done }): Row => {
     const document = documents.get(file);
     return {
       id: file,
@@ -42,7 +41,7 @@ export function toRows(posts: ManagedPost[], drafts: Draft[]): Row[] {
       status,
       writing: status === "private" && !(document?.done ?? done),
       changed: document !== undefined,
-      isLocal: false,
+      sha,
     };
   });
   return [...local, ...saved];

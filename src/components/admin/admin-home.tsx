@@ -1,44 +1,67 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { useDrafts } from "@/hooks/use-drafts";
-import { useEditingId } from "@/hooks/use-route";
+import { useDrafts, useRemovals } from "@/hooks/use-drafts";
+import { usePublish } from "@/hooks/use-publish";
+import { useRoute } from "@/hooks/use-route";
 import type { Session } from "@/lib/admin/auth";
+import { toChanges } from "@/lib/admin/changes";
 import { createId, draftStore } from "@/lib/admin/drafts";
 import { photoStore } from "@/lib/admin/photos/store";
+import type { RepoFile } from "@/lib/admin/github";
 import type { ManagedPost } from "@/lib/admin/posts";
 import { editPath } from "@/lib/admin/route";
 import { findTarget, toRows } from "@/lib/admin/rows";
 import { AdminShell } from "./admin-shell";
+import { ChangesScreen } from "./changes/changes-screen";
 import { EditScreen } from "./editor/edit-screen";
 import { ListScreen } from "./list-screen";
 import { PostList } from "./post-list";
 
-type AdminHomeProps = { session: Session; posts: ManagedPost[]; onLogout: () => void; onExpire: () => void };
+type AdminHomeProps = {
+  session: Session;
+  posts: ManagedPost[];
+  onLogout: () => void;
+  expire: () => void;
+  renew: () => Promise<string | null>;
+  refresh: (token: string) => Promise<RepoFile[]>;
+  changePosts: (change: (posts: ManagedPost[]) => ManagedPost[]) => void;
+};
 
 const openNew = () => {
   location.hash = editPath(createId());
 };
 
 /** 목록은 글을 고치는 동안에도 남겨 두어 돌아왔을 때 찾던 말과 보던 자리가 그대로다 */
-export function AdminHome({ session, posts, onLogout, onExpire }: AdminHomeProps) {
-  const drafts = useDrafts();
-  const target = findTarget(useEditingId(), posts, drafts);
+export function AdminHome({ session, posts: saved, onLogout, expire, renew, refresh, changePosts }: AdminHomeProps) {
+  const written = useDrafts();
+  const removals = useRemovals();
+  const changes = toChanges(saved, written, removals);
+  // 지우기로 한 글은 발행하기 전에도 목록에서 뺀다
+  const removed = new Set(changes.filter(({ kind }) => kind === "delete").map(({ id }) => id));
+  const posts = saved.filter(({ file }) => !removed.has(file));
+  const drafts = written.filter(({ id }) => !removed.has(id));
+  const route = useRoute();
+  const target = findTarget(route.screen === "edit" ? route.id : null, posts, drafts);
+  const isList = !target && route.screen !== "changes";
+  const publisher = usePublish({ posts: saved, token: session.token, renew, refresh, onPosts: changePosts, onExpire: expire });
   const rows = toRows(posts, drafts);
   const [lastId, setLastId] = useState<string>();
   if (target && target.id !== lastId) setLastId(target.id);
   useEffect(() => {
     photoStore.sweep(draftStore.all().map(({ id }) => id)).catch(() => {});
   }, []);
-  const list = useScrollMemory(target === null);
+  const list = useScrollMemory(isList);
 
   const account = { login: session.login, onLogout };
   const last = findTarget(lastId ?? null, posts, drafts)?.id ?? rows[0]?.id;
   return (
     <>
-      <div ref={list} hidden={target !== null}>
+      <div ref={list} hidden={!isList}>
         <AdminShell
           account={account}
+          screen="list"
+          changeCount={changes.length}
           editPath={last && editPath(last)}
           status={
             <>
@@ -47,7 +70,7 @@ export function AdminHome({ session, posts, onLogout, onExpire }: AdminHomeProps
             </>
           }
         >
-          <ListScreen account={account} onNew={openNew}>
+          <ListScreen account={account} onNew={openNew} changeCount={changes.length}>
             <PostList rows={rows} onNew={openNew} />
           </ListScreen>
         </AdminShell>
@@ -61,7 +84,21 @@ export function AdminHome({ session, posts, onLogout, onExpire }: AdminHomeProps
           token={session.token}
           account={account}
           onNew={openNew}
-          onExpire={onExpire}
+          onExpire={expire}
+          changeCount={changes.length}
+        />
+      )}
+      {route.screen === "changes" && (
+        <ChangesScreen
+          id={route.id}
+          changes={changes}
+          posts={saved}
+          token={session.token}
+          account={account}
+          editPath={last && editPath(last)}
+          publisher={publisher}
+          refresh={refresh}
+          onExpire={expire}
         />
       )}
     </>

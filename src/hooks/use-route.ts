@@ -8,5 +8,4 @@ function subscribe(notify: () => void) {
   return () => removeEventListener("hashchange", notify);
 }
 
-/** 고치고 있는 글의 id. 목록 화면이면 null */
-export const useEditingId = () => readRoute(useSyncExternalStore(subscribe, () => location.hash, () => ""));
+export const useRoute = () => readRoute(useSyncExternalStore(subscribe, () => location.hash, () => ""));

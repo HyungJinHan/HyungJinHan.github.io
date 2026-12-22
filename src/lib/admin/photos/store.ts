@@ -86,6 +86,9 @@ export const photoStore = {
     navigator.storage?.persist?.().catch(() => {});
     show(new Map([...photos, ...added.map((photo) => [photo.path, toLocal(photo)] as const)]));
   },
+  /** 올린 사진은 블로그에 나올 때까지 이 브라우저의 것을 보이다가 하루 뒤에 치운다 */
+  release: (used: { photo: LocalPhoto; path: string }[]) =>
+    photoStore.save(used.map(({ photo: { blob, detail }, path }) => ({ path, blob, detail, draft: "", savedAt: Date.now() }))),
   /** 글을 지울 때 그 글의 사진도 지운다 */
   removeOf: (draft: string) => remove((photo) => photo.draft === draft),
   /** 글이 이미 없어진 사진을 치운다. 되돌리기로 살아날 수 있어 하루는 둔다 */

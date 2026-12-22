@@ -37,6 +37,7 @@ beforeEach(() => {
   vi.useRealTimers();
   vi.stubGlobal("sessionStorage", memory());
   vi.stubGlobal("localStorage", memory());
+  vi.stubGlobal("location", { hash: "#/edit/a" });
   let last: Promise<unknown> = Promise.resolve();
   const request = (_: string, work: () => Promise<unknown>) => (last = last.then(work, work));
   vi.stubGlobal("navigator", { locks: { request } });
@@ -46,7 +47,7 @@ test("돌아온 확인 코드를 내가 시작한 로그인과 맞춰 본다", a
   const url = new URL(await startLogin({ keep: true }));
   const state = url.searchParams.get("state");
   const taken = takeLoginCode(`?code=abc&state=${state}`);
-  expect(taken).toMatchObject({ code: "abc", keep: true });
+  expect(taken).toMatchObject({ code: "abc", keep: true, hash: "#/edit/a" });
   const challenge = createHash("sha256").update(taken!.verifier).digest("base64url");
   expect(url.searchParams.get("code_challenge")).toBe(challenge);
   expect(takeLoginCode(`?code=abc&state=${state}`)).toBeNull(); // 두 번 쓰지 못한다

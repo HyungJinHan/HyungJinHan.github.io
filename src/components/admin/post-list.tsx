@@ -2,13 +2,14 @@
 
 import { useState } from "react";
 import { Icon } from "@/components/icons";
+import { toDeletion } from "@/lib/admin/discard";
 import { editPath } from "@/lib/admin/route";
 import type { PostStatus } from "@/lib/admin/posts";
 import type { Row } from "@/lib/admin/rows";
 import { cn } from "@/lib/utils";
 import { buttonStyle } from "@/components/ui/button";
 import { ChangedDot } from "./changed-dot";
-import { DeleteDialog } from "./delete-dialog";
+import { ConfirmDialog, type Confirm } from "./confirm-dialog";
 import { LIST, ROW, TOOLS } from "./post-list-style";
 
 const FILTERS: { label: string; status?: PostStatus }[] = [
@@ -20,7 +21,7 @@ const FILTERS: { label: string; status?: PostStatus }[] = [
 export function PostList({ rows, onNew }: { rows: Row[]; onNew: () => void }) {
   const [query, setQuery] = useState("");
   const [status, setStatus] = useState<PostStatus>();
-  const [deleting, setDeleting] = useState<Row | null>(null);
+  const [deleting, setDeleting] = useState<Confirm | null>(null);
   const word = query.trim().toLowerCase();
   const found = rows.filter(
     (row) => (!status || row.status === status) && `${row.title}\n${row.categories.at(-1) ?? ""}`.toLowerCase().includes(word),
@@ -57,18 +58,18 @@ export function PostList({ rows, onNew }: { rows: Row[]; onNew: () => void }) {
       <PostListColumns />
       <ul>
         {found.map((row) => (
-          <PostRow key={row.id} row={row} onDelete={() => setDeleting(row)} />
+          <PostRow key={row.id} row={row} onDelete={() => setDeleting(toDeletion(row))} />
         ))}
       </ul>
       {found.length === 0 && <p className="py-12 text-center text-[15px] text-text-dim">조건에 맞는 글이 없습니다.</p>}
-      <DeleteDialog row={deleting} onClose={() => setDeleting(null)} />
+      <ConfirmDialog confirm={deleting} onClose={() => setDeleting(null)} />
     </div>
   );
 }
 
 const ACTION = "relative flex items-center justify-center text-text-dim transition-colors hover:text-text-strong";
 
-function PostRow({ row: { id, title, categories, date, status, writing, changed, isLocal }, onDelete }: { row: Row; onDelete: () => void }) {
+function PostRow({ row: { id, title, categories, date, status, writing, changed }, onDelete }: { row: Row; onDelete: () => void }) {
   const isPrivate = status === "private";
   return (
     <li className="relative flex items-center border-t transition-colors hover:bg-hover">
@@ -99,14 +100,9 @@ function PostRow({ row: { id, title, categories, date, status, writing, changed,
         <a href={editPath(id)} aria-label={`${title} 수정`} title="수정" className={cn(ACTION, "hidden size-8 lg:flex")}>
           <Icon name="pen" size={16} />
         </a>
-        {/* GitHub 에 있는 글은 발행 기능이 생긴 뒤에 지울 수 있다 */}
-        {isLocal ? (
-          <button type="button" aria-label={`${title} 삭제`} title="삭제" onClick={onDelete} className={cn(ACTION, "size-[52px] lg:size-8")}>
-            <Icon name="trash" size={16} />
-          </button>
-        ) : (
-          <span className="hidden size-8 lg:block" />
-        )}
+        <button type="button" aria-label={`${title} 삭제`} title="삭제" onClick={onDelete} className={cn(ACTION, "size-[52px] lg:size-8")}>
+          <Icon name="trash" size={16} />
+        </button>
       </div>
     </li>
   );

@@ -1,0 +1,71 @@
+import type { ReactNode } from "react";
+import type { Publishing } from "@/hooks/use-publish";
+import { cn } from "@/lib/utils";
+import { BLOG } from "../admin-shell";
+
+const STEPS = [
+  { step: "save", name: "글을 GitHub에 저장" },
+  { step: "build", name: "블로그 새로 만들기" },
+  { step: "site", name: "사이트에 반영" },
+];
+
+const STATUS = {
+  wait: { label: "대기", color: "text-text-dim", dot: "" },
+  run: { label: "진행 중", color: "text-link", dot: "animate-pulse" },
+  done: { label: "완료", color: "text-code", dot: "bg-current" },
+  fail: { label: "실패", color: "text-hash", dot: "bg-current" },
+};
+
+const Note = ({ children }: { children: ReactNode }) => <div className="mt-3.5 text-[13px] leading-relaxed text-text-dim">{children}</div>;
+
+export function PublishSteps({ publishing }: { publishing: Publishing | null }) {
+  const current = !publishing ? -1 : publishing.step === "done" ? STEPS.length : STEPS.findIndex(({ step }) => step === publishing.step);
+  return (
+    <div aria-live="polite">
+      <ol className="flex flex-col gap-3 text-[15px] lg:gap-2.5 lg:text-sm">
+        {STEPS.map(({ step, name }, index) => {
+          const { label, color, dot } = STATUS[index < current ? "done" : index > current ? "wait" : publishing?.failure ? "fail" : "run"];
+          return (
+            <li key={step} className="flex items-center gap-3">
+              <span aria-hidden="true" className={cn("size-[9px] shrink-0 rounded-full border-[1.5px] border-current", color, dot)} />
+              <span className="flex-1">{name}</span>
+              <span className={cn("text-[13px]", color)}>{label}</span>
+            </li>
+          );
+        })}
+      </ol>
+      <Result publishing={publishing} />
+    </div>
+  );
+}
+
+function Result({ publishing }: { publishing: Publishing | null }) {
+  if (!publishing) return <Note>발행하기를 누르면 진행 상황이 여기에 나옵니다. 보통 몇 분 걸립니다.</Note>;
+  const { title, kind, step, url, failure } = publishing;
+  if (failure) {
+    return (
+      <Note>
+        <span role="alert" className="text-hash">
+          {failure.message}
+        </span>
+        {step !== "save" && " 바뀐 내용은 GitHub에 저장됐지만 블로그에는 아직 이전 내용이 나옵니다."}
+        {failure.url && (
+          <a href={failure.url} target="_blank" rel="noopener" className="ml-2 text-link">
+            GitHub에서 까닭 보기
+          </a>
+        )}
+      </Note>
+    );
+  }
+  if (step !== "done") return <Note>«{title}» 글을 발행하고 있습니다. 다른 화면으로 옮겨도 이어집니다.</Note>;
+  return (
+    <div className="mt-3.5 flex flex-wrap items-center gap-x-3.5 text-sm">
+      {kind === "delete" ? `«${title}» 글을 지웠습니다.` : url ? `«${title}» 글을 블로그에 반영했습니다.` : `«${title}» 글을 비공개로 저장했습니다.`}
+      {url && (
+        <a {...BLOG} href={url} className="text-link">
+          글 보기
+        </a>
+      )}
+    </div>
+  );
+}

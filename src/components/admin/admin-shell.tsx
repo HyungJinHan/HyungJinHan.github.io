@@ -6,7 +6,7 @@ import { ThemeButton } from "@/components/editor/theme-button";
 import { WindowLights } from "@/components/editor/window-lights";
 import { admin } from "@/config/admin";
 import { useRootData } from "@/hooks/use-root-data";
-import { LIST_PATH } from "@/lib/admin/route";
+import { changesPath, LIST_PATH } from "@/lib/admin/route";
 import { cn } from "@/lib/utils";
 import { AccountMenu, type Account } from "./account-menu";
 
@@ -18,8 +18,9 @@ export const BLOG = { href: "/", target: "_blank", rel: "noopener" };
 
 type AdminShellProps = {
   account: Account;
-  /** 글 쓰기 화면이다 */
-  isEditing?: boolean;
+  screen: "list" | "edit" | "changes";
+  /** 아직 올리지 않은 글의 수 */
+  changeCount?: number;
   /** 목록에서 글 쓰기 메뉴를 누르면 갈 곳 */
   editPath?: string;
   /** 아래 상태 줄에 보일 것 */
@@ -28,8 +29,10 @@ type AdminShellProps = {
   children: ReactNode;
 };
 
+export const changesLabel = (count: number) => (count ? `변경 사항 ${count}개` : "변경 사항");
+
 /** 글 관리 화면의 PC 뼈대. 메뉴는 화면을 만들 때마다 하나씩 늘린다 */
-export function AdminShell({ account, isEditing, editPath, status, isLoading, children }: AdminShellProps) {
+export function AdminShell({ account, screen, changeCount = 0, editPath, status, isLoading, children }: AdminShellProps) {
   return (
     <>
       <header className="fixed inset-x-0 top-0 z-30 hidden h-title items-center justify-center border-b bg-shell text-[13px] text-text-dim lg:flex">
@@ -46,17 +49,37 @@ export function AdminShell({ account, isEditing, editPath, status, isLoading, ch
             href={LIST_PATH}
             aria-label="글 목록"
             title="글 목록"
-            aria-current={isEditing ? undefined : "page"}
-            className={cn(SIDE, !isEditing && ACTIVE)}
+            aria-current={screen === "list" ? "page" : undefined}
+            className={cn(SIDE, screen === "list" && ACTIVE)}
           >
             <Icon name="list" size={22} />
           </a>
-          {isEditing && <ExplorerToggle />}
-          {editPath && (
-            <a href={editPath} aria-label="글 쓰기" title="글 쓰기" className={SIDE}>
+          {screen === "edit" ? (
+            <ExplorerToggle />
+          ) : (
+            editPath && (
+              <a href={editPath} aria-label="글 쓰기" title="글 쓰기" className={SIDE}>
               <Icon name="files" size={22} />
-            </a>
+              </a>
+            )
           )}
+          <a
+            href={changesPath()}
+            aria-label={changesLabel(changeCount)}
+            title="변경 사항"
+            aria-current={screen === "changes" ? "page" : undefined}
+            className={cn(SIDE, "relative", screen === "changes" && ACTIVE)}
+          >
+            <Icon name="branch" size={22} />
+            {changeCount > 0 && (
+              <span
+                aria-hidden="true"
+                className="absolute top-1.5 right-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[10px] leading-none text-white"
+              >
+                {changeCount}
+              </span>
+            )}
+          </a>
         </nav>
         <div className="pb-1.5">
           <AccountMenu {...account} side="right" className={SIDE} imageClass="size-[18px]" />
