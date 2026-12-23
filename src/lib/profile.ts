@@ -1,29 +1,22 @@
 import { z } from "zod";
 
-const links = z.strictObject({ github: z.string(), linkedin: z.string(), resume: z.string(), email: z.string() });
-/** icons 는 skillicons.dev 가 아는 이름. config/skills.json 에 전부 있다 */
-const skills = z.strictObject({ title: z.string(), icons: z.array(z.string()) });
-
-/** 정보 화면에 나오는 것 전부. 원본은 config/profile.json 이고 글 관리에서 고친다 */
+/** 블로그 여러 곳에 나오는 글쓴이의 정보. 원본은 config/profile.json 이고 글 관리에서 고친다 */
 const profileSchema = z.strictObject({
   avatar: z.string(),
   name: z.string(),
   job: z.string(),
   tagline: z.string(),
-  links,
-  /** 나중에 더한 항목이라 이 항목이 없는 임시 저장도 읽는다 */
-  contactTitle: z.string().default("연락처 💌"),
-  image: z.strictObject({ path: z.string(), alt: z.string() }).nullable(),
-  /** 마크다운. 발행하기 전에 달라진 줄을 보여 줄 수 있게 한 줄씩 나누어 둔다 */
-  intro: z.strictObject({ title: z.string(), content: z.array(z.string()) }),
-  tech: skills,
-  tools: skills,
+  /** 적은 순서대로 버튼이 된다 */
+  links: z.array(z.strictObject({ name: z.string(), url: z.string() })),
+  email: z.string(),
+  contactTitle: z.string(),
 });
 
 export type Profile = z.infer<typeof profileSchema>;
-export type ProfileSkills = Profile["tech"];
 
 export const PROFILE_FILE = "src/config/profile.json";
+/** 정보 화면의 본문. 글처럼 마크다운으로 자유롭게 쓴다 */
+export const ABOUT_FILE = "src/config/about.md";
 
 export function parseProfile(source: string): Profile {
   try {

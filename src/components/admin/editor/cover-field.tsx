@@ -13,7 +13,7 @@ type CoverFieldProps = { image: PostDocument["image"]; onPick: (files?: File[]) 
 export function CoverField({ image, onPick, onRemove }: CoverFieldProps) {
   const photos = usePhotos();
   return (
-    <div className="mb-4 text-[13px] text-text-dim">
+    <div data-part="cover" className="mb-4 text-[13px] text-text-dim">
       대표 이미지
       <FileDrop onFiles={(files) => onPick(files.slice(0, 1))} className="mt-[5px]">
         {(isOver) =>

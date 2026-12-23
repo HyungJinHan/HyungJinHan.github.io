@@ -61,7 +61,7 @@ export const getPosts = cache((): Post[] => {
       math: data.math,
       mermaid: data.mermaid,
       image: data.image && { ...data.image, path: toImageUrl(data.image.path) },
-      markdown: expandLiquid(body, data["image-path"], file),
+      markdown: expandLiquid(body, { imagePath: data["image-path"], name: file }),
     });
   }
   return posts.sort((a, b) => b.date.getTime() - a.date.getTime() || (a.file < b.file ? 1 : -1));

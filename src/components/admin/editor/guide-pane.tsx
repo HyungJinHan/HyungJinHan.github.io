@@ -1,19 +1,25 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { Icon } from "@/components/icons";
 import { Key } from "@/components/ui/key";
 import { Collapse } from "@/components/ui/collapse";
 import { usePreview } from "@/hooks/use-preview";
-import type { Snippet } from "@/lib/admin/insert";
-import { searchSyntax, SYNTAX, type Syntax } from "@/lib/admin/syntax";
+import { searchSyntax, type Syntax } from "@/lib/admin/syntax";
 import { cn } from "@/lib/utils";
 import { PreviewContent } from "./preview-content";
 
-export function GuidePane({ onInsert }: { onInsert: (snippet: Snippet) => void }) {
+type GuidePaneProps = {
+  syntax: Syntax[];
+  /** 정보 화면의 글 기록. 정보 화면의 문법을 보일 때 준다 */
+  calendar?: ReactNode;
+  onInsert: (item: Syntax) => void;
+};
+
+export function GuidePane({ syntax, calendar, onInsert }: GuidePaneProps) {
   const [query, setQuery] = useState("");
-  const [opened, setOpened] = useState(SYNTAX[0].name);
-  const items = searchSyntax(query);
+  const [opened, setOpened] = useState(syntax[0].name);
+  const items = searchSyntax(syntax, query);
   return (
     <div className="flex h-full flex-col">
       <div className="px-4 pt-3.5 pb-2.5 lg:px-6">
@@ -36,6 +42,7 @@ export function GuidePane({ onInsert }: { onInsert: (snippet: Snippet) => void }
             {items[index - 1]?.group !== item.group && <h2 className="pt-4 pb-1.5 text-[13px] font-bold text-text-strong">{item.group}</h2>}
             <GuideItem
               item={item}
+              calendar={calendar}
               open={opened === item.name || (query.trim() !== "" && items.length === 1)}
               onToggle={() => setOpened(opened === item.name ? "" : item.name)}
               onInsert={() => onInsert(item)}
@@ -47,9 +54,9 @@ export function GuidePane({ onInsert }: { onInsert: (snippet: Snippet) => void }
   );
 }
 
-type GuideItemProps = { item: Syntax; open: boolean; onToggle: () => void; onInsert: () => void };
+type GuideItemProps = { item: Syntax; calendar?: ReactNode; open: boolean; onToggle: () => void; onInsert: () => void };
 
-function GuideItem({ item, open, onToggle, onInsert }: GuideItemProps) {
+function GuideItem({ item, calendar, open, onToggle, onInsert }: GuideItemProps) {
   return (
     <>
       <button
@@ -66,7 +73,7 @@ function GuideItem({ item, open, onToggle, onInsert }: GuideItemProps) {
         <div className="pt-1.5 pr-1.5 pb-4 pl-[26px]">
           {item.help && <p className="mb-2 text-[13px] text-text-dim">{item.help}</p>}
           <div className="rounded-t-md border px-4 py-3.5 [&_.post-content]:mt-0! [&_.post-content>:last-child]:mb-0!">
-            {open && <Example source={item.example} />}
+            {open && <Example source={item.example} calendar={calendar} />}
           </div>
           <pre className="rounded-b-md border border-t-0 bg-shell px-4 py-2.5 font-mono text-[13px] leading-relaxed whitespace-pre-wrap">{item.example}</pre>
           <div className="mt-2 flex justify-end">
@@ -85,7 +92,8 @@ function GuideItem({ item, open, onToggle, onInsert }: GuideItemProps) {
   );
 }
 
-function Example({ source }: { source: string }) {
-  const preview = usePreview({ body: source, imagePath: "", math: true, mermaid: true });
-  return preview && <PreviewContent html={preview.html} />;
+function Example({ source, calendar }: { source: string; calendar?: ReactNode }) {
+  const isAbout = calendar !== undefined;
+  const preview = usePreview({ body: source, imagePath: "", math: true, mermaid: true, isAbout });
+  return preview && <PreviewContent html={preview.html} isAbout={isAbout} calendar={calendar} />;
 }

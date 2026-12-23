@@ -1,118 +1,56 @@
-import type { ReactNode } from "react";
-import { GitHubIcon, Icon } from "@/components/icons";
+import { SiteIcon } from "@/components/ui/site-icon";
 import { site } from "@/config/site";
-import type { Profile, ProfileSkills } from "@/lib/profile";
-import { slugify } from "@/lib/posts/slug";
-import { skillName, skillsImage } from "@/lib/skills";
+import type { Profile } from "@/lib/profile";
+import { readLinks } from "@/lib/sites";
+import { skillsImage } from "@/lib/skills";
 import { cn } from "@/lib/utils";
-import { AboutTabs } from "./about-tabs";
-import { EmojiTitle, splitEmoji } from "./emoji-title";
+import { EmojiTitle } from "./emoji-title";
 import { DetailHeader, DetailSection } from "./detail";
 
 /* 정보 화면과 글 관리의 미리보기가 함께 쓴다 */
 
 const OUTSIDE = { target: "_blank", rel: "noopener noreferrer" };
 
-const BUTTONS = [
-  { key: "github", name: "GitHub", icon: <GitHubIcon size={15} /> },
-  { key: "linkedin", name: "LinkedIn", icon: <Icon name="linkedin" size={15} /> },
-  { key: "resume", name: "Resume", icon: <Icon name="resume" size={15} /> },
-] as const;
+/** 맨 앞의 것만 눈에 띄게 칠한다 */
+export const LinkButtons = ({ links }: { links: ReturnType<typeof readLinks> }) =>
+  links.map(({ name, url, icon }, index) => (
+    <a
+      key={index}
+      href={url}
+      {...OUTSIDE}
+      className={cn(
+        "flex h-10 items-center gap-[7px] rounded-[3px] px-[13px] text-sm/5 transition-[filter] hover:brightness-110 active:brightness-95 lg:h-7 lg:px-[11px] lg:text-[13px]/5",
+        index === 0 ? "bg-remote text-white" : "bg-selected text-text-strong",
+      )}
+    >
+      <SiteIcon icon={icon} size={16} />
+      {/* 13px 글자는 줄의 가운데보다 조금 위에 그려진다. 줄 높이가 홀수이면 버튼이 놓인 자리에 따라서도 어긋난다 */}
+      <span className="relative lg:top-px">{name}</span>
+    </a>
+  ));
 
 type ProfileHeaderProps = { profile: Profile; /** 아직 올리지 않은 사진의 주소 */ avatar?: string; postCount: number };
 
 export function ProfileHeader({ profile, avatar = profile.avatar, postCount }: ProfileHeaderProps) {
-  const buttons = BUTTONS.filter(({ key }) => profile.links[key]);
+  const links = readLinks(profile.links);
   return (
-    <DetailHeader
-      icon={<img src={avatar} alt="" width={128} height={128} className="size-full bg-white object-cover" />}
-      name={profile.name}
-      meta={[site.title, profile.job, `글 ${postCount}`]}
-      description={profile.tagline}
-      actions={
-        buttons.length > 0 &&
-        buttons.map(({ key, name, icon }) => (
-          <a
-            key={key}
-            href={profile.links[key]}
-            {...OUTSIDE}
-            className={cn(
-              "flex h-10 items-center gap-[7px] rounded-[3px] px-[13px] text-sm transition-[filter] hover:brightness-110 active:brightness-95 lg:h-7 lg:px-[11px] lg:text-[13px]",
-              key === "github" ? "bg-remote text-white" : "bg-selected text-text-strong",
-            )}
-          >
-            {icon}
-            {name}
-          </a>
-        ))
-      }
-    />
+    <>
+      <DetailHeader
+        icon={<img src={avatar} alt="" width={128} height={128} className="size-full bg-white object-cover" />}
+        name={profile.name}
+        meta={[site.title, profile.job, `글 ${postCount}`]}
+        description={profile.tagline}
+        actions={links.length > 0 && <LinkButtons links={links} />}
+      />
+      <hr className="mt-1 mb-5 lg:mb-[26px]" />
+    </>
   );
 }
 
-type ProfileTabsProps = { profile: Profile; cover: ReactNode; /** 소개 글을 바꾼 HTML */ intro: string; /** 소개 글 아래 */ children: ReactNode };
-
-export function ProfileTabs({ profile, cover, intro, children }: ProfileTabsProps) {
-  const skills = [profile.tech, profile.tools].filter(({ icons }) => icons.length > 0);
-  return (
-    <AboutTabs
-      tabs={[
-        {
-          name: "소개",
-          content: (
-            <>
-              {cover && <div className="post-content about-content mb-12">{cover}</div>}
-              <div className="post-content about-content">
-                <Title text={profile.intro.title} />
-                <div dangerouslySetInnerHTML={{ __html: intro }} />
-              </div>
-              {children}
-            </>
-          ),
-        },
-        ...(skills.length
-          ? [
-              {
-                name: "기술",
-                content: (
-                  <div className="post-content about-content">
-                    {skills.map((group, index) => (
-                      <Skills key={index} {...group} />
-                    ))}
-                  </div>
-                ),
-              },
-            ]
-          : []),
-      ]}
-    />
-  );
-}
-
-function Title({ text }: { text: string }) {
-  if (!text) return null;
-  return (
-    <h2 id={slugify(splitEmoji(text).name) || undefined}>
-      <EmojiTitle text={text} />
-    </h2>
-  );
-}
-
-const Skills = ({ title, icons }: ProfileSkills) => (
-  <>
-    <Title text={title} />
-    <p>
-      <a href="https://skillicons.dev" {...OUTSIDE}>
-        <img src={skillsImage(icons)} alt={icons.map(skillName).join(", ")} loading="lazy" decoding="async" />
-      </a>
-    </p>
-  </>
-);
-
-export function ProfileContact({ contactTitle, links: { email, linkedin } }: Pick<Profile, "contactTitle" | "links">) {
+export function ProfileContact({ contactTitle, links, email }: Pick<Profile, "contactTitle" | "links" | "email">) {
   const contacts = [
     { icon: "gmail", name: "이메일", href: email && `mailto:${email}` },
-    { icon: "linkedin", name: "LinkedIn", href: linkedin },
+    { icon: "linkedin", name: "LinkedIn", href: readLinks(links).find(({ icon }) => icon === "linkedin")?.url },
   ].filter(({ href }) => href);
   if (!contacts.length) return null;
   return (

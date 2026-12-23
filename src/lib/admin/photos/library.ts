@@ -1,4 +1,5 @@
 import { copyPath } from "@/config/images";
+import { ABOUT_ID } from "../drafts";
 import { listFiles } from "../github";
 
 /** assets/img 바로 아래의 파일과 favicons 폴더는 블로그의 로고와 아이콘이다 */
@@ -15,14 +16,15 @@ export const thumbnailPath = (path: string) => (/\.(png|jpe?g)$/i.test(path) ? c
 
 const clean = (slug: string) => slug.normalize("NFC").replace(/[^\p{L}\p{N}_]+/gu, "-").replace(/^-+|-+$/g, "");
 
+/** 정보 화면에 넣는 사진 */
+export const ABOUT_PREFIX = "/assets/img/about/about-";
+
 /** 새 사진이 들어갈 자리의 앞부분. 주소를 아직 정하지 않은 글은 글마다 다른 이름을 쓴다 */
 export function photoPrefix(slug: string, id: string) {
+  if (id === ABOUT_ID) return ABOUT_PREFIX;
   const name = clean(slug) || clean(id).slice(0, 12);
   return `/assets/img/posts/${name}/${name}-`;
 }
-
-/** 정보 화면에 넣는 사진 */
-export const ABOUT_PREFIX = "/assets/img/about/about-";
 
 /** 이미 쓴 번호 다음부터 붙인다. 지운 사진의 번호를 다시 쓰면 브라우저에 남은 옛 사진이 보일 수 있다 */
 export function nextNumber(prefix: string, paths: Iterable<string>) {

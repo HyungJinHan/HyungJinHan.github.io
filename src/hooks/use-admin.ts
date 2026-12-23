@@ -9,6 +9,7 @@ import {
   logout,
   NotOwnerError,
   restoreSession,
+  startDemo,
   startLogin,
   takeLoginCode,
   type Session,
@@ -110,6 +111,10 @@ export function useAdmin(deployed: DeployedPost[]) {
     state,
     renew,
     login: async (options: Parameters<typeof startLogin>[0]) => location.assign(await startLogin(options)),
+    demo: () => {
+      startDemo();
+      check(null);
+    },
     /** 저장된 로그인이 있으면 이어서 확인하고, 없으면 처음부터 */
     retry: () => (currentSession() ? check(null) : setState({ name: "login" })),
     /** 쓰는 도중에 GitHub 이 토큰을 받아 주지 않았다. 새 토큰을 받으면 하던 일이 이어진다 */

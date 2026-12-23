@@ -1,13 +1,14 @@
 import { EditorPage } from "@/components/editor/editor-page";
 import { Icon } from "@/components/icons";
+import { AboutContent } from "@/components/section/about-content";
 import { ChipList, DetailFacts, DetailSection } from "@/components/section/detail";
-import { EmojiTitle } from "@/components/section/emoji-title";
 import { PostCalendar } from "@/components/section/post-calendar";
-import { ProfileContact, ProfileHeader, ProfileTabs } from "@/components/section/profile";
+import { ProfileContact, ProfileHeader } from "@/components/section/profile";
 import { ChipLink } from "@/components/post/tag-link";
 import { getAbout } from "@/lib/about";
+import { hasMath } from "@/lib/markdown/math";
 import { getPosts } from "@/lib/posts";
-import { getCalendarYears, getCategoryLegend } from "@/lib/posts/categories";
+import { getCalendar } from "@/lib/posts/categories";
 import { formatDate } from "@/lib/posts/date";
 import { getExplorer } from "@/lib/posts/explorer";
 import { categoryPath } from "@/lib/posts/paths";
@@ -18,7 +19,7 @@ export const metadata = pageMetadata({ path: "/about/", title: "정보" });
 const TOP_CATEGORIES = 4;
 
 export default function AboutPage() {
-  const { profile, cover, intro } = getAbout();
+  const { profile, html } = getAbout();
   const posts = getPosts();
   const categories = getExplorer().flatMap(({ folders }) => folders);
   const topCategories = categories.toSorted((a, b) => b.count - a.count).slice(0, TOP_CATEGORIES);
@@ -52,16 +53,8 @@ export default function AboutPage() {
       }
     >
       <ProfileHeader profile={profile} postCount={posts.length} />
-      <ProfileTabs profile={profile} cover={cover && <div dangerouslySetInnerHTML={{ __html: cover }} />} intro={intro}>
-        <section className="mt-[30px]">
-          <div className="post-content about-content">
-            <h2>
-              <EmojiTitle text="글 기록 🌱" />
-            </h2>
-          </div>
-          <PostCalendar years={getCalendarYears()} legend={getCategoryLegend()} />
-        </section>
-      </ProfileTabs>
+      {hasMath(html) && <link rel="stylesheet" href="/katex/katex.min.css" precedence="default" />}
+      <AboutContent html={html} calendar={<PostCalendar {...getCalendar()} />} />
     </EditorPage>
   );
 }

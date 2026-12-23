@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils";
 const KIND = {
   new: { label: "새 글", color: "text-code" },
   edit: { label: "수정", color: "text-syntax-number" },
-  profile: { label: "수정", color: "text-syntax-number" },
+  about: { label: "수정", color: "text-syntax-number" },
   delete: { label: "삭제", color: "text-hash" },
 };
 
@@ -31,7 +31,7 @@ export const ChangeList = ({ changes, current, onUndo }: ChangeListProps) => (
               isCurrent ? "bg-selected text-text-strong" : "hover:bg-hover",
             )}
           >
-            {change.kind === "profile" ? <Icon name="info" size={14} /> : <MarkdownIcon />}
+            {change.kind === "about" ? <Icon name="info" size={14} /> : <MarkdownIcon />}
             <a
               href={changesPath(change.id)}
               title={change.title}

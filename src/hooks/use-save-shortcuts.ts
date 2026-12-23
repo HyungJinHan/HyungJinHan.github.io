@@ -5,14 +5,13 @@ import { useIsMac } from "./use-is-mac";
 import { changesPath } from "@/lib/admin/route";
 import { readShortcut } from "@/lib/admin/shortcuts";
 
-type Options = { id: string; isReady: boolean; /** 창이 열려 있어 누른 것을 흘려보낸다 */ isBlocked?: boolean; isChanged: boolean; hasFailed: boolean; onRetry: () => void };
+type Options = { id: string; /** 창이 열려 있어 누른 것을 흘려보낸다 */ isBlocked?: boolean; isChanged: boolean; hasFailed: boolean; onRetry: () => void };
 
 /** 어느 칸을 쓰는 중에도 되는 저장과 발행 준비. 저장을 누른 횟수를 돌려준다. 누를 때마다 알림을 새로 띄운다 */
-export function useSaveShortcuts({ id, isReady, isBlocked = false, isChanged, hasFailed, onRetry }: Options) {
+export function useSaveShortcuts({ id, isBlocked = false, isChanged, hasFailed, onRetry }: Options) {
   const isMac = useIsMac();
   const [saves, setSaves] = useState(0);
   useEffect(() => {
-    if (!isReady) return;
     const handle = (event: KeyboardEvent) => {
       const shortcut = readShortcut(event, isMac);
       if (shortcut !== "save" && shortcut !== "publish") return;
@@ -26,6 +25,6 @@ export function useSaveShortcuts({ id, isReady, isBlocked = false, isChanged, ha
     };
     window.addEventListener("keydown", handle);
     return () => window.removeEventListener("keydown", handle);
-  }, [id, isReady, isBlocked, isChanged, hasFailed, onRetry, isMac]);
+  }, [id, isBlocked, isChanged, hasFailed, onRetry, isMac]);
   return saves;
 }

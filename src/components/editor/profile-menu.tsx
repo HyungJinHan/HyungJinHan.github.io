@@ -1,22 +1,17 @@
 "use client";
 
-import type { ReactNode } from "react";
-import { GitHubIcon, Icon } from "@/components/icons";
+import { Icon } from "@/components/icons";
 import { Avatar } from "@/components/ui/avatar";
 import { Menu } from "@/components/ui/menu";
+import { SiteIcon } from "@/components/ui/site-icon";
 import { site } from "@/config/site";
+import { accountName } from "@/lib/sites";
 import { cn } from "@/lib/utils";
 
-/** 주소의 마지막 부분이 그곳에서 쓰는 이름이다 */
-const accountName = (url: string) => url.split("/").filter(Boolean).at(-1) ?? "";
-
-const ALL_LINKS: { icon: ReactNode; name: string; detail: string; href: string }[] = [
-  { icon: <GitHubIcon />, name: "GitHub", detail: accountName(site.links.github), href: site.links.github },
-  { icon: <Icon name="linkedin" />, name: "LinkedIn", detail: accountName(site.links.linkedin), href: site.links.linkedin },
-  { icon: <Icon name="resume" />, name: "Resume", detail: "About Me", href: site.links.resume },
+const LINKS = [
+  ...site.links.map(({ name, url, icon }) => ({ icon: <SiteIcon icon={icon} size={18} />, name, detail: accountName(url), href: url })),
   { icon: <Icon name="rss" />, name: "RSS", detail: "feed.xml", href: "/feed.xml" },
 ];
-const LINKS = ALL_LINKS.filter(({ href }) => href);
 
 type ProfileMenuProps = { side: "right" | "bottom"; className: string; imageClass: string };
 
@@ -32,7 +27,7 @@ export function ProfileMenu({ side, className, imageClass }: ProfileMenuProps) {
       </div>
       {LINKS.map(({ icon, name, detail, href }) => (
         <a
-          key={name}
+          key={href}
           href={href}
           target="_blank"
           rel="noopener noreferrer"

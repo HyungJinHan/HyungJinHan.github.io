@@ -515,17 +515,14 @@
 
   h2 { font-size: 21px; }
 
-  p { margin-bottom: 0; }
+  p:has(> img:only-child) { text-align: left; }
 
-  a > img:not(.normal, .left, .right) {
-    display: inline-block;
-    margin: 0;
-  }
+  img:not(.normal, .left, .right) { margin-inline: 0; }
 
-  p > img:only-child {
+  /* 움짤은 작아도 크게 보인다. 크기를 정한 그림과 기술 아이콘은 그대로 둔다 */
+  p > img:only-child:not([width], [src^="https://skillicons.dev/"]) {
     width: 100%;
     max-width: 520px;
-    margin: 0;
   }
 }
 

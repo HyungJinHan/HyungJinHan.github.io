@@ -6,7 +6,7 @@ import { readLines } from "./lines";
 import type { ManagedPost } from "./posts";
 import { changesPath, editPath, readRoute } from "./route";
 import { toRows } from "./rows";
-import { findSlash, searchSyntax } from "./syntax";
+import { findSlash, searchSyntax, SYNTAX } from "./syntax";
 
 const heading = { before: "## ", text: "제목", after: "", block: true };
 const bold = { before: "**", text: "굵게", after: "**" };
@@ -31,9 +31,11 @@ test("/ 는 줄 앞이나 빈칸 뒤에서만 메뉴를 연다", () => {
   expect(findSlash("2024/01", 7)).toBeNull();
 });
 
-test("문법은 영어로도 찾는다", () => {
-  expect(searchSyntax("footnote").map(({ name }) => name)).toEqual(["각주"]);
-  expect(searchSyntax("안내상자")).toHaveLength(4);
+test("문법은 영어나 다른 말로도 찾는다", () => {
+  expect(searchSyntax(SYNTAX, "footnote").map(({ name }) => name)).toEqual(["각주"]);
+  expect(searchSyntax(SYNTAX, "안내상자")).toHaveLength(4);
+  expect(searchSyntax(SYNTAX, "사진").map(({ name }) => name)).toContain("이미지");
+  expect(searchSyntax(SYNTAX, "없는 말")).toEqual([]);
 });
 
 test("코드 안의 # 은 제목이 아니다", () => {
@@ -43,6 +45,7 @@ test("코드 안의 # 은 제목이 아니다", () => {
 test("글의 위치에 한글과 괄호가 있어도 주소로 오간다", () => {
   const id = "_posts/notion-post/2025-11-12-실기-(1)?.md";
   expect(readRoute(editPath(id))).toEqual({ screen: "edit", id });
+  expect(readRoute(editPath(id, "tags"))).toEqual({ screen: "edit", id, part: "tags" });
   expect(readRoute(changesPath(id))).toEqual({ screen: "changes", id });
   expect(readRoute(changesPath())).toEqual({ screen: "changes", id: "" });
   expect(readRoute("#/edit/%")).toEqual({ screen: "list" });

@@ -20,7 +20,7 @@ describe("미리보기의 줄 번호", () => {
 
   it("영상처럼 바꾸면서 늘어나는 줄을 센다", () => {
     const video = "{% include embed/youtube.html id='abc' %}";
-    expect(expandLiquid(`${video}\n\n끝`, "", "글").split("\n").length).toBe(3 + addedLines(video));
+    expect(expandLiquid(`${video}\n\n끝`, { name: "글" }).split("\n").length).toBe(3 + addedLines(video));
   });
 
   it("블로그의 글에는 적지 않는다", () => {

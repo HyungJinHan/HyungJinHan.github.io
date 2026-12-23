@@ -1,10 +1,10 @@
-import { draftStore, PROFILE_ID, profileStore, removalStore } from "./drafts";
+import { draftStore, ABOUT_ID, aboutStore, removalStore } from "./drafts";
 import { photoStore } from "./photos/store";
 import type { Row } from "./rows";
 
 /** 이 브라우저에 쓴 내용을 버린다. 지우지 못한 사진은 다음에 열 때 치운다 */
 export function discardDraft(id: string) {
-  if (id === PROFILE_ID) profileStore.remove(id);
+  if (id === ABOUT_ID) aboutStore.remove(id);
   else draftStore.remove(id);
   photoStore.removeOf(id).catch(() => {});
 }

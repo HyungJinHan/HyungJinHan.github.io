@@ -5,14 +5,23 @@ const youtube = (id: string) =>
 
 const YOUTUBE = /\{%\s*include embed\/youtube\.html id=['"]([\w-]+)['"]\s*%\}/g;
 
+/** 정보 화면의 글 기록. 화면을 그릴 때 이 자리에 넣는다 */
+export const CALENDAR = "{% include post-calendar.html %}";
+const CALENDAR_TAG = /\{%\s*include post-calendar\.html\s*%\}/g;
+const CALENDAR_PLACE = /<div [^>]*data-calendar[^>]*><\/div>/;
+/** 주석으로 감춘 글 기록은 자리로 치지 않는다 */
+export const splitCalendar = (html: string) => html.replace(/<!--[^]*?-->/g, "").split(CALENDAR_PLACE);
+
 /** 바꾸면서 늘어나는 줄 수 */
 export const addedLines = (body: string) => body.match(YOUTUBE)?.length ?? 0;
 
+type LiquidOptions = { imagePath?: string; /** 잘못 쓴 문법을 알릴 때 쓰는 이름 */ name: string; /** 정보 화면에서만 쓰는 문법도 바꾼다 */ isAbout?: boolean };
+
 /** 글에서 쓰는 {{ }} · {% %} 문법만 바꾼다. 모르는 {% %} 는 조용히 넘기지 않고 빌드를 멈춘다. */
-export function expandLiquid(body: string, imagePath: string, name: string) {
+export function expandLiquid(body: string, { imagePath = "", name, isAbout = false }: LiquidOptions) {
   return body
     .split(/\{%-?\s*raw\s*-?%\}([\s\S]*?)\{%-?\s*endraw\s*-?%\}/)
-    .map((part, index) => (index % 2 ? part : expand(part, imagePath, name)))
+    .map((part, index) => (index % 2 ? part : expand(isAbout ? part.replace(CALENDAR_TAG, "<div data-calendar></div>") : part, imagePath, name)))
     .join("");
 }
 

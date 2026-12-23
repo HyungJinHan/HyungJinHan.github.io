@@ -1,3 +1,5 @@
+import { CALENDAR } from "@/lib/markdown/liquid";
+import { writeSkills } from "@/lib/skills";
 import type { Snippet } from "./insert";
 
 export type Syntax = Snippet & {
@@ -9,6 +11,8 @@ export type Syntax = Snippet & {
   example: string;
   /** 짧게 보여 주는 모양 */
   short: string;
+  /** 바로 넣지 않고 창을 열어 고른다 */
+  dialog?: "skills";
 };
 
 /** 분류, 이름, 찾는 말, 설명, 앞, 가운데, 뒤, 한 덩어리인지, 예시 */
@@ -16,36 +20,36 @@ type Entry = [string, string, string, string, string, string, string, boolean, s
 
 const ENTRIES: Entry[] = [
   ["글자", "제목", "h2 h3 heading", "큰 제목은 ##, 작은 제목은 ###", "## ", "제목", "", true, "## 트리의 개념\n### 이진 트리"],
-  ["글자", "굵게", "bold", "", "**", "굵은 글씨", "**", false, "이 부분은 **꼭 기억할 것**"],
+  ["글자", "굵게", "bold 볼드 진하게", "", "**", "굵은 글씨", "**", false, "이 부분은 **꼭 기억할 것**"],
   ["글자", "코드 글씨", "inline code", "문장 안에 코드를 넣습니다", "`", "코드", "`", false, "노드(`node`)와 간선(`edge`)"],
   ["글자", "강조 밑줄", "ins underline", "굵은 글씨에 점선 밑줄을 긋습니다", "<ins>", "중요한 말", "</ins>", false, "트리는 <ins>최소 연결 트리</ins>라고도 불린다."],
   ["글자", "색 강조", "ins red blue color", "red, blue로 색을 정하고, thin을 더하면 굵지 않게 나옵니다", "<ins class=\"blue\">", "중요한 말", "</ins>", false, "<ins class=\"blue\">네트워크 주소</ins>와 <ins class=\"red\">브로드캐스트 주소</ins>"],
   ["글자", "취소선", "strike", "", "~~", "지울 말", "~~", false, "~~틀린 설명~~ 맞는 설명"],
-  ["글자", "링크", "link url", "", "[", "링크 이름", "](https://)", false, "[MDN 문서](https://developer.mozilla.org)"],
+  ["글자", "링크", "link url 주소", "", "[", "링크 이름", "](https://)", false, "[MDN 문서](https://developer.mozilla.org)"],
   ["글자", "다른 글로 연결", "post link siteurl", "내 블로그의 다른 글로 이동합니다", "[#", "글 제목", "]({{site.url}}/posts/주소)", false, "[#그래프(`Graph`)]({{site.url}}/posts/graph)"],
   ["목록", "목록", "list ul", "", "- ", "항목", "", true, "- 첫 번째\n- 두 번째"],
   ["목록", "번호 목록", "ol number", "", "1. ", "항목", "", true, "1. 첫 번째\n2. 두 번째"],
-  ["목록", "할 일 목록", "check todo", "", "- [ ] ", "할 일", "", true, "- [x] 끝난 일\n- [ ] 남은 일"],
+  ["목록", "할 일 목록", "check todo 체크 할일", "", "- [ ] ", "할 일", "", true, "- [x] 끝난 일\n- [ ] 남은 일"],
   ["목록", "용어 설명", "definition dl", "용어 아래에 뜻을 들여 씁니다", "- ", "용어", "\n  : 뜻", true, "- 이진 탐색 트리\n  : 특정 순서를 따르는 이진 트리"],
-  ["상자", "인용", "quote", "", "> ", "인용할 내용", "", true, "> ex) 디렉토리 구조, 조직도 등"],
+  ["상자", "인용", "quote 인용문", "", "> ", "인용할 내용", "", true, "> ex) 디렉토리 구조, 조직도 등"],
   ["상자", "안내 상자 · 정보", "prompt info", "", "> ", "내용", "\n{: .prompt-info}", true, "> 참고할 내용\n{: .prompt-info}"],
   ["상자", "안내 상자 · 팁", "prompt tip", "", "> ", "내용", "\n{: .prompt-tip}", true, "> 알아두면 좋은 내용\n{: .prompt-tip}"],
   ["상자", "안내 상자 · 주의", "prompt warning", "", "> ", "내용", "\n{: .prompt-warning}", true, "> 조심할 내용\n{: .prompt-warning}"],
   ["상자", "안내 상자 · 위험", "prompt danger", "", "> ", "내용", "\n{: .prompt-danger}", true, "> 하면 안 되는 내용\n{: .prompt-danger}"],
   ["상자", "접는 글", "details toggle 토글", "제목을 누르면 내용이 펼쳐집니다", "<details>\n<summary markdown=\"span\">", "제목", "</summary>\n\n내용\n\n</details>", true, "<details>\n<summary markdown=\"span\">정의</summary>\n\n노드와 간선을 하나로 모아 놓은 자료 구조\n\n</details>"],
   ["상자", "테두리 상자", "callout div", "빈 줄을 두고 안에 내용을 씁니다", "<div class=\"callout\">\n\n", "내용", "\n\n</div>", true, "<div class=\"callout\">\n\n1974년 IBM이 개발한 암호화 알고리즘\n\n</div>"],
-  ["상자", "표", "table", "", "| ", "항목", " | 설명 |\n| --- | --- |\n| 내용 | 내용 |", true, "| 정렬 | 시간복잡도 |\n| --- | --- |\n| 버블 | O(n²) |\n| 퀵 | O(n log n) |"],
-  ["상자", "구분선", "hr line", "", "---", "", "", true, "위 내용\n\n---\n\n아래 내용"],
-  ["코드와 수식", "코드 상자", "code block", "언어를 적으면 색이 입혀집니다", "```ts\n", "코드를 입력하세요", "\n```", true, "```ts\nlet temp = 0;\n```"],
+  ["상자", "표", "table 테이블", "", "| ", "항목", " | 설명 |\n| --- | --- |\n| 내용 | 내용 |", true, "| 정렬 | 시간복잡도 |\n| --- | --- |\n| 버블 | O(n²) |\n| 퀵 | O(n log n) |"],
+  ["상자", "구분선", "hr line 가로줄", "", "---", "", "", true, "위 내용\n\n---\n\n아래 내용"],
+  ["코드와 수식", "코드 상자", "code block 코드블록", "언어를 적으면 색이 입혀집니다", "```ts\n", "코드를 입력하세요", "\n```", true, "```ts\nlet temp = 0;\n```"],
   ["코드와 수식", "파일 이름 붙은 코드", "code file", "코드 상자 위에 파일 이름을 보여 줍니다", "```ts\n", "코드를 입력하세요", "\n```\n{: file=\"파일이름.ts\"}", true, "```ts\nlet temp = 0;\n```\n{: file=\"bubble_sort.ts\"}"],
   ["코드와 수식", "파일 경로", "filepath", "", "`", "/경로/파일", "`{: .filepath}", false, "설정은 `/etc/nginx/nginx.conf`{: .filepath}에 있다."],
-  ["코드와 수식", "수식", "math latex", "글 정보에서 «수식 사용»을 켜야 보입니다", "$", "n - 1", "$", false, "간선은 항상 $n - 1$개이고 $a \\leq b$이다."],
+  ["코드와 수식", "수식", "math latex 수학", "글 정보에서 «수식 사용»을 켜야 보입니다", "$", "n - 1", "$", false, "간선은 항상 $n - 1$개이고 $a \\leq b$이다."],
   ["코드와 수식", "다이어그램", "mermaid diagram", "글 정보에서 «다이어그램 사용»을 켜야 보입니다", "```mermaid\nflowchart LR\n  ", "A[시작] --> B[끝]", "\n```", true, "```mermaid\nflowchart LR\n  A[요청] --> B[서버] --> C[응답]\n```"],
-  ["이미지", "이미지", "image img", "", "![", "이미지 설명", "](/assets/img/이미지.png)", true, "![트리 구조](/assets/img/computer-science/data-structure/tree/tree_1.png)"],
-  ["이미지", "크기 정한 이미지", "image width", "너비를 %로 정합니다", "![", "이미지 설명", "](/assets/img/이미지.png){: width=\"70%\"}", true, "![트리 구조](/assets/img/computer-science/data-structure/tree/tree_1.png){: width=\"70%\"}"],
-  ["이미지", "설명 붙은 이미지", "image caption", "이미지 바로 아래 줄에 _ 로 감쌉니다", "![", "이미지 설명", "](/assets/img/이미지.png)\n_아래에 보일 설명_", true, "![트리 구조](/assets/img/computer-science/data-structure/tree/tree_1.png)\n_트리의 기본 구조_"],
-  ["이미지", "테마별 이미지", "image light dark", "밝은 테마와 어두운 테마에서 다른 이미지를 보여 줍니다", "![", "밝은 이미지", "](/assets/img/밝은.png){: .light}\n![어두운 이미지](/assets/img/어두운.png){: .dark}", true, "![구조](/assets/img/cursor_light.png){: .light}\n![구조](/assets/img/cursor_dark.png){: .dark}"],
-  ["공부용", "빈칸", "blank quiz", "외울 답을 가려 둡니다", "<span class=\"blank\">", "정답", "</span>", false, "3계층의 이름은 <span class=\"blank\">네트워크 계층</span>이다."],
+  ["이미지", "이미지", "image img 사진 그림", "", "![", "이미지 설명", "](/assets/img/이미지.png)", true, "![트리 구조](/assets/img/computer-science/data-structure/tree/tree_1.png)"],
+  ["이미지", "크기 정한 이미지", "image width 사진 그림", "너비를 %로 정합니다", "![", "이미지 설명", "](/assets/img/이미지.png){: width=\"70%\"}", true, "![트리 구조](/assets/img/computer-science/data-structure/tree/tree_1.png){: width=\"70%\"}"],
+  ["이미지", "설명 붙은 이미지", "image caption 사진 그림", "이미지 바로 아래 줄에 _ 로 감쌉니다", "![", "이미지 설명", "](/assets/img/이미지.png)\n_아래에 보일 설명_", true, "![트리 구조](/assets/img/computer-science/data-structure/tree/tree_1.png)\n_트리의 기본 구조_"],
+  ["이미지", "테마별 이미지", "image light dark 사진 그림", "밝은 테마와 어두운 테마에서 다른 이미지를 보여 줍니다", "![", "밝은 이미지", "](/assets/img/밝은.png){: .light}\n![어두운 이미지](/assets/img/어두운.png){: .dark}", true, "![구조](/assets/img/cursor_light.png){: .light}\n![구조](/assets/img/cursor_dark.png){: .dark}"],
+  ["공부용", "빈칸", "blank quiz 퀴즈", "외울 답을 가려 둡니다", "<span class=\"blank\">", "정답", "</span>", false, "3계층의 이름은 <span class=\"blank\">네트워크 계층</span>이다."],
   ["공부용", "각주", "footnote", "글 맨 아래에 설명을 답니다", "[^", "이름", "]", false, "트리는 `DAG`[^dag]의 한 종류이다.\n\n[^dag]: 방향성이 있고 순환하지 않는 그래프"],
 ];
 
@@ -69,11 +73,36 @@ export const SYNTAX: Syntax[] = ENTRIES.map(([group, name, keywords, help, befor
   short: shorten(before + text + after, keywords.startsWith("prompt")),
 }));
 
+const ABOUT = { group: "정보 화면", before: "", text: "", after: "", block: true };
+
+/** 정보 화면에서만 쓰는 문법을 앞에 더한다 */
+export const ABOUT_SYNTAX: Syntax[] = [
+  {
+    ...ABOUT,
+    name: "기술 아이콘",
+    keywords: "skill icon tech stack 스택",
+    help: "skillicons.dev의 아이콘을 골라 넣습니다",
+    example: writeSkills(["react", "typescript", "nextjs"]),
+    short: "![기술 이름](https://skillicons.dev/…)",
+    dialog: "skills",
+  },
+  {
+    ...ABOUT,
+    name: "글 기록",
+    keywords: "calendar grass jandi 잔디",
+    help: "언제 글을 썼는지 보여 줍니다",
+    before: CALENDAR,
+    example: CALENDAR,
+    short: CALENDAR,
+  },
+  ...SYNTAX,
+];
+
 const compact = (text: string) => text.toLowerCase().replace(/\s/g, "");
 
-export function searchSyntax(query: string) {
+export function searchSyntax(syntax: Syntax[], query: string) {
   const word = compact(query);
-  return SYNTAX.filter(({ name, keywords, group }) => compact(`${name} ${keywords} ${group}`).includes(word));
+  return syntax.filter(({ name, keywords, group }) => compact(`${name} ${keywords} ${group}`).includes(word));
 }
 
 /** 줄 맨 앞이나 빈칸 뒤에 / 를 쓰면 메뉴를 연다. 주소나 날짜 안의 / 는 아니다 */

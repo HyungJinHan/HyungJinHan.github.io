@@ -111,16 +111,6 @@ const PATHS = {
       <path d="M14 4h6v6M20 4l-9 9M18 14v6H4V6h6"/>
     </>
   ),
-  linkedin: (
-    <>
-      <path d="M3 3h18v18H3zM7.5 11v6M7.5 7.5v.1M11.5 17v-6M11.5 13.5c0-3.2 5-3.5 5 0V17"/>
-    </>
-  ),
-  resume: (
-    <>
-      <path d="M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6" />
-    </>
-  ),
   back: (
     <>
       <path d="M15 5l-7 7 7 7" />

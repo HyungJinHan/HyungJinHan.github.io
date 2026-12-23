@@ -8,7 +8,7 @@ export const metadata: Metadata = {
   metadataBase: new URL(site.url),
   applicationName: site.title,
   appleWebApp: { capable: true, title: site.title, statusBarStyle: "default" },
-  authors: [{ name: site.author, url: site.links.github || undefined }],
+  authors: [{ name: site.author, url: site.authorUrl }],
   verification: { google: site.googleVerification },
   icons: {
     icon: [
