@@ -6,7 +6,7 @@ import { useCurrentPath } from "@/hooks/use-navigation";
 import { isCurrent } from "@/config/navigation";
 import { cn } from "@/lib/utils";
 import { PANEL_BUTTONS, useShell, type Panel } from "./shell-context";
-import { ThemeButton } from "./theme-button";
+import { ThemeSheet } from "./settings-menu";
 
 const ITEM =
   "flex h-(--nav-row) flex-1 flex-col items-center justify-center gap-1 border-t-2 border-transparent text-[11px] text-text-dim short:flex-row short:gap-2";
@@ -34,16 +34,19 @@ export function BottomNav() {
     </button>
   );
   return (
-    <nav
-      aria-label="아래 메뉴"
-      {...PANEL_BUTTONS}
-      className="pointer-events-auto fixed inset-x-0 bottom-0 z-45 flex h-nav items-start border-t bg-shell px-safe lg:hidden"
-    >
-      {link("home", "홈", "/")}
-      {button("files", "탐색기", "drawer")}
-      {button("search", "검색", "search")}
-      {pathname.startsWith("/posts/") ? button("outline", "목차", "outline") : link("tag", "태그", "/tags/")}
-      <ThemeButton className={ITEM} />
-    </nav>
+    <>
+      <nav
+        aria-label="아래 메뉴"
+        {...PANEL_BUTTONS}
+        className="pointer-events-auto fixed inset-x-0 bottom-0 z-45 flex h-nav items-start border-t bg-shell px-safe lg:hidden"
+      >
+        {link("home", "홈", "/")}
+        {button("files", "탐색기", "drawer")}
+        {button("search", "검색", "search")}
+        {pathname.startsWith("/posts/") ? button("outline", "목차", "outline") : link("tag", "태그", "/tags/")}
+        {button("theme", "테마", "theme")}
+      </nav>
+      <ThemeSheet open={panel === "theme"} onOpenChange={(open) => setPanel(open ? "theme" : null)} />
+    </>
   );
 }

@@ -10,6 +10,7 @@ const GISCUS_ORIGIN = "https://giscus.app";
 /** 댓글 화면은 giscus 가 다른 주소의 틀 안에 그린다. 모양은 src/app/comments.css 로 입힌다 */
 export function Comments({ onCount }: { onCount: (count: number) => void }) {
   const theme = useRootData("theme", "dark");
+  const color = useRootData("color", "one");
 
   useEffect(() => {
     const receive = ({ origin, data }: MessageEvent) => {
@@ -30,7 +31,7 @@ export function Comments({ onCount }: { onCount: (count: number) => void }) {
       emitMetadata="1"
       inputPosition="bottom"
       lang="ko"
-      theme={absoluteUrl(`/comments/${theme}.css`)}
+      theme={absoluteUrl(`/comments/${color}-${theme}.css`)}
     />
   );
 }

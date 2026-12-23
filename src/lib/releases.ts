@@ -29,6 +29,24 @@ const SECTION_TITLE: Record<SectionKind, string> = {
 
 export const RELEASES: Release[] = [
   {
+    version: "2.4.0",
+    date: "2026-12-23",
+    title: "고르는 색 테마",
+    intro: "블로그의 색을 네 가지 테마 가운데서 고를 수 있어요.",
+    sections: [
+      {
+        kind: "new",
+        items: [
+          { title: "색 테마", text: "One, GitHub, Dracula, Catppuccin 가운데서 골라요. 테마마다 밝은 색과 어두운 색이 있고, 코드와 댓글까지 같은 색으로 바뀌어요." },
+        ],
+      },
+      {
+        kind: "ui",
+        items: [{ title: "휴대폰의 테마 버튼", text: "아래 메뉴의 테마를 누르면 밝기와 색 테마를 고르는 창이 열려요." }],
+      },
+    ],
+  },
+  {
     version: "2.3.0",
     date: "2026-12-23",
     title: "코드처럼 읽는 첫 화면",
