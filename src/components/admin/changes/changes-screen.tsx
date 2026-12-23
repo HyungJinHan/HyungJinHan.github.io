@@ -182,7 +182,7 @@ function PublishForm({ change, problems, isSaving, onPublish, children }: Publis
           onClick={() => onPublish(message.trim() || defaultMessage(change))}
           disabled={isSaving || change.isStale || problems === undefined || problems.length > 0}
         >
-          {isSaving ? "발행하는 중…" : isDemo ? "발행해 보기" : "발행하기"}
+          {isDemo ? "발행해 보기" : isSaving ? "발행하는 중…" : "발행하기"}
         </Button>
       </div>
       {children}
