@@ -10,8 +10,9 @@ const FIRST_SPEED = 150;
 const MAX_SPEED = 230;
 const SPEED_UP = 3;
 const GATE_DISTANCE = 250;
-/** 이웃한 틈의 높이는 이보다 많이 달라지지 않는다 */
-const GATE_SHIFT = 78;
+/** 이웃한 틈의 높이 차이. 비슷한 높이가 이어지지 않으면서, 떠올라 닿을 수 있을 만큼만 달라진다 */
+const LEAST_SHIFT = 30;
+const MOST_SHIFT = 90;
 /** 모서리에 살짝 스친 것은 봐준다 */
 const FORGIVENESS = 7;
 
@@ -37,9 +38,17 @@ function addGates(gates: Gate[], size: Size, random: () => number) {
     const last = all.at(-1);
     const x = last ? last.x + GATE_DISTANCE : Math.max(420, size.width * 0.42);
     if (last && x > size.width + GATE_DISTANCE) return all;
-    const center = (last?.center ?? size.height / 2) + (random() * 2 - 1) * GATE_SHIFT;
-    all.push({ id: (last?.id ?? -1) + 1, x, center: Math.min(size.height - margin, Math.max(margin, center)) });
+    const center = nextCenter(last?.center ?? size.height / 2, margin, size.height - margin, random);
+    all.push({ id: (last?.id ?? -1) + 1, x, center });
   }
+}
+
+/** 위나 아래로 옮긴다. 고른 쪽에 자리가 모자라면 반대쪽으로 간다 */
+function nextCenter(from: number, top: number, bottom: number, random: () => number) {
+  const rooms = random() < 0.5 ? [top - from, bottom - from] : [bottom - from, top - from];
+  const room = rooms.find((space) => Math.abs(space) >= LEAST_SHIFT) ?? rooms[0];
+  const most = Math.min(MOST_SHIFT, Math.abs(room));
+  return from + Math.sign(room) * Math.min(most, LEAST_SHIFT + random() * (most - LEAST_SHIFT));
 }
 
 export const newSwim = (size: Size, random = Math.random): Swim => ({

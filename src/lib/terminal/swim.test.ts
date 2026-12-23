@@ -15,7 +15,7 @@ function play(random: () => number, until: number) {
   let swim = stroke(newSwim(size, random));
   while (!swim.isOver && swim.score < until) {
     const next = swim.gates.find(({ x }) => x + 36 > TURTLE_X)!;
-    if (swim.y > next.center + 14 && swim.speedY > 0) swim = stroke(swim);
+    if (swim.y > next.center + 10 && swim.speedY > -90) swim = stroke(swim);
     swim = step(swim, FRAME, size, random);
   }
   return swim;
@@ -50,6 +50,14 @@ describe("헤엄치는 거북이", () => {
       expect(center - gapOf(size) / 2).toBeGreaterThan(0);
       expect(center + gapOf(size) / 2).toBeLessThan(size.height);
     }
+  });
+
+  it("이웃한 틈의 높이는 눈에 띄게, 그러나 닿을 수 있을 만큼 달라진다", () => {
+    const centers = newSwim({ ...size, width: 50_000 }, seeded(7)).gates.map(({ center }) => center);
+    const shifts = centers.slice(1).map((center, index) => Math.abs(center - centers[index]));
+    expect(shifts.length).toBeGreaterThan(100);
+    expect(Math.min(...shifts)).toBeGreaterThanOrEqual(30);
+    expect(Math.max(...shifts)).toBeLessThanOrEqual(90);
   });
 
   it.each([1, 2, 3, 4, 5])("잘하면 언제까지나 지나갈 수 있다 (%i)", (seed) => {
