@@ -4,14 +4,14 @@ import { useMemo, useState } from "react";
 import { Icon } from "@/components/icons";
 import { useLibrary } from "@/hooks/use-library";
 import { usePhotos } from "@/hooks/use-photos";
-import type { PostDocument } from "@/lib/admin/document";
 import { fileName, groupPhotos, thumbnailPath } from "@/lib/admin/photos/library";
 import { toImageUrl } from "@/lib/admin/preview";
+import type { Written } from "./types";
 import { FIELD } from "../field";
 import { cn } from "@/lib/utils";
 
 type LibraryPaneProps = {
-  document: PostDocument;
+  document: Written;
   token: string;
   chosen: string[];
   onChoose: (path: string) => void;

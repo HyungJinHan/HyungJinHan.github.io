@@ -3,13 +3,14 @@
 import { useCallback, useEffect, useState } from "react";
 import { usePhotos } from "./use-photos";
 import { ConnectionError } from "@/lib/admin/auth";
-import { savedFile, type Change } from "@/lib/admin/changes";
+import { findBlanks, type Blank } from "@/lib/admin/blanks";
+import { savedFiles, type Change } from "@/lib/admin/changes";
 import { findProblems } from "@/lib/admin/check";
 import { TokenRejectedError, type RepoFile } from "@/lib/admin/github";
-import { makePlan } from "@/lib/admin/plan";
+import { makePlan, type TextChange } from "@/lib/admin/plan";
 import type { ManagedPost } from "@/lib/admin/posts";
 
-export type Checked = { change: Change; before: string; after: string; problems: string[] };
+export type Checked = { change: Change; texts: TextChange[]; problems: string[]; blanks: Blank[] };
 type Options = { change?: Change; posts: ManagedPost[]; token: string; refresh: (token: string) => Promise<RepoFile[]>; onExpire: () => void };
 
 /** 올리면 무엇이 달라지는지와 올려도 되는지. 화면을 열 때마다 저장소를 새로 읽어 그 사이 바뀐 것을 알아챈다 */
@@ -46,12 +47,17 @@ export function usePlan({ change, posts, token, refresh, onExpire }: Options) {
   }, [token, refresh, attempt, fail]);
 
   // 목록은 그릴 때마다 새로 만들어진다. 내용이 바뀌었을 때만 다시 확인한다
-  const key = change && JSON.stringify([change.id, change.kind, savedFile(change)?.sha, change.kind === "delete" || change.draft.savedAt]);
+  const key = change && JSON.stringify([change.id, change.kind, savedFiles(change), change.kind === "delete" || change.draft.savedAt]);
   useEffect(() => {
     if (!files || !change) return;
     let stale = false;
     makePlan(change, { files, posts, photos }, token)
-      .then(async (plan) => ({ change, before: plan.before, after: plan.after, problems: await findProblems(plan, change.post, files, posts) }))
+      .then(async (plan) => ({
+        change,
+        texts: plan.texts,
+        problems: await findProblems(plan, change.post, files, posts),
+        blanks: plan.post ? findBlanks(plan.post.document) : [],
+      }))
       .then(
         (next) => {
           if (stale) return;

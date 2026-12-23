@@ -1,4 +1,5 @@
-import { parseProfile, type Profile } from "@/lib/profile";
+import { parseProfile } from "@/lib/profile";
+import type { AboutDocument } from "./about";
 import type { PostDocument } from "./document";
 
 /** 아직 발행하지 않은 글. 쓰는 대로 이 브라우저에 저장한다 */
@@ -14,8 +15,8 @@ export type Draft = {
 export type Removal = { id: string; /** 지우기로 했을 때의 지문 */ sha: string; savedAt: number };
 
 /** 정보 화면은 하나뿐이다. 사진도 이 이름으로 묶는다 */
-export const PROFILE_ID = "profile";
-export type ProfileDraft = { id: string; /** 고치기 시작한 파일의 지문 */ sha?: string; savedAt: number; document: Profile };
+export const ABOUT_ID = "about";
+export type AboutDraft = { id: string; /** 고치기 시작한 파일의 지문 */ sha?: string; savedAt: number; document: AboutDocument };
 
 const NEW = "new-";
 
@@ -102,8 +103,8 @@ function createStore<T extends Item>(prefix: string, read: (item: T) => T | null
 const byLatest = (a: Item, b: Item) => b.savedAt - a.savedAt;
 
 export const draftStore = createStore<Draft>("admin-draft:", (draft) => (draft.document ? draft : null));
-export const profileStore = createStore<ProfileDraft>("admin-profile:", (draft) => ({
-  ...draft,
-  document: parseProfile(JSON.stringify(draft.document)),
-}));
+export const aboutStore = createStore<AboutDraft>("admin-about:", (draft) => {
+  const { body, ...profile } = draft.document;
+  return typeof body === "string" ? { ...draft, document: { ...parseProfile(JSON.stringify(profile)), body } } : null;
+});
 export const removalStore = createStore<Removal>("admin-removal:", (removal) => (removal.sha ? removal : null));

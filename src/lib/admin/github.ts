@@ -1,5 +1,6 @@
 import { admin } from "@/config/admin";
 import { ConnectionError } from "./auth";
+import { demoUrl, isDemo } from "./demo";
 
 /** 토큰이 끝났거나 GitHub 에서 권한을 거뒀다 */
 export class TokenRejectedError extends Error {}
@@ -13,7 +14,8 @@ export class RequestError extends ConnectionError {
 type Options = { accept?: string; cache?: RequestCache; method?: "POST" | "PATCH"; body?: unknown };
 
 async function request(token: string, path: string, { accept, cache = "no-store", method, body }: Options = {}) {
-  const response = await fetch(`https://api.github.com/repos/${admin.repo}${path}`, {
+  const url = isDemo ? demoUrl(path) : `https://api.github.com/repos/${admin.repo}${path}`;
+  const response = await fetch(url, {
     method,
     headers: { Authorization: `Bearer ${token}`, Accept: accept ?? "application/vnd.github+json" },
     cache,

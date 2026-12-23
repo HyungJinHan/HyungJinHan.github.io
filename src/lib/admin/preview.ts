@@ -1,9 +1,10 @@
+import { animateHeadings } from "@/lib/emoji";
 import type { Attrs } from "@/lib/markdown/kramdown/types";
 import type { PostDocument } from "./document";
 import { markImages, readMark, removeMarks } from "./photos/image-text";
 import { photoStore } from "./photos/store";
 
-export type PreviewSource = Pick<PostDocument, "body" | "imagePath" | "math" | "mermaid">;
+export type PreviewSource = Pick<PostDocument, "body" | "imagePath" | "math" | "mermaid"> & { /** 글이 아니라 정보 화면 */ isAbout?: boolean };
 
 const PLAIN_PERCENT = /%(?![0-9A-Fa-f]{2})/g;
 const YOUTUBE = /^https:\/\/www\.youtube\.com\/embed\//;
@@ -34,7 +35,7 @@ async function loadCleaner() {
 let cleaner: ReturnType<typeof loadCleaner> | undefined;
 
 /** 블로그와 같은 코드로 그린다. 로그인 정보가 있는 화면이라 스크립트는 걸러 낸다 */
-export async function renderPreview({ body, imagePath, math, mermaid }: PreviewSource) {
+export async function renderPreview({ body, imagePath, math, mermaid, isAbout }: PreviewSource) {
   const [clean, { attributes }, { expandLiquid }, { renderMarkdown }, diagram, formula] = await Promise.all([
     (cleaner ??= loadCleaner()),
     import("@/lib/markdown/kramdown/render"),
@@ -47,9 +48,10 @@ export async function renderPreview({ body, imagePath, math, mermaid }: PreviewS
     const { index, alt } = readMark(attrs.alt);
     return `<img${attributes({ src: toImageUrl(src), ...attrs, alt, ...(index && { "data-image": index, role: "button", tabindex: "0" }) })} />`;
   };
-  const markdown = expandLiquid(markImages(body), imagePath, "이 글");
+  const markdown = expandLiquid(markImages(body), { imagePath, name: isAbout ? "정보" : "이 글", isAbout });
   const html = removeMarks(renderMarkdown(markdown, { image, diagram: diagram?.renderDiagram, lines: true }));
-  return clean(formula ? formula.renderMath(html) : html);
+  const written = formula ? formula.renderMath(html) : html;
+  return clean(isAbout ? animateHeadings(written) : written);
 }
 
 export const hasKatex = (html: string) => html.includes('class="katex"');

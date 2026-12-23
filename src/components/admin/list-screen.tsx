@@ -3,6 +3,7 @@
 import type { ReactNode } from "react";
 import { Icon } from "@/components/icons";
 import { AccountMenu, type Account } from "./account-menu";
+import { DemoBar } from "./demo-badge";
 import { MobileNav } from "./mobile-nav";
 
 type ListScreenProps = { account: Account; onNew?: () => void; changeCount?: number; isLoading?: boolean; children: ReactNode };
@@ -22,6 +23,7 @@ export const ListScreen = ({ account, onNew, changeCount, isLoading, children }:
           <span className="w-12" />
         )}
       </div>
+      <DemoBar />
     </div>
     <div className="px-safe pb-nav lg:pt-title lg:pb-status lg:pl-12">
       <div className="sticky top-title z-10 hidden h-tabs bg-shell shadow-[inset_0_-1px_var(--line)] lg:flex">

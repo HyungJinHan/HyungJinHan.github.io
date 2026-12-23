@@ -2,6 +2,7 @@
 
 import { Avatar } from "@/components/ui/avatar";
 import { Menu } from "@/components/ui/menu";
+import { isDemo } from "@/lib/admin/demo";
 
 export type Account = { login: string; onLogout: () => void };
 
@@ -14,7 +15,7 @@ export function AccountMenu({ login, onLogout, side, className, imageClass }: Ac
         <Avatar className="size-11 border border-field-line" />
         <div className="text-[15px] lg:text-xs">
           <div className="text-[17px] font-bold text-text-strong lg:text-sm">{login}</div>
-          <div className="text-text-dim">GitHub로 로그인됨</div>
+          <div className="text-text-dim">{isDemo ? "로컬에서 둘러보는 중" : "GitHub로 로그인됨"}</div>
         </div>
       </div>
       <button
@@ -22,7 +23,7 @@ export function AccountMenu({ login, onLogout, side, className, imageClass }: Ac
         onClick={onLogout}
         className="flex h-12 w-full items-center rounded px-2.5 text-base transition-colors hover:bg-hover active:bg-selected lg:h-[34px] lg:text-[13px]"
       >
-        로그아웃
+        {isDemo ? "체험 끝내기" : "로그아웃"}
       </button>
     </Menu>
   );

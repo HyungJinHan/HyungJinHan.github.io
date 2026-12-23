@@ -7,9 +7,11 @@ import { WindowButtons } from "@/components/editor/window-buttons";
 import { Tip, TipArea } from "@/components/ui/tip";
 import { admin } from "@/config/admin";
 import { useSetting } from "@/hooks/use-root-data";
+import { isDemo } from "@/lib/admin/demo";
 import { ABOUT_PATH, changesPath, LIST_PATH } from "@/lib/admin/route";
 import { cn } from "@/lib/utils";
 import { AccountMenu, type Account } from "./account-menu";
+import { DemoBadge } from "./demo-badge";
 
 const SIDE = "flex h-11 w-12 items-center justify-center border-l-2 border-transparent text-text-dim transition-colors hover:text-text-strong";
 const ACTIVE = "border-accent text-text-strong";
@@ -39,6 +41,9 @@ export function AdminShell({ account, screen, changeCount = 0, editPath, status,
       <header className="fixed inset-x-0 top-0 z-30 hidden h-title items-center justify-center border-b bg-shell text-[13px] text-text-dim lg:flex">
         <WindowButtons />
         {admin.title}
+        <span className="ml-2.5">
+          <DemoBadge />
+        </span>
         <a {...BLOG} className="absolute right-[146px] flex h-[26px] items-center gap-1.5 rounded px-2.5 text-text transition-colors hover:bg-hover mac:right-2.5">
           <Icon name="external" size={14} />
           블로그 보기
@@ -116,7 +121,7 @@ export function AdminShell({ account, screen, changeCount = 0, editPath, status,
         {isLoading && (
           <span className="flex items-center gap-1.5">
             <Icon name="sync" size={12} className="animate-spin" />
-            GitHub에서 불러오는 중
+            {isDemo ? "글을" : "GitHub에서"} 불러오는 중
           </span>
         )}
       </footer>

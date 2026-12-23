@@ -32,9 +32,9 @@ const toPrompt = (type: string): Snippet => ({ before: "> ", text: "내용", aft
 const CODE: Snippet = { before: "```ts\n", text: "코드를 입력하세요", after: '\n```\n{: file="파일이름.ts"}', block: true };
 
 type PromptMenuProps = { onInsert: (snippet: Snippet) => void; onCancel: () => void };
-type EditorToolsProps = PromptMenuProps & { can: { undo: boolean; redo: boolean }; onUndo: () => void; onRedo: () => void; onPhoto: () => void };
+type EditorToolsProps = PromptMenuProps & { can: { undo: boolean; redo: boolean }; onUndo: () => void; onRedo: () => void; onPhoto: () => void; /** 정보 화면에만 있다 */ onSkills?: () => void };
 
-export function EditorTools({ can, onUndo, onRedo, onInsert, onCancel, onPhoto }: EditorToolsProps) {
+export function EditorTools({ can, onUndo, onRedo, onInsert, onCancel, onPhoto, onSkills }: EditorToolsProps) {
   const isMac = useIsMac();
   return (
     // 누르는 동안 입력칸이 초점을 잃지 않아야 휴대폰의 키보드가 내려가지 않는다
@@ -66,6 +66,12 @@ export function EditorTools({ can, onUndo, onRedo, onInsert, onCancel, onPhoto }
             <Icon name="image" size={16} />
             <span className="hidden lg:inline">이미지</span>
           </button>
+          {onSkills && (
+            <button type="button" aria-haspopup="dialog" onClick={onSkills} className={LABELED}>
+              <Icon name="plus" size={15} className="hidden lg:block" />
+              기술 아이콘
+            </button>
+          )}
         </div>
       </div>
     </div>

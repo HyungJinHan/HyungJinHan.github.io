@@ -1,11 +1,14 @@
 import "server-only";
 
 import { cache } from "react";
+import { animateHeadings } from "@/lib/emoji";
 import { getPost } from "@/lib/posts";
+import { ABOUT_FILE } from "@/lib/profile";
 import { renderDiagram } from "./diagram";
 import { getImageSize, getImageSources, toImageUrl } from "./image";
 import { attributes, renderKramdown } from "./kramdown/render";
 import type { Attrs } from "./kramdown/types";
+import { expandLiquid } from "./liquid";
 import { renderMath } from "./math";
 import { renderMarkdown } from "./render";
 
@@ -35,8 +38,8 @@ export const renderPost = cache((slug: string) => {
 /** RSS 처럼 화면 밖에서 읽는 곳에 줄 꾸밈없는 HTML */
 export const renderPlain = (markdown: string) => renderKramdown(markdown);
 
-/** 글이 아닌 화면(정보)에 넣는 그림 하나 */
-export const renderPicture = ({ path, alt }: { path: string; alt: string }) => `<p>${renderImage({ src: path, alt })}</p>`;
-
-/** 글이 아닌 화면(정보)에 쓰는 마크다운 */
-export const renderPage = (markdown: string) => renderMarkdown(markdown, { image: renderImage });
+/** 정보 화면의 본문. 글과 같은 문법에 글 기록을 더했다 */
+export const renderAbout = (markdown: string) =>
+  animateHeadings(
+    renderMath(renderMarkdown(expandLiquid(markdown, { name: ABOUT_FILE, isAbout: true }), { image: renderImage, diagram: renderDiagram })),
+  );

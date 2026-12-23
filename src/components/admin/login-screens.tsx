@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useState } from "react";
 import { GitHubIcon, Icon } from "@/components/icons";
 import { Turtle } from "@/components/state/turtle";
 import { Avatar } from "@/components/ui/avatar";
@@ -8,28 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import type { CheckStep } from "@/hooks/use-admin";
 import { cn } from "@/lib/utils";
-
-const Card = ({ children }: { children: ReactNode }) => (
-  <main className="flex min-h-dvh items-center justify-center px-safe py-8">
-    <div className="w-full px-5 lg:w-[420px] lg:rounded-lg lg:border lg:bg-shell lg:p-8">{children}</div>
-  </main>
-);
-
-const Title = ({ children }: { children: ReactNode }) => (
-  <h1 className="mt-[18px] mb-1.5 text-2xl leading-snug font-medium text-heading">{children}</h1>
-);
-
-const Detail = ({ children }: { children: ReactNode }) => (
-  <p className="mb-[22px] text-[15px] leading-relaxed text-text-dim">{children}</p>
-);
-
-/** 화면 이동이 아니라 새로 여는 링크. 블로그의 광고 스크립트가 글 관리 화면과 섞이지 않는다 */
-const BackToBlog = () => (
-  // eslint-disable-next-line @next/next/no-html-link-for-pages
-  <a href="/" className="mt-1.5 flex h-11 items-center justify-center text-sm text-link">
-    블로그로 돌아가기
-  </a>
-);
+import { BackToBlog, Card, Detail, Title } from "./card";
 
 export function LoginScreen({ onLogin }: { onLogin: (keep: boolean) => void }) {
   const [keep, setKeep] = useState(false);

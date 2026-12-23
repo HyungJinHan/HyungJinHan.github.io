@@ -1,4 +1,5 @@
 import { admin } from "@/config/admin";
+import { isDemo } from "./demo";
 
 export type Session = {
   login: string;
@@ -106,6 +107,13 @@ export async function finishLogin({ code, verifier, keep }: { code: string; veri
   return session;
 }
 
+/** 로컬에서는 로그인하지 않고 둘러본다. 창을 닫으면 끝난다 */
+export function startDemo() {
+  if (!isDemo) return;
+  const session: Session = { login: "체험 계정", token: "demo", expiresAt: Number.MAX_SAFE_INTEGER };
+  storageFor(false).setItem(SESSION, JSON.stringify(session));
+}
+
 function savedSession() {
   for (const keep of [false, true]) {
     const session = read<Session>(storageFor(keep), SESSION);
@@ -137,5 +145,6 @@ export async function restoreSession(): Promise<Session | null> {
 /** 이 브라우저에서 지우고, GitHub 에도 토큰을 없애 달라고 한다 */
 export async function logout({ token }: Session) {
   forgetSession();
+  if (isDemo) return;
   await ask("/logout", { access_token: token }).catch(() => {});
 }

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { calendarCells, type CalendarDay, type CalendarYear } from "@/lib/archive/calendar";
+import { calendarCells, type Calendar, type CalendarDay } from "@/lib/archive/calendar";
 import { cn } from "@/lib/utils";
 
 /** 글이 몇 개 없는 해는 거의 비어 보이므로 처음에는 이만큼 쓴 가장 최근 해를 보인다 */
@@ -16,10 +16,8 @@ const WEEKDAYS = [
   [5, "금"],
 ] as const;
 
-type PostCalendarProps = { years: CalendarYear[]; legend: { name: string; color: string }[] };
-
 /** GitHub 잔디처럼 글을 쓴 날을 칠한다. 색은 그날 쓴 글의 카테고리 */
-export function PostCalendar({ years, legend }: PostCalendarProps) {
+export function PostCalendar({ years, legend }: Calendar) {
   const [selected, setSelected] = useState((years.find(({ count }) => count >= ENOUGH_POSTS) ?? years[0]).year);
   const { year, count, days } = years.find((item) => item.year === selected)!;
   return (

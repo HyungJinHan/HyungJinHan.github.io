@@ -13,7 +13,7 @@ import { createVideo, readYoutubeId } from "@/lib/admin/photos/youtube";
 import { cn } from "@/lib/utils";
 import { LibraryPane } from "./library-pane";
 import { PhotoForm } from "./photo-form";
-import type { PhotoRequest } from "./types";
+import type { PhotoRequest, Written } from "./types";
 import { UploadPane } from "./upload-pane";
 import { YoutubePane } from "./youtube-pane";
 
@@ -23,7 +23,7 @@ type PhotoPickerProps = {
   request: PhotoRequest;
   /** 사진을 넣는 글 */
   id: string;
-  document: PostDocument;
+  document: Written;
   token: string;
   /** 본문에 넣을 글 */
   onInsert: (text: string) => void;
@@ -35,7 +35,7 @@ type PhotoPickerProps = {
 /** 고르기 → 설명과 크기 정하기 → 넣기 */
 export function PhotoPicker({ request, id, document, token, onInsert, onCover, onClose, onExpire }: PhotoPickerProps) {
   const isBody = request.for === "body";
-  const { photos, problems, isPreparing, addFiles, addPaths, change, remove, dismiss } = usePickedPhotos({ request, id, slug: document.slug, token, onExpire });
+  const { photos, problems, isPreparing, addFiles, addPaths, change, remove, dismiss } = usePickedPhotos({ request, id, slug: document.slug ?? "", token, onExpire });
   const [step, setStep] = useState<"pick" | "set">(request.for === "edit" || request.files ? "set" : "pick");
   const [tab, setTab] = useState("upload");
   const [chosen, setChosen] = useState<string[]>([]);

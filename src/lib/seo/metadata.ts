@@ -52,7 +52,7 @@ export const siteJsonLd = {
   headline: site.title,
   description: site.description,
   url: absoluteUrl("/"),
-  sameAs: [site.links.github, site.links.linkedin].filter(Boolean),
+  sameAs: site.links.map(({ url }) => url),
 };
 
 export const postJsonLd = (post: Post) => ({
@@ -63,7 +63,7 @@ export const postJsonLd = (post: Post) => ({
   image: post.image && absoluteUrl(post.image.path),
   datePublished: toKstIso(post.date),
   dateModified: toKstIso(post.updatedAt ?? post.date),
-  author: { "@type": "Person", name: site.author, url: site.links.github || undefined },
+  author: { "@type": "Person", name: site.author, url: site.authorUrl },
   mainEntityOfPage: { "@type": "WebPage", "@id": absoluteUrl(post.url) },
   url: absoluteUrl(post.url),
 });

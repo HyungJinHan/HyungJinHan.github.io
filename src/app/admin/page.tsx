@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { AdminApp } from "@/components/admin/admin-app";
 import { admin, adminPolicy } from "@/config/admin";
 import { getDeployedPosts } from "@/lib/admin/deployed";
+import { getCalendar } from "@/lib/posts/categories";
 
 export const metadata: Metadata = {
   title: admin.title,
@@ -14,7 +15,7 @@ export default function AdminPage() {
     <>
       {/* 개발 모드는 eval 을 써서 막히므로 배포할 때만 넣는다 */}
       {process.env.NODE_ENV === "production" && <meta httpEquiv="Content-Security-Policy" content={adminPolicy} />}
-      <AdminApp deployed={getDeployedPosts()} />
+      <AdminApp deployed={getDeployedPosts()} calendar={getCalendar()} />
     </>
   );
 }
