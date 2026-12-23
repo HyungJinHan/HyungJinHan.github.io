@@ -1,4 +1,7 @@
+import { readLinks } from "@/lib/sites";
 import profile from "./profile.json";
+
+const links = readLinks(profile.links);
 
 /**
  * 사이트 주소는 여기 한 곳에만 둔다. 바꿀 때는 login-worker 의 BLOG 도 같이 바꾼다.
@@ -12,8 +15,9 @@ export const site = {
   author: profile.name,
   job: profile.job,
   locale: "ko_KR",
-  /** 비어 있는 것은 화면에 내지 않는다 */
-  links: profile.links,
+  links,
+  /** 글쓴이 이름에 거는 주소. GitHub 가 없으면 맨 앞의 링크 */
+  authorUrl: (links.find(({ icon }) => icon === "github") ?? links.at(0))?.url,
   logo: "/assets/img/H_main.png",
   avatar: profile.avatar,
   license: { name: "CC BY 4.0", url: "https://creativecommons.org/licenses/by/4.0/" },

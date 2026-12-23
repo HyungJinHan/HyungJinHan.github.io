@@ -1,6 +1,7 @@
 import { slugify } from "@/lib/posts/slug";
 import { parseFileName } from "@/lib/posts/file-name";
 import type { Profile } from "@/lib/profile";
+import { isWebAddress } from "@/lib/sites";
 import { toSource } from "./about";
 import type { PostDocument } from "./document";
 import type { RepoFile } from "./github";
@@ -58,20 +59,18 @@ async function checkAddresses(html: string, pageUrl: string, paths: Set<string>,
   return broken.flat();
 }
 
-const NAMES = { github: "GitHub", linkedin: "LinkedIn", resume: "Resume" } as const;
-const isWebAddress = (text: string) => /^https?:\/\//.test(text) && URL.canParse(text);
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 /** 이름과 직업, 한 줄 소개는 블로그 여러 곳에 나와 비울 수 없다 */
-function checkProfile({ name, job, tagline, links }: Profile) {
+function checkProfile({ name, job, tagline, links, email }: Profile) {
   const problems = [];
   if (!name) problems.push("이름을 적어 주세요.");
   if (!job) problems.push("직업을 적어 주세요.");
   if (!tagline) problems.push("한 줄 소개를 적어 주세요.");
-  for (const key of ["github", "linkedin", "resume"] as const) {
-    if (links[key] && !isWebAddress(links[key])) problems.push(`${NAMES[key]} 주소는 https:// 로 시작해야 합니다.`);
-  }
-  if (links.email && !EMAIL.test(links.email)) problems.push("이메일 주소를 확인해 주세요.");
+  links.forEach(({ name, url }, index) => {
+    if (!isWebAddress(url)) problems.push(`${name ? `«${name}»` : `${index + 1}번째`} 링크의 주소를 https:// 부터 적어 주세요.`);
+  });
+  if (email && !EMAIL.test(email)) problems.push("이메일 주소를 확인해 주세요.");
   return problems;
 }
 

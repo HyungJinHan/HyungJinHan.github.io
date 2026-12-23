@@ -13,14 +13,11 @@ import { cn } from "@/lib/utils";
 import { SwitchRow } from "../editor/switch-row";
 import { TextField } from "../editor/text-field";
 import { FileButton } from "./file-button";
-
-const ADDRESS = { type: "url", inputMode: "url", autoCapitalize: "off", spellCheck: false } as const;
+import { LinksField } from "./links-field";
 
 type ProfilePaneProps = { document: AboutDocument; token: string; onChange: (change: Partial<Profile>) => void; onBody: (body: string) => void; onExpire: () => void };
 
 export function ProfilePane({ document: { body, ...profile }, token, onChange, onBody, onExpire }: ProfilePaneProps) {
-  const { links } = profile;
-  const setLink = (key: keyof Profile["links"]) => (value: string) => onChange({ links: { ...links, [key]: value } });
   return (
     <div className="thin-scroll h-full overflow-x-hidden overflow-y-auto px-4 pt-[18px] pb-8 break-keep lg:px-7 lg:pt-5 lg:pb-10">
       <Note>글쓴이 이름과 프로필 메뉴, 검색 결과에도 쓰여서 칸으로 나누어 적습니다.</Note>
@@ -31,15 +28,17 @@ export function ProfilePane({ document: { body, ...profile }, token, onChange, o
       </Pair>
       <TextField label="한 줄 소개" value={profile.tagline} onValue={(tagline) => onChange({ tagline })} />
       <h2 className="mt-3 mb-1.5 border-t pt-5 text-base font-bold text-heading">링크 · 연락처</h2>
-      <Note>비워 두면 그 버튼은 나오지 않습니다.</Note>
-      <Pair>
-        <TextField label="GitHub" {...ADDRESS} value={links.github} onValue={setLink("github")} />
-        <TextField label="LinkedIn" {...ADDRESS} value={links.linkedin} onValue={setLink("linkedin")} />
-      </Pair>
-      <Pair>
-        <TextField label="Resume" {...ADDRESS} value={links.resume} onValue={setLink("resume")} />
-        <TextField label="이메일" {...ADDRESS} type="email" inputMode="email" value={links.email} onValue={setLink("email")} />
-      </Pair>
+      <Note>사이트 이름과 주소를 적으면 버튼이 됩니다. 적은 순서대로 나옵니다.</Note>
+      <LinksField links={profile.links} onChange={(links) => onChange({ links })} />
+      <TextField
+        label="이메일"
+        type="email"
+        inputMode="email"
+        autoCapitalize="off"
+        spellCheck={false}
+        value={profile.email}
+        onValue={(email) => onChange({ email })}
+      />
       <TextField label="연락처 제목" value={profile.contactTitle} onValue={(contactTitle) => onChange({ contactTitle })} />
       <h2 className="mt-3 mb-1.5 border-t pt-5 text-base font-bold text-heading">정보 화면</h2>
       <SwitchRow

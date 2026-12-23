@@ -62,7 +62,8 @@ export function TextEditor({ field, value, syntax, history, onCaret, onFiles, on
   /** Esc 로 닫은 자리에서는 다시 열지 않는다 */
   const dismissed = useRef(-1);
   const items = slash ? searchSyntax(syntax, slash.query) : [];
-  const isOpen = slash !== null && items.length > 0;
+  /** 찾는 것이 없을 때 Enter 와 Tab 은 본문에서 하던 대로 한다 */
+  const canChoose = items.length > 0;
 
   const follow = (element: HTMLTextAreaElement) => {
     const { value: text, selectionStart: caret, selectionEnd } = element;
@@ -108,8 +109,8 @@ export function TextEditor({ field, value, syntax, history, onCaret, onFiles, on
     const id = readShortcut(event.nativeEvent, isMac);
     const run = id && EDITS[id];
     const isTab = event.key === "Tab";
-    if ((!run && id !== "undo" && id !== "redo") || (isTab && (isOpen || isLeaving.current))) {
-      if (event.key !== "Shift") isLeaving.current = event.key === "Escape" && !isOpen;
+    if ((!run && id !== "undo" && id !== "redo") || (isTab && (canChoose || isLeaving.current))) {
+      if (event.key !== "Shift") isLeaving.current = event.key === "Escape" && !slash;
       return false;
     }
     event.preventDefault();
@@ -127,7 +128,7 @@ export function TextEditor({ field, value, syntax, history, onCaret, onFiles, on
   const handleKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>) => {
     if (runShortcut(event)) return;
     // 한글을 조합하는 중의 Enter 는 글자를 마치는 키다
-    if (!isOpen || event.nativeEvent.isComposing) return;
+    if (!slash || event.nativeEvent.isComposing || (!canChoose && event.key !== "Escape")) return;
     const move = { ArrowDown: 1, ArrowUp: -1 }[event.key];
     if (move) setActive((active + move + items.length) % items.length);
     else if (event.key === "Enter" || event.key === "Tab") choose(items[active]);
@@ -152,8 +153,8 @@ export function TextEditor({ field, value, syntax, history, onCaret, onFiles, on
               <textarea
                 ref={field}
                 aria-label="본문"
-                aria-controls={isOpen ? "slash-menu" : undefined}
-                aria-activedescendant={isOpen ? `slash-${active}` : undefined}
+                aria-controls={canChoose ? "slash-menu" : undefined}
+                aria-activedescendant={canChoose ? `slash-${active}` : undefined}
                 placeholder="내용을 쓰거나 / 를 눌러 문법을 넣으세요"
                 spellCheck={false}
                 autoCapitalize="off"
@@ -192,7 +193,7 @@ export function TextEditor({ field, value, syntax, history, onCaret, onFiles, on
               />
             </div>
           </div>
-          {isOpen && <SlashMenu items={items} active={active} line={slash.line} field={field} onChoose={choose} />}
+          {slash && <SlashMenu query={slash.query} items={items} active={active} line={slash.line} field={field} onChoose={choose} />}
           {count > 0 && <DropNotice count={count} />}
         </>
       )}

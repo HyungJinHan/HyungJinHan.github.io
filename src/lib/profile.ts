@@ -6,7 +6,9 @@ const profileSchema = z.strictObject({
   name: z.string(),
   job: z.string(),
   tagline: z.string(),
-  links: z.strictObject({ github: z.string(), linkedin: z.string(), resume: z.string(), email: z.string() }),
+  /** 적은 순서대로 버튼이 된다 */
+  links: z.array(z.strictObject({ name: z.string(), url: z.string() })),
+  email: z.string(),
   contactTitle: z.string(),
 });
 

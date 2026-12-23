@@ -1,6 +1,7 @@
-import { GitHubIcon, Icon } from "@/components/icons";
+import { SiteIcon } from "@/components/ui/site-icon";
 import { site } from "@/config/site";
 import type { Profile } from "@/lib/profile";
+import { readLinks } from "@/lib/sites";
 import { skillsImage } from "@/lib/skills";
 import { cn } from "@/lib/utils";
 import { EmojiTitle } from "./emoji-title";
@@ -10,16 +11,28 @@ import { DetailHeader, DetailSection } from "./detail";
 
 const OUTSIDE = { target: "_blank", rel: "noopener noreferrer" };
 
-const BUTTONS = [
-  { key: "github", name: "GitHub", icon: <GitHubIcon size={15} /> },
-  { key: "linkedin", name: "LinkedIn", icon: <Icon name="linkedin" size={15} /> },
-  { key: "resume", name: "Resume", icon: <Icon name="resume" size={15} /> },
-] as const;
+/** 맨 앞의 것만 눈에 띄게 칠한다 */
+export const LinkButtons = ({ links }: { links: ReturnType<typeof readLinks> }) =>
+  links.map(({ name, url, icon }, index) => (
+    <a
+      key={index}
+      href={url}
+      {...OUTSIDE}
+      className={cn(
+        "flex h-10 items-center gap-[7px] rounded-[3px] px-[13px] text-sm/5 transition-[filter] hover:brightness-110 active:brightness-95 lg:h-7 lg:px-[11px] lg:text-[13px]/5",
+        index === 0 ? "bg-remote text-white" : "bg-selected text-text-strong",
+      )}
+    >
+      <SiteIcon icon={icon} size={16} />
+      {/* 13px 글자는 줄의 가운데보다 조금 위에 그려진다. 줄 높이가 홀수이면 버튼이 놓인 자리에 따라서도 어긋난다 */}
+      <span className="relative lg:top-px">{name}</span>
+    </a>
+  ));
 
 type ProfileHeaderProps = { profile: Profile; /** 아직 올리지 않은 사진의 주소 */ avatar?: string; postCount: number };
 
 export function ProfileHeader({ profile, avatar = profile.avatar, postCount }: ProfileHeaderProps) {
-  const buttons = BUTTONS.filter(({ key }) => profile.links[key]);
+  const links = readLinks(profile.links);
   return (
     <>
       <DetailHeader
@@ -27,33 +40,17 @@ export function ProfileHeader({ profile, avatar = profile.avatar, postCount }: P
         name={profile.name}
         meta={[site.title, profile.job, `글 ${postCount}`]}
         description={profile.tagline}
-        actions={
-          buttons.length > 0 &&
-          buttons.map(({ key, name, icon }) => (
-            <a
-              key={key}
-              href={profile.links[key]}
-              {...OUTSIDE}
-              className={cn(
-                "flex h-10 items-center gap-[7px] rounded-[3px] px-[13px] text-sm transition-[filter] hover:brightness-110 active:brightness-95 lg:h-7 lg:px-[11px] lg:text-[13px]",
-                key === "github" ? "bg-remote text-white" : "bg-selected text-text-strong",
-              )}
-            >
-              {icon}
-              {name}
-            </a>
-          ))
-        }
+        actions={links.length > 0 && <LinkButtons links={links} />}
       />
       <hr className="mt-1 mb-5 lg:mb-[26px]" />
     </>
   );
 }
 
-export function ProfileContact({ contactTitle, links: { email, linkedin } }: Pick<Profile, "contactTitle" | "links">) {
+export function ProfileContact({ contactTitle, links, email }: Pick<Profile, "contactTitle" | "links" | "email">) {
   const contacts = [
     { icon: "gmail", name: "이메일", href: email && `mailto:${email}` },
-    { icon: "linkedin", name: "LinkedIn", href: linkedin },
+    { icon: "linkedin", name: "LinkedIn", href: readLinks(links).find(({ icon }) => icon === "linkedin")?.url },
   ].filter(({ href }) => href);
   if (!contacts.length) return null;
   return (

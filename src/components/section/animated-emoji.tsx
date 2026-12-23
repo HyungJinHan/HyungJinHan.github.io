@@ -1,21 +1,16 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useImageFailure } from "@/hooks/use-image-failure";
 import { emojiUrl } from "@/lib/emoji";
 
 /** 움직이는 이모지. 움직이는 그림이 없는 이모지는 글자 그대로 보인다 */
 export function AnimatedEmoji({ emoji }: { emoji: string }) {
-  const image = useRef<HTMLImageElement>(null);
-  const [failed, setFailed] = useState(false);
-  useEffect(() => {
-    // 화면이 준비되기 전에 이미 받지 못했으면 onError 가 불리지 않는다
-    if (image.current?.complete && !image.current.naturalWidth) setFailed(true);
-  }, []);
+  const { failed, image } = useImageFailure();
   if (failed) return emoji;
   return (
     <picture>
       <source srcSet={emojiUrl(emoji, "webp")} type="image/webp" />
-      <img ref={image} src={emojiUrl(emoji, "gif")} alt={emoji} width={20} height={20} className="inline" onError={() => setFailed(true)} />
+      <img {...image} src={emojiUrl(emoji, "gif")} alt={emoji} width={20} height={20} className="inline" />
     </picture>
   );
 }

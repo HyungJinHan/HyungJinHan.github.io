@@ -226,7 +226,8 @@ const PROFILE: Profile = {
   name: "이름",
   job: "직업",
   tagline: "한 줄",
-  links: { github: "", linkedin: "", resume: "", email: "" },
+  links: [{ name: "블로그", url: "https://example.com" }],
+  email: "",
   contactTitle: "연락처",
 };
 const ABOUT = { ...PROFILE, body: "## 소개\n\n글\n" };
@@ -238,7 +239,7 @@ const planAbout = (document: AboutDocument, files: RepoFile[] = [], ...photos: L
 
 test("정보 화면은 고친 파일과 쓰는 사진만 올라간다", async () => {
   const [avatar, unused] = ["/assets/img/about/about-1.png", "/assets/img/about/about-2.png"];
-  const { change, plan } = await planAbout({ ...ABOUT, avatar, name: " 새 이름 ", body: `${ABOUT.body}\n\n` }, [], photo(avatar, "1"), photo(unused, "2"));
+  const { change, plan } = await planAbout({ ...ABOUT, avatar, name: " 새 이름 ", links: [...ABOUT.links, { name: " ", url: "" }], body: `${ABOUT.body}\n\n` }, [], photo(avatar, "1"), photo(unused, "2"));
   const [{ before, after }] = plan.texts;
   expect(after).toBe(before.replace("이름", "새 이름").replace("/assets/img/profile.png", avatar));
   expect(plan.files.map(({ path }) => path)).toEqual([PROFILE_FILE, avatar.slice(1)]);

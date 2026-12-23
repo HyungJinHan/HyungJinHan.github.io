@@ -68,13 +68,14 @@ async function placePostPhotos(document: PostDocument, id: string, repository: R
   return { document: { ...document, body: rename(body, used), image: image && { ...image, path: rename(image.path, used) } }, used };
 }
 
-/** 앞뒤에 딸려 온 빈칸을 뗀다 */
-const tidyAbout = ({ links: { github, linkedin, resume, email }, ...about }: AboutDocument): AboutDocument => ({
+/** 앞뒤에 딸려 온 빈칸과, 더하고 채우지 않은 링크를 뗀다 */
+const tidyAbout = (about: AboutDocument): AboutDocument => ({
   ...about,
   name: about.name.trim(),
   job: about.job.trim(),
   tagline: about.tagline.trim(),
-  links: { github: github.trim(), linkedin: linkedin.trim(), resume: resume.trim(), email: email.trim() },
+  links: about.links.map(({ name, url }) => ({ name: name.trim(), url: url.trim() })).filter(({ name, url }) => name || url),
+  email: about.email.trim(),
   contactTitle: about.contactTitle.trim(),
   body: `${about.body.replace(/^\n+/, "").trimEnd()}\n`,
 });

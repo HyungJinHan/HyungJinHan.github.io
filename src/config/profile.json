@@ -3,11 +3,20 @@
   "name": "Hyung-Jin Han",
   "job": "웹 개발자",
   "tagline": "🐢 토끼보다 거북이처럼",
-  "links": {
-    "github": "https://github.com/HyungJinHan",
-    "linkedin": "https://www.linkedin.com/in/hyungjinhan",
-    "resume": "https://han-hyungjin.notion.site/About-Me-90215f2a91c783e98744014ec34da3b5",
-    "email": "hhj961210@gmail.com"
-  },
+  "links": [
+    {
+      "name": "GitHub",
+      "url": "https://github.com/HyungJinHan"
+    },
+    {
+      "name": "LinkedIn",
+      "url": "https://www.linkedin.com/in/hyungjinhan"
+    },
+    {
+      "name": "Resume",
+      "url": "https://han-hyungjin.notion.site/About-Me-90215f2a91c783e98744014ec34da3b5"
+    }
+  ],
+  "email": "hhj961210@gmail.com",
   "contactTitle": "연락처 💌"
 }

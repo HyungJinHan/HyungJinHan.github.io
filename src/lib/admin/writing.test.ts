@@ -31,9 +31,11 @@ test("/ 는 줄 앞이나 빈칸 뒤에서만 메뉴를 연다", () => {
   expect(findSlash("2024/01", 7)).toBeNull();
 });
 
-test("문법은 영어로도 찾는다", () => {
+test("문법은 영어나 다른 말로도 찾는다", () => {
   expect(searchSyntax(SYNTAX, "footnote").map(({ name }) => name)).toEqual(["각주"]);
   expect(searchSyntax(SYNTAX, "안내상자")).toHaveLength(4);
+  expect(searchSyntax(SYNTAX, "사진").map(({ name }) => name)).toContain("이미지");
+  expect(searchSyntax(SYNTAX, "없는 말")).toEqual([]);
 });
 
 test("코드 안의 # 은 제목이 아니다", () => {
