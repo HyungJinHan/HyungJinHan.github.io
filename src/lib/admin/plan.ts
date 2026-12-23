@@ -13,7 +13,7 @@ import { tidy, writeSource } from "./source";
 /** 확인하는 사이에 저장소가 바뀌었다. 바뀐 것을 보고 다시 정해야 한다 */
 export class ConflictError extends Error {}
 
-export type UsedPhoto = { photo: LocalPhoto; /** 올릴 주소 */ path: string };
+type UsedPhoto = { photo: LocalPhoto; /** 올릴 주소 */ path: string };
 
 /** 파일 하나가 어떻게 바뀌는지 */
 export type TextChange = { path: string; before: string; after: string };

@@ -3,6 +3,7 @@
 import { Icon } from "@/components/icons";
 import { Avatar } from "@/components/ui/avatar";
 import { Menu } from "@/components/ui/menu";
+import { MenuProfile } from "@/components/ui/menu-profile";
 import { SiteIcon } from "@/components/ui/site-icon";
 import { site } from "@/config/site";
 import { accountName } from "@/lib/sites";
@@ -18,13 +19,7 @@ type ProfileMenuProps = { side: "right" | "bottom"; className: string; imageClas
 export function ProfileMenu({ side, className, imageClass }: ProfileMenuProps) {
   return (
     <Menu label="프로필과 사이트 링크" tip="프로필과 링크" side={side} className={className} icon={<Avatar className={cn("ring-1 ring-field-line dark:ring-0", imageClass)} />}>
-      <div className="mb-1.5 flex items-center gap-3 border-b px-2.5 pt-2 pb-3">
-        <Avatar className="size-11 border border-field-line" />
-        <div className="text-[15px] lg:text-xs">
-          <div className="text-[17px] font-bold text-text-strong lg:text-sm">{site.author}</div>
-          <div className="text-text-dim">{site.title}</div>
-        </div>
-      </div>
+      <MenuProfile name={site.author} detail={site.title} />
       {LINKS.map(({ icon, name, detail, href }) => (
         <a
           key={href}

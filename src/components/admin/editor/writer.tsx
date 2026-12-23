@@ -5,25 +5,24 @@ import { useRef, useState, type ReactNode } from "react";
 import { flushSync } from "react-dom";
 import { TabTrigger } from "@/components/ui/tab-trigger";
 import { useIsDesktop } from "@/hooks/use-media";
-import { usePhotos } from "@/hooks/use-photos";
+import { useInserts } from "@/hooks/use-inserts";
 import { useSaveShortcuts } from "@/hooks/use-save-shortcuts";
 import { useTextHistory } from "@/hooks/use-text-history";
 import { lacksAlt } from "@/lib/admin/blanks";
 import type { PostDocument } from "@/lib/admin/document";
-import { insertBlock, insertSnippet, placeAfter, type Snippet } from "@/lib/admin/insert";
-import { findImages, type FoundImage } from "@/lib/admin/photos/image-text";
-import { fileName } from "@/lib/admin/photos/library";
+import { insertSnippet, placeAfter, type Snippet } from "@/lib/admin/insert";
+import { findImages } from "@/lib/admin/photos/image-text";
 import type { EditPart } from "@/lib/admin/route";
 import { ABOUT_SYNTAX, SYNTAX, type Syntax } from "@/lib/admin/syntax";
-import { readSkills, writeSkills } from "@/lib/skills";
+import { writeSkills } from "@/lib/skills";
 import { EditorTools } from "./editor-tools";
 import { GuidePane } from "./guide-pane";
 import { PhotoDialog } from "./photo/photo-dialog";
-import type { PhotoRequest, Written } from "./photo/types";
+import type { Written } from "./photo/types";
 import { PreviewPane } from "./preview-pane";
 import { SavedNotice } from "./saved-notice";
 import { ShortcutPane } from "./shortcut-pane";
-import { SkillDialog, type SkillRequest } from "./skill-dialog";
+import { SkillDialog } from "./skill-dialog";
 import { TextEditor } from "./text-editor";
 
 const PANE = "min-h-0 outline-none [grid-area:pane] data-[state=inactive]:hidden";
@@ -64,60 +63,19 @@ export function Writer({ id, document, startTab, openPart, isChanged, hasFailed,
   const [part, setPart] = useState(openPart);
   const [tab, setTab] = useState<string>(part === "photo" ? "preview" : part ? "info" : startTab);
   const shown = isDesktop ? (tab === "write" ? "preview" : tab) : tab === "shortcuts" ? "write" : tab;
-  const photos = usePhotos();
-  const [request, setRequest] = useState<PhotoRequest | null>(null);
-  const [skills, setSkills] = useState<(SkillRequest & { image?: FoundImage }) | null>(null);
-  /** 창이 닫히며 초점을 옮긴 다음에 넣어야 커서가 넣은 자리에 있다 */
-  const afterClose = useRef<(() => void) | null>(null);
   const history = useTextHistory(field, body, onBody);
+  const inserts = useInserts({ field, body, isAbout });
+  const { request, skills, pickPhoto, pickSkills } = inserts;
   const saves = useSaveShortcuts({ id, isBlocked: request !== null || skills !== null, isChanged, hasFailed, onRetry });
 
   const insert = (snippet: Snippet) => {
     if (field.current) insertSnippet(field.current, snippet);
-  };
-  const pickPhoto = (next: PhotoRequest) => {
-    afterClose.current = () => field.current?.focus();
-    setRequest(next);
-  };
-  const pickSkills = () => {
-    afterClose.current = () => field.current?.focus();
-    setSkills({ ids: [], isNew: true });
   };
   /** 문법 탭에서 고른 예시. 본문에 골라 둔 글자를 덮지 않는다. 휴대폰은 쓰기 탭으로 옮긴 다음 넣는다 */
   const insertExample = (item: Syntax) => {
     if (!isDesktop) flushSync(() => setTab("write"));
     if (item.dialog) pickSkills();
     else if (field.current) insertSnippet(field.current, item, placeAfter(field.current.value, field.current.selectionEnd, item));
-  };
-
-  const close = (run?: () => void) => {
-    if (run) afterClose.current = run;
-    setRequest(null);
-    setSkills(null);
-  };
-  const handleClosed = () => {
-    afterClose.current?.();
-    afterClose.current = null;
-  };
-  /** 고치던 것이 있으면 그 자리에, 없으면 커서 자리에 넣는다 */
-  const put = (text: string, image?: FoundImage) =>
-    close(() => {
-      if (!field.current) return;
-      if (image) insertSnippet(field.current, { before: text, text: "", after: "" }, image);
-      else insertBlock(field.current, text);
-    });
-
-  /** 미리보기에서 누른 그림을 고친다 */
-  const editImage = (index: number, element: HTMLImageElement) => {
-    setPart(undefined);
-    const image = findImages(body)[index];
-    if (!image) return;
-    afterClose.current = null;
-    const ids = isAbout && readSkills(image.raw.target);
-    if (ids) return setSkills({ ids, isNew: false, image });
-    const photo = [...photos.values()].find(({ url }) => url === element.src);
-    const name = photo ? fileName(photo.path) : fileName(decodeURIComponent(new URL(element.src).pathname));
-    setRequest({ for: "edit", image, name, src: element.src, detail: photo?.detail ?? `${element.naturalWidth}×${element.naturalHeight}` });
   };
 
   return (
@@ -172,11 +130,14 @@ export function Writer({ id, document, startTab, openPart, isChanged, hasFailed,
             caret={caret}
             pointed={pointed}
             toOpen={part === "photo" ? findImages(body).findIndex(lacksAlt) : -1}
-            onImage={editImage}
+            onImage={(index, element) => {
+              setPart(undefined);
+              inserts.editImage(index, element);
+            }}
           />
         </Tabs.Content>
         <Tabs.Content value="info" className={PANE}>
-          {info({ focusOn: part, pickCover: (files) => setRequest({ for: "cover", files }), writeBody: (next) => history.write(next, false) })}
+          {info({ focusOn: part, pickCover: inserts.pickCover, writeBody: (next) => history.write(next, false) })}
         </Tabs.Content>
         <Tabs.Content value="guide" className={PANE}>
           <GuidePane syntax={syntax} calendar={calendar} onInsert={insertExample} />
@@ -191,16 +152,16 @@ export function Writer({ id, document, startTab, openPart, isChanged, hasFailed,
         id={id}
         document={document}
         token={token}
-        onInsert={(text) => put(text, request?.for === "edit" ? request.image : undefined)}
+        onInsert={(text) => inserts.put(text, request?.for === "edit" ? request.image : undefined)}
         onCover={(image) => {
           onCover?.(image);
-          close();
+          inserts.close();
         }}
-        onClose={() => close()}
-        onClosed={handleClosed}
+        onClose={inserts.close}
+        onClosed={inserts.handleClosed}
         onExpire={onExpire}
       />
-      <SkillDialog request={skills} onSubmit={(ids) => put(writeSkills(ids, skills?.image?.raw), skills?.image)} onClose={() => close()} onClosed={handleClosed} />
+      <SkillDialog request={skills} onSubmit={(ids) => inserts.put(writeSkills(ids, skills?.image?.raw), skills?.image)} onClose={inserts.close} onClosed={inserts.handleClosed} />
     </>
   );
 }
