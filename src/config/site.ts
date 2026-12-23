@@ -25,7 +25,7 @@ export const site = {
   googleVerification: "google-site-verification: google761ce7e3bcb1a1d4.html",
   favicons: "/assets/img/favicons",
   /** 카카오톡 등에 주소를 보낼 때 나오는 그림. 글은 대표 이미지가 먼저다 */
-  shareImage: { path: "/assets/img/share.png", width: 1200, height: 630, alt: "devlog.hhj, 프론트엔드 개발자 한형진" },
+  shareImage: { path: "/assets/img/share.png", width: 1200, height: 630, alt: "devlog.hhj, 웹 개발자 한형진" },
   /** 댓글은 GitHub Discussions 에 글 주소로 저장된다. 바꾸면 기존 댓글과 연결이 끊긴다 */
   comments: {
     repo: "HyungJinHan/HyungJinHan.github.io",
