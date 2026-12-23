@@ -28,6 +28,7 @@ const applyEdit = (edit: (source: string, selected: { from: number; to: number }
   if (result) replaceText(field, result.range, result.text, result.select);
   return result !== null;
 };
+const caretLine = ({ value, selectionStart }: HTMLTextAreaElement) => value.slice(0, selectionStart).split("\n").length;
 const unbold = applyEdit(removeBold);
 
 /** 본문의 글자를 바꾸는 단축키 */
@@ -41,11 +42,18 @@ const EDITS: Partial<Record<ShortcutId, (field: HTMLTextAreaElement) => void>> =
   comment: applyEdit(toggleComment),
 };
 
-type TextEditorProps = { field: RefObject<HTMLTextAreaElement | null>; value: string; history: ReturnType<typeof useTextHistory>; onFiles: (files: File[]) => void };
+type TextEditorProps = {
+  field: RefObject<HTMLTextAreaElement | null>;
+  value: string;
+  history: ReturnType<typeof useTextHistory>;
+  /** 커서가 있는 줄. 1부터 센다. 눌러서 옮겼으면 isPressed 가 true */
+  onCaret: (line: number, isPressed: boolean) => void;
+  onFiles: (files: File[]) => void;
+};
 type Slash = { from: number; query: string; line: number };
 
 /** 글자색은 아래에 깔린 줄들이 보이고, 그 위에 투명한 입력칸을 똑같은 크기로 겹친다 */
-export function TextEditor({ field, value, history, onFiles }: TextEditorProps) {
+export function TextEditor({ field, value, history, onCaret, onFiles }: TextEditorProps) {
   const [slash, setSlash] = useState<Slash | null>(null);
   const [active, setActive] = useState(0);
   /** Esc 로 닫은 자리에서는 다시 열지 않는다 */
@@ -151,7 +159,11 @@ export function TextEditor({ field, value, history, onFiles }: TextEditorProps) 
                   isSameLetter.current = (event.nativeEvent as InputEvent).isComposing;
                   follow(event.target);
                 }}
-                onSelect={(event) => follow(event.currentTarget)}
+                onSelect={(event) => {
+                  follow(event.currentTarget);
+                  onCaret(caretLine(event.currentTarget), false);
+                }}
+                onClick={(event) => onCaret(caretLine(event.currentTarget), true)}
                 onKeyDown={handleKeyDown}
                 onCompositionStart={() => {
                   isSameLetter.current = false;

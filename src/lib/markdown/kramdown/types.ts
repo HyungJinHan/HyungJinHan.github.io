@@ -18,6 +18,8 @@ export type NodeType =
   | "footnote" | "smart_quote" | "typographic_sym" | "entity" | "temp";
 
 export interface NodeOptions {
+  /** 원문에서 시작하는 줄. 1부터 센다 */
+  line?: number;
   ial?: Ial;
   level?: number;
   lang?: string;

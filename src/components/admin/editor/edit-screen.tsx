@@ -62,6 +62,9 @@ type EditScreenProps = {
 export function EditScreen({ target, posts, drafts, token, account, changeCount, onNew, onExpire }: EditScreenProps) {
   const { document, update, changed, failure, retry } = usePostDocument({ target, token, onExpire });
   const field = useRef<HTMLTextAreaElement>(null);
+  /** 미리보기가 따라갈 본문의 줄 */
+  const caret = useRef<number | null>(null);
+  const [pointed, setPointed] = useState<{ line: number } | null>(null);
   const isDesktop = useIsDesktop();
   const [tab, setTab] = useState(target.post || target.draft ? "write" : "info");
   const shown = isDesktop ? (tab === "write" ? "preview" : tab) : tab === SHORTCUT_PANE.value ? "write" : tab;
@@ -195,13 +198,22 @@ export function EditScreen({ target, posts, drafts, token, account, changeCount,
                 {isDesktop && <PaneTab {...SHORTCUT_PANE} />}
               </Tabs.List>
               <div hidden={!isDesktop && shown !== "write"} className="min-h-0 [grid-area:pane] lg:border-r lg:[grid-area:text]">
-                <TextEditor field={field} value={document.body} history={history} onFiles={(files) => pickPhoto({ for: "body", files })} />
+                <TextEditor
+                  field={field}
+                  value={document.body}
+                  history={history}
+                  onCaret={(line, isPressed) => {
+                    caret.current = line;
+                    if (isPressed) setPointed({ line });
+                  }}
+                  onFiles={(files) => pickPhoto({ for: "body", files })}
+                />
               </div>
               <div hidden={!isDesktop && shown !== "write"} className="min-w-0 border-t bg-shell [grid-area:tools] lg:border-t-0 lg:border-r lg:border-b lg:bg-transparent">
                 <EditorTools can={history.can} onUndo={history.undo} onRedo={history.redo} onInsert={insert} onCancel={() => field.current?.focus()} onPhoto={() => pickPhoto({ for: "body" })} />
               </div>
               <Tabs.Content value="preview" className={PANE}>
-                <PreviewPane document={document} onImage={editPhoto} />
+                <PreviewPane document={document} caret={caret} pointed={pointed} onImage={editPhoto} />
               </Tabs.Content>
               <Tabs.Content value="info" className={PANE}>
                 <InfoPane document={document} isAddressFixed={target.post?.status === "published"} onChange={update} onCover={(files) => setRequest({ for: "cover", files })} />

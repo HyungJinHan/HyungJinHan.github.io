@@ -14,6 +14,7 @@ import { extractToc } from "@/lib/markdown/toc";
 import { getPost, getPosts } from "@/lib/posts";
 import { categoryPath, decodeSlug } from "@/lib/posts/paths";
 import { readingMinutes } from "@/lib/posts/reading-time";
+import { postVersion } from "@/lib/posts/version";
 import { postJsonLd, postMetadata } from "@/lib/seo/metadata";
 
 export const dynamicParams = false;
@@ -42,7 +43,7 @@ export default async function PostPage(props: PageProps<"/posts/[slug]">) {
       <JsonLd data={postJsonLd(post)} />
       {/* eslint-disable-next-line @next/next/no-css-tags -- 수식이 있는 글 몇 개에서만 받도록 따로 부른다 */}
       {hasMath(html) && <link rel="stylesheet" href="/katex/katex.min.css" precedence="default" />}
-      <article>
+      <article data-url={post.url} data-version={postVersion(post)}>
         <PostHeader post={post} minutes={readingMinutes(renderPlain(post.markdown))} />
         <PostContent html={html} />
       </article>
