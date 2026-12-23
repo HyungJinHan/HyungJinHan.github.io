@@ -59,6 +59,14 @@
   --color-syntax-comment: var(--syntax-comment);
 }
 
+/* l 과 I 와 1 을 헷갈리지 않는 글자 모양. Pretendard 에만 걸려 코드 글꼴은 그대로다 */
+@font-feature-values "Pretendard Variable" {
+  @character-variant {
+    tailed-l: 5;
+    serif-i: 8;
+  }
+}
+
 @layer base {
   :root {
     --nav-row: 56px;
@@ -75,6 +83,7 @@
   }
 
   html {
+    font-variant-alternates: character-variant(tailed-l, serif-i);
     scroll-padding-top: 72px;
     -webkit-tap-highlight-color: transparent;
   }
