@@ -93,6 +93,6 @@ function finish(score: number): Result {
 }
 
 function describe(score: number, isRecord: boolean) {
-  if (score === 0) return "🐢 첫 괄호에서 멈췄습니다. 짧게 여러 번 눌러 보세요.";
-  return `${isRecord ? "새 기록입니다! " : ""}🐢 괄호 ${score}개를 지났습니다.`;
+  if (score === 0) return "첫 괄호에서 멈췄습니다. 짧게 여러 번 눌러 보세요.";
+  return `${isRecord ? "새 기록입니다! " : ""}괄호 ${score}개를 지났습니다.`;
 }

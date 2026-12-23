@@ -64,7 +64,6 @@
     }
   }
 
-  /* 왼쪽을 보는 이모지를 뒤집어 놓은 채로 뛴다 */
   @keyframes hop {
     50% {
       translate: 0 -3px;

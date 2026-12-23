@@ -1,8 +1,11 @@
+import { pixelsOf, TURTLE, type Sprite } from "@/lib/terminal/sprites";
 import { GATE_WIDTH, gapOf, speedOf, TURTLE_X, type Size, type Swim } from "@/lib/terminal/swim";
 
 const PAIRS = ["{}", "()", "[]", "<>"];
 const PAIR_COLORS = ["--folder", "--link", "--syntax-string", "--hash"];
 const RIPPLE_TIME = 0.35;
+const STROKE_TIME = 0.2;
+const PIXEL = 2;
 /** 상자의 모서리가 화면 밖으로 나가게 한다 */
 const OUTSIDE = 8;
 
@@ -68,7 +71,8 @@ function drawPillar(context: CanvasRenderingContext2D, x: number, top: number, b
   context.restore();
 }
 
-function drawTurtle(context: CanvasRenderingContext2D, { y, speedY, time, strokeAt, isOver }: Swim, rippleColor: string) {
+function drawTurtle(context: CanvasRenderingContext2D, swim: Swim, rippleColor: string) {
+  const { y, speedY, time, strokeAt, isOver } = swim;
   const ripple = strokeAt === null ? RIPPLE_TIME : time - strokeAt;
   context.save();
   if (ripple < RIPPLE_TIME && !isOver) {
@@ -82,12 +86,36 @@ function drawTurtle(context: CanvasRenderingContext2D, { y, speedY, time, stroke
   context.translate(TURTLE_X, y);
   // 부딪히면 뒤집힌다
   context.rotate(isOver ? Math.PI : Math.max(-0.35, Math.min(0.5, speedY / 480)));
-  context.scale(-1, 1);
-  context.font = "28px sans-serif";
-  context.textAlign = "center";
-  context.textBaseline = "middle";
-  context.fillText("🐢", 0, 1);
+  const picture = pictureOf(TURTLE[poseOf(swim)]);
+  const [width, height] = [picture.width * PIXEL, picture.height * PIXEL];
+  context.imageSmoothingEnabled = false;
+  context.drawImage(picture, -width / 2, -height / 2, width, height);
   context.restore();
+}
+
+function poseOf({ time, strokeAt, isOver }: Swim) {
+  if (isOver) return "hurt";
+  // 출발하기 전에는 제자리에서 천천히 발을 젓는다
+  const isStroking = strokeAt === null ? time % 0.9 < 0.45 : time - strokeAt < STROKE_TIME;
+  return isStroking ? "stroke" : "still";
+}
+
+/** 기울여 그려도 칸 사이가 벌어지지 않게 그림 한 장으로 만들어 둔다 */
+const pictures = new Map<Sprite, HTMLCanvasElement>();
+function pictureOf(sprite: Sprite) {
+  const drawn = pictures.get(sprite);
+  if (drawn) return drawn;
+  const picture = document.createElement("canvas");
+  Object.assign(picture, { width: sprite[0].length, height: sprite.length });
+  const context = picture.getContext("2d");
+  if (context) {
+    for (const { x, y, width, color } of pixelsOf(sprite)) {
+      context.fillStyle = color;
+      context.fillRect(x, y, width, 1);
+    }
+  }
+  pictures.set(sprite, picture);
+  return picture;
 }
 
 function circle(context: CanvasRenderingContext2D, x: number, y: number, radius: number) {
