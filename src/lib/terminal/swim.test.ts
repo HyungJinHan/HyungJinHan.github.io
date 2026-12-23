@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { gapOf, newSwim, speedOf, step, stroke, TURTLE_X, type Swim } from "./swim";
+import { gapOf, newSwim, speedOf, step, stroke, turtleX, type Swim } from "./swim";
 
-const size = { width: 1092, height: 262 };
+const wide = { width: 1092, height: 262 };
+const phone = { width: 358, height: 340 };
+const size = wide;
 const FRAME = 1 / 60;
 
 /** 늘 같은 순서로 나오는 난수 */
@@ -11,10 +13,10 @@ function seeded(seed: number) {
 }
 
 /** 틈의 가운데보다 내려가면 바로 누른다 */
-function play(random: () => number, until: number) {
+function play(random: () => number, until: number, size = wide) {
   let swim = stroke(newSwim(size, random));
   while (!swim.isOver && swim.score < until) {
-    const next = swim.gates.find(({ x }) => x + 36 > TURTLE_X)!;
+    const next = swim.gates.find(({ x }) => x + 36 > turtleX(size))!;
     if (swim.y > next.center + 10 && swim.speedY > -90) swim = stroke(swim);
     swim = step(swim, FRAME, size, random);
   }
@@ -52,6 +54,11 @@ describe("헤엄치는 거북이", () => {
     }
   });
 
+  it.each([1, 2, 3])("휴대폰의 좁은 화면에서도 오래 헤엄칠 수 있다 (%i)", (seed) => {
+    expect(turtleX(phone)).toBeLessThan(phone.width / 4);
+    expect(play(seeded(seed), 30, phone).score).toBe(30);
+  });
+
   it("이웃한 틈의 높이는 눈에 띄게, 그러나 닿을 수 있을 만큼 달라진다", () => {
     const centers = newSwim({ ...size, width: 50_000 }, seeded(7)).gates.map(({ center }) => center);
     const shifts = centers.slice(1).map((center, index) => Math.abs(center - centers[index]));
@@ -68,7 +75,7 @@ describe("헤엄치는 거북이", () => {
 
   it("괄호에 부딪히면 끝난다", () => {
     const start = stroke(newSwim(size));
-    const gate = { id: 0, x: TURTLE_X, center: size.height / 2 };
+    const gate = { id: 0, x: turtleX(size), center: size.height / 2 };
     expect(step({ ...start, gates: [gate] }, FRAME, size).isOver).toBe(false);
     expect(step({ ...start, gates: [{ ...gate, center: 200 }] }, FRAME, size).isOver).toBe(true);
   });

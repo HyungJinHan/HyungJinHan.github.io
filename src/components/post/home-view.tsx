@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { EditorPage } from "@/components/editor/editor-page";
 import { Icon } from "@/components/icons";
+import { GameButton } from "@/components/terminal/game-button";
 import { RunButton } from "@/components/terminal/run-button";
 import { site } from "@/config/site";
 import { getHomePages, getPosts } from "@/lib/posts";
@@ -55,6 +56,10 @@ function Lens() {
       <span className="hidden items-center lg:flex">
         <Divider />
         <RunButton />
+      </span>
+      <span className="flex items-center lg:hidden">
+        <Divider />
+        <GameButton />
       </span>
     </>
   );

@@ -1,5 +1,5 @@
 import { pixelsOf, TURTLE, type Sprite } from "@/lib/terminal/sprites";
-import { GATE_WIDTH, gapOf, speedOf, TURTLE_X, type Size, type Swim } from "@/lib/terminal/swim";
+import { GATE_WIDTH, gapOf, speedOf, turtleX, type Size, type Swim } from "@/lib/terminal/swim";
 
 const PAIRS = ["{}", "()", "[]", "<>"];
 const PAIR_COLORS = ["--folder", "--link", "--syntax-string", "--hash"];
@@ -35,7 +35,7 @@ export function drawSwim(canvas: HTMLCanvasElement, size: Size, swim: Swim, bubb
     drawPillar(context, gate.x, -OUTSIDE, top, open, top - 19);
     drawPillar(context, gate.x, bottom, size.height + OUTSIDE, close, bottom + 19);
   }
-  drawTurtle(context, swim, style.getPropertyValue("--text-dim"));
+  drawTurtle(context, turtleX(size), swim, style.getPropertyValue("--text-dim"));
 }
 
 function drawBubbles(context: CanvasRenderingContext2D, size: Size, swim: Swim, bubbles: Bubble[], seconds: number, color: string) {
@@ -71,7 +71,7 @@ function drawPillar(context: CanvasRenderingContext2D, x: number, top: number, b
   context.restore();
 }
 
-function drawTurtle(context: CanvasRenderingContext2D, swim: Swim, rippleColor: string) {
+function drawTurtle(context: CanvasRenderingContext2D, x: number, swim: Swim, rippleColor: string) {
   const { y, speedY, time, strokeAt, isOver } = swim;
   const ripple = strokeAt === null ? RIPPLE_TIME : time - strokeAt;
   context.save();
@@ -79,11 +79,11 @@ function drawTurtle(context: CanvasRenderingContext2D, swim: Swim, rippleColor: 
     context.strokeStyle = rippleColor;
     context.globalAlpha = 1 - ripple / RIPPLE_TIME;
     for (const index of [0, 1, 2]) {
-      circle(context, TURTLE_X - 20 - index * 7 - ripple * 30, y + 12 + index * 4 + ripple * 20, 2.5 - index * 0.5);
+      circle(context, x - 20 - index * 7 - ripple * 30, y + 12 + index * 4 + ripple * 20, 2.5 - index * 0.5);
     }
     context.globalAlpha = 1;
   }
-  context.translate(TURTLE_X, y);
+  context.translate(x, y);
   // 부딪히면 뒤집힌다
   context.rotate(isOver ? Math.PI : Math.max(-0.35, Math.min(0.5, speedY / 480)));
   const picture = pictureOf(TURTLE[poseOf(swim)]);

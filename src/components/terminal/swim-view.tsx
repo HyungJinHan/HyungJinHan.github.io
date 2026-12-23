@@ -1,50 +1,12 @@
 "use client";
 
-import { useEffect, useRef, useState, type KeyboardEvent } from "react";
-import { readRecord, saveRecord } from "@/lib/terminal/record";
-import { newSwim, step, stroke, type Swim } from "@/lib/terminal/swim";
+import type { KeyboardEvent } from "react";
 import { cn } from "@/lib/utils";
 import { KeyInput } from "./key-input";
-import { drawSwim, newBubbles } from "./swim-drawing";
-
-/** 다른 탭에 다녀와도 한 번에 멀리 가지 않게 한다 */
-const LONGEST_FRAME = 0.034;
-
-type Result = { score: number; best: number | null; phase: "ready" | "swimming" | "over"; isRecord: boolean };
-const start = (): Result => ({ score: 0, best: readRecord("swim"), phase: "ready", isRecord: false });
+import { useSwim } from "./use-swim";
 
 export function SwimView({ onQuit }: { onQuit: () => void }) {
-  const canvas = useRef<HTMLCanvasElement>(null);
-  const swim = useRef<Swim | null>(null);
-  const [result, setResult] = useState(start);
-  const { score, best, phase, isRecord } = result;
-
-  useEffect(() => {
-    let frame = 0;
-    let last: number | null = null;
-    const bubbles = newBubbles();
-    const draw = (now: number) => {
-      frame = requestAnimationFrame(draw);
-      const element = canvas.current;
-      if (!element?.clientWidth) return;
-      const size = { width: element.clientWidth, height: element.clientHeight };
-      const seconds = Math.min(LONGEST_FRAME, (now - (last ?? now)) / 1000);
-      last = now;
-      const before = (swim.current ??= newSwim(size));
-      const after = (swim.current = step(before, seconds, size));
-      drawSwim(element, size, after, bubbles, seconds);
-      if (after.score !== before.score) setResult((shown) => ({ ...shown, score: after.score }));
-      if (after.isOver && !before.isOver) setResult(finish(after.score));
-    };
-    frame = requestAnimationFrame(draw);
-    return () => cancelAnimationFrame(frame);
-  }, []);
-
-  const rise = () => {
-    if (!swim.current || swim.current.isOver) return;
-    swim.current = stroke(swim.current);
-    if (phase === "ready") setResult((shown) => ({ ...shown, phase: "swimming" }));
-  };
+  const { score, best, phase, isRecord, canvas, rise, restart } = useSwim();
 
   const onKeyDown = (event: KeyboardEvent) => {
     const isQuit = event.key === "Escape" || (event.ctrlKey && event.key === "c");
@@ -53,10 +15,8 @@ export function SwimView({ onQuit }: { onQuit: () => void }) {
     if (!isQuit && !isRise && !isRetry) return;
     event.preventDefault();
     if (isQuit) onQuit();
-    else if (isRetry) {
-      swim.current = null;
-      setResult(start());
-    } else if (!event.repeat) rise();
+    else if (isRetry) restart();
+    else if (!event.repeat) rise();
   };
 
   return (
@@ -83,13 +43,6 @@ export function SwimView({ onQuit }: { onQuit: () => void }) {
       <KeyInput label="떠오르기" onKeyDown={onKeyDown} />
     </div>
   );
-}
-
-function finish(score: number): Result {
-  const before = readRecord("swim") ?? 0;
-  const isRecord = score > before;
-  if (isRecord) saveRecord("swim", score);
-  return { score, best: Math.max(score, before) || null, phase: "over", isRecord };
 }
 
 function describe(score: number, isRecord: boolean) {

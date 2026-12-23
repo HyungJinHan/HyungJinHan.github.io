@@ -1,5 +1,4 @@
 /** 헤엄치는 거북이. 누를 때마다 떠오르고, 다가오는 괄호 사이를 지나간 수를 센다. 길이는 px, 시간은 초 */
-export const TURTLE_X = 150;
 export const GATE_WIDTH = 52;
 
 const TURTLE_RADIUS = 10;
@@ -29,6 +28,9 @@ export type Swim = {
   isOver: boolean;
 };
 
+/** 거북이의 자리. 좁은 화면에서는 다가오는 괄호가 미리 보이게 왼쪽으로 옮긴다 */
+export const turtleX = ({ width }: Size) => Math.min(150, width * 0.235);
+
 export const gapOf = ({ height }: Size) => Math.min(108, height / 2);
 
 function addGates(gates: Gate[], size: Size, random: () => number) {
@@ -36,7 +38,7 @@ function addGates(gates: Gate[], size: Size, random: () => number) {
   const margin = gapOf(size) / 2 + 18;
   for (;;) {
     const last = all.at(-1);
-    const x = last ? last.x + GATE_DISTANCE : Math.max(420, size.width * 0.42);
+    const x = last ? last.x + GATE_DISTANCE : Math.max(Math.min(420, size.width + 40), size.width * 0.42);
     if (last && x > size.width + GATE_DISTANCE) return all;
     const center = nextCenter(last?.center ?? size.height / 2, margin, size.height - margin, random);
     all.push({ id: (last?.id ?? -1) + 1, x, center });
@@ -74,7 +76,7 @@ export function step(swim: Swim, seconds: number, size: Size, random = Math.rand
   const fall = Math.min(MAX_FALL, swim.speedY + GRAVITY * seconds);
   const y = Math.max(TURTLE_RADIUS, swim.y + fall * seconds);
   const moved = swim.gates.map((gate) => ({ ...gate, x: gate.x - speedOf(swim) * seconds }));
-  const passedX = TURTLE_X - TURTLE_RADIUS - GATE_WIDTH / 2;
+  const passedX = turtleX(size) - TURTLE_RADIUS - GATE_WIDTH / 2;
   const passed = moved.filter((gate, index) => gate.x < passedX && swim.gates[index].x >= passedX).length;
   return {
     ...swim,
@@ -88,4 +90,4 @@ export function step(swim: Swim, seconds: number, size: Size, random = Math.rand
 }
 
 const hits = ({ x, center }: Gate, y: number, size: Size) =>
-  Math.abs(x - TURTLE_X) < GATE_WIDTH / 2 + TURTLE_RADIUS && Math.abs(y - center) > gapOf(size) / 2 - FORGIVENESS;
+  Math.abs(x - turtleX(size)) < GATE_WIDTH / 2 + TURTLE_RADIUS && Math.abs(y - center) > gapOf(size) / 2 - FORGIVENESS;
