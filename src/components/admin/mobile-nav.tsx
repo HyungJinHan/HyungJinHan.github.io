@@ -1,6 +1,7 @@
 "use client";
 
-import { ThemeButton } from "@/components/editor/theme-button";
+import { useState } from "react";
+import { ThemeSheet } from "@/components/editor/theme-sheet";
 import { Icon } from "@/components/icons";
 import { ABOUT_PATH, changesPath, LIST_PATH } from "@/lib/admin/route";
 import { cn } from "@/lib/utils";
@@ -33,6 +34,19 @@ export const MobileNav = ({ screen, changeCount = 0 }: { screen: "list" | "chang
       <Icon name="home" size={21} />
       블로그
     </a>
-    <ThemeButton className={ITEM} size={21} label="테마" />
+    <ThemeButton />
   </nav>
 );
+
+function ThemeButton() {
+  const [isOpen, setIsOpen] = useState(false);
+  return (
+    <>
+      <button type="button" aria-expanded={isOpen} onClick={() => setIsOpen(true)} className={ITEM}>
+        <Icon name="theme" size={21} />
+        테마
+      </button>
+      <ThemeSheet open={isOpen} onOpenChange={setIsOpen} />
+    </>
+  );
+}

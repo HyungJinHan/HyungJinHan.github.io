@@ -4,7 +4,22 @@ export class Scanner {
   /** 마지막으로 맞은 결과 — m[0] 이 전체, m[1]… 이 묶음 */
   m: RegExpMatchArray | null = null;
 
-  constructor(readonly src: string) {}
+  private counted = { pos: 0, line: 0 };
+
+  constructor(
+    readonly src: string,
+    /** 첫 줄이 원문의 몇 번째 줄인지 */
+    private readonly firstLine = 1,
+  ) {}
+
+  /** 지금 위치가 원문의 몇 번째 줄인지 */
+  get line() {
+    let { pos, line } = this.pos < this.counted.pos ? { pos: 0, line: 0 } : this.counted;
+    for (let at = this.src.indexOf("\n", pos); at !== -1 && at < this.pos; at = this.src.indexOf("\n", at + 1)) line++;
+    pos = this.pos;
+    this.counted = { pos, line };
+    return this.firstLine + line;
+  }
 
   get eos() {
     return this.pos >= this.src.length;

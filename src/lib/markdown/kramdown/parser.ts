@@ -103,15 +103,17 @@ export class Parser {
 
   // ---- 덩어리(block)
 
-  private parseBlocks(node: Node, text?: string): boolean {
+  private parseBlocks(node: Node, text?: string, line?: number): boolean {
     this.stack.push(this.tree);
     const saved = { tree: this.tree, src: this.src, blockIal: this.blockIal };
     this.tree = node;
     this.blockIal = null;
-    if (text !== undefined) this.src = new Scanner(text);
+    if (text !== undefined) this.src = new Scanner(text, line);
     let closed = false;
     while (!this.src.eos) {
+      const start = this.src.line;
       this.parseBlock();
+      if (node.last) node.last.options.line ??= start;
       if (this.stopBlocks) {
         this.stopBlocks = false;
         closed = true;
@@ -188,11 +190,12 @@ export class Parser {
   }
 
   private blockquote() {
+    const { line } = this.src;
     let text = this.src.scan(/.*?\n/)!;
     while (!this.src.match(P.LAZY_END_RE)) text += this.src.scan(/.*?\n/)!;
     const node = this.block("blockquote");
     this.tree.children.push(node);
-    this.parseBlocks(node, text.replace(/^ {0,3}> ?/gm, ""));
+    this.parseBlocks(node, text.replace(/^ {0,3}> ?/gm, ""), line);
     return true;
   }
 
@@ -274,7 +277,7 @@ export class Parser {
     const type = src.match(P.LIST_START_UL) ? "ul" : "ol";
     let startRe = P.listStart(type);
     const list = this.block(type);
-    const parts: string[][] = [];
+    const parts: { text: string; line: number }[][] = [];
     let line: ReturnType<Parser["firstListLine"]> | undefined;
     let eobFound = false;
     let nested = false;
@@ -282,6 +285,7 @@ export class Parser {
     const startsList = (text: string) => P.LIST_START.test(text);
 
     while (!src.eos) {
+      const start = src.line;
       if (blank && src.match(P.HR)) break;
       if (src.scan(P.EOB_MARKER)) {
         eobFound = true;
@@ -289,13 +293,13 @@ export class Parser {
       }
       if (src.scan(startRe)) {
         line = this.firstListLine(src.m![1].length, src.m![2]);
-        const item = new Node("li");
+        const item = new Node("li", "", { line: start });
         list.children.push(item);
         const content = this.takeItemIal(item, line.content);
         startRe = P.listStart(type, line.indentation);
         nested = startsList(content);
         blank = false;
-        parts.push([content]);
+        parts.push([{ text: content, line: start }]);
         continue;
       }
       if (!line) break;
@@ -307,17 +311,17 @@ export class Parser {
         const indented = dedented !== text || line.indentation === 0;
         text = dedented;
         if (!nested && indented && startsList(text)) {
-          part.push("");
+          part.push({ text: "", line: start });
           nested = true;
         } else if (nested && !indented && startsList(text)) {
           text = " ".repeat(line.indentation + 4) + text;
         }
-        part[part.length - 1] += text;
+        part[part.length - 1].text += text;
         blank = false;
       } else if ((text = src.scan(P.BLANK_LINE)) !== null) {
         nested = true;
         blank = true;
-        part[part.length - 1] += text;
+        part[part.length - 1].text += text;
       } else break;
     }
 
@@ -328,7 +332,7 @@ export class Parser {
       const temp = new Node("temp");
       this.isolate(() => {
         for (const part of parts[index]) {
-          this.src = new Scanner(part);
+          this.src = new Scanner(part.text, part.line);
           this.parseBlocks(temp);
         }
       });
@@ -402,9 +406,10 @@ export class Parser {
     let blank = false;
     while (!src.eos) {
       let text: string | null;
+      const start = src.line;
       if (src.scan(startRe)) {
         line = this.firstListLine(src.m![1].length, src.m![2]);
-        item = new Node("dd", "", { firstAsPara: asPara });
+        item = new Node("dd", "", { firstAsPara: asPara, line: start });
         item.value = this.takeItemIal(item, line.content);
         list.children.push(item);
         startRe = P.listStart("dl", line.indentation);
@@ -424,7 +429,7 @@ export class Parser {
       if (child.type === "dt") continue;
       const { value } = child;
       child.value = "";
-      this.parseBlocks(child, value);
+      this.parseBlocks(child, value, child.options.line);
       if (!child.children.length) continue;
       trailing = child.last!.type === "blank" ? child.children.pop() : undefined;
       const head = child.children[0];
@@ -461,9 +466,10 @@ export class Parser {
 
   private footnoteDefinition() {
     const [, name, text] = this.src.m!;
+    const { line } = this.src;
     this.src.skipMatched();
     const content = new Node("footnote_def");
-    this.parseBlocks(content, text.replace(/^(?:\t| {4})/gm, ""));
+    this.parseBlocks(content, text.replace(/^(?:\t| {4})/gm, ""), line);
     this.tree.children.push(this.block("eob", "footnote_def"));
     this.footnotes.set(name, { content });
     return true;
@@ -531,6 +537,7 @@ export class Parser {
     };
 
     while (!src.eos && src.match(P.TABLE_LINE)) {
+      const { line } = src;
       if (src.scan(P.TABLE_SEP)) {
         if (!rows.length) continue;
         if (table.options.alignment!.length || hasFooter) group("tbody");
@@ -547,6 +554,7 @@ export class Parser {
       } else if (src.scan(P.TABLE_ROW)) {
         const row = this.tableRow(src.m![1], leadingPipe);
         columns = Math.max(columns, row.children.length);
+        row.options.line = line;
         rows.push(row);
       } else break;
     }

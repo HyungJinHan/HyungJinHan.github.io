@@ -15,6 +15,8 @@ export interface RenderHooks {
   math?: (tex: string, display: boolean) => string;
   /** 이미 HTML 로 안전하게 바꾼 글자를 받는다 */
   text?: (html: string) => string;
+  /** 덩어리마다 원문의 몇 번째 줄인지 data-line 에 적는다 */
+  lines?: boolean;
 }
 
 const ESCAPES: Record<string, string> = { "<": "&lt;", ">": "&gt;", "&": "&amp;", '"': "&quot;" };
@@ -69,6 +71,7 @@ class Renderer {
   }
 
   private node(node: Node): string {
+    if (this.hooks.lines && node.options.line) node.attr["data-line"] = String(node.options.line);
     switch (node.type) {
       case "blank":
         return "\n";

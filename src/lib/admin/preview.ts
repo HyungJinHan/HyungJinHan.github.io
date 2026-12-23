@@ -48,7 +48,7 @@ export async function renderPreview({ body, imagePath, math, mermaid }: PreviewS
     return `<img${attributes({ src: toImageUrl(src), ...attrs, alt, ...(index && { "data-image": index, role: "button", tabindex: "0" }) })} />`;
   };
   const markdown = expandLiquid(markImages(body), imagePath, "이 글");
-  const html = removeMarks(renderMarkdown(markdown, { image, diagram: diagram?.renderDiagram }));
+  const html = removeMarks(renderMarkdown(markdown, { image, diagram: diagram?.renderDiagram, lines: true }));
   return clean(formula ? formula.renderMath(html) : html);
 }
 

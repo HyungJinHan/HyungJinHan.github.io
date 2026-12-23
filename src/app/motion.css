@@ -12,6 +12,7 @@
   --animate-appear: fade-in 0.15s ease both;
   --animate-cursor: blink 1.1s steps(1) infinite;
   --animate-token: token 1.8s ease-in-out infinite;
+  --animate-hop: hop 0.3s ease-in-out infinite;
   --animate-pop-in: pop 0.15s ease;
   --animate-pop-out: pop 0.12s ease reverse forwards;
 
@@ -60,6 +61,12 @@
   @keyframes token {
     50% {
       opacity: 0.16;
+    }
+  }
+
+  @keyframes hop {
+    50% {
+      translate: 0 -3px;
     }
   }
 
@@ -117,11 +124,17 @@
 
 /* 거북이와 벌레는 왼쪽 밖에서 들어와 오른쪽 끝까지 간다 */
 .walk {
+  --start: -42px;
   animation: walk 9s linear infinite;
 }
 
-.walk > span {
-  animation: bob 0.5s ease-in-out infinite;
+.walk-frame {
+  animation: frame 0.6s steps(1) infinite;
+}
+
+.walk-frame + .walk-frame {
+  opacity: 0;
+  animation-delay: -0.3s;
 }
 
 .walk-trail {
@@ -140,7 +153,7 @@
 
 @keyframes walk {
   from {
-    transform: translateX(-24px);
+    transform: translateX(var(--start, -24px));
   }
 
   to {
@@ -148,14 +161,14 @@
   }
 }
 
-@keyframes bob {
-  from,
-  to {
-    transform: scaleX(-1);
+@keyframes frame {
+  from {
+    opacity: 1;
   }
 
-  50% {
-    transform: translateY(-1.5px) scaleX(-1) rotate(3deg);
+  50%,
+  to {
+    opacity: 0;
   }
 }
 
@@ -168,6 +181,21 @@
 @keyframes wiggle {
   50% {
     transform: rotate(84deg);
+  }
+}
+
+/* 터미널을 열어 본 적이 없으면 아이콘의 커서만 몇 번 깜빡인다 */
+.terminal-hint .cursor {
+  animation: hint 1s steps(1) 1.2s 6;
+}
+
+@keyframes hint {
+  0% {
+    stroke: var(--accent);
+  }
+
+  50% {
+    opacity: 0;
   }
 }
 
@@ -204,9 +232,8 @@
     transform: translateX(45%);
   }
 
-  .walk > span {
+  .walk-frame {
     animation: none !important;
-    transform: scaleX(-1);
   }
 
   .walk-trail {

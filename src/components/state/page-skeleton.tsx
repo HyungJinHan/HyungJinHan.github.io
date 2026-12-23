@@ -3,16 +3,17 @@
 import { EditorPage } from "@/components/editor/editor-page";
 import { useShell } from "@/components/editor/shell-context";
 import { FolderIcon, Icon, MarkdownIcon } from "@/components/icons";
-import { HomeHeader } from "@/components/post/home-header";
+import { CodeLine, Declare, HomeCode, POSTS_START } from "@/components/post/home-code";
 import { PopularTags } from "@/components/post/popular-tags";
 import { DetailSection } from "@/components/section/detail";
 import { SectionTitle } from "@/components/section/section-title";
-import { describePage } from "@/lib/posts/find";
+import { describePage, samePath } from "@/lib/posts/find";
 import { Bone } from "./bone";
 import { PageIcon } from "./page-icon";
 import { OutlineSkeleton, PostSkeleton } from "./post-skeleton";
 
-const CARDS = [
+/** 제목과 설명의 길이 (%) */
+const ROWS_AT_HOME = [
   [52, 78],
   [44, 40],
   [26, 46],
@@ -29,7 +30,7 @@ export function PageSkeleton({ path }: { path: string }) {
   return (
     <EditorPage title={title} icon={<PageIcon name={icon} />} crumbs={crumbs} homeTab={kind === "post"} aside={aside} isLoading>
       <div role="status" aria-label="불러오는 중">
-        {kind === "home" && <HomeSkeleton />}
+        {kind === "home" && <HomeSkeleton isFirst={samePath(path, "/")} />}
         {kind === "post" && <PostSkeleton />}
         {kind === "detail" && <DetailSkeleton title={title} icon={icon} />}
         {kind === "section" && (
@@ -43,29 +44,33 @@ export function PageSkeleton({ path }: { path: string }) {
   );
 }
 
-const HomeSkeleton = () => (
-  <>
-    <HomeHeader />
-    <div className="max-sm:space-y-4">
-      {CARDS.map(([title, text]) => (
-        <div
-          key={title}
-          className="overflow-hidden rounded-lg border bg-shell sm:flex sm:flex-row-reverse sm:items-center sm:gap-6 sm:rounded-none sm:border-0 sm:border-t sm:bg-transparent sm:px-3 sm:py-[18px]"
-        >
-          <Bone className="h-[188px] rounded-none sm:h-[76px] sm:w-36 sm:shrink-0 sm:rounded" />
-          <div className="flex-1 px-4 pt-[18px] pb-5 sm:p-0">
-            <Bone className="h-5" width={title} />
-            <Bone className="my-3.5 h-3.5 sm:h-[13px]" width={text} />
-            <div className="flex gap-5 sm:gap-7">
-              <Bone className="h-3 w-[88px]" />
-              <Bone className="h-3 w-[140px]" />
+const HomeSkeleton = ({ isFirst }: { isFirst: boolean }) => {
+  const start = isFirst ? POSTS_START : 1;
+  return (
+    <>
+      {isFirst && <HomeCode lens={<div className="skeleton h-3 w-[220px]" />} />}
+      <CodeLine number={start}>
+        <Declare name={isFirst ? "recentPosts" : "posts"} open="[" />
+      </CodeLine>
+      {ROWS_AT_HOME.map(([title, text], index) => (
+        <div key={title} className="flex items-center gap-3 py-2 pr-2 sm:gap-6 sm:py-[7px] sm:pr-3">
+          <div className="min-w-0 flex-1">
+            <div className="code-indent flex h-5 items-center">
+              <Bone className="h-3 w-[180px]" />
+            </div>
+            <div data-line={start + 1 + index * 2} className="code-line code-indent leading-[26px] sm:leading-7">
+              <Bone className="inline-block h-4 align-middle" width={title} />
+            </div>
+            <div data-line={start + 2 + index * 2} className="code-line code-indent leading-[22px] sm:leading-6">
+              <Bone className="inline-block h-3 align-middle" width={text} />
             </div>
           </div>
+          <Bone className="h-[52px] w-19 shrink-0 rounded sm:h-[66px] sm:w-30" />
         </div>
       ))}
-    </div>
-  </>
-);
+    </>
+  );
+};
 
 const DetailSkeleton = ({ title, icon }: { title: string; icon: Parameters<typeof PageIcon>[0]["name"] }) => (
   <>

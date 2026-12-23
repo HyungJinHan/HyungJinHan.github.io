@@ -9,13 +9,15 @@ export type RenderOptions = {
   image: (attrs: Attrs) => string;
   /** 없으면 mermaid 코드도 코드 상자로 보인다 */
   diagram?: typeof renderDiagram;
+  /** 글 관리의 미리보기만 켠다. 본문의 몇 번째 줄인지 적어 둔다 */
+  lines?: boolean;
 };
 
 const COPY_BUTTON = '<button type="button" class="code-copy" data-copy aria-label="코드 복사"></button>';
 
 function renderCode({ code, lang, attrs: { file, class: names, ...attrs } }: CodeBlock, drawDiagram: RenderOptions["diagram"]) {
   const diagram = lang === "mermaid" && drawDiagram?.(code);
-  if (diagram) return `<div class="diagram" style="--width: ${diagram.width}px">${diagram.svg}</div>\n`;
+  if (diagram) return `<div class="diagram"${attributes({ "data-line": attrs["data-line"] })} style="--width: ${diagram.width}px">${diagram.svg}</div>\n`;
   const text = code.replace(/\n+$/, "");
   const lines = text.split("\n").map((_, index) => index + 1).join("\n");
   return `<figure${attributes({ ...attrs, class: ["code-block", names].filter(Boolean).join(" ") })}>
@@ -28,5 +30,5 @@ function renderCode({ code, lang, attrs: { file, class: names, ...attrs } }: Cod
 const wrapTables = (html: string) =>
   html.replace(/<table/g, '<div class="table-wrapper"><table').replace(/<\/table>/g, "</table></div>");
 
-export const renderMarkdown = (markdown: string, { image, diagram }: RenderOptions) =>
-  wrapTables(renderKramdown(markdown, { code: (block) => renderCode(block, diagram), image }));
+export const renderMarkdown = (markdown: string, { image, diagram, lines }: RenderOptions) =>
+  wrapTables(renderKramdown(markdown, { code: (block) => renderCode(block, diagram), image, lines }));

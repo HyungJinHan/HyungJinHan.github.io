@@ -1,4 +1,4 @@
-/* 색은 이 파일 한 곳에만 둔다. 어두움은 One Dark Pro Darker, 밝음은 Atom One Light. */
+/* 색은 이 파일 한 곳에만 둔다. 기본은 One 이고 어두움은 One Dark Pro Darker, 밝음은 Atom One Light 다. */
 :root,
 [data-theme="dark"] {
   color-scheme: dark;
@@ -22,7 +22,6 @@
   --hash: #e06c75;
   --line-number: #8089a0;
   --remote: #4d78cc;
-  --button: #404754;
   --primary: #4269b8;
   --danger: #b8434c;
   --squiggle: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='5'%3E%3Cpath d='M0 4q2-4 4-2t4-2' fill='none' stroke='%23e06c75' stroke-width='1.3'/%3E%3C/svg%3E");
@@ -74,7 +73,6 @@
   --hash: #c93c30;
   --line-number: #676971;
   --remote: #526fff;
-  --button: #4a62dd;
   --primary: #4a62dd;
   --danger: #c0362b;
   --squiggle: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='5'%3E%3Cpath d='M0 4q2-4 4-2t4-2' fill='none' stroke='%23c93c30' stroke-width='1.3'/%3E%3C/svg%3E");
@@ -102,4 +100,300 @@
   --prompt-warning: #b07800;
   --prompt-danger: #c93c30;
   --marker-cursor: url("/assets/img/cursor_light.png");
+}
+
+/* 아래는 설정에서 고르는 색 테마. 원래 색에서 글자가 흐린 것만 4.5:1 까지 진하거나 밝게 했다 */
+
+/* GitHub Dark */
+[data-color="github"][data-theme="dark"] {
+  --shell: #010409;
+  --editor: #0d1117;
+  --line: #30363d;
+  --text: #c9d1d9;
+  --text-dim: #8b949e;
+  --text-strong: #f0f6fc;
+  --heading: #f0f6fc;
+  --accent: #f78166;
+  --link: #58a6ff;
+  --selected: #21262d;
+  --hover: #161b22;
+  --field: #0d1117;
+  --field-line: #30363d;
+  --widget: #161b22;
+  --guide: #30363d;
+  --folder: #8b949e;
+  --file: #58a6ff;
+  --hash: #8b949e;
+  --line-number: #7d8590;
+  --remote: #1f6feb;
+  --primary: #238636;
+  --danger: #da3633;
+  --squiggle: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='5'%3E%3Cpath d='M0 4q2-4 4-2t4-2' fill='none' stroke='%23ff7b72' stroke-width='1.3'/%3E%3C/svg%3E");
+  --category-1: #d2a8ff;
+  --category-2: #7ee787;
+  --category-3: #79c0ff;
+  --category-4: #ff7b72;
+  --category-5: #39c5cf;
+  --category-6: #ffa657;
+  --category-7: #e3b341;
+  --category-8: #f778ba;
+  --skeleton: #21262d;
+  --skeleton-shine: #373c42;
+  --code: #a5d6ff;
+  --code-bg: #21262d;
+  --syntax-keyword: #ff7b72;
+  --syntax-string: #a5d6ff;
+  --syntax-number: #79c0ff;
+  --syntax-function: #d2a8ff;
+  --syntax-class: #ffa657;
+  --syntax-comment: #7d8590;
+  --prompt-info: #79c0ff;
+  --prompt-tip: #7ee787;
+  --prompt-warning: #e3b341;
+  --prompt-danger: #ff7b72;
+}
+
+/* GitHub Light */
+[data-color="github"][data-theme="light"] {
+  --shell: #f6f8fa;
+  --editor: #ffffff;
+  --line: #d0d7de;
+  --text: #1f2328;
+  --text-dim: #59636e;
+  --text-strong: #1f2328;
+  --heading: #1f2328;
+  --accent: #d2745f;
+  --link: #0969da;
+  --selected: #e3e8ee;
+  --hover: #eaeef2;
+  --field: #ffffff;
+  --field-line: #d0d7de;
+  --widget: #ffffff;
+  --guide: #d0d7de;
+  --folder: #54aeff;
+  --file: #0969da;
+  --hash: #59636e;
+  --line-number: #6b737d;
+  --remote: #0969da;
+  --primary: #1f883d;
+  --danger: #cf222e;
+  --squiggle: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='5'%3E%3Cpath d='M0 4q2-4 4-2t4-2' fill='none' stroke='%23cf222e' stroke-width='1.3'/%3E%3C/svg%3E");
+  --category-1: #8250df;
+  --category-2: #1a7f37;
+  --category-3: #0969da;
+  --category-4: #cf222e;
+  --category-5: #1b7c83;
+  --category-6: #bc4c00;
+  --category-7: #9a6700;
+  --category-8: #bf3989;
+  --skeleton: #eaeef2;
+  --skeleton-shine: #f4f6f8;
+  --code: #0a3069;
+  --code-bg: #eff2f5;
+  --syntax-keyword: #cf222e;
+  --syntax-string: #0a3069;
+  --syntax-number: #0550ae;
+  --syntax-function: #8250df;
+  --syntax-class: #953800;
+  --syntax-comment: #6b737d;
+  --prompt-info: #0969da;
+  --prompt-tip: #1a7f37;
+  --prompt-warning: #9a6700;
+  --prompt-danger: #cf222e;
+}
+
+/* Dracula */
+[data-color="dracula"][data-theme="dark"] {
+  --shell: #21222c;
+  --editor: #282a36;
+  --line: #3b3e4f;
+  --text: #f8f8f2;
+  --text-dim: #afb6d0;
+  --text-strong: #ffffff;
+  --heading: #f8f8f2;
+  --accent: #ff79c6;
+  --link: #8be9fd;
+  --selected: #44475a;
+  --hover: #343746;
+  --field: #282a36;
+  --field-line: #4d5066;
+  --widget: #21222c;
+  --guide: #44475a;
+  --folder: #bd93f9;
+  --file: #8be9fd;
+  --hash: #ff79c6;
+  --line-number: #8390b7;
+  --remote: #6f4fc4;
+  --primary: #7450c8;
+  --danger: #d13c3c;
+  --squiggle: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='5'%3E%3Cpath d='M0 4q2-4 4-2t4-2' fill='none' stroke='%23ff5555' stroke-width='1.3'/%3E%3C/svg%3E");
+  --category-1: #bd93f9;
+  --category-2: #50fa7b;
+  --category-3: #8be9fd;
+  --category-4: #ff5555;
+  --category-5: #ff79c6;
+  --category-6: #ffb86c;
+  --category-7: #f1fa8c;
+  --category-8: #8ea2e8;
+  --skeleton: #44475a;
+  --skeleton-shine: #57596a;
+  --code: #50fa7b;
+  --code-bg: #3a3d4e;
+  --syntax-keyword: #ff79c6;
+  --syntax-string: #f1fa8c;
+  --syntax-number: #bd93f9;
+  --syntax-function: #50fa7b;
+  --syntax-class: #8be9fd;
+  --syntax-comment: #8390b7;
+  --prompt-info: #8be9fd;
+  --prompt-tip: #50fa7b;
+  --prompt-warning: #f1fa8c;
+  --prompt-danger: #ff5555;
+}
+
+/* Dracula Alucard */
+[data-color="dracula"][data-theme="light"] {
+  --shell: #efeddc;
+  --editor: #fffbeb;
+  --line: #dedccb;
+  --text: #1f1f1f;
+  --text-dim: #5f5a42;
+  --text-strong: #000000;
+  --heading: #1f1f1f;
+  --accent: #a3144d;
+  --link: #036a96;
+  --selected: #cfcfde;
+  --hover: #e4e2d6;
+  --field: #fffef8;
+  --field-line: #cecbb8;
+  --widget: #f7f4e4;
+  --guide: #d5d2bf;
+  --folder: #644ac9;
+  --file: #036a96;
+  --hash: #a3144d;
+  --line-number: #6c664b;
+  --remote: #644ac9;
+  --primary: #644ac9;
+  --danger: #cb3a2a;
+  --squiggle: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='5'%3E%3Cpath d='M0 4q2-4 4-2t4-2' fill='none' stroke='%23c33828' stroke-width='1.3'/%3E%3C/svg%3E");
+  --category-1: #644ac9;
+  --category-2: #14710a;
+  --category-3: #036a96;
+  --category-4: #c33828;
+  --category-5: #a3144d;
+  --category-6: #a34d14;
+  --category-7: #7d6814;
+  --category-8: #3f5fb0;
+  --skeleton: #e4e2d6;
+  --skeleton-shine: #f2f0ea;
+  --code: #14710a;
+  --code-bg: #f0eddc;
+  --syntax-keyword: #a3144d;
+  --syntax-string: #7d6814;
+  --syntax-number: #644ac9;
+  --syntax-function: #14710a;
+  --syntax-class: #036a96;
+  --syntax-comment: #6c664b;
+  --prompt-info: #036a96;
+  --prompt-tip: #14710a;
+  --prompt-warning: #7d6814;
+  --prompt-danger: #c33828;
+}
+
+/* Catppuccin Mocha */
+[data-color="catppuccin"][data-theme="dark"] {
+  --shell: #181825;
+  --editor: #1e1e2e;
+  --line: #313244;
+  --text: #cdd6f4;
+  --text-dim: #a6adc8;
+  --text-strong: #eff1fb;
+  --heading: #cdd6f4;
+  --accent: #cba6f7;
+  --link: #89b4fa;
+  --selected: #313244;
+  --hover: #28283b;
+  --field: #11111b;
+  --field-line: #45475a;
+  --widget: #181825;
+  --guide: #45475a;
+  --folder: #89b4fa;
+  --file: #89dceb;
+  --hash: #f38ba8;
+  --line-number: #82869e;
+  --remote: #7a4fc0;
+  --primary: #7a4fc0;
+  --danger: #c4405f;
+  --squiggle: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='5'%3E%3Cpath d='M0 4q2-4 4-2t4-2' fill='none' stroke='%23f38ba8' stroke-width='1.3'/%3E%3C/svg%3E");
+  --category-1: #cba6f7;
+  --category-2: #a6e3a1;
+  --category-3: #89b4fa;
+  --category-4: #f38ba8;
+  --category-5: #94e2d5;
+  --category-6: #fab387;
+  --category-7: #f9e2af;
+  --category-8: #f5c2e7;
+  --skeleton: #313244;
+  --skeleton-shine: #464657;
+  --code: #a6e3a1;
+  --code-bg: #313244;
+  --syntax-keyword: #cba6f7;
+  --syntax-string: #a6e3a1;
+  --syntax-number: #fab387;
+  --syntax-function: #89b4fa;
+  --syntax-class: #f9e2af;
+  --syntax-comment: #82869e;
+  --prompt-info: #89b4fa;
+  --prompt-tip: #a6e3a1;
+  --prompt-warning: #f9e2af;
+  --prompt-danger: #f38ba8;
+}
+
+/* Catppuccin Latte */
+[data-color="catppuccin"][data-theme="light"] {
+  --shell: #e6e9ef;
+  --editor: #eff1f5;
+  --line: #ccd0da;
+  --text: #4c4f69;
+  --text-dim: #56586f;
+  --text-strong: #363950;
+  --heading: #4c4f69;
+  --accent: #8839ef;
+  --link: #1b5cdd;
+  --selected: #ccd0da;
+  --hover: #dce0e8;
+  --field: #f8f9fb;
+  --field-line: #bcc0cc;
+  --widget: #eff1f5;
+  --guide: #bcc0cc;
+  --folder: #1e66f5;
+  --file: #1c5fe4;
+  --hash: #d00f38;
+  --line-number: #666879;
+  --remote: #8839ef;
+  --primary: #8839ef;
+  --danger: #d20f39;
+  --squiggle: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='5'%3E%3Cpath d='M0 4q2-4 4-2t4-2' fill='none' stroke='%23d00f38' stroke-width='1.3'/%3E%3C/svg%3E");
+  --category-1: #8738ed;
+  --category-2: #307820;
+  --category-3: #1c5fe4;
+  --category-4: #d00f38;
+  --category-5: #127379;
+  --category-6: #b24608;
+  --category-7: #915c13;
+  --category-8: #9a4e86;
+  --skeleton: #dce0e8;
+  --skeleton-shine: #eef0f4;
+  --code: #2e731f;
+  --code-bg: #dfe3ea;
+  --syntax-keyword: #8738ed;
+  --syntax-string: #307820;
+  --syntax-number: #b24608;
+  --syntax-function: #1c5fe4;
+  --syntax-class: #915c13;
+  --syntax-comment: #666879;
+  --prompt-info: #1c5fe4;
+  --prompt-tip: #307820;
+  --prompt-warning: #915c13;
+  --prompt-danger: #d00f38;
 }
