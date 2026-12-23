@@ -11,7 +11,7 @@ export const site = {
   url: "https://hyungjinhan.com",
   title: "devlog.hhj",
   tagline: profile.tagline,
-  description: "프론트엔드 개발자 한형진의 개발 블로그. CS, 디자인 패턴, 알고리즘, DevOps를 공부하고 정리합니다.",
+  description: "웹 개발자 한형진의 개발 블로그. CS, 디자인 패턴, 알고리즘, DevOps를 공부하고 정리합니다.",
   author: profile.name,
   job: profile.job,
   locale: "ko_KR",
