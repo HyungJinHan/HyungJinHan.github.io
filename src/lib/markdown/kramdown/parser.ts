@@ -1,4 +1,4 @@
-// kramdown 2.6.1 과 kramdown-parser-gfm 1.1.0(MIT, © Thomas Leitner 외)의 파서를 TypeScript 로 옮긴 것.
+// kramdown 2.6.1 과 kramdown-parser-gfm 1.1.0(MIT, © Thomas Leitner 외)의 파서를 TypeScript 로 옮긴 것. 라이선스 원문은 THIRD_PARTY_NOTICES.md 에 있다.
 // 글은 이 규칙에 맞춰 쓰여 있다 — 목록 · 용어 설명 · HTML 안쪽 처리가 CommonMark 와 달라 그대로 옮겼다.
 import * as P from "./patterns";
 import { Scanner } from "./scanner";

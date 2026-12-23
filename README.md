@@ -93,4 +93,10 @@ image:
 
 ## 라이선스
 
-코드는 [MIT](LICENSE), 글은 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)을 따릅니다. 2026년 12월까지는 [Jekyll](https://jekyllrb.com/)과 [Chirpy](https://github.com/cotes2020/jekyll-theme-chirpy/) 테마로 만들었습니다.
+| 대상 | 라이선스 |
+| --- | --- |
+| 코드 | [MIT](LICENSE) |
+| 글(`_posts/`) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| 프로필 사진과 로고 | 저작권은 한형진에게 있으며, 허락 없이 쓸 수 없습니다 |
+
+글에 인용한 그림과 자료의 권리는 원래 저작자에게 있습니다. 코드 가운데 다른 프로젝트에서 가져온 부분은 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)에 적었습니다. 2026년 12월까지는 [Jekyll](https://jekyllrb.com/)과 [Chirpy](https://github.com/cotes2020/jekyll-theme-chirpy/) 테마로 만들었습니다.
