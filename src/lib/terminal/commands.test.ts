@@ -56,8 +56,25 @@ describe("명령", () => {
       "PS C:\\devlog.hhj\\DevOps> ",
       "guest@devlog.hhj:~/DevOps$ ",
     ]);
-    expect(text(run("help", { ...context, os: "windows" }).lines).join()).toContain("clear, cls");
-    expect(text(run("help", context).lines).join()).not.toContain("cls");
+    expect(text(run("help clear", { ...context, os: "windows" }).lines).join()).toContain("clear, cls");
+    expect(text(run("help clear", context).lines).join()).not.toContain("cls");
+  });
+
+  it("도움말은 묶음으로 짧게, 이름을 붙이면 자세히 보인다", () => {
+    const summary = text(run("help", context).lines);
+    expect(summary).toHaveLength(5);
+    expect(summary.join()).not.toMatch(/race|swim/);
+    expect(text(run("help cd", context).lines)).toEqual(["cd 폴더폴더로 들어가기 (cd .. 은 위로)"]);
+    expect(text(run("help 없음", context).lines)).toEqual(["없음 명령은 없습니다."]);
+  });
+
+  it("game 으로 고르거나 이름만 쳐서 시작한다", () => {
+    expect(text(run("game", context).lines).join()).toMatch(/race.*swim/);
+    expect(run("help game", context)).toEqual(run("game", context));
+    expect(run("game swim", context).effect).toEqual({ type: "swim" });
+    expect(run("game ra", context).effect).toEqual({ type: "race" });
+    expect(run("swim", context).effect).toEqual({ type: "swim" });
+    expect(text(run("game 테트리스", context).lines)).toEqual(["그런 게임이 없습니다: 테트리스"]);
   });
 });
 
@@ -65,6 +82,8 @@ describe("Tab 채우기", () => {
   it.each([
     ["gr", [], "grep "],
     ["cd dev", [], "cd DevOps/"],
+    ["game s", [], "game swim"],
+    ["help wh", [], "help whoami"],
     ["open 트", ["Computer Science", "Data Structure"], "open 트"],
     ["ls 뭐", [], "ls 뭐"],
     ["", [], ""],

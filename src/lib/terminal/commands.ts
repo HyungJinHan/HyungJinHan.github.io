@@ -17,18 +17,35 @@ const span = (text: string, tone: Tone = "text"): Span => ({ text, tone });
 const fail = (text: string): Result => ({ lines: [[span(text, "error")]] });
 const lower = (text: string) => text.toLowerCase();
 
-const COMMANDS: { name: string; windows?: string; usage?: string; about: string }[] = [
-  { name: "help", about: "쓸 수 있는 명령 보기" },
-  { name: "ls", windows: "ls, dir", about: "이 폴더의 글과 폴더 보기" },
-  { name: "cd", usage: "cd 폴더", about: "폴더로 들어가기 (cd .. 은 위로)" },
-  { name: "open", usage: "open 글", about: "글 열기" },
-  { name: "grep", usage: "grep 낱말", about: "글 제목에서 찾기" },
-  { name: "whoami", about: "블로그 주인 소개" },
-  { name: "theme", about: "밝은 테마와 어두운 테마 바꾸기" },
-  { name: "race", about: "토끼와 거북이 경주" },
-  { name: "swim", about: "헤엄치는 거북이" },
-  { name: "clear", windows: "clear, cls", about: "화면 지우기" },
+type Command = { name: string; windows?: string; usage?: string; about: string };
+
+const GROUPS: { title: string; commands: Command[] }[] = [
+  {
+    title: "글 찾기",
+    commands: [
+      { name: "ls", windows: "ls, dir", about: "이 폴더의 글과 폴더 보기" },
+      { name: "cd", usage: "cd 폴더", about: "폴더로 들어가기 (cd .. 은 위로)" },
+      { name: "open", usage: "open 글", about: "글 열기" },
+      { name: "grep", usage: "grep 낱말", about: "글 제목에서 찾기" },
+    ],
+  },
+  {
+    title: "블로그",
+    commands: [
+      { name: "whoami", about: "블로그 주인 소개" },
+      { name: "theme", about: "밝은 테마와 어두운 테마 바꾸기" },
+    ],
+  },
+  { title: "놀기", commands: [{ name: "game", about: "게임 고르기" }] },
+  { title: "화면", commands: [{ name: "clear", windows: "clear, cls", about: "화면 지우기" }] },
 ];
+const COMMANDS = [...GROUPS.flatMap(({ commands }) => commands), { name: "help", usage: "help 명령", about: "명령의 쓰는 법 보기" }];
+
+/** 이름만 쳐도 시작한다 */
+const GAMES = [
+  { name: "race", about: "토끼와 거북이. 코드를 쳐서 토끼를 이기기" },
+  { name: "swim", about: "헤엄치는 거북이. 괄호 사이를 지나가기" },
+] as const;
 
 export const SHELL_NAME: Record<System, string> = { mac: "zsh", windows: "PowerShell", linux: "bash" };
 export const WELCOME: Line = [span("help를 치면 쓸 수 있는 명령이 나옵니다.", "dim")];
@@ -72,7 +89,7 @@ export function run(input: string, context: Context): Result {
     case "":
       return { lines: [] };
     case "help":
-      return { lines: COMMANDS.map((command) => describe(command, context.os)) };
+      return help(target, context.os);
     case "ls":
     case "dir": {
       const { folders, posts } = here(context);
@@ -86,13 +103,15 @@ export function run(input: string, context: Context): Result {
       return grep(target, context);
     case "whoami": {
       const { name: owner, job, tagline } = context.owner;
-      const hint = [span("help", "string"), span("로 명령 보기, ", "dim"), span("swim", "string"), span("으로 게임하기", "dim")];
+      const hint = [span("help", "string"), span("로 명령 보기, ", "dim"), span("game", "string"), span("으로 게임 고르기", "dim")];
       return { lines: [[span(owner, "string"), span(` · ${job}`)], [span(tagline)], hint] };
     }
     case "theme":
     case "race":
     case "swim":
       return { lines: [], effect: { type: name } };
+    case "game":
+      return play(target);
     case "clear":
     case "cls":
       return { lines: [], effect: { type: "clear" } };
@@ -101,10 +120,28 @@ export function run(input: string, context: Context): Result {
   }
 }
 
-const describe = ({ name, windows, usage = name, about }: (typeof COMMANDS)[number], os: System): Line => [
-  { ...span((os === "windows" && windows) || usage, "string"), isWide: true },
-  span(about),
-];
+const wide = (text: string, tone: Tone): Span => ({ ...span(text, tone), isWide: true });
+
+function help(target: string, os: System): Result {
+  if (!target) {
+    const groups = GROUPS.map(({ title, commands }) => [wide(title, "dim"), span(commands.map(({ name }) => name).join("  "), "string")]);
+    return { lines: [...groups, [span("help ls처럼 치면 쓰는 법이 나옵니다.", "dim")]] };
+  }
+  const command = COMMANDS.find(({ name, windows = name }) => windows.split(", ").includes(lower(target)));
+  if (!command) return fail(`${target} 명령은 없습니다.`);
+  if (command.name === "game") return play("");
+  const { name, windows, usage = name, about } = command;
+  return { lines: [[wide((os === "windows" && windows) || usage, "string"), span(about)]] };
+}
+
+function play(target: string): Result {
+  if (!target) {
+    const games = GAMES.map(({ name, about }) => [wide(name, "string"), span(about)]);
+    return { lines: [...games, [span("game swim처럼 치면 시작합니다.", "dim")]] };
+  }
+  const game = pick([...GAMES], ({ name }) => name, target);
+  return game ? { lines: [], effect: { type: game.name } } : fail(`그런 게임이 없습니다: ${target}`);
+}
 
 function changeFolder(target: string, { folders, cwd }: Place): Result {
   let next = /^[~/\\]/.test(target) || !target ? [] : cwd;
@@ -149,7 +186,9 @@ export function complete(input: string, place: Place): { input: string; choices:
   const folders = inside.folders.map(({ name }) => span(`${name}/`, "folder"));
   const posts = inside.posts.map(({ title }) => span(title, "link"));
   const names = COMMANDS.map(({ name }) => span(name, "string"));
-  const pool = !command ? names : command.trim() === "cd" ? folders : command.trim() === "open" ? posts : [];
+  const games = GAMES.map(({ name }) => span(name, "string"));
+  const pools: Record<string, Span[]> = { cd: folders, open: posts, game: games, help: names };
+  const pool = command ? (pools[lower(command.trim())] ?? []) : names;
   const hits = pool.filter(({ text }) => lower(text).startsWith(query));
   if (!query || hits.length === 0) return { input, choices: [] };
 
