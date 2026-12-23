@@ -2,8 +2,9 @@
 
 import type { ReactNode } from "react";
 import { Icon } from "@/components/icons";
-import { ThemeButton } from "@/components/editor/theme-button";
+import { SideThemeButton } from "@/components/editor/theme-button";
 import { WindowLights } from "@/components/editor/window-lights";
+import { Tip, TipArea } from "@/components/ui/tip";
 import { admin } from "@/config/admin";
 import { useRootData } from "@/hooks/use-root-data";
 import { ABOUT_PATH, changesPath, LIST_PATH } from "@/lib/admin/route";
@@ -43,58 +44,65 @@ export function AdminShell({ account, screen, changeCount = 0, editPath, status,
           블로그 보기
         </a>
       </header>
-      <div className="fixed top-title bottom-status left-0 z-20 hidden w-12 flex-col justify-between border-r bg-shell lg:flex">
-        <nav aria-label="메뉴">
-          <a
-            href={LIST_PATH}
-            aria-label="글 목록"
-            title="글 목록"
-            aria-current={screen === "list" ? "page" : undefined}
-            className={cn(SIDE, screen === "list" && ACTIVE)}
-          >
-            <Icon name="list" size={22} />
-          </a>
-          {screen === "edit" ? (
-            <ExplorerToggle />
-          ) : (
-            editPath && (
-              <a href={editPath} aria-label="글 쓰기" title="글 쓰기" className={SIDE}>
-              <Icon name="files" size={22} />
-              </a>
-            )
-          )}
-          <a
-            href={changesPath()}
-            aria-label={changesLabel(changeCount)}
-            title="변경 사항"
-            aria-current={screen === "changes" ? "page" : undefined}
-            className={cn(SIDE, "relative", screen === "changes" && ACTIVE)}
-          >
-            <Icon name="branch" size={22} />
-            {changeCount > 0 && (
-              <span
-                aria-hidden="true"
-                className="absolute top-1.5 right-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[10px] leading-none text-white"
+      <TipArea>
+        <div className="fixed top-title bottom-status left-0 z-20 hidden w-12 flex-col justify-between border-r bg-shell lg:flex">
+          <nav aria-label="메뉴">
+            <Tip label="글 목록">
+              <a
+                href={LIST_PATH}
+                aria-label="글 목록"
+                aria-current={screen === "list" ? "page" : undefined}
+                className={cn(SIDE, screen === "list" && ACTIVE)}
               >
-                {changeCount}
-              </span>
+                <Icon name="list" size={22} />
+              </a>
+            </Tip>
+            {screen === "edit" ? (
+              <ExplorerToggle />
+            ) : (
+              editPath && (
+                <Tip label="글 쓰기">
+                  <a href={editPath} aria-label="글 쓰기" className={SIDE}>
+                    <Icon name="files" size={22} />
+                  </a>
+                </Tip>
+              )
             )}
-          </a>
-          <a
-            href={ABOUT_PATH}
-            aria-label="정보"
-            title="정보"
-            aria-current={screen === "about" ? "page" : undefined}
-            className={cn(SIDE, screen === "about" && ACTIVE)}
-          >
-            <Icon name="info" size={22} />
-          </a>
-        </nav>
-        <div className="pb-1.5">
-          <AccountMenu {...account} side="right" className={SIDE} imageClass="size-[18px]" />
-          <ThemeButton title="테마 전환" className={SIDE} size={22} />
+            <Tip label="변경 사항">
+              <a
+                href={changesPath()}
+                aria-label={changesLabel(changeCount)}
+                aria-current={screen === "changes" ? "page" : undefined}
+                className={cn(SIDE, "relative", screen === "changes" && ACTIVE)}
+              >
+                <Icon name="branch" size={22} />
+                {changeCount > 0 && (
+                  <span
+                    aria-hidden="true"
+                    className="absolute top-1.5 right-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[10px] leading-none text-white"
+                  >
+                    {changeCount}
+                  </span>
+                )}
+              </a>
+            </Tip>
+            <Tip label="정보">
+              <a
+                href={ABOUT_PATH}
+                aria-label="정보"
+                aria-current={screen === "about" ? "page" : undefined}
+                className={cn(SIDE, screen === "about" && ACTIVE)}
+              >
+                <Icon name="info" size={22} />
+              </a>
+            </Tip>
+          </nav>
+          <div className="pb-1.5">
+            <AccountMenu {...account} side="right" className={SIDE} imageClass="size-[18px]" />
+            <SideThemeButton className={SIDE} />
+          </div>
         </div>
-      </div>
+      </TipArea>
       {children}
       <footer className="fixed inset-x-0 bottom-0 z-20 hidden h-status items-center gap-[18px] border-t bg-shell pr-4 text-xs text-text-dim lg:flex">
         <span aria-hidden="true" className="flex h-status w-[34px] items-center justify-center bg-remote text-white">
@@ -119,15 +127,16 @@ export function AdminShell({ account, screen, changeCount = 0, editPath, status,
 function ExplorerToggle() {
   const [explorer, setExplorer] = useRootData("explorer", "open");
   return (
-    <button
-      type="button"
-      aria-label="글 탐색기 열기/닫기"
-      title="글 탐색기 열기/닫기"
-      aria-expanded={explorer === "open"}
-      onClick={() => setExplorer(explorer === "open" ? "closed" : "open")}
-      className={cn(SIDE, ACTIVE)}
-    >
-      <Icon name="files" size={22} />
-    </button>
+    <Tip label="글 탐색기">
+      <button
+        type="button"
+        aria-label="글 탐색기 열기/닫기"
+        aria-expanded={explorer === "open"}
+        onClick={() => setExplorer(explorer === "open" ? "closed" : "open")}
+        className={cn(SIDE, ACTIVE)}
+      >
+        <Icon name="files" size={22} />
+      </button>
+    </Tip>
   );
 }

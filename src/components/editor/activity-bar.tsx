@@ -8,7 +8,7 @@ import { useRootData } from "@/hooks/use-root-data";
 import { cn } from "@/lib/utils";
 import { Tip, TipArea } from "@/components/ui/tip";
 import { ProfileMenu } from "./profile-menu";
-import { ThemeButton } from "./theme-button";
+import { SideThemeButton } from "./theme-button";
 
 const BUTTON =
   "flex h-11 w-12 items-center justify-center border-l-2 border-transparent text-text-dim transition-colors hover:text-text-strong";
@@ -16,7 +16,6 @@ const BUTTON =
 export function ActivityBar() {
   const pathname = useCurrentPath();
   const [explorer, setExplorer] = useRootData("explorer", "open");
-  const [theme] = useRootData("theme", "dark");
   const open = explorer === "open";
   return (
     <TipArea>
@@ -53,9 +52,7 @@ export function ActivityBar() {
         </div>
         <div className="pb-1.5">
           <ProfileMenu side="right" className={BUTTON} imageClass="size-[18px]" />
-          <Tip label={theme === "dark" ? "밝은 테마로 바꾸기" : "어두운 테마로 바꾸기"}>
-            <ThemeButton className={BUTTON} size={22} />
-          </Tip>
+          <SideThemeButton className={BUTTON} />
         </div>
       </div>
     </TipArea>

@@ -2,17 +2,21 @@
 
 import { Popover } from "radix-ui";
 import { Avatar } from "@/components/ui/avatar";
+import { Tip } from "@/components/ui/tip";
 
 export type Account = { login: string; onLogout: () => void };
 
 type AccountMenuProps = Account & { side: "right" | "bottom"; className: string; imageClass: string };
 
 export function AccountMenu({ login, onLogout, side, className, imageClass }: AccountMenuProps) {
+  const trigger = (
+    <Popover.Trigger aria-label="로그인 정보" className={className}>
+      <Avatar className={imageClass} />
+    </Popover.Trigger>
+  );
   return (
     <Popover.Root>
-      <Popover.Trigger aria-label="로그인 정보" title="로그인 정보" className={className}>
-        <Avatar className={imageClass} />
-      </Popover.Trigger>
+      {side === "right" ? <Tip label="로그인 정보">{trigger}</Tip> : trigger}
       <Popover.Portal>
         <Popover.Content
           side={side}
