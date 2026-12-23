@@ -1,7 +1,8 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  output: "export",
+  // 개발 서버는 이 설정이 있으면 한글 주소의 글을 없는 글로 보고 오류를 낸다. 빌드할 때만 켠다
+  output: process.env.NODE_ENV === "development" ? undefined : "export",
   agentRules: false, // 개발 모드가 AGENTS.md 를 만들지 않게 한다
   // GitHub Pages 에서 /posts/observer/ 주소가 그대로 열리도록 폴더마다 index.html 을 만든다
   trailingSlash: true,
