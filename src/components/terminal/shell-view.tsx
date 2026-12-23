@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, type KeyboardEvent } from "react";
 import { useRootData } from "@/hooks/use-root-data";
+import { runInTerminal } from "@/hooks/use-terminal";
 import { prompt, type Line, type Span, type Tone } from "@/lib/terminal/commands";
 import { cn } from "@/lib/utils";
 import type { ShellSession } from "./use-shell-session";
@@ -48,7 +49,7 @@ export function ShellView({ session }: { session: ShellSession }) {
       <div role="log">
         {lines.map((line, index) => (
           <div key={index} className="wrap-anywhere whitespace-pre-wrap">
-            <Spans line={line} />
+            <Spans line={line} onFill={setInput} />
           </div>
         ))}
       </div>
@@ -73,10 +74,19 @@ export function ShellView({ session }: { session: ShellSession }) {
   );
 }
 
-const Spans = ({ line }: { line: Line }) => line.map((span, index) => <Text key={index} {...span} />);
+type OnFill = { onFill?: (command: string) => void };
 
-function Text({ text, tone, href, isWide }: Span) {
+const Spans = ({ line, onFill }: { line: Line } & OnFill) => line.map((span, index) => <Text key={index} {...span} onFill={onFill} />);
+
+function Text({ text, tone, href, isWide, command, onFill }: Span & OnFill) {
   const className = cn(TONE[tone], isWide && "inline-block min-w-[110px]");
+  if (command) {
+    return (
+      <button type="button" onClick={() => (command.endsWith(" ") ? onFill?.(command) : runInTerminal(command))} className={cn(className, "text-left hover:underline")}>
+        {text}
+      </button>
+    );
+  }
   if (!href) return <span className={className}>{text}</span>;
   return (
     <Link href={href} prefetch={false} className={cn(className, "hover:underline")}>

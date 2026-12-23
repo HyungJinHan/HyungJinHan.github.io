@@ -60,10 +60,14 @@ describe("명령", () => {
     expect(text(run("help clear", context).lines).join()).not.toContain("cls");
   });
 
-  it("도움말은 묶음으로 짧게, 이름을 붙이면 자세히 보인다", () => {
-    const summary = text(run("help", context).lines);
-    expect(summary).toHaveLength(5);
-    expect(summary.join()).not.toMatch(/race|swim/);
+  it("도움말은 명령마다 짧은 뜻을 함께, 이름을 붙이면 자세히 보인다", () => {
+    const { lines } = run("help", context);
+    expect(text(lines)).toHaveLength(8);
+    expect(text(lines)[1]).toBe("cd 폴더폴더로 들어가기");
+    expect(text(lines).join()).not.toMatch(/race|swim/);
+    // 더 적어야 하는 명령은 빈칸으로 끝난다
+    const commands = lines.flat().flatMap(({ command }) => command ?? []);
+    expect(commands).toEqual(["ls", "cd ", "open ", "grep ", "theme", "game", "whoami", "clear"]);
     expect(text(run("help cd", context).lines)).toEqual(["cd 폴더폴더로 들어가기 (cd .. 은 위로)"]);
     expect(text(run("help 없음", context).lines)).toEqual(["없음 명령은 없습니다."]);
   });

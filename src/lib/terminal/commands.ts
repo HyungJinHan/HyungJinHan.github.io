@@ -2,7 +2,7 @@ import type { ExplorerFolder, ExplorerPost } from "@/lib/posts/explorer-tree";
 import type { RootData } from "@/lib/preferences";
 
 export type Tone = "text" | "dim" | "string" | "folder" | "link" | "error" | "mark";
-export type Span = { text: string; tone: Tone; href?: string; /** 뒤의 글을 나란히 맞춘다 */ isWide?: boolean };
+export type Span = { text: string; tone: Tone; href?: string; /** 뒤의 글을 나란히 맞춘다 */ isWide?: boolean; /** 누르면 대신 친다. 빈칸으로 끝나면 나머지를 기다린다 */ command?: string };
 export type Line = Span[];
 export type Owner = { name: string; job: string; tagline: string };
 export type System = RootData["os"];
@@ -17,29 +17,29 @@ const span = (text: string, tone: Tone = "text"): Span => ({ text, tone });
 const fail = (text: string): Result => ({ lines: [[span(text, "error")]] });
 const lower = (text: string) => text.toLowerCase();
 
-type Command = { name: string; windows?: string; usage?: string; about: string };
+type Command = {
+  name: string;
+  windows?: string;
+  /** 뒤에 함께 칠 것 */
+  target?: string;
+  about: string;
+  /** help cd 처럼 하나만 물었을 때 덧붙일 말 */
+  more?: string;
+};
 
-const GROUPS: { title: string; commands: Command[] }[] = [
-  {
-    title: "글 찾기",
-    commands: [
-      { name: "ls", windows: "ls, dir", about: "이 폴더의 글과 폴더 보기" },
-      { name: "cd", usage: "cd 폴더", about: "폴더로 들어가기 (cd .. 은 위로)" },
-      { name: "open", usage: "open 글", about: "글 열기" },
-      { name: "grep", usage: "grep 낱말", about: "글 제목에서 찾기" },
-    ],
-  },
-  {
-    title: "블로그",
-    commands: [
-      { name: "whoami", about: "블로그 주인 소개" },
-      { name: "theme", about: "밝은 테마와 어두운 테마 바꾸기" },
-    ],
-  },
-  { title: "놀기", commands: [{ name: "game", about: "게임 고르기" }] },
-  { title: "화면", commands: [{ name: "clear", windows: "clear, cls", about: "화면 지우기" }] },
+const MAIN: Command[] = [
+  { name: "ls", windows: "ls, dir", about: "글과 폴더 보기" },
+  { name: "cd", target: "폴더", about: "폴더로 들어가기", more: "(cd .. 은 위로)" },
+  { name: "open", target: "글", about: "글 열기" },
+  { name: "grep", target: "낱말", about: "글 찾기", more: "(제목에서)" },
+  { name: "theme", about: "밝기 바꾸기", more: "(밝게 · 어둡게)" },
+  { name: "game", about: "게임하기" },
 ];
-const COMMANDS = [...GROUPS.flatMap(({ commands }) => commands), { name: "help", usage: "help 명령", about: "명령의 쓰는 법 보기" }];
+const OTHERS: Command[] = [
+  { name: "whoami", about: "소개" },
+  { name: "clear", windows: "clear, cls", about: "화면 지우기" },
+];
+const COMMANDS: Command[] = [...MAIN, ...OTHERS, { name: "help", target: "명령", about: "쓰는 법 보기" }];
 
 /** 이름만 쳐도 시작한다 */
 const GAMES = [
@@ -48,7 +48,9 @@ const GAMES = [
 ] as const;
 
 export const SHELL_NAME: Record<System, string> = { mac: "zsh", windows: "PowerShell", linux: "bash" };
-export const WELCOME: Line = [span("help를 치면 쓸 수 있는 명령이 나옵니다.", "dim")];
+const HELP: Span = { ...span("help", "string"), command: "help" };
+const HELP_HINT: Line = [HELP, span("를 치거나 누르면 쓸 수 있는 명령이 나옵니다.", "dim")];
+export const WELCOME = HELP_HINT;
 
 export function prompt(os: System, cwd: string[]): Line {
   if (os === "windows") return [span(`PS C:\\${["devlog.hhj", ...cwd].join("\\")}> `)];
@@ -103,7 +105,7 @@ export function run(input: string, context: Context): Result {
       return grep(target, context);
     case "whoami": {
       const { name: owner, job, tagline } = context.owner;
-      const hint = [span("help", "string"), span("로 명령 보기, ", "dim"), span("game", "string"), span("으로 게임 고르기", "dim")];
+      const hint = [HELP, span("로 명령 보기, ", "dim"), { ...span("game", "string"), command: "game" }, span("으로 게임 고르기", "dim")];
       return { lines: [[span(owner, "string"), span(` · ${job}`)], [span(tagline)], hint] };
     }
     case "theme":
@@ -116,28 +118,38 @@ export function run(input: string, context: Context): Result {
     case "cls":
       return { lines: [], effect: { type: "clear" } };
     default:
-      return fail(`${name} 명령은 없습니다. help를 치면 쓸 수 있는 명령이 나옵니다.`);
+      return { lines: [[span(`${name} 명령은 없습니다.`, "error")], HELP_HINT] };
   }
 }
 
 const wide = (text: string, tone: Tone): Span => ({ ...span(text, tone), isWide: true });
 
+const usageOf = ({ name, target }: Command) => (target ? `${name} ${target}` : name);
+/** 누르면 치는 명령. 뒤에 더 적어야 하면 거기까지만 친다 */
+const button = (command: Command): Span => ({ ...span(usageOf(command), "string"), command: command.target ? `${command.name} ` : command.name });
+
 function help(target: string, os: System): Result {
   if (!target) {
-    const groups = GROUPS.map(({ title, commands }) => [wide(title, "dim"), span(commands.map(({ name }) => name).join("  "), "string")]);
-    return { lines: [...groups, [span("help ls처럼 치면 쓰는 법이 나옵니다.", "dim")]] };
+    const others = OTHERS.flatMap((command, index) => [span(index ? " · " : "그 밖에: ", "dim"), button(command), span(` ${command.about}`, "dim")]);
+    return {
+      lines: [
+        ...MAIN.map((command) => [{ ...button(command), isWide: true }, span(command.about)]),
+        others,
+        [span("명령은 직접 치거나 눌러서 실행합니다.", "dim")],
+      ],
+    };
   }
   const command = COMMANDS.find(({ name, windows = name }) => windows.split(", ").includes(lower(target)));
   if (!command) return fail(`${target} 명령은 없습니다.`);
   if (command.name === "game") return play("");
-  const { name, windows, usage = name, about } = command;
-  return { lines: [[wide((os === "windows" && windows) || usage, "string"), span(about)]] };
+  const { windows, about, more } = command;
+  return { lines: [[wide((os === "windows" && windows) || usageOf(command), "string"), span(more ? `${about} ${more}` : about)]] };
 }
 
 function play(target: string): Result {
   if (!target) {
-    const games = GAMES.map(({ name, about }) => [wide(name, "string"), span(about)]);
-    return { lines: [...games, [span("game swim처럼 치면 시작합니다.", "dim")]] };
+    const games = GAMES.map(({ name, about }) => [{ ...wide(name, "string"), command: `game ${name}` }, span(about)]);
+    return { lines: [...games, [span("game swim처럼 치거나 이름을 누르면 시작합니다.", "dim")]] };
   }
   const game = pick([...GAMES], ({ name }) => name, target);
   return game ? { lines: [], effect: { type: game.name } } : fail(`그런 게임이 없습니다: ${target}`);
