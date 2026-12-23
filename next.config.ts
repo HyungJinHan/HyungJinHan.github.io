@@ -8,6 +8,7 @@ const nextConfig: NextConfig = {
   trailingSlash: true,
   // 연결이 끊기면 하려던 이동을 붙잡아 두었다가 다시 연결되면 이어서 간다
   experimental: { globalNotFound: true, useOffline: true, agentUpgrade: false },
+  devIndicators: false, // 개발할 때 화면 구석에 뜨는 Next.js 버튼을 숨긴다
   images: { unoptimized: true },
   turbopack: {
     root: import.meta.dirname,
