@@ -13,13 +13,14 @@ import { usePostDocument } from "@/hooks/use-post-document";
 import { useSaveShortcuts } from "@/hooks/use-save-shortcuts";
 import { useTextHistory } from "@/hooks/use-text-history";
 import { useVisibleArea } from "@/hooks/use-visible-area";
+import { lacksAlt } from "@/lib/admin/blanks";
 import { titleOf } from "@/lib/admin/document";
 import type { Draft } from "@/lib/admin/drafts";
 import { insertBlock, insertSnippet, placeAfter, type Snippet } from "@/lib/admin/insert";
 import { findImages } from "@/lib/admin/photos/image-text";
 import { fileName } from "@/lib/admin/photos/library";
 import type { ManagedPost } from "@/lib/admin/posts";
-import { changesPath, LIST_PATH } from "@/lib/admin/route";
+import { changesPath, LIST_PATH, type EditPart } from "@/lib/admin/route";
 import type { Target } from "@/lib/admin/rows";
 import { cn } from "@/lib/utils";
 import type { Account } from "../account-menu";
@@ -50,6 +51,8 @@ const PANE = "min-h-0 outline-none [grid-area:pane] data-[state=inactive]:hidden
 
 type EditScreenProps = {
   target: Target;
+  /** 열면서 바로 갈 곳 */
+  openPart?: EditPart;
   posts: ManagedPost[];
   drafts: Draft[];
   token: string;
@@ -60,14 +63,15 @@ type EditScreenProps = {
 };
 
 /** PC 는 왼쪽에 쓰고 오른쪽에서 확인한다. 휴대폰은 탭으로 한 번에 하나씩 본다 */
-export function EditScreen({ target, posts, drafts, token, account, changeCount, onNew, onExpire }: EditScreenProps) {
+export function EditScreen({ target, openPart, posts, drafts, token, account, changeCount, onNew, onExpire }: EditScreenProps) {
   const { document, update, changed, failure, retry } = usePostDocument({ target, token, onExpire });
   const field = useRef<HTMLTextAreaElement>(null);
   /** 미리보기가 따라갈 본문의 줄 */
   const caret = useRef<number | null>(null);
   const [pointed, setPointed] = useState<{ line: number } | null>(null);
   const isDesktop = useIsDesktop();
-  const [tab, setTab] = useState(target.post || target.draft ? "write" : "info");
+  const [part, setPart] = useState(openPart);
+  const [tab, setTab] = useState(part === "photo" ? "preview" : part || !(target.post || target.draft) ? "info" : "write");
   const shown = isDesktop ? (tab === "write" ? "preview" : tab) : tab === SHORTCUT_PANE.value ? "write" : tab;
   const area = useVisibleArea(!isDesktop);
   const saveFailed = useSaveFailed();
@@ -110,6 +114,7 @@ export function EditScreen({ target, posts, drafts, token, account, changeCount,
       else insertBlock(field.current, text);
     });
   const editPhoto = (index: number, element: HTMLImageElement) => {
+    setPart(undefined);
     const image = document && findImages(document.body)[index];
     if (!image) return;
     const photo = [...photos.values()].find(({ url }) => url === element.src);
@@ -189,7 +194,10 @@ export function EditScreen({ target, posts, drafts, token, account, changeCount,
           {document && (
             <Tabs.Root
               value={shown}
-              onValueChange={setTab}
+              onValueChange={(next) => {
+                setTab(next);
+                setPart(undefined);
+              }}
               className="grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)] grid-rows-[auto_minmax(0,1fr)_auto] [grid-template-areas:'tabs'_'pane'_'tools'] lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:grid-rows-[40px_minmax(0,1fr)] lg:[grid-template-areas:'tools_tabs'_'text_pane']"
             >
               <Tabs.List aria-label="글 쓰기" className="flex border-b bg-shell [grid-area:tabs] lg:gap-6 lg:bg-transparent lg:px-[26px]">
@@ -215,10 +223,10 @@ export function EditScreen({ target, posts, drafts, token, account, changeCount,
                 <EditorTools can={history.can} onUndo={history.undo} onRedo={history.redo} onInsert={insert} onCancel={() => field.current?.focus()} onPhoto={() => pickPhoto({ for: "body" })} />
               </div>
               <Tabs.Content value="preview" className={PANE}>
-                <PreviewPane document={document} caret={caret} pointed={pointed} onImage={editPhoto} />
+                <PreviewPane document={document} caret={caret} pointed={pointed} toOpen={part === "photo" ? findImages(document.body).findIndex(lacksAlt) : -1} onImage={editPhoto} />
               </Tabs.Content>
               <Tabs.Content value="info" className={PANE}>
-                <InfoPane document={document} isAddressFixed={target.post?.status === "published"} onChange={update} onCover={(files) => setRequest({ for: "cover", files })} />
+                <InfoPane document={document} focusOn={part} isAddressFixed={target.post?.status === "published"} onChange={update} onCover={(files) => setRequest({ for: "cover", files })} />
               </Tabs.Content>
               <Tabs.Content value="guide" className={PANE}>
                 <GuidePane onInsert={insertExample} />

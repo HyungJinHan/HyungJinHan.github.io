@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { ConnectionError } from "./auth";
+import { findBlanks } from "./blanks";
 import { defaultMessage, toChanges, toProfileChange } from "./changes";
 import { followDeploy } from "./deploy";
 import { diffLines } from "./diff";
@@ -258,4 +259,11 @@ test("그 사이 저장소의 정보가 바뀌었으면 알아본다", () => {
   const draft = { id: "profile", sha: "old", savedAt: 1, document: PROFILE };
   expect(toProfileChange(draft, "new")[0].isStale).toBe(true);
   expect(toProfileChange(undefined, "new")).toEqual([]);
+});
+
+test("비워도 되는 항목은 공개하는 글에서만 알려 준다", () => {
+  const document: PostDocument = { ...BLANK, published: true, body: "![](/a.png)\n![그림](/b.png)\n```\n![](/c.png)\n```\n" };
+  expect(findBlanks(document).map(({ name }) => name)).toEqual(["대표 이미지", "태그", "사진 설명 1장"]);
+  expect(findBlanks({ ...document, published: false })).toEqual([]);
+  expect(findBlanks({ ...document, tags: ["tree"], image: { path: "/a.png", alt: "" }, body: "본문" })).toEqual([]);
 });

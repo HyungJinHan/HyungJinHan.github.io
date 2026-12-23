@@ -5,6 +5,7 @@ import { Icon } from "@/components/icons";
 import { Button, buttonStyle } from "@/components/ui/button";
 import { usePlan } from "@/hooks/use-plan";
 import type { usePublish } from "@/hooks/use-publish";
+import type { Blank } from "@/lib/admin/blanks";
 import { defaultMessage, type Change } from "@/lib/admin/changes";
 import { findLinking } from "@/lib/admin/check";
 import { isDemo } from "@/lib/admin/demo";
@@ -12,6 +13,7 @@ import { discardDraft } from "@/lib/admin/discard";
 import { draftStore, profileStore, removalStore } from "@/lib/admin/drafts";
 import type { RepoFile } from "@/lib/admin/github";
 import type { ManagedPost } from "@/lib/admin/posts";
+import { editPath as toEdit } from "@/lib/admin/route";
 import { cn } from "@/lib/utils";
 import type { Account } from "../account-menu";
 import { AdminShell } from "../admin-shell";
@@ -114,6 +116,7 @@ export function ChangesScreen({ id, changes, posts, token, account, editPath, pu
             >
               {change.isStale && <StaleNotice change={change} onAccept={() => accept(change)} onUndo={() => undo(change)} />}
               <LinkNotice change={change} posts={posts} />
+              {checked && checked.blanks.length > 0 && <BlankNotice id={change.id} blanks={checked.blanks} />}
             </PublishForm>
           )}
           <div className={cn("px-4 pb-[18px] lg:hidden", !change && "pt-4")}>{steps}</div>
@@ -240,3 +243,24 @@ function LinkNotice({ change, posts }: { change: Change; posts: ManagedPost[] })
     </Notice>
   );
 }
+
+/** 비워도 되는 항목이라 발행을 막지 않는다 */
+const BlankNotice = ({ id, blanks }: { id: string; blanks: Blank[] }) => (
+  <section aria-label="비어 있는 항목" className="rounded-md border border-syntax-number/60 px-3 pt-2.5 pb-1 text-sm leading-relaxed lg:text-[13px]">
+    <p className="font-bold text-syntax-number">비어 있는 항목이 있습니다</p>
+    <p className="mb-2">이대로 발행해도 됩니다.</p>
+    <ul>
+      {blanks.map(({ part, name, detail }) => (
+        <li key={part} className="border-t py-2">
+          <div className="flex items-center justify-between gap-2.5">
+            <b className="text-text-strong">{name}</b>
+            <a href={toEdit(id, part)} aria-label={`${name} 채우기`} className="-mx-1.5 -my-3 flex h-11 shrink-0 items-center px-1.5 text-link lg:m-0 lg:h-auto lg:px-0">
+              채우기
+            </a>
+          </div>
+          <p className="text-text-dim">{detail}</p>
+        </li>
+      ))}
+    </ul>
+  </section>
+);

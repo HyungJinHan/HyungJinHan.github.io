@@ -1,9 +1,10 @@
 "use client";
 
-import { useId, useState, type KeyboardEvent } from "react";
+import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
 import { Icon } from "@/components/icons";
 import { Switch } from "@/components/ui/switch";
 import type { PostDocument } from "@/lib/admin/document";
+import type { EditPart } from "@/lib/admin/route";
 import { postPath } from "@/lib/posts/paths";
 import { cn } from "@/lib/utils";
 import { CoverField } from "./cover-field";
@@ -18,21 +19,27 @@ const SWITCHES = [
 
 type InfoPaneProps = {
   document: PostDocument;
+  /** 열면서 바로 채울 항목 */
+  focusOn?: EditPart;
   /** 블로그에 나온 글은 주소를 바꾸지 않는다 */
   isAddressFixed: boolean;
   onChange: (change: Partial<PostDocument>) => void;
   onCover: (files?: File[]) => void;
 };
 
-export function InfoPane({ document, isAddressFixed, onChange, onCover }: InfoPaneProps) {
+export function InfoPane({ document, focusOn, isAddressFixed, onChange, onCover }: InfoPaneProps) {
   const { title, description, slug, categories, tags, image } = document;
   const [main = "", sub = "", ...rest] = categories;
+  const box = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (focusOn) box.current?.querySelector<HTMLElement>(`[data-part="${focusOn}"] :is(button, input)`)?.focus();
+  }, [focusOn]);
   const setCategories = (...names: string[]) => {
     while (names.at(-1) === "") names.pop();
     onChange({ categories: names });
   };
   return (
-    <div className="thin-scroll h-full overflow-x-hidden overflow-y-auto px-5 pt-4 pb-8 lg:px-6 lg:pt-[18px]">
+    <div ref={box} className="thin-scroll h-full overflow-x-hidden overflow-y-auto px-5 pt-4 pb-8 lg:px-6 lg:pt-[18px]">
       <TextField label="제목" placeholder="글 제목" value={title} onValue={(value) => onChange({ title: value })} />
       <TextField
         label="설명"
@@ -99,7 +106,7 @@ function TagField({ tags, onChange }: { tags: string[]; onChange: (tags: string[
   return (
     <div className="mb-3.5 text-[13px] text-text-dim">
       태그
-      <div className="mt-[5px] flex flex-wrap gap-1.5">
+      <div data-part="tags" className="mt-[5px] flex flex-wrap gap-1.5">
         {tags.map((tag) => (
           <span key={tag} className="flex h-9 items-center rounded border border-field-line pl-2.5 text-text lg:h-7">
             {tag}

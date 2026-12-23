@@ -13,10 +13,12 @@ type PreviewPaneProps = {
   caret: RefObject<number | null>;
   /** 본문에서 방금 누른 줄 */
   pointed: { line: number } | null;
+  /** 열면서 바로 고칠 사진. 없으면 -1 */
+  toOpen: number;
   onImage: (index: number, element: HTMLImageElement) => void;
 };
 
-export function PreviewPane({ document, caret, pointed, onImage }: PreviewPaneProps) {
+export function PreviewPane({ document, caret, pointed, toOpen, onImage }: PreviewPaneProps) {
   const preview = usePreview(document);
   const scroller = useRef<HTMLDivElement>(null);
   const isReady = preview !== null;
@@ -28,6 +30,19 @@ export function PreviewPane({ document, caret, pointed, onImage }: PreviewPanePr
   useEffect(() => {
     if (pointed && scroller.current) pointAt(scroller.current, toPreview(pointed.line));
   }, [pointed]);
+
+  const openImage = useEffectEvent(onImage);
+  useEffect(() => {
+    const image = isReady && scroller.current?.querySelector<HTMLImageElement>(`img[data-image="${toOpen}"]`);
+    if (!image) return;
+    let stale = false;
+    image.scrollIntoView({ block: "center" });
+    // 다 받아야 크기를 안다. 받지 못해도 설명은 적을 수 있다
+    image.decode().catch(() => {}).then(() => !stale && openImage(toOpen, image));
+    return () => {
+      stale = true;
+    };
+  }, [isReady, toOpen]);
 
   return (
     <div ref={scroller} className="thin-scroll h-full overflow-x-hidden overflow-y-auto px-5 pt-[18px] pb-10 lg:px-7 lg:pt-[22px]">

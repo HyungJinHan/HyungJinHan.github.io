@@ -3,13 +3,14 @@
 import { useCallback, useEffect, useState } from "react";
 import { usePhotos } from "./use-photos";
 import { ConnectionError } from "@/lib/admin/auth";
+import { findBlanks, type Blank } from "@/lib/admin/blanks";
 import { savedFile, type Change } from "@/lib/admin/changes";
 import { findProblems } from "@/lib/admin/check";
 import { TokenRejectedError, type RepoFile } from "@/lib/admin/github";
 import { makePlan } from "@/lib/admin/plan";
 import type { ManagedPost } from "@/lib/admin/posts";
 
-export type Checked = { change: Change; before: string; after: string; problems: string[] };
+export type Checked = { change: Change; before: string; after: string; problems: string[]; blanks: Blank[] };
 type Options = { change?: Change; posts: ManagedPost[]; token: string; refresh: (token: string) => Promise<RepoFile[]>; onExpire: () => void };
 
 /** 올리면 무엇이 달라지는지와 올려도 되는지. 화면을 열 때마다 저장소를 새로 읽어 그 사이 바뀐 것을 알아챈다 */
@@ -51,7 +52,13 @@ export function usePlan({ change, posts, token, refresh, onExpire }: Options) {
     if (!files || !change) return;
     let stale = false;
     makePlan(change, { files, posts, photos }, token)
-      .then(async (plan) => ({ change, before: plan.before, after: plan.after, problems: await findProblems(plan, change.post, files, posts) }))
+      .then(async (plan) => ({
+        change,
+        before: plan.before,
+        after: plan.after,
+        problems: await findProblems(plan, change.post, files, posts),
+        blanks: plan.post ? findBlanks(plan.post.document) : [],
+      }))
       .then(
         (next) => {
           if (stale) return;

@@ -82,6 +82,7 @@ export function AdminHome({ session, content: { posts: saved, profileSha }, onLo
         <EditScreen
           key={target.id}
           target={target}
+          openPart={route.screen === "edit" ? route.part : undefined}
           posts={posts}
           drafts={drafts}
           token={session.token}
