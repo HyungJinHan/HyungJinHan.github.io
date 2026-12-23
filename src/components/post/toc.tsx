@@ -36,7 +36,7 @@ export function Toc({ items, onNavigate }: TocProps) {
 
   return (
     <nav aria-label="바로가기">
-      <h2 className="mb-2 text-[13px] font-bold text-heading max-lg:text-[15px]">바로가기</h2>
+      <h2 className="mb-2 text-[13px] font-bold text-heading max-lg:hidden">바로가기</h2>
       <ol ref={list} className="border-l border-guide">
         {items.map(({ id, text, depth }) => {
           const current = id === reading;

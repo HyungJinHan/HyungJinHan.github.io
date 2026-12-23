@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { ThemeSheet } from "@/components/editor/settings-menu";
+import { ThemeSheet } from "@/components/editor/theme-sheet";
 import { Icon } from "@/components/icons";
 import { ABOUT_PATH, changesPath, LIST_PATH } from "@/lib/admin/route";
 import { cn } from "@/lib/utils";

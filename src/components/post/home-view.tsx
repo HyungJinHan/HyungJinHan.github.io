@@ -66,7 +66,7 @@ function Lens() {
 }
 
 const Divider = () => (
-  <span aria-hidden="true" className="px-2">
+  <span aria-hidden="true" className="px-2 max-[374px]:px-1">
     |
   </span>
 );

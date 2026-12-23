@@ -25,7 +25,7 @@ export function Drawer({ recent }: { recent: RecentUpdate[] }) {
   const { open, toggle, closeAll } = useExplorer(folders);
   const close = () => setPanel(null);
   return (
-    <Sheet side="left" title="탐색기" open={panel === "drawer"} onOpenChange={(next) => setPanel(next ? "drawer" : null)}>
+    <Sheet title="탐색기" open={panel === "drawer"} onOpenChange={(next) => setPanel(next ? "drawer" : null)}>
       <div ref={showCurrentPost} className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto">
         <div aria-hidden="true" className="px-4 pt-3.5 pb-2 text-sm text-text-dim">
           탐색기

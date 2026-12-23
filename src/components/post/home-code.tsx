@@ -64,7 +64,7 @@ export const POSTS_START = INTRO.length + 3;
 /** 홈 첫 쪽의 소개. 이름과 직업은 글 관리의 정보에서 고친다. lens 는 코드 위에 작게 붙는 줄이다 */
 export const HomeCode = ({ lens }: { lens: ReactNode }) => (
   <div className="relative">
-    <div className="flex h-6 items-center pl-10 text-[13px] text-text-dim sm:pl-13">{lens}</div>
+    <div className="flex h-6 items-center whitespace-nowrap pl-10 text-[13px] text-text-dim sm:pl-13">{lens}</div>
     <div className="sm:pr-30">
       {INTRO.map((line, index) => (
         <CodeLine key={index} number={index + 1}>

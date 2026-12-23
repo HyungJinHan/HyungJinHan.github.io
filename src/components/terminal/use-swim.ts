@@ -20,6 +20,7 @@ export function useSwim() {
   useEffect(() => {
     let frame = 0;
     let last: number | null = null;
+    let drawnHeight = 0;
     const bubbles = newBubbles();
     const draw = (now: number) => {
       frame = requestAnimationFrame(draw);
@@ -28,6 +29,9 @@ export function useSwim() {
       const size = { width: element.clientWidth, height: element.clientHeight };
       const seconds = Math.min(LONGEST_FRAME, (now - (last ?? now)) / 1000);
       last = now;
+      // 시작하기 전에 창의 크기가 바뀌면 괄호를 그 크기에 맞춰 다시 놓는다
+      if (swim.current?.strokeAt === null && drawnHeight !== size.height) swim.current = { ...newSwim(size), time: swim.current.time };
+      drawnHeight = size.height;
       const before = (swim.current ??= newSwim(size));
       const after = (swim.current = step(before, seconds, size));
       drawSwim(element, size, after, bubbles, seconds);
