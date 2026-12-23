@@ -15,6 +15,7 @@ import { findTarget, toRows } from "@/lib/admin/rows";
 import { AboutScreen } from "./about/about-screen";
 import { AdminShell } from "./admin-shell";
 import { ChangesScreen } from "./changes/changes-screen";
+import { AccountStatus } from "./demo-badge";
 import { EditScreen } from "./editor/edit-screen";
 import { ListScreen } from "./list-screen";
 import { PostList } from "./post-list";
@@ -67,7 +68,7 @@ export function AdminHome({ session, content: { posts: saved, profileSha }, onLo
           editPath={last && editPath(last)}
           status={
             <>
-              <span>{session.login} 로그인됨</span>
+              <AccountStatus login={session.login} />
               <span className="ml-auto">글 {posts.length}개</span>
             </>
           }

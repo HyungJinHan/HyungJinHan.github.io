@@ -24,6 +24,7 @@ import type { Target } from "@/lib/admin/rows";
 import { cn } from "@/lib/utils";
 import type { Account } from "../account-menu";
 import { AdminShell } from "../admin-shell";
+import { DemoBar } from "../demo-badge";
 import { ChangedDot } from "../changed-dot";
 import { EditorTools } from "./editor-tools";
 import { blockFileDrop } from "./file-drop";
@@ -163,6 +164,7 @@ export function EditScreen({ target, posts, drafts, token, account, changeCount,
                 <span className="w-12" />
               )}
             </div>
+            <DemoBar />
           </div>
           <div className="hidden h-tabs shrink-0 bg-shell shadow-[inset_0_-1px_var(--line)] lg:flex">
             <h1 className="flex max-w-80 items-center gap-2 border-t-2 border-r border-t-accent bg-editor px-3.5 text-[13px] text-text-strong">

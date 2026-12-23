@@ -1,5 +1,8 @@
 import type { ReactNode } from "react";
+import { isConnected } from "@/config/admin";
 import type { Publishing } from "@/hooks/use-publish";
+import { isDemo } from "@/lib/admin/demo";
+import { CONNECT_PATH } from "@/lib/admin/route";
 import { cn } from "@/lib/utils";
 import { BLOG } from "../admin-shell";
 
@@ -40,7 +43,15 @@ export function PublishSteps({ publishing }: { publishing: Publishing | null }) 
 }
 
 function Result({ publishing }: { publishing: Publishing | null }) {
-  if (!publishing) return <Note>발행하기를 누르면 진행 상황이 여기에 나옵니다. 보통 몇 분 걸립니다.</Note>;
+  if (!publishing) {
+    return (
+      <Note>
+        {isDemo
+          ? "발행해 보기를 누르면 실제로 발행할 때와 같은 순서가 나옵니다. 저장되지는 않습니다."
+          : "발행하기를 누르면 진행 상황이 여기에 나옵니다. 보통 몇 분 걸립니다."}
+      </Note>
+    );
+  }
   const { title, kind, step, url, failure } = publishing;
   const subject = kind === "profile" ? "정보 화면을" : `«${title}» 글을`;
   if (failure) {
@@ -59,6 +70,7 @@ function Result({ publishing }: { publishing: Publishing | null }) {
     );
   }
   if (step !== "done") return <Note>{subject} 발행하고 있습니다. 다른 화면으로 옮겨도 이어집니다.</Note>;
+  if (isDemo) return <DemoResult />;
   return (
     <div className="mt-3.5 flex flex-wrap items-center gap-x-3.5 text-sm">
       {subject} {kind === "delete" ? "지웠습니다." : url ? "블로그에 반영했습니다." : "비공개로 저장했습니다."}
@@ -70,3 +82,14 @@ function Result({ publishing }: { publishing: Publishing | null }) {
     </div>
   );
 }
+
+const DemoResult = () => (
+  <div className="mt-3.5 flex items-center gap-x-3.5 text-sm">
+    <span>체험이라 저장하지 않았습니다. {isConnected ? "개발 서버를 껐다 켜면 원래대로 돌아옵니다." : "연결하면 이 순서로 블로그에 올라갑니다."}</span>
+    {!isConnected && (
+      <a href={CONNECT_PATH} className="shrink-0 text-link">
+        연결하는 방법
+      </a>
+    )}
+  </div>
+);

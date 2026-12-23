@@ -14,6 +14,7 @@ import { changesPath } from "@/lib/admin/route";
 import { cn } from "@/lib/utils";
 import type { Account } from "../account-menu";
 import { AdminShell } from "../admin-shell";
+import { DemoBar } from "../demo-badge";
 import { ChangedDot } from "../changed-dot";
 import { blockFileDrop } from "../editor/file-drop";
 import { LoadFailed } from "../editor/load-failed";
@@ -83,6 +84,7 @@ export function AboutScreen({ sha, draft, postCount, token, account, changeCount
               )}
             </span>
           </div>
+          <DemoBar />
           <Tabs.List aria-label="정보 화면" className="flex border-b">
             <MobileTab value="form" label="고치기" />
             <MobileTab value="preview" label="미리보기" />

@@ -18,7 +18,7 @@ npm ci
 npm run dev
 ```
 
-http://localhost:4870 에서 봅니다. 글 관리 로그인은 `hyungjinhan.com`에서만 됩니다.
+http://localhost:4870 에서 봅니다. 글 관리(`/admin/`)는 로그인하지 않고 써 볼 수 있습니다. 내 컴퓨터의 글이 보이고, 발행해도 파일과 GitHub는 바뀌지 않습니다.
 
 | 명령 | 하는 일 |
 | :-- | :-- |
@@ -44,7 +44,7 @@ http://localhost:4870 에서 봅니다. 글 관리 로그인은 `hyungjinhan.com
 
 ## 글 쓰기
 
-https://hyungjinhan.com/admin/ 에서 GitHub로 로그인합니다. 저장소 주인만 들어갈 수 있습니다.
+https://hyungjinhan.com/admin/ 에서 GitHub로 로그인합니다. 저장소 주인만 들어갈 수 있습니다. 글 관리를 쓰지 않으려면 `src/config/admin.ts`의 `loginServer`와 `clientId`를 비워 둡니다.
 
 1. 새 글을 만들거나 목록에서 글을 엽니다. 쓰는 동안 브라우저에 자동으로 저장됩니다.
 2. 사진은 끌어다 놓거나 붙여 넣습니다. `/`를 누르면 문법을 고를 수 있습니다.

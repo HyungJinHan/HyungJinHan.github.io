@@ -7,6 +7,7 @@ import { usePlan } from "@/hooks/use-plan";
 import type { usePublish } from "@/hooks/use-publish";
 import { defaultMessage, type Change } from "@/lib/admin/changes";
 import { findLinking } from "@/lib/admin/check";
+import { isDemo } from "@/lib/admin/demo";
 import { discardDraft } from "@/lib/admin/discard";
 import { draftStore, profileStore, removalStore } from "@/lib/admin/drafts";
 import type { RepoFile } from "@/lib/admin/github";
@@ -15,6 +16,7 @@ import { cn } from "@/lib/utils";
 import type { Account } from "../account-menu";
 import { AdminShell } from "../admin-shell";
 import { ConfirmDialog, type Confirm } from "../confirm-dialog";
+import { AccountStatus, DemoBar } from "../demo-badge";
 import { FIELD } from "../editor/field";
 import { LoadFailed } from "../editor/load-failed";
 import { MobileNav } from "../mobile-nav";
@@ -90,13 +92,14 @@ export function ChangesScreen({ id, changes, posts, token, account, editPath, pu
       isLoading={change && !checked && !failure}
       status={
         <>
-          <span>{account.login} 로그인됨</span>
+          <AccountStatus login={account.login} />
           <span className="ml-auto">글 {posts.length}개</span>
         </>
       }
     >
       <div className="sticky top-0 z-20 border-b bg-shell px-safe pt-[env(safe-area-inset-top)] lg:hidden">
         <h1 className="flex h-12 items-center justify-center font-medium text-text-strong">변경 사항</h1>
+        <DemoBar />
       </div>
       <main className="px-safe pb-nav lg:fixed lg:inset-x-0 lg:top-title lg:bottom-status lg:left-12 lg:flex lg:p-0">
         <div className="lg:thin-scroll lg:w-[300px] lg:shrink-0 lg:overflow-y-auto lg:border-r lg:bg-shell">
@@ -179,7 +182,7 @@ function PublishForm({ change, problems, isSaving, onPublish, children }: Publis
           onClick={() => onPublish(message.trim() || defaultMessage(change))}
           disabled={isSaving || change.isStale || problems === undefined || problems.length > 0}
         >
-          {isSaving ? "발행하는 중…" : "발행하기"}
+          {isSaving ? "발행하는 중…" : isDemo ? "발행해 보기" : "발행하기"}
         </Button>
       </div>
       {children}
