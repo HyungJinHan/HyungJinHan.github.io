@@ -1,7 +1,7 @@
 import names from "@/config/skills.json";
 
 /** skillicons.dev 에 있는 아이콘. 이름순 */
-export const SKILLS = Object.entries(names).map(([id, name]) => ({ id, name }));
+const SKILLS = Object.entries(names).map(([id, name]) => ({ id, name }));
 
 const NAMES: Record<string, string> = names;
 export const skillName = (id: string) => NAMES[id] ?? id;

@@ -1,0 +1,90 @@
+"use client";
+
+import type { ReactNode } from "react";
+import type { ImageStyle } from "@/lib/admin/photos/image-text";
+import { cn } from "@/lib/utils";
+import { FIELD } from "../field";
+import { WidthField } from "./width-field";
+
+type StyleFieldsProps = { style: ImageStyle; isCover: boolean; onChange: (change: Partial<ImageStyle>) => void };
+
+/** 이보다 넓으면 옆에 글이 들어갈 자리가 없다 */
+const WIDEST_SIDE = 80;
+
+/** 사진 한 장의 설명과 모양 */
+export function StyleFields({ style, isCover, onChange }: StyleFieldsProps) {
+  const setPlace = (place: ImageStyle["place"]) =>
+    onChange(place !== "center" && (style.width ?? 100) > WIDEST_SIDE ? { place, width: 50 } : { place });
+  return (
+    <>
+      <TextField label="설명" placeholder="무엇이 보이는 사진인지. 예: 트리의 순회 순서" value={style.alt} onChange={(alt) => onChange({ alt })} />
+      {!isCover && (
+        <>
+          <WidthField width={style.width} onChange={(width) => onChange(width === null ? { width, place: "center" } : { width })} />
+          <div className="flex gap-3 max-lg:flex-col">
+            <Choice
+              label="자리"
+              value={style.place}
+              options={[
+                { value: "center", label: "가운데" },
+                { value: "left", label: "왼쪽" },
+                { value: "right", label: "오른쪽" },
+              ]}
+              onChange={setPlace}
+            />
+            <Choice
+              label="그림자"
+              value={style.shadow}
+              options={[
+                { value: false, label: "없음" },
+                { value: true, label: "넣기" },
+              ]}
+              onChange={(shadow) => onChange({ shadow })}
+            />
+          </div>
+          {style.place === "center" ? (
+            <TextField label="사진 아래 글 (선택)" placeholder="사진 밑에 작게 보일 글" value={style.caption} onChange={(caption) => onChange({ caption })} />
+          ) : (
+            <p className="text-xs leading-normal text-text-dim">글이 사진 옆으로 흐릅니다. 사진 아래 글은 가운데일 때만 넣습니다.</p>
+          )}
+        </>
+      )}
+    </>
+  );
+}
+
+type TextFieldProps = { label: string; placeholder: string; value: string; onChange: (value: string) => void };
+
+const TextField = ({ label, placeholder, value, onChange }: TextFieldProps) => (
+  <label className="block text-[13px] text-text-dim">
+    {label}
+    <input
+      type="text"
+      placeholder={placeholder}
+      value={value}
+      onChange={(event) => onChange(event.target.value)}
+      className={cn(FIELD, "mt-[5px] block h-11 lg:h-8")}
+    />
+  </label>
+);
+
+type ChoiceProps<T> = { label: string; value: T; options: { value: T; label: ReactNode }[]; onChange: (value: T) => void };
+
+const Choice = <T,>({ label, value, options, onChange }: ChoiceProps<T>) => (
+  <div className="flex-1 text-[13px] text-text-dim">
+    {label}
+    <div role="group" aria-label={label} className="mt-[5px] flex h-11 divide-x divide-field-line overflow-hidden rounded border border-field-line lg:h-8">
+      {options.map((option) => (
+        <button
+          key={String(option.value)}
+          type="button"
+          aria-pressed={option.value === value}
+          onClick={() => onChange(option.value)}
+          className="flex-1 text-[15px] whitespace-nowrap transition-colors outline-none -outline-offset-2 hover:bg-hover focus-visible:outline-2 focus-visible:outline-accent aria-pressed:bg-selected aria-pressed:text-text-strong lg:text-[13px]"
+        >
+          {option.label}
+        </button>
+      ))}
+    </div>
+  </div>
+);

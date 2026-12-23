@@ -1,6 +1,6 @@
 import { readLines } from "../lines";
 
-export type Place = "center" | "left" | "right";
+type Place = "center" | "left" | "right";
 export type ImageStyle = {
   /** 무엇이 보이는 사진인지 */
   alt: string;

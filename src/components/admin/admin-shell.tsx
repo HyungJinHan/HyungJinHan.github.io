@@ -1,20 +1,18 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { Icon } from "@/components/icons";
+import { Icon, type IconName } from "@/components/icons";
+import { ExplorerToggle } from "@/components/editor/explorer-toggle";
+import { CURRENT, SIDE_ITEM } from "@/components/editor/nav-style";
 import { SettingsMenu } from "@/components/editor/settings-menu";
 import { WindowButtons } from "@/components/editor/window-buttons";
 import { Tip, TipArea } from "@/components/ui/tip";
 import { admin } from "@/config/admin";
-import { useSetting } from "@/hooks/use-root-data";
 import { isDemo } from "@/lib/admin/demo";
 import { ABOUT_PATH, changesPath, LIST_PATH } from "@/lib/admin/route";
 import { cn } from "@/lib/utils";
 import { AccountMenu, type Account } from "./account-menu";
 import { DemoBadge } from "./demo-badge";
-
-const SIDE = "flex h-11 w-12 items-center justify-center border-l-2 border-transparent text-text-dim transition-colors hover:text-text-strong";
-const ACTIVE = "border-accent text-text-strong";
 
 /** 새 탭으로 연다. 같은 탭에서 열면 블로그의 광고 스크립트가 이 탭에 둔 로그인 정보에 닿을 수 있다 */
 export const BLOG = { href: "/", target: "_blank", rel: "noopener" };
@@ -52,59 +50,27 @@ export function AdminShell({ account, screen, changeCount = 0, editPath, status,
       <TipArea>
         <div className="fixed top-title bottom-status left-0 z-20 hidden w-12 flex-col justify-between border-r bg-shell lg:flex">
           <nav aria-label="메뉴">
-            <Tip label="글 목록">
-              <a
-                href={LIST_PATH}
-                aria-label="글 목록"
-                aria-current={screen === "list" ? "page" : undefined}
-                className={cn(SIDE, screen === "list" && ACTIVE)}
-              >
-                <Icon name="list" size={22} />
-              </a>
-            </Tip>
+            <SideLink icon="list" label="글 목록" href={LIST_PATH} isCurrent={screen === "list"} />
             {screen === "edit" ? (
-              <ExplorerToggle />
+              <ExplorerToggle className={CURRENT} />
             ) : (
-              editPath && (
-                <Tip label="글 쓰기">
-                  <a href={editPath} aria-label="글 쓰기" className={SIDE}>
-                    <Icon name="files" size={22} />
-                  </a>
-                </Tip>
-              )
+              editPath && <SideLink icon="files" label="글 쓰기" href={editPath} />
             )}
-            <Tip label="변경 사항">
-              <a
-                href={changesPath()}
-                aria-label={changesLabel(changeCount)}
-                aria-current={screen === "changes" ? "page" : undefined}
-                className={cn(SIDE, "relative", screen === "changes" && ACTIVE)}
-              >
-                <Icon name="branch" size={22} />
-                {changeCount > 0 && (
-                  <span
-                    aria-hidden="true"
-                    className="absolute top-1.5 right-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[10px] leading-none text-white"
-                  >
-                    {changeCount}
-                  </span>
-                )}
-              </a>
-            </Tip>
-            <Tip label="정보">
-              <a
-                href={ABOUT_PATH}
-                aria-label="정보"
-                aria-current={screen === "about" ? "page" : undefined}
-                className={cn(SIDE, screen === "about" && ACTIVE)}
-              >
-                <Icon name="info" size={22} />
-              </a>
-            </Tip>
+            <SideLink icon="branch" label="변경 사항" description={changesLabel(changeCount)} href={changesPath()} isCurrent={screen === "changes"}>
+              {changeCount > 0 && (
+                <span
+                  aria-hidden="true"
+                  className="absolute top-1.5 right-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[10px] leading-none text-white"
+                >
+                  {changeCount}
+                </span>
+              )}
+            </SideLink>
+            <SideLink icon="info" label="정보" href={ABOUT_PATH} isCurrent={screen === "about"} />
           </nav>
           <div className="pb-1.5">
-            <AccountMenu {...account} side="right" className={SIDE} imageClass="size-[18px]" />
-            <SettingsMenu className={SIDE} />
+            <AccountMenu {...account} side="right" className={SIDE_ITEM} imageClass="size-[18px]" />
+            <SettingsMenu className={SIDE_ITEM} />
           </div>
         </div>
       </TipArea>
@@ -129,19 +95,21 @@ export function AdminShell({ account, screen, changeCount = 0, editPath, status,
   );
 }
 
-function ExplorerToggle() {
-  const [explorer, setExplorer] = useSetting("explorer", "open");
-  return (
-    <Tip label="글 탐색기">
-      <button
-        type="button"
-        aria-label="글 탐색기 열기/닫기"
-        aria-expanded={explorer === "open"}
-        onClick={() => setExplorer(explorer === "open" ? "closed" : "open")}
-        className={cn(SIDE, ACTIVE)}
-      >
-        <Icon name="files" size={22} />
-      </button>
-    </Tip>
-  );
-}
+type SideLinkProps = {
+  icon: IconName;
+  label: string;
+  /** 화면을 읽어 주는 말. 없으면 label */
+  description?: string;
+  href: string;
+  isCurrent?: boolean;
+  children?: ReactNode;
+};
+
+const SideLink = ({ icon, label, description = label, href, isCurrent, children }: SideLinkProps) => (
+  <Tip label={label}>
+    <a href={href} aria-label={description} aria-current={isCurrent ? "page" : undefined} className={cn(SIDE_ITEM, "relative", isCurrent && CURRENT)}>
+      <Icon name={icon} size={22} />
+      {children}
+    </a>
+  </Tip>
+);

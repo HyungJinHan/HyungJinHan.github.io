@@ -9,7 +9,7 @@ const MAX_WIDTH = 1600;
 const EXTENSIONS: Record<string, string> = { "image/png": "png", "image/jpeg": "jpg", "image/webp": "webp", "image/gif": "gif" };
 export const ACCEPT = Object.keys(EXTENSIONS).join(",");
 
-export const formatSize = (bytes: number) =>
+const formatSize = (bytes: number) =>
   bytes < 1024 * 1024 ? `${Math.max(1, Math.round(bytes / 1024))}KB` : `${(bytes / 1024 / 1024).toFixed(1)}MB`;
 
 const PNG_HEAD = 8;
