@@ -92,7 +92,7 @@ export function AdminShell({ account, screen, changeCount = 0, editPath, status,
         </nav>
         <div className="pb-1.5">
           <AccountMenu {...account} side="right" className={SIDE} imageClass="size-[18px]" />
-          <ThemeButton className={SIDE} size={22} />
+          <ThemeButton title="테마 전환" className={SIDE} size={22} />
         </div>
       </div>
       {children}

@@ -54,6 +54,7 @@
   --color-syntax-number: var(--syntax-number);
   --color-syntax-function: var(--syntax-function);
   --color-syntax-class: var(--syntax-class);
+  --color-syntax-comment: var(--syntax-comment);
 }
 
 @layer base {
@@ -171,6 +172,55 @@
 /* 편집기가 틀린 낱말 아래에 긋는 물결줄 */
 @utility squiggle {
   background: var(--squiggle) repeat-x 0 100% / 8px 5px;
+}
+
+/* 홈의 코드 모양. 줄 번호는 data-line 에 적고, 복사하거나 읽을 글자에는 넣지 않는다 */
+@utility code-line {
+  --gutter: 40px;
+  position: relative;
+  padding-left: var(--gutter);
+
+  @media (width >= 40rem) {
+    --gutter: 52px;
+  }
+
+  &::before {
+    position: absolute;
+    left: 0;
+    width: calc(var(--gutter) - 16px);
+    font-family: var(--font-jetbrains-mono), monospace;
+    font-size: 14px;
+    font-weight: 400;
+    text-align: right;
+    color: var(--line-number);
+    content: attr(data-line) / "";
+
+    @media (width >= 40rem) {
+      width: calc(var(--gutter) - 20px);
+      font-size: 16px;
+    }
+  }
+
+  /* 커서가 있는 줄 */
+  &[data-current]::before {
+    color: var(--text-strong);
+  }
+}
+
+/* 줄 번호 칸 다음에 두 칸 들여 쓴 자리 */
+@utility code-indent {
+  padding-left: 57px;
+
+  @media (width >= 40rem) {
+    padding-left: 71px;
+  }
+}
+
+@utility quoted {
+  &::before,
+  &::after {
+    content: "'" / "";
+  }
 }
 
 /* 글 쓰기 화면. 줄 번호가 붙은 줄과 투명한 입력칸이 한 글자도 어긋나지 않게 같은 모양을 쓴다 */

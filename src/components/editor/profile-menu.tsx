@@ -4,6 +4,7 @@ import { Popover } from "radix-ui";
 import type { ReactNode } from "react";
 import { GitHubIcon, Icon } from "@/components/icons";
 import { Avatar } from "@/components/ui/avatar";
+import { Tip } from "@/components/ui/tip";
 import { site } from "@/config/site";
 import { cn } from "@/lib/utils";
 
@@ -21,11 +22,14 @@ const LINKS = ALL_LINKS.filter(({ href }) => href);
 type ProfileMenuProps = { side: "right" | "bottom"; className: string; imageClass: string };
 
 export function ProfileMenu({ side, className, imageClass }: ProfileMenuProps) {
+  const trigger = (
+    <Popover.Trigger aria-label="프로필과 사이트 링크" className={className}>
+      <Avatar className={cn("ring-1 ring-field-line dark:ring-0", imageClass)} />
+    </Popover.Trigger>
+  );
   return (
     <Popover.Root>
-      <Popover.Trigger aria-label="프로필과 사이트 링크" title="프로필과 사이트 링크" className={className}>
-        <Avatar className={cn("ring-1 ring-field-line dark:ring-0", imageClass)} />
-      </Popover.Trigger>
+      {side === "right" ? <Tip label="프로필과 링크">{trigger}</Tip> : trigger}
       <Popover.Portal>
         <Popover.Content
           side={side}

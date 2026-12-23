@@ -2,11 +2,13 @@
 
 import { useOffline } from "next/offline";
 import { Icon } from "@/components/icons";
-import { useLoading } from "@/hooks/use-navigation";
+import { isCurrent } from "@/config/navigation";
+import { useCurrentPath, useLoading } from "@/hooks/use-navigation";
 import { useScrollPercent } from "@/hooks/use-scroll";
 import { cn } from "@/lib/utils";
 
 export function StatusBar({ postCount }: { postCount: number }) {
+  const pathname = useCurrentPath();
   const percent = useScrollPercent();
   const offline = useOffline();
   const { path } = useLoading();
@@ -32,7 +34,7 @@ export function StatusBar({ postCount }: { postCount: number }) {
       <span className="ml-auto tabular-nums">{percent}%</span>
       <span>글 {postCount}개</span>
       <span>UTF-8</span>
-      <span>Markdown</span>
+      <span>{isCurrent("/", pathname) ? "TypeScript" : "Markdown"}</span>
     </footer>
   );
 }

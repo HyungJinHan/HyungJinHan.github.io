@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { SearchPanel } from "@/components/search/search-panel";
 import { LoadingArea } from "@/components/state/loading-area";
 import { OfflineToast } from "@/components/state/offline-toast";
+import { UpdateToast } from "@/components/state/update-toast";
 import { absoluteUrl, site } from "@/config/site";
 import { getPosts } from "@/lib/posts";
 import { getExplorer, getRecentUpdates } from "@/lib/posts/explorer";
@@ -36,6 +37,7 @@ export function BlogShell({ children }: { children: ReactNode }) {
       <BottomNav />
       <SearchPanel />
       <OfflineToast />
+      <UpdateToast />
       <Drawer recent={recent} />
     </ShellProvider>
   );

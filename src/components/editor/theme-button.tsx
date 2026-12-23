@@ -1,12 +1,13 @@
 "use client";
 
+import type { ComponentProps } from "react";
 import { Icon } from "@/components/icons";
 import { useRootData } from "@/hooks/use-root-data";
 import { BROWSER_COLOR } from "@/lib/preferences";
 
-type ThemeButtonProps = { className: string; size: number; label?: string };
+type ThemeButtonProps = ComponentProps<"button"> & { size: number; label?: string };
 
-export function ThemeButton({ className, size, label }: ThemeButtonProps) {
+export function ThemeButton({ size, label, ...props }: ThemeButtonProps) {
   const [theme, setTheme] = useRootData("theme", "dark");
   const change = () => {
     const next = theme === "dark" ? "light" : "dark";
@@ -15,11 +16,10 @@ export function ThemeButton({ className, size, label }: ThemeButtonProps) {
   };
   return (
     <button
+      {...props}
       type="button"
       aria-label="테마 전환"
-      title="테마 전환"
       onClick={change}
-      className={className}
     >
       <Icon name="theme" size={size} />
       {label}
