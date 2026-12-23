@@ -124,11 +124,17 @@
 
 /* 거북이와 벌레는 왼쪽 밖에서 들어와 오른쪽 끝까지 간다 */
 .walk {
+  --start: -42px;
   animation: walk 9s linear infinite;
 }
 
-.walk > span {
-  animation: bob 0.5s ease-in-out infinite;
+.walk-frame {
+  animation: frame 0.6s steps(1) infinite;
+}
+
+.walk-frame + .walk-frame {
+  opacity: 0;
+  animation-delay: -0.3s;
 }
 
 .walk-trail {
@@ -147,7 +153,7 @@
 
 @keyframes walk {
   from {
-    transform: translateX(-24px);
+    transform: translateX(var(--start, -24px));
   }
 
   to {
@@ -155,14 +161,14 @@
   }
 }
 
-@keyframes bob {
-  from,
-  to {
-    transform: scaleX(-1);
+@keyframes frame {
+  from {
+    opacity: 1;
   }
 
-  50% {
-    transform: translateY(-1.5px) scaleX(-1) rotate(3deg);
+  50%,
+  to {
+    opacity: 0;
   }
 }
 
@@ -226,9 +232,8 @@
     transform: translateX(45%);
   }
 
-  .walk > span {
+  .walk-frame {
     animation: none !important;
-    transform: scaleX(-1);
   }
 
   .walk-trail {
