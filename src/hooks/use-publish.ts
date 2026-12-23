@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { ConnectionError } from "@/lib/admin/auth";
-import { savedFile, type Change, type PostChange } from "@/lib/admin/changes";
+import { isPrivate, savedFile, type Change, type PostChange } from "@/lib/admin/changes";
 import { DeployError, followDeploy, type DeployStep } from "@/lib/admin/deploy";
 import { draftStore, profileStore, removalStore } from "@/lib/admin/drafts";
 import { commit, contentSha, RequestError, TokenRejectedError, type RepoFile } from "@/lib/admin/github";
@@ -14,6 +14,7 @@ import { readPost, replacePost, type ManagedPost } from "@/lib/admin/posts";
 export type Publishing = {
   title: string;
   kind: Change["kind"];
+  isPrivate: boolean;
   step: "save" | DeployStep | "done";
   /** 블로그에 나온 주소. 비공개로 올렸거나 지웠으면 없다 */
   url?: string;
@@ -75,7 +76,7 @@ export function usePublish({ posts, token, renew, refresh, onContent, onExpire }
     if (isSaving) return;
     following.current?.abort();
     const { signal } = (following.current = new AbortController());
-    let state: Publishing = { title: change.title, kind: change.kind, step: "save" };
+    let state: Publishing = { title: change.title, kind: change.kind, isPrivate: isPrivate(change), step: "save" };
     const show = (next: Partial<Publishing>) => {
       state = { ...state, ...next };
       if (!signal.aborted) setPublishing(state);

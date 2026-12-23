@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { ConnectionError } from "./auth";
 import { findBlanks } from "./blanks";
-import { defaultMessage, toChanges, toProfileChange } from "./changes";
+import { defaultMessage, isPrivate, toChanges, toProfileChange } from "./changes";
 import { followDeploy } from "./deploy";
 import { diffLines } from "./diff";
 import { BLANK, toDocument, type PostDocument } from "./document";
@@ -83,6 +83,7 @@ test("지우기로 한 글과 그 사이 바뀐 글을 알아본다", () => {
   const changes = toChanges(posts, drafts, [{ id: "b", sha: "old", savedAt: 1 }, { id: "없는 글", sha: "x", savedAt: 1 }]);
   expect(changes.map(({ kind, id, isStale }) => [kind, id, isStale])).toEqual([["edit", FILE, true], ["new", "new-1", false], ["new", "gone", false], ["delete", "b", false]]);
   expect(changes.map(defaultMessage)).toEqual(["트리 (Tree) 수정", "n 발행", "제목 없는 글 저장", "b 삭제"]);
+  expect(changes.map(isPrivate)).toEqual([false, false, true, false]);
 });
 
 const photo = (path: string, text: string): LocalPhoto => ({ path, draft: "new-1", blob: new Blob([text]), detail: "", savedAt: 1, url: "" });

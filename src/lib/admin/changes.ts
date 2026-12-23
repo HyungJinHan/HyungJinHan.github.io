@@ -43,6 +43,9 @@ export function toChanges(posts: ManagedPost[], drafts: Draft[], removals: Remov
 export const toProfileChange = (draft: ProfileDraft | undefined, sha: string | undefined): Change[] =>
   draft && sha ? [{ kind: "profile", id: PROFILE_ID, title: "정보 화면", draft, sha, isStale: draft.sha !== sha }] : [];
 
+/** 올려도 블로그에는 나오지 않는 글 */
+export const isPrivate = (change: Change) => (change.kind === "new" || change.kind === "edit") && !change.draft.document.published;
+
 export function defaultMessage(change: Change) {
   if (change.kind === "new") return `${change.title} ${change.draft.document.published ? "발행" : "저장"}`;
   return `${change.title} ${change.kind === "delete" ? "삭제" : "수정"}`;

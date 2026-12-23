@@ -21,7 +21,9 @@ const STATUS = {
 
 const Note = ({ children }: { children: ReactNode }) => <div className="mt-3.5 text-[13px] leading-relaxed text-text-dim">{children}</div>;
 
-export function PublishSteps({ publishing }: { publishing: Publishing | null }) {
+type PublishStepsProps = { publishing: Publishing | null; /** 발행하는 버튼에 적힌 말 */ action: string };
+
+export function PublishSteps({ publishing, action }: PublishStepsProps) {
   const current = !publishing ? -1 : publishing.step === "done" ? STEPS.length : STEPS.findIndex(({ step }) => step === publishing.step);
   return (
     <div aria-live="polite">
@@ -38,22 +40,22 @@ export function PublishSteps({ publishing }: { publishing: Publishing | null }) 
           );
         })}
       </ol>
-      <Result publishing={publishing} />
+      <Result publishing={publishing} action={action} />
     </div>
   );
 }
 
-function Result({ publishing }: { publishing: Publishing | null }) {
+function Result({ publishing, action }: PublishStepsProps) {
   if (!publishing) {
     return (
       <Note>
         {isDemo
-          ? "발행해 보기를 누르면 실제로 발행할 때와 같은 순서가 나옵니다."
-          : "발행하기를 누르면 진행 상황이 여기에 나옵니다. 보통 몇 분 걸립니다."}
+          ? `${action}를 누르면 실제로 발행할 때와 같은 순서가 나옵니다.`
+          : `${action}를 누르면 진행 상황이 여기에 나옵니다. 보통 몇 분 걸립니다.`}
       </Note>
     );
   }
-  const { title, kind, step, url, failure } = publishing;
+  const { title, kind, isPrivate, step, url, failure } = publishing;
   const subject = kind === "profile" ? "정보 화면을" : `«${title}» 글을`;
   if (failure) {
     return (
@@ -71,10 +73,10 @@ function Result({ publishing }: { publishing: Publishing | null }) {
     );
   }
   if (isDemo) return step === "done" && <DemoResult />;
-  if (step !== "done") return <Note>{subject} 발행하고 있습니다. 다른 화면으로 옮겨도 이어집니다.</Note>;
+  if (step !== "done") return <Note>{subject} {isPrivate ? "저장하고" : "발행하고"} 있습니다. 다른 화면으로 옮겨도 이어집니다.</Note>;
   return (
     <div className="mt-3.5 flex flex-wrap items-center gap-x-3.5 text-sm">
-      {subject} {kind === "delete" ? "지웠습니다." : url ? "블로그에 반영했습니다." : "비공개로 저장했습니다."}
+      {subject} {kind === "delete" ? "지웠습니다." : isPrivate ? "비공개로 저장했습니다. 블로그에는 나오지 않습니다." : "블로그에 반영했습니다."}
       {url && (
         <a {...BLOG} href={url} className="text-link">
           {kind === "profile" ? "정보 보기" : "글 보기"}
