@@ -2,11 +2,11 @@
 
 import type { ReactNode } from "react";
 import { Icon } from "@/components/icons";
-import { SideThemeButton } from "@/components/editor/theme-button";
-import { WindowLights } from "@/components/editor/window-lights";
+import { SettingsMenu } from "@/components/editor/settings-menu";
+import { WindowButtons } from "@/components/editor/window-buttons";
 import { Tip, TipArea } from "@/components/ui/tip";
 import { admin } from "@/config/admin";
-import { useRootData } from "@/hooks/use-root-data";
+import { useSetting } from "@/hooks/use-root-data";
 import { ABOUT_PATH, changesPath, LIST_PATH } from "@/lib/admin/route";
 import { cn } from "@/lib/utils";
 import { AccountMenu, type Account } from "./account-menu";
@@ -37,9 +37,9 @@ export function AdminShell({ account, screen, changeCount = 0, editPath, status,
   return (
     <>
       <header className="fixed inset-x-0 top-0 z-30 hidden h-title items-center justify-center border-b bg-shell text-[13px] text-text-dim lg:flex">
-        <WindowLights />
+        <WindowButtons />
         {admin.title}
-        <a {...BLOG} className="absolute right-2.5 flex h-[26px] items-center gap-1.5 rounded px-2.5 text-text transition-colors hover:bg-hover">
+        <a {...BLOG} className="absolute right-[146px] flex h-[26px] items-center gap-1.5 rounded px-2.5 text-text transition-colors hover:bg-hover mac:right-2.5">
           <Icon name="external" size={14} />
           블로그 보기
         </a>
@@ -99,7 +99,7 @@ export function AdminShell({ account, screen, changeCount = 0, editPath, status,
           </nav>
           <div className="pb-1.5">
             <AccountMenu {...account} side="right" className={SIDE} imageClass="size-[18px]" />
-            <SideThemeButton className={SIDE} />
+            <SettingsMenu className={SIDE} />
           </div>
         </div>
       </TipArea>
@@ -125,7 +125,7 @@ export function AdminShell({ account, screen, changeCount = 0, editPath, status,
 }
 
 function ExplorerToggle() {
-  const [explorer, setExplorer] = useRootData("explorer", "open");
+  const [explorer, setExplorer] = useSetting("explorer", "open");
   return (
     <Tip label="글 탐색기">
       <button

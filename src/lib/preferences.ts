@@ -1,9 +1,34 @@
-export type Preference = { theme: "dark" | "light"; explorer: "open" | "closed" };
+/** <html> 의 data-* 에 두는 화면 설정 */
+export type RootData = {
+  /** 지금 보이는 모양. 고른 것이 자동이면 기기를 따른다 */
+  theme: "dark" | "light";
+  os: "mac" | "windows" | "linux";
+  themeChoice: "auto" | RootData["theme"];
+  osChoice: "auto" | RootData["os"];
+  explorer: "open" | "closed";
+};
 
-export const STORAGE: Record<keyof Preference, string> = { theme: "theme", explorer: "explorer" };
+/** 방문자가 바꿀 수 있는 것과 브라우저에 저장하는 이름 */
+export const STORAGE = { themeChoice: "theme", osChoice: "os", explorer: "explorer" } as const;
 
 /** 휴대폰 브라우저의 주소창 색. theme.css 의 --shell 과 같다 */
-export const BROWSER_COLOR: Record<Preference["theme"], string> = { dark: "#1e2227", light: "#eaeaeb" };
+export const BROWSER_COLOR: Record<RootData["theme"], string> = { dark: "#1e2227", light: "#eaeaeb" };
 
-/** 화면이 그려지기 전에 실행해 깜빡이지 않게 한다. 테마를 고른 적이 없으면 기기 설정을 따른다 */
-export const preferenceScript = `(()=>{const r=document.documentElement.dataset,g=k=>{try{return localStorage.getItem(k)}catch{}};const t=g("${STORAGE.theme}");r.theme=t==="dark"||t==="light"?t:matchMedia("(prefers-color-scheme: light)").matches?"light":"dark";r.explorer=g("${STORAGE.explorer}")==="closed"?"closed":"open";const m=document.createElement("meta");m.name="theme-color";m.content=${JSON.stringify(BROWSER_COLOR)}[r.theme];document.head.append(m)})()`;
+/**
+ * 화면이 그려지기 전에 실행해 깜빡이지 않게 한다.
+ * 그 뒤로도 고른 것이나 기기의 밝기가 바뀌면 보이는 모양과 주소창 색을 맞춘다.
+ */
+export const preferenceScript = `(()=>{
+const root=document.documentElement,data=root.dataset,light=matchMedia("(prefers-color-scheme: light)"),meta=document.createElement("meta");
+const read=(key,values,initial)=>{try{const saved=localStorage.getItem(key);return values.includes(saved)?saved:initial}catch{return initial}};
+const apply=()=>{
+data.theme=data.themeChoice==="auto"?(light.matches?"light":"dark"):data.themeChoice;
+data.os=data.osChoice==="auto"?(/Mac|iP/.test(navigator.platform)?"mac":/Win/.test(navigator.platform)?"windows":"linux"):data.osChoice;
+meta.content=${JSON.stringify(BROWSER_COLOR)}[data.theme]};
+data.themeChoice=read("${STORAGE.themeChoice}",["dark","light"],"auto");
+data.osChoice=read("${STORAGE.osChoice}",["mac","windows","linux"],"auto");
+data.explorer=read("${STORAGE.explorer}",["closed"],"open");
+meta.name="theme-color";document.head.append(meta);apply();
+light.addEventListener("change",apply);
+new MutationObserver(apply).observe(root,{attributeFilter:["data-theme-choice","data-os-choice"]})
+})()`;

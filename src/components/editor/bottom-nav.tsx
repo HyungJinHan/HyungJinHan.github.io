@@ -43,7 +43,7 @@ export function BottomNav() {
       {button("files", "탐색기", "drawer")}
       {button("search", "검색", "search")}
       {pathname.startsWith("/posts/") ? button("outline", "목차", "outline") : link("tag", "태그", "/tags/")}
-      <ThemeButton className={ITEM} size={21} label="테마" />
+      <ThemeButton className={ITEM} />
     </nav>
   );
 }

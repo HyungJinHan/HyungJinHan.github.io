@@ -33,6 +33,6 @@ export const MobileNav = ({ screen, changeCount = 0 }: { screen: "list" | "chang
       <Icon name="home" size={21} />
       블로그
     </a>
-    <ThemeButton className={ITEM} size={21} label="테마" />
+    <ThemeButton className={ITEM} />
   </nav>
 );

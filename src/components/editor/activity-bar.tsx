@@ -4,18 +4,18 @@ import Link from "next/link";
 import { Icon } from "@/components/icons";
 import { useCurrentPath } from "@/hooks/use-navigation";
 import { isCurrent, navigation } from "@/config/navigation";
-import { useRootData } from "@/hooks/use-root-data";
+import { useSetting } from "@/hooks/use-root-data";
 import { cn } from "@/lib/utils";
 import { Tip, TipArea } from "@/components/ui/tip";
 import { ProfileMenu } from "./profile-menu";
-import { SideThemeButton } from "./theme-button";
+import { SettingsMenu } from "./settings-menu";
 
 const BUTTON =
   "flex h-11 w-12 items-center justify-center border-l-2 border-transparent text-text-dim transition-colors hover:text-text-strong";
 
 export function ActivityBar() {
   const pathname = useCurrentPath();
-  const [explorer, setExplorer] = useRootData("explorer", "open");
+  const [explorer, setExplorer] = useSetting("explorer", "open");
   const open = explorer === "open";
   return (
     <TipArea>
@@ -52,7 +52,7 @@ export function ActivityBar() {
         </div>
         <div className="pb-1.5">
           <ProfileMenu side="right" className={BUTTON} imageClass="size-[18px]" />
-          <SideThemeButton className={BUTTON} />
+          <SettingsMenu className={BUTTON} />
         </div>
       </div>
     </TipArea>

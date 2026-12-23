@@ -4,6 +4,7 @@
 @import "./post-content.css";
 
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+@custom-variant mac (&:where([data-os="mac"], [data-os="mac"] *));
 
 @custom-variant explorer-closed (&:where([data-explorer="closed"] *));
 
