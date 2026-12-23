@@ -1,14 +1,18 @@
 "use client";
 
-import { useEffect, useEffectEvent, useRef, type RefObject } from "react";
+import { useEffect, useEffectEvent, useRef, type ReactNode, type RefObject } from "react";
 import { usePreview } from "@/hooks/use-preview";
-import { titleOf, type PostDocument } from "@/lib/admin/document";
+import type { PreviewSource } from "@/lib/admin/preview";
 import { openAt, pointAt } from "@/lib/admin/reveal";
 import { addedLines } from "@/lib/markdown/liquid";
 import { PreviewContent } from "./preview-content";
 
 type PreviewPaneProps = {
-  document: PostDocument;
+  source: PreviewSource;
+  /** 본문의 위와 아래에 나오는 것 */
+  head: ReactNode;
+  foot?: ReactNode;
+  calendar?: ReactNode;
   /** 본문에서 커서가 있는 줄. 아직 고른 적이 없으면 null */
   caret: RefObject<number | null>;
   /** 본문에서 방금 누른 줄 */
@@ -18,12 +22,12 @@ type PreviewPaneProps = {
   onImage: (index: number, element: HTMLImageElement) => void;
 };
 
-export function PreviewPane({ document, caret, pointed, toOpen, onImage }: PreviewPaneProps) {
-  const preview = usePreview(document);
+export function PreviewPane({ source, head, foot, calendar, caret, pointed, toOpen, onImage }: PreviewPaneProps) {
+  const preview = usePreview(source);
   const scroller = useRef<HTMLDivElement>(null);
   const isReady = preview !== null;
 
-  const toPreview = useEffectEvent((line: number) => line + addedLines(document.body.split("\n").slice(0, line - 1).join("\n")));
+  const toPreview = useEffectEvent((line: number) => line + addedLines(source.body.split("\n").slice(0, line - 1).join("\n")));
   useEffect(() => {
     if (isReady && scroller.current && caret.current !== null) return openAt(scroller.current, toPreview(caret.current));
   }, [isReady, caret]);
@@ -46,21 +50,21 @@ export function PreviewPane({ document, caret, pointed, toOpen, onImage }: Previ
 
   return (
     <div ref={scroller} className="thin-scroll h-full overflow-x-hidden overflow-y-auto px-5 pt-[18px] pb-10 lg:px-7 lg:pt-[22px]">
-      <h2 className="mb-1 text-2xl leading-[1.35] font-bold text-heading lg:text-[28px]">{titleOf(document)}</h2>
-      <p className="text-[15px] text-text-dim">{document.description}</p>
+      {head}
       {preview?.error && (
         <p role="alert" className="mt-4 rounded-md border border-hash/50 px-3.5 py-2.5 text-sm text-hash">
           {preview.error}
         </p>
       )}
-      {document.body.trim() ? (
+      {source.body.trim() ? (
         preview && (
           // 아직 다시 그리기 전이면 사진의 번호가 본문과 어긋난다
-          <PreviewContent html={preview.html} onImage={(...image) => preview.body === document.body && onImage(...image)} />
+          <PreviewContent html={preview.html} isAbout={source.isAbout} calendar={calendar} onImage={(...image) => preview.body === source.body && onImage(...image)} />
         )
       ) : (
         <p className="mt-6 text-[15px] text-text-dim">본문을 쓰면 블로그에 나올 모습이 여기에 보입니다.</p>
       )}
+      {foot}
     </div>
   );
 }

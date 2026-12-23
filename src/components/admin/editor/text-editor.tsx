@@ -45,20 +45,23 @@ const EDITS: Partial<Record<ShortcutId, (field: HTMLTextAreaElement) => void>> =
 type TextEditorProps = {
   field: RefObject<HTMLTextAreaElement | null>;
   value: string;
+  /** / 메뉴에 나오는 문법 */
+  syntax: Syntax[];
   history: ReturnType<typeof useTextHistory>;
   /** 커서가 있는 줄. 1부터 센다. 눌러서 옮겼으면 isPressed 가 true */
   onCaret: (line: number, isPressed: boolean) => void;
   onFiles: (files: File[]) => void;
+  onSkills: () => void;
 };
 type Slash = { from: number; query: string; line: number };
 
 /** 글자색은 아래에 깔린 줄들이 보이고, 그 위에 투명한 입력칸을 똑같은 크기로 겹친다 */
-export function TextEditor({ field, value, history, onCaret, onFiles }: TextEditorProps) {
+export function TextEditor({ field, value, syntax, history, onCaret, onFiles, onSkills }: TextEditorProps) {
   const [slash, setSlash] = useState<Slash | null>(null);
   const [active, setActive] = useState(0);
   /** Esc 로 닫은 자리에서는 다시 열지 않는다 */
   const dismissed = useRef(-1);
-  const items = slash ? searchSyntax(slash.query) : [];
+  const items = slash ? searchSyntax(syntax, slash.query) : [];
   const isOpen = slash !== null && items.length > 0;
 
   const follow = (element: HTMLTextAreaElement) => {
@@ -74,8 +77,11 @@ export function TextEditor({ field, value, history, onCaret, onFiles }: TextEdit
   const choose = (item: Syntax) => {
     const element = field.current;
     if (!element || !slash) return;
-    insertSnippet(element, item, { from: slash.from, to: slash.from + 1 + slash.query.length });
+    const typed = { from: slash.from, to: slash.from + 1 + slash.query.length };
     setSlash(null);
+    if (!item.dialog) return insertSnippet(element, item, typed);
+    replaceText(element, typed, "", { from: slash.from, to: slash.from });
+    onSkills();
   };
 
   /** 한글 한 글자를 만드는 동안의 두 번째 입력부터 true */

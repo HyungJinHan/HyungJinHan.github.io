@@ -1,7 +1,8 @@
 import { parseFileName } from "@/lib/posts/file-name";
 import { toKstIso } from "@/lib/posts/date";
-import { PROFILE_FILE, writeProfile, type Profile } from "@/lib/profile";
-import { filePath, savedFile, type Change } from "./changes";
+import { writeProfile } from "@/lib/profile";
+import { toAboutFiles, type AboutDocument } from "./about";
+import { filePath, savedFiles, type Change } from "./changes";
 import { toDocument, type PostDocument } from "./document";
 import { contentSha, readFile, type FileChange, type RepoFile } from "./github";
 import { ABOUT_PREFIX, nextNumber, photoPrefix } from "./photos/library";
@@ -14,13 +15,15 @@ export class ConflictError extends Error {}
 
 export type UsedPhoto = { photo: LocalPhoto; /** 올릴 주소 */ path: string };
 
+/** 파일 하나가 어떻게 바뀌는지 */
+export type TextChange = { path: string; before: string; after: string };
+
 export type Plan = {
-  before: string;
-  after: string;
+  texts: TextChange[];
   /** 올릴 글. 지울 때는 없다 */
   post?: { file: string; document: PostDocument };
-  /** 올릴 정보 */
-  profile?: Profile;
+  /** 올릴 정보 화면 */
+  about?: AboutDocument;
   photos: UsedPhoto[];
   files: FileChange[];
 };
@@ -66,26 +69,25 @@ async function placePostPhotos(document: PostDocument, id: string, repository: R
 }
 
 /** 앞뒤에 딸려 온 빈칸을 뗀다 */
-const tidyProfile = ({ links: { github, linkedin, resume, email }, ...profile }: Profile): Profile => ({
-  ...profile,
-  name: profile.name.trim(),
-  job: profile.job.trim(),
-  tagline: profile.tagline.trim(),
+const tidyAbout = ({ links: { github, linkedin, resume, email }, ...about }: AboutDocument): AboutDocument => ({
+  ...about,
+  name: about.name.trim(),
+  job: about.job.trim(),
+  tagline: about.tagline.trim(),
   links: { github: github.trim(), linkedin: linkedin.trim(), resume: resume.trim(), email: email.trim() },
-  contactTitle: profile.contactTitle.trim(),
-  image: profile.image && { ...profile.image, alt: profile.image.alt.trim() },
-  intro: { title: profile.intro.title.trim(), content: profile.intro.content.join("\n").trim().split("\n") },
-  tech: { ...profile.tech, title: profile.tech.title.trim() },
-  tools: { ...profile.tools, title: profile.tools.title.trim() },
+  contactTitle: about.contactTitle.trim(),
+  body: `${about.body.replace(/^\n+/, "").trimEnd()}\n`,
 });
 
-async function planProfile(document: Profile, before: string, repository: Repository): Promise<Plan> {
-  const profile = tidyProfile(document);
-  const { avatar, image } = profile;
-  const photos = await placePhotos({ uses: (path) => path === avatar || path === image?.path, prefix: ABOUT_PREFIX }, repository);
-  const next: Profile = { ...profile, avatar: rename(avatar, photos), image: image && { ...image, path: rename(image.path, photos) } };
-  const after = writeProfile(next);
-  return { before, after, profile: next, photos, files: [{ path: PROFILE_FILE, content: after }, ...toFiles(photos)] };
+async function planAbout({ draft, sha }: Extract<Change, { kind: "about" }>, repository: Repository, token: string): Promise<Plan> {
+  const { avatar, body, ...profile } = tidyAbout(draft.document);
+  const photos = await placePhotos({ uses: (path) => path === avatar || body.includes(path), prefix: ABOUT_PREFIX }, repository);
+  const about = { ...profile, avatar: rename(avatar, photos), body: rename(body, photos) };
+  const { body: text, ...rest } = about;
+  const after = [writeProfile(rest), text];
+  const texts = await Promise.all(toAboutFiles(sha).map(async (file, index) => ({ path: file.path, before: await readFile(token, file.sha), after: after[index] })));
+  const changed = texts.filter(({ before, after }) => before !== after);
+  return { texts, about, photos, files: [...changed.map(({ path, after }) => ({ path, content: after })), ...toFiles(photos)] };
 }
 
 const toFiles = (photos: UsedPhoto[]): FileChange[] => photos.map(({ photo, path }) => ({ path: path.slice(1), content: photo.blob }));
@@ -100,9 +102,9 @@ function publishDate(original: PostDocument | null, next: PostDocument, now: str
 export async function makePlan(change: Change, repository: Repository, token: string): Promise<Plan> {
   if (change.kind === "delete") {
     const { file, sha } = change.post;
-    return { before: await readFile(token, sha), after: "", photos: [], files: [{ path: file, content: null }] };
+    return { texts: [{ path: file, before: await readFile(token, sha), after: "" }], photos: [], files: [{ path: file, content: null }] };
   }
-  if (change.kind === "profile") return planProfile(change.draft.document, await readFile(token, change.sha), repository);
+  if (change.kind === "about") return planAbout(change, repository, token);
   const { id, draft, post } = change;
   const now = toKstIso(new Date()).slice(0, 19).replace("T", " ");
   const { document, used } = await placePostPhotos(tidy(draft.document), id, repository);
@@ -111,8 +113,7 @@ export async function makePlan(change: Change, repository: Repository, token: st
   const after = writeSource(original, document, publishDate(before, document, now));
   const file = filePath({ id, draft: { ...draft, document } }, repository.posts, now.slice(0, 10));
   return {
-    before: original ?? "",
-    after,
+    texts: [{ path: file, before: original ?? "", after }],
     post: { file, document },
     photos: used,
     files: [
@@ -126,10 +127,11 @@ export async function makePlan(change: Change, repository: Repository, token: st
 /** 올리기 직전의 저장소에서도 그대로 올려도 되는지 확인한다 */
 export function assertFresh(change: Change, { files: planned, post }: Plan, files: RepoFile[]) {
   const saved = new Map(files.map(({ path, sha }) => [path, sha]));
-  const original = savedFile(change);
-  const isFree = (path: string) => !saved.has(path) || path === original?.path;
-  const isSame = !original || saved.get(original.path) === original.sha;
-  const slug = post && post.file !== original?.path && parseFileName(post.file)!.slug.toLowerCase();
-  const hasTwin = slug && files.some(({ path }) => path.startsWith("_posts/") && path !== original?.path && parseFileName(path)?.slug.toLowerCase() === slug);
+  const originals = savedFiles(change);
+  const isOriginal = (path: string) => originals.some((file) => file.path === path);
+  const isFree = (path: string) => !saved.has(path) || isOriginal(path);
+  const isSame = originals.every(({ path, sha }) => saved.get(path) === sha);
+  const slug = post && !isOriginal(post.file) && parseFileName(post.file)!.slug.toLowerCase();
+  const hasTwin = slug && files.some(({ path }) => path.startsWith("_posts/") && !isOriginal(path) && parseFileName(path)?.slug.toLowerCase() === slug);
   if (!isSame || hasTwin || !planned.every(({ path }) => isFree(path))) throw new ConflictError();
 }

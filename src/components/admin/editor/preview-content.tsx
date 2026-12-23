@@ -1,8 +1,9 @@
 "use client";
 
-import { useRef, useState, type KeyboardEvent, type MouseEvent } from "react";
+import { useRef, useState, type KeyboardEvent, type MouseEvent, type ReactNode } from "react";
 import { Icon } from "@/components/icons";
 import { PostContent } from "@/components/post/post-content";
+import { AboutContent } from "@/components/section/about-content";
 import { hasKatex } from "@/lib/admin/preview";
 
 /** 각주로 가는 링크는 주소의 # 을 바꾸므로 직접 옮긴다. # 뒤는 글 관리 화면이 쓴다 */
@@ -18,11 +19,14 @@ const findImage = (target: EventTarget) => (target as HTMLElement).closest<HTMLI
 
 type PreviewContentProps = {
   html: string;
+  isAbout?: boolean;
+  /** 정보 화면의 글 기록 */
+  calendar?: ReactNode;
   /** 본문에 적은 사진을 눌렀다. 주지 않으면 크게 보기만 된다 */
   onImage?: (index: number, element: HTMLImageElement) => void;
 };
 
-export function PreviewContent({ html, onImage }: PreviewContentProps) {
+export function PreviewContent({ html, isAbout, calendar, onImage }: PreviewContentProps) {
   const box = useRef<HTMLDivElement>(null);
   const [badge, setBadge] = useState<{ top: number; right: number } | null>(null);
 
@@ -55,7 +59,7 @@ export function PreviewContent({ html, onImage }: PreviewContentProps) {
       {/* 수식을 그릴 때만 받는다. precedence 를 주면 받는 동안 React 가 화면을 멈춰, 그때 친 글자가 사라진다 */}
       {/* eslint-disable-next-line @next/next/no-css-tags */}
       {hasKatex(html) && <link rel="stylesheet" href="/katex/katex.min.css" />}
-      <PostContent html={html} />
+      {isAbout ? <AboutContent html={html} calendar={calendar} /> : <PostContent html={html} />}
       {badge && (
         <span
           aria-hidden="true"

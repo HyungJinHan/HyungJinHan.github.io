@@ -1,3 +1,5 @@
+import { CALENDAR } from "@/lib/markdown/liquid";
+import { writeSkills } from "@/lib/skills";
 import type { Snippet } from "./insert";
 
 export type Syntax = Snippet & {
@@ -9,6 +11,8 @@ export type Syntax = Snippet & {
   example: string;
   /** 짧게 보여 주는 모양 */
   short: string;
+  /** 바로 넣지 않고 창을 열어 고른다 */
+  dialog?: "skills";
 };
 
 /** 분류, 이름, 찾는 말, 설명, 앞, 가운데, 뒤, 한 덩어리인지, 예시 */
@@ -69,11 +73,36 @@ export const SYNTAX: Syntax[] = ENTRIES.map(([group, name, keywords, help, befor
   short: shorten(before + text + after, keywords.startsWith("prompt")),
 }));
 
+const ABOUT = { group: "정보 화면", before: "", text: "", after: "", block: true };
+
+/** 정보 화면에서만 쓰는 문법을 앞에 더한다 */
+export const ABOUT_SYNTAX: Syntax[] = [
+  {
+    ...ABOUT,
+    name: "기술 아이콘",
+    keywords: "skill icon tech stack",
+    help: "skillicons.dev의 아이콘을 골라 넣습니다",
+    example: writeSkills(["react", "typescript", "nextjs"]),
+    short: "![기술 이름](https://skillicons.dev/…)",
+    dialog: "skills",
+  },
+  {
+    ...ABOUT,
+    name: "글 기록",
+    keywords: "calendar grass jandi 잔디",
+    help: "언제 글을 썼는지 보여 줍니다",
+    before: CALENDAR,
+    example: CALENDAR,
+    short: CALENDAR,
+  },
+  ...SYNTAX,
+];
+
 const compact = (text: string) => text.toLowerCase().replace(/\s/g, "");
 
-export function searchSyntax(query: string) {
+export function searchSyntax(syntax: Syntax[], query: string) {
   const word = compact(query);
-  return SYNTAX.filter(({ name, keywords, group }) => compact(`${name} ${keywords} ${group}`).includes(word));
+  return syntax.filter(({ name, keywords, group }) => compact(`${name} ${keywords} ${group}`).includes(word));
 }
 
 /** 줄 맨 앞이나 빈칸 뒤에 / 를 쓰면 메뉴를 연다. 주소나 날짜 안의 / 는 아니다 */

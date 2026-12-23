@@ -1,5 +1,10 @@
+import type { PostDocument } from "@/lib/admin/document";
 import type { FoundImage, ImageStyle } from "@/lib/admin/photos/image-text";
 import type { PreparedPhoto } from "@/lib/admin/photos/prepare";
+import type { PreviewSource } from "@/lib/admin/preview";
+
+/** 사진을 넣는 글. 정보 화면에는 주소와 대표 이미지가 없다 */
+export type Written = PreviewSource & Partial<Pick<PostDocument, "slug" | "image">>;
 
 /** 사진 창을 여는 까닭 */
 export type PhotoRequest =

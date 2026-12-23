@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState, type MouseEvent } from "react";
+import { cn } from "@/lib/utils";
 
 const SHOW_FOR = 2000;
 
@@ -11,7 +12,7 @@ async function copyCode(button: HTMLElement) {
 }
 
 /** 미리 만든 글 HTML 을 그리고, 코드 복사와 이미지 크게 보기를 붙인다 */
-export function PostContent({ html }: { html: string }) {
+export function PostContent({ html, className }: { html: string; className?: string }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [image, setImage] = useState<{ src: string; alt: string } | null>(null);
 
@@ -27,7 +28,7 @@ export function PostContent({ html }: { html: string }) {
 
   return (
     <>
-      <div className="post-content" onClick={handleClick} dangerouslySetInnerHTML={{ __html: html }} />
+      <div className={cn("post-content", className)} onClick={handleClick} dangerouslySetInnerHTML={{ __html: html }} />
       <dialog
         ref={dialog}
         aria-label="이미지 크게 보기"

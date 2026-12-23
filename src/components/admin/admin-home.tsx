@@ -1,17 +1,18 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { useDrafts, useProfileDraft, useRemovals } from "@/hooks/use-drafts";
+import { useDrafts, useAboutDraft, useRemovals } from "@/hooks/use-drafts";
 import { usePublish } from "@/hooks/use-publish";
 import { useRoute } from "@/hooks/use-route";
 import type { Session } from "@/lib/admin/auth";
-import { toChanges, toProfileChange } from "@/lib/admin/changes";
+import { toChanges, toAboutChange } from "@/lib/admin/changes";
 import type { Content } from "@/lib/admin/content";
-import { createId, draftStore, profileStore } from "@/lib/admin/drafts";
+import { createId, draftStore, aboutStore } from "@/lib/admin/drafts";
 import { photoStore } from "@/lib/admin/photos/store";
 import type { RepoFile } from "@/lib/admin/github";
 import { editPath } from "@/lib/admin/route";
 import { findTarget, toRows } from "@/lib/admin/rows";
+import type { Calendar } from "@/lib/archive/calendar";
 import { AboutScreen } from "./about/about-screen";
 import { AdminShell } from "./admin-shell";
 import { ChangesScreen } from "./changes/changes-screen";
@@ -23,6 +24,8 @@ import { PostList } from "./post-list";
 type AdminHomeProps = {
   session: Session;
   content: Content;
+  /** 블로그의 글 기록 */
+  calendar: Calendar;
   onLogout: () => void;
   expire: () => void;
   renew: () => Promise<string | null>;
@@ -35,11 +38,11 @@ const openNew = () => {
 };
 
 /** 목록은 글을 고치는 동안에도 남겨 두어 돌아왔을 때 찾던 말과 보던 자리가 그대로다 */
-export function AdminHome({ session, content: { posts: saved, profileSha }, onLogout, expire, renew, refresh, changeContent }: AdminHomeProps) {
+export function AdminHome({ session, content: { posts: saved, aboutSha }, calendar, onLogout, expire, renew, refresh, changeContent }: AdminHomeProps) {
   const written = useDrafts();
   const removals = useRemovals();
-  const profileDraft = useProfileDraft();
-  const changes = [...toProfileChange(profileDraft, profileSha), ...toChanges(saved, written, removals)];
+  const aboutDraft = useAboutDraft();
+  const changes = [...toAboutChange(aboutDraft, aboutSha), ...toChanges(saved, written, removals)];
   // 지우기로 한 글은 발행하기 전에도 목록에서 뺀다
   const removed = new Set(changes.filter(({ kind }) => kind === "delete").map(({ id }) => id));
   const posts = saved.filter(({ file }) => !removed.has(file));
@@ -52,7 +55,7 @@ export function AdminHome({ session, content: { posts: saved, profileSha }, onLo
   const [lastId, setLastId] = useState<string>();
   if (target && target.id !== lastId) setLastId(target.id);
   useEffect(() => {
-    photoStore.sweep([...draftStore.all(), ...profileStore.all()].map(({ id }) => id)).catch(() => {});
+    photoStore.sweep([...draftStore.all(), ...aboutStore.all()].map(({ id }) => id)).catch(() => {});
   }, []);
   const list = useScrollMemory(isList);
 
@@ -94,8 +97,9 @@ export function AdminHome({ session, content: { posts: saved, profileSha }, onLo
       )}
       {route.screen === "about" && (
         <AboutScreen
-          sha={profileSha}
-          draft={profileDraft}
+          sha={aboutSha}
+          draft={aboutDraft}
+          calendar={calendar}
           postCount={saved.filter(({ status }) => status === "published").length}
           token={session.token}
           account={account}

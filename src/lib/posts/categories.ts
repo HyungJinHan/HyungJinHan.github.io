@@ -2,7 +2,7 @@ import "server-only";
 
 import { cache } from "react";
 import { getPosts } from ".";
-import type { CalendarYear } from "@/lib/archive/calendar";
+import type { Calendar, CalendarYear } from "@/lib/archive/calendar";
 import { formatDate } from "./date";
 
 /** theme.css 의 --category-1 ~ 8 */
@@ -19,7 +19,7 @@ const getColors = cache(() => {
 export const categoryColor = (name: string | undefined) => (name && getColors().get(name)) || "var(--text-dim)";
 
 /** 색 이름표. 글이 많은 카테고리부터 */
-export function getCategoryLegend(): CategoryColor[] {
+function getCategoryLegend(): CategoryColor[] {
   const counts = Map.groupBy(getPosts(), ({ categories }) => categories[0]);
   return [...getColors()]
     .map(([name, color]) => ({ name, color }))
@@ -27,7 +27,7 @@ export function getCategoryLegend(): CategoryColor[] {
 }
 
 /** 해마다 글을 쓴 날. 하루에 여러 카테고리를 썼으면 가장 많이 쓴 것의 색을 쓴다 */
-export function getCalendarYears(): CalendarYear[] {
+function getCalendarYears(): CalendarYear[] {
   const years = Map.groupBy(getPosts(), ({ date }) => formatDate(date).slice(0, 4));
   return [...years].map(([year, posts]) => ({
     year,
@@ -38,3 +38,5 @@ export function getCalendarYears(): CalendarYear[] {
     }),
   }));
 }
+
+export const getCalendar = (): Calendar => ({ years: getCalendarYears(), legend: getCategoryLegend() });

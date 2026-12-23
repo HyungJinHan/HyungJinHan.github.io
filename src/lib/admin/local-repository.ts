@@ -3,7 +3,7 @@ import "server-only";
 import { randomBytes } from "node:crypto";
 import { readdir, readFile, stat } from "node:fs/promises";
 import { join } from "node:path";
-import { PROFILE_FILE } from "@/lib/profile";
+import { ABOUT_FILE, PROFILE_FILE } from "@/lib/profile";
 import { blobSha } from "./blob-sha";
 import type { DeployRun, RepoFile } from "./github";
 
@@ -56,7 +56,7 @@ async function findFiles() {
     const entries = await readdir(folder, { recursive: true, withFileTypes: true });
     return entries.filter((entry) => entry.isFile() && !entry.name.startsWith(".")).map((entry) => join(entry.parentPath, entry.name));
   });
-  return [...(await Promise.all(folders)).flat(), PROFILE_FILE];
+  return [...(await Promise.all(folders)).flat(), PROFILE_FILE, ABOUT_FILE];
 }
 
 async function shaOf(file: string) {

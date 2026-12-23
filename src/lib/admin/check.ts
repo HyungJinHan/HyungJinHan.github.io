@@ -1,6 +1,7 @@
 import { slugify } from "@/lib/posts/slug";
 import { parseFileName } from "@/lib/posts/file-name";
 import type { Profile } from "@/lib/profile";
+import { toSource } from "./about";
 import type { PostDocument } from "./document";
 import type { RepoFile } from "./github";
 import type { Plan } from "./plan";
@@ -75,7 +76,7 @@ function checkProfile({ name, job, tagline, links }: Profile) {
 }
 
 /** 이대로 올리면 안 되는 까닭. 비공개 글은 블로그에 만들지 않으므로 글 정보만 본다 */
-export async function findProblems({ post, profile, photos }: Plan, original: ManagedPost | undefined, files: RepoFile[], posts: ManagedPost[]) {
+export async function findProblems({ post, about, photos }: Plan, original: ManagedPost | undefined, files: RepoFile[], posts: ManagedPost[]) {
   const paths = new Set([...files.map(({ path }) => `/${path}`), ...photos.map(({ path }) => path)]);
   const slugs = new Set(posts.filter(({ status }) => status === "published").map(({ file }) => parseFileName(file)!.slug));
   const findBroken = async (document: PreviewSource, pageUrl: string, picture?: string) => {
@@ -85,10 +86,9 @@ export async function findProblems({ post, profile, photos }: Plan, original: Ma
     if (picture?.startsWith("/") && !paths.has(picture) && !paths.has(decode(picture).replace(/\/{2,}/g, "/"))) broken.unshift(picture);
     return broken.map((address) => `없는 사진이나 글을 가리킵니다: ${decode(address)}`);
   };
-  if (profile) {
-    const problems = checkProfile(profile);
-    if (problems.length) return problems;
-    return findBroken({ body: profile.intro.content.join("\n"), imagePath: "", math: false, mermaid: false }, "/about/", profile.image?.path);
+  if (about) {
+    const problems = checkProfile(about);
+    return problems.length ? problems : findBroken(toSource(about), "/about/", about.avatar);
   }
   if (!post) return [];
   const { document } = post;

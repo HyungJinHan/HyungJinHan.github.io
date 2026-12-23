@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { expandLiquid } from "./liquid";
 
-const expand = (text: string) => expandLiquid(text, "/assets/img/a", "a.md");
+const expand = (text: string) => expandLiquid(text, { imagePath: "/assets/img/a", name: "a.md" });
 
 describe("expandLiquid", () => {
   it("이미지 경로를 채운다", () => expect(expand("![x]({{page.image-path}}/1.png)")).toBe("![x](/assets/img/a/1.png)"));

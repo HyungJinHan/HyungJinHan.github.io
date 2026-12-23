@@ -2,9 +2,9 @@
 
 import { useEffect, useRef, useState } from "react";
 import { ConnectionError } from "@/lib/admin/auth";
-import { isPrivate, savedFile, type Change, type PostChange } from "@/lib/admin/changes";
+import { isPrivate, savedFiles, type Change, type PostChange } from "@/lib/admin/changes";
 import { DeployError, followDeploy, type DeployStep } from "@/lib/admin/deploy";
-import { draftStore, profileStore, removalStore } from "@/lib/admin/drafts";
+import { draftStore, aboutStore, removalStore } from "@/lib/admin/drafts";
 import { commit, contentSha, RequestError, TokenRejectedError, type RepoFile } from "@/lib/admin/github";
 import { photoStore } from "@/lib/admin/photos/store";
 import { assertFresh, ConflictError, makePlan, type Plan } from "@/lib/admin/plan";
@@ -40,16 +40,16 @@ function explain(error: unknown) {
 
 /** 올린 것을 이 브라우저에서 치운다. 올리는 사이에 더 고쳤으면 그 내용은 이어서 고칠 수 있게 남긴다 */
 async function clean(change: Change, { post, photos }: Plan, sha: string) {
-  if (change.kind === "profile") cleanProfile(change.draft.savedAt, sha);
+  if (change.kind === "about") cleanAbout(change.draft.savedAt, sha);
   else cleanPost(change, post, sha);
   // 치우지 못한 사진은 자리만 차지한다. 내용은 이미 올라갔다
   await photoStore.release(photos).catch(() => {});
 }
 
-function cleanProfile(savedAt: number, sha: string) {
-  for (const latest of profileStore.all()) {
-    if (latest.savedAt === savedAt) profileStore.remove(latest.id);
-    else profileStore.save({ ...latest, sha });
+function cleanAbout(savedAt: number, sha: string) {
+  for (const latest of aboutStore.all()) {
+    if (latest.savedAt === savedAt) aboutStore.remove(latest.id);
+    else aboutStore.save({ ...latest, sha });
   }
 }
 
@@ -92,15 +92,15 @@ export function usePublish({ posts, token, renew, refresh, onContent, onExpire }
         assertFresh(change, plan, files);
         return plan.files;
       });
-      const { post, after } = plan;
-      const blob = await contentSha(after);
-      const next = post ? readPost({ path: post.file, sha: blob }, after) : null;
+      const { post, texts } = plan;
+      const blob = (await Promise.all(texts.map(({ after }) => contentSha(after)))).join(" ");
+      const next = post ? readPost({ path: post.file, sha: blob }, texts[0].after) : null;
       onContent(({ posts }) =>
-        change.kind === "profile" ? { profileSha: blob } : { posts: replacePost(posts, savedFile(change)?.path ?? change.id, next) },
+        change.kind === "about" ? { aboutSha: blob } : { posts: replacePost(posts, savedFiles(change)[0]?.path ?? change.id, next) },
       );
       await clean(change, plan, blob);
       // 바로 앞에서 본 글이 브라우저에 남아 있어도 새 글이 보이게 한다
-      const url = change.kind === "profile" ? "/about/" : next?.status === "published" ? next.url : undefined;
+      const url = change.kind === "about" ? "/about/" : next?.status === "published" ? next.url : undefined;
       show({ step: "build", url: url && `${url}?v=${sha.slice(0, 7)}` });
       await followDeploy(() => latestToken.current, sha, (step) => show({ step }), signal);
       show({ step: "done" });

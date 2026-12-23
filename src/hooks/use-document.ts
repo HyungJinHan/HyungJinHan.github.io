@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { ConnectionError } from "@/lib/admin/auth";
-import { readFile, TokenRejectedError } from "@/lib/admin/github";
+import { TokenRejectedError } from "@/lib/admin/github";
 
 type Original<T> = { name: "loading" } | { name: "ready"; document: T } | { name: "failed"; message: string };
 type Saved<T> = { id: string; sha?: string; savedAt: number; document: T };
@@ -15,23 +15,22 @@ type Options<T> = {
   blank?: T;
   draft?: Saved<T>;
   store: { save: (item: Saved<T>) => void; remove: (id: string) => void };
-  /** 파일 내용을 읽는다. 읽을 수 없으면 까닭을 담아 오류를 낸다 */
-  parse: (source: string) => T;
+  /** 저장소에서 읽는다. 내용을 알 수 없으면 까닭을 담아 오류를 낸다 */
+  read: (token: string, sha: string) => Promise<T>;
   isSame: (a: T, b: T) => boolean;
   token: string;
   onExpire: () => void;
 };
 
-/** 고치는 것 하나. 쓰는 대로 저장하고, 원래 내용으로 돌아오면 저장한 것을 지운다. parse 는 늘 같은 함수여야 한다 */
-export function useDocument<T extends object>({ id, sha, blank, draft, store, parse, isSame, token, onExpire }: Options<T>) {
+/** 고치는 것 하나. 쓰는 대로 저장하고, 원래 내용으로 돌아오면 저장한 것을 지운다. read 는 늘 같은 함수여야 한다 */
+export function useDocument<T extends object>({ id, sha, blank, draft, store, read, isSame, token, onExpire }: Options<T>) {
   const [original, setOriginal] = useState<Original<T>>(!sha && blank ? { name: "ready", document: blank } : { name: "loading" });
   const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     if (!sha) return;
     let stale = false;
-    readFile(token, sha)
-      .then(parse)
+    read(token, sha)
       .then((document) => !stale && setOriginal({ name: "ready", document }))
       .catch((error: Error) => {
         if (stale) return;
@@ -46,7 +45,7 @@ export function useDocument<T extends object>({ id, sha, blank, draft, store, pa
     return () => {
       stale = true;
     };
-  }, [sha, parse, token, attempt, onExpire]);
+  }, [sha, read, token, attempt, onExpire]);
 
   const saved = original.name === "ready" ? original.document : undefined;
   const document = draft?.document ?? saved;

@@ -1,14 +1,14 @@
 "use client";
 
-import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
+import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { Icon } from "@/components/icons";
-import { Switch } from "@/components/ui/switch";
 import type { PostDocument } from "@/lib/admin/document";
 import type { EditPart } from "@/lib/admin/route";
 import { postPath } from "@/lib/posts/paths";
 import { cn } from "@/lib/utils";
 import { CoverField } from "./cover-field";
 import { FIELD } from "./field";
+import { SwitchRow } from "./switch-row";
 import { TextField } from "./text-field";
 
 const SWITCHES = [
@@ -133,21 +133,6 @@ function TagField({ tags, onChange }: { tags: string[]; onChange: (tags: string[
           className={cn(FIELD, "h-9 w-[180px] lg:h-7 lg:w-[150px] lg:text-[13px]")}
         />
       </div>
-    </div>
-  );
-}
-
-function SwitchRow({ label, help, checked, onChange }: { label: string; help: string; checked: boolean; onChange: (checked: boolean) => void }) {
-  const id = useId();
-  return (
-    <div className="flex min-h-12 items-center gap-3 border-t py-1 lg:min-h-[42px] lg:py-0">
-      <label htmlFor={id} className="flex-1 text-[15px] lg:text-sm">
-        {label}
-        <span id={`${id}-help`} className="block text-xs text-text-dim">
-          {help}
-        </span>
-      </label>
-      <Switch id={id} describedBy={`${id}-help`} checked={checked} onCheckedChange={onChange} />
     </div>
   );
 }

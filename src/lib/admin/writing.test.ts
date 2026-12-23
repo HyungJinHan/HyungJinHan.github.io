@@ -6,7 +6,7 @@ import { readLines } from "./lines";
 import type { ManagedPost } from "./posts";
 import { changesPath, editPath, readRoute } from "./route";
 import { toRows } from "./rows";
-import { findSlash, searchSyntax } from "./syntax";
+import { findSlash, searchSyntax, SYNTAX } from "./syntax";
 
 const heading = { before: "## ", text: "제목", after: "", block: true };
 const bold = { before: "**", text: "굵게", after: "**" };
@@ -32,8 +32,8 @@ test("/ 는 줄 앞이나 빈칸 뒤에서만 메뉴를 연다", () => {
 });
 
 test("문법은 영어로도 찾는다", () => {
-  expect(searchSyntax("footnote").map(({ name }) => name)).toEqual(["각주"]);
-  expect(searchSyntax("안내상자")).toHaveLength(4);
+  expect(searchSyntax(SYNTAX, "footnote").map(({ name }) => name)).toEqual(["각주"]);
+  expect(searchSyntax(SYNTAX, "안내상자")).toHaveLength(4);
 });
 
 test("코드 안의 # 은 제목이 아니다", () => {

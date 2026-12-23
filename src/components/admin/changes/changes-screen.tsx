@@ -11,8 +11,9 @@ import { findLinking } from "@/lib/admin/check";
 import { isDemo } from "@/lib/admin/demo";
 import { discardDraft } from "@/lib/admin/discard";
 import { isSame, toDocument } from "@/lib/admin/document";
-import { draftStore, profileStore, removalStore } from "@/lib/admin/drafts";
+import { draftStore, aboutStore, removalStore } from "@/lib/admin/drafts";
 import type { RepoFile } from "@/lib/admin/github";
+import type { TextChange } from "@/lib/admin/plan";
 import type { ManagedPost } from "@/lib/admin/posts";
 import { editPath as toEdit } from "@/lib/admin/route";
 import { parseFileName } from "@/lib/posts/file-name";
@@ -44,7 +45,7 @@ type ChangesScreenProps = {
 function toUndo(change: Change): Confirm | null {
   if (change.kind === "delete") return null;
   const run = () => discardDraft(change.id);
-  if (change.kind === "profile") {
+  if (change.kind === "about") {
     return {
       title: "정보 화면을 되돌릴까요?",
       description: "이 브라우저에서 고친 내용을 버리고 GitHub에 있는 내용으로 돌아갑니다. 버린 내용은 되살릴 수 없습니다.",
@@ -70,7 +71,7 @@ function toUndo(change: Change): Confirm | null {
 /** GitHub 에 지금 있는 것에 덮어쓰기로 한다 */
 function accept(change: Change) {
   if (change.kind === "edit") draftStore.save({ ...change.draft, sha: change.post.sha });
-  if (change.kind === "profile") profileStore.save({ ...change.draft, sha: change.sha });
+  if (change.kind === "about") aboutStore.save({ ...change.draft, sha: change.sha });
   if (change.kind === "delete") removalStore.save({ ...change.removal, sha: change.post.sha });
 }
 
@@ -131,7 +132,7 @@ export function ChangesScreen({ id, changes, posts, token, account, editPath, pu
               blanks={checked?.blanks}
               isSaving={isSaving}
               onPublish={(message) => publish(change, message)}
-              onMakePublic={() => checked && change.kind !== "profile" && makePublic(change, checked.before)}
+              onMakePublic={() => checked && change.kind !== "about" && makePublic(change, checked.texts[0].before)}
             >
               {change.isStale && <StaleNotice change={change} onAccept={() => accept(change)} onUndo={() => undo(change)} />}
               <LinkNotice change={change} posts={posts} />
@@ -154,14 +155,14 @@ export function ChangesScreen({ id, changes, posts, token, account, editPath, pu
             {!change ? (
               <p className="m-auto py-12 text-[15px] text-text-dim">바뀐 내용이 없습니다.</p>
             ) : failure ? (
-              <LoadFailed what={change.kind === "profile" ? "정보를" : "글을"} message={failure} onRetry={retry} />
+              <LoadFailed what={change.kind === "about" ? "정보를" : "글을"} message={failure} onRetry={retry} />
             ) : (
               checked && (
                 <>
                   <h2 className="px-4 pb-3 text-[13px] text-text-dim lg:px-5">
                     {change.kind === "new" ? "새로 올릴 내용" : "지금 블로그와 달라진 부분"}
                   </h2>
-                  <DiffView before={checked.before} after={checked.after} />
+                  <Differences texts={checked.texts} />
                 </>
               )
             )}
@@ -176,6 +177,19 @@ export function ChangesScreen({ id, changes, posts, token, account, editPath, pu
       <ConfirmDialog confirm={confirm} onClose={() => setConfirm(null)} />
     </AdminShell>
   );
+}
+
+/** 정보 화면은 파일이 둘이라, 달라진 파일마다 이름을 붙인다 */
+function Differences({ texts }: { texts: TextChange[] }) {
+  if (texts.length === 1) return <DiffView {...texts[0]} />;
+  const changed = texts.filter(({ before, after }) => before !== after);
+  if (!changed.length) return <DiffView before="" after="" />;
+  return changed.map(({ path, before, after }) => (
+    <section key={path} className="not-first-of-type:mt-6">
+      <h3 className="flex items-center gap-2 px-4 pb-2 font-mono text-[13px] text-text-strong lg:px-5">{path.slice(path.lastIndexOf("/") + 1)}</h3>
+      <DiffView before={before} after={after} />
+    </section>
+  ));
 }
 
 type PublishFormProps = {
@@ -249,11 +263,11 @@ const SMALL = cn(buttonStyle("outline"), "h-11 px-3 text-sm lg:h-[30px] lg:px-3 
 function StaleNotice({ change, onAccept, onUndo }: { change: Change; onAccept: () => void; onUndo: () => void }) {
   return (
     <Notice color="border-syntax-number/60">
-      <p className="font-bold text-syntax-number">그 사이 GitHub의 {change.kind === "profile" ? "정보가" : "글이"} 바뀌었습니다</p>
+      <p className="font-bold text-syntax-number">그 사이 GitHub의 {change.kind === "about" ? "정보가" : "글이"} 바뀌었습니다</p>
       <p className="mt-1">달라진 부분을 확인하고 어떻게 할지 골라 주세요.</p>
       <div className="mt-2.5 flex gap-2">
         <button type="button" onClick={onAccept} className={SMALL}>
-          {change.kind === "delete" ? "그래도 삭제" : change.kind === "profile" ? "내 것으로 덮어쓰기" : "내 글로 덮어쓰기"}
+          {change.kind === "delete" ? "그래도 삭제" : change.kind === "about" ? "내 것으로 덮어쓰기" : "내 글로 덮어쓰기"}
         </button>
         <button type="button" onClick={onUndo} className={SMALL}>
           되돌리기
@@ -284,7 +298,7 @@ const PrivateNotice = ({ isLeaving, disabled, onMakePublic }: PrivateNoticeProps
 
 /** 블로그에서 사라지는 글을 다른 글이 링크하고 있으면 알린다 */
 function LinkNotice({ change, posts }: { change: Change; posts: ManagedPost[] }) {
-  if (change.kind === "profile") return null;
+  if (change.kind === "about") return null;
   const leaves = change.post?.status === "published" && (change.kind === "delete" || !change.draft?.document.published);
   const linking = leaves ? findLinking(change.id, posts) : [];
   if (!linking.length) return null;

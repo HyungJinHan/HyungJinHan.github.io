@@ -1,6 +1,6 @@
-import { PROFILE_FILE } from "@/lib/profile";
+import { toAboutFiles } from "./about";
 import { titleOf } from "./document";
-import { isNew, PROFILE_ID, type Draft, type ProfileDraft, type Removal } from "./drafts";
+import { isNew, ABOUT_ID, type Draft, type AboutDraft, type Removal } from "./drafts";
 import type { RepoFile } from "./github";
 import type { ManagedPost } from "./posts";
 
@@ -12,13 +12,15 @@ export type Change = Base &
     | { kind: "new"; draft: Draft; post?: undefined }
     | { kind: "edit"; draft: Draft; post: ManagedPost }
     | { kind: "delete"; removal: Removal; post: ManagedPost }
-    | { kind: "profile"; draft: ProfileDraft; /** 저장소에 지금 있는 정보 파일의 지문 */ sha: string; post?: undefined }
+    | { kind: "about"; draft: AboutDraft; /** 저장소에 지금 있는 파일의 지문 */ sha: string; post?: undefined }
   );
-export type PostChange = Exclude<Change, { kind: "profile" }>;
+export type PostChange = Exclude<Change, { kind: "about" }>;
 
 /** 바뀌기 전의 파일. 새 글에는 없다 */
-export const savedFile = (change: Change): RepoFile | undefined =>
-  change.kind === "profile" ? { path: PROFILE_FILE, sha: change.sha } : change.post && { path: change.post.file, sha: change.post.sha };
+export function savedFiles(change: Change): RepoFile[] {
+  if (change.kind === "about") return toAboutFiles(change.sha);
+  return change.post ? [{ path: change.post.file, sha: change.post.sha }] : [];
+}
 
 /** 저장소에서 사라진 글을 고치고 있었다면 새 글로 올린다. 지우려던 글이 이미 없으면 할 일도 없다 */
 export function toChanges(posts: ManagedPost[], drafts: Draft[], removals: Removal[]): PostChange[] {
@@ -40,8 +42,8 @@ export function toChanges(posts: ManagedPost[], drafts: Draft[], removals: Remov
 }
 
 /** 정보 화면을 고친 것 */
-export const toProfileChange = (draft: ProfileDraft | undefined, sha: string | undefined): Change[] =>
-  draft && sha ? [{ kind: "profile", id: PROFILE_ID, title: "정보 화면", draft, sha, isStale: draft.sha !== sha }] : [];
+export const toAboutChange = (draft: AboutDraft | undefined, sha: string | undefined): Change[] =>
+  draft && sha ? [{ kind: "about", id: ABOUT_ID, title: "정보 화면", draft, sha, isStale: draft.sha !== sha }] : [];
 
 /** 올려도 블로그에는 나오지 않는 글 */
 export const isPrivate = (change: Change) => (change.kind === "new" || change.kind === "edit") && !change.draft.document.published;

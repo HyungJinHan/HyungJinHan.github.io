@@ -5,6 +5,7 @@ import { useAdmin } from "@/hooks/use-admin";
 import { useRoute } from "@/hooks/use-route";
 import { isDemo } from "@/lib/admin/demo";
 import type { DeployedPost } from "@/lib/admin/posts";
+import type { Calendar } from "@/lib/archive/calendar";
 import { AdminHome } from "./admin-home";
 import { AdminShell } from "./admin-shell";
 import { ConnectScreen } from "./connect-screen";
@@ -15,7 +16,7 @@ import { ListScreen } from "./list-screen";
 import { CheckingScreen, DeniedScreen, LoginScreen } from "./login-screens";
 import { PostListSkeleton } from "./post-list-skeleton";
 
-export function AdminApp({ deployed }: { deployed: DeployedPost[] }) {
+export function AdminApp({ deployed, calendar }: { deployed: DeployedPost[]; calendar: Calendar }) {
   const { state, login, demo, retry, logout, dismissExpired, ...repository } = useAdmin(deployed);
   const { screen } = useRoute();
   if (!isConnected && screen === "connect") return <ConnectScreen />;
@@ -43,7 +44,7 @@ export function AdminApp({ deployed }: { deployed: DeployedPost[] }) {
     case "ready":
       return (
         <>
-          <AdminHome session={state.session} content={state.content} onLogout={logout} {...repository} />
+          <AdminHome session={state.session} content={state.content} calendar={calendar} onLogout={logout} {...repository} />
           <ExpiredDialog
             open={state.expired !== undefined}
             onLogin={() => login({ keep: state.expired?.keep ?? false })}

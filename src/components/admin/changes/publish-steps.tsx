@@ -56,7 +56,7 @@ function Result({ publishing, action }: PublishStepsProps) {
     );
   }
   const { title, kind, isPrivate, step, url, failure } = publishing;
-  const subject = kind === "profile" ? "정보 화면을" : `«${title}» 글을`;
+  const subject = kind === "about" ? "정보 화면을" : `«${title}» 글을`;
   if (failure) {
     return (
       <Note>
@@ -79,7 +79,7 @@ function Result({ publishing, action }: PublishStepsProps) {
       {subject} {kind === "delete" ? "지웠습니다." : isPrivate ? "비공개로 저장했습니다. 블로그에는 나오지 않습니다." : "블로그에 반영했습니다."}
       {url && (
         <a {...BLOG} href={url} className="text-link">
-          {kind === "profile" ? "정보 보기" : "글 보기"}
+          {kind === "about" ? "정보 보기" : "글 보기"}
         </a>
       )}
     </div>

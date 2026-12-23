@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { beforeEach, expect, test, vi } from "vitest";
-import { PROFILE_FILE } from "@/lib/profile";
+import { ABOUT_FILE, PROFILE_FILE } from "@/lib/profile";
 
 vi.mock("server-only", () => ({}));
 
@@ -25,9 +25,10 @@ test("내 컴퓨터의 글과 사진을 GitHub 처럼 보여 준다", async () =
   const profile = readFileSync(PROFILE_FILE, "utf8");
   expect(find(files, PROFILE_FILE)?.sha).toBe(await contentSha(profile));
   expect(await readFile("demo", find(files, PROFILE_FILE)!.sha)).toBe(profile);
+  expect(find(files, ABOUT_FILE)?.sha).toBe(await contentSha(readFileSync(ABOUT_FILE, "utf8")));
   expect(files.some(({ path }) => path.startsWith("_posts/"))).toBe(true);
   expect(files.some(({ path }) => path.startsWith("assets/img/"))).toBe(true);
-  expect(files.every(({ path }) => /^(_posts|assets)\//.test(path) || path === PROFILE_FILE)).toBe(true);
+  expect(files.every(({ path }) => /^(_posts|assets)\//.test(path) || path === PROFILE_FILE || path === ABOUT_FILE)).toBe(true);
 });
 
 test("발행하면 목록만 바뀌고 파일은 그대로다", async () => {
