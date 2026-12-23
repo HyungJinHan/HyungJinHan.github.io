@@ -2,7 +2,8 @@
 
 import { useSyncExternalStore } from "react";
 
-const FIRST_HEIGHT = 260;
+/** help 의 모든 줄이 한눈에 들어온다 */
+const FIRST_HEIGHT = 340;
 const OPENED = "terminal-opened";
 
 /** 화면 뼈대의 상태와 따로 두어, 끌어서 크기를 바꾸는 동안 터미널을 쓰는 곳만 다시 그린다 */
