@@ -29,6 +29,17 @@ const SECTION_TITLE: Record<SectionKind, string> = {
 
 export const RELEASES: Release[] = [
   {
+    version: "2.5.2",
+    date: "2026-12-23",
+    title: "직업을 «웹 개발자»로 맞추기",
+    sections: [
+      {
+        kind: "fix",
+        items: [{ title: "직업", text: "블로그 소개와 정보 화면 인사말, 주소를 메신저에 보낼 때 나오는 그림의 직업을 모두 «웹 개발자»로 맞췄어요." }],
+      },
+    ],
+  },
+  {
     version: "2.5.1",
     date: "2026-12-23",
     title: "라이선스와 코드 정리",
