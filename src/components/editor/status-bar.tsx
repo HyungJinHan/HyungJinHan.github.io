@@ -5,6 +5,7 @@ import { Icon } from "@/components/icons";
 import { isCurrent } from "@/config/navigation";
 import { useCurrentPath, useLoading } from "@/hooks/use-navigation";
 import { useScrollPercent } from "@/hooks/use-scroll";
+import { toggleTerminal, useTerminalHeight } from "@/hooks/use-terminal-height";
 import { cn } from "@/lib/utils";
 
 export function StatusBar({ postCount }: { postCount: number }) {
@@ -12,6 +13,7 @@ export function StatusBar({ postCount }: { postCount: number }) {
   const percent = useScrollPercent();
   const offline = useOffline();
   const { path } = useLoading();
+  const isTerminalOpen = useTerminalHeight() > 0;
   return (
     <footer data-status-bar className="fixed inset-x-0 bottom-0 z-20 hidden h-status items-center gap-[18px] border-t bg-shell pr-4 text-xs text-text-dim lg:flex">
       <span
@@ -24,6 +26,16 @@ export function StatusBar({ postCount }: { postCount: number }) {
         <Icon name="branch" size={13} />
         main
       </span>
+      <button
+        type="button"
+        aria-expanded={isTerminalOpen}
+        title="터미널 (Ctrl+`)"
+        onClick={toggleTerminal}
+        className={cn("-mx-1.5 flex h-full items-center gap-[5px] px-1.5 transition-colors hover:bg-hover hover:text-text-strong", isTerminalOpen && "text-text-strong")}
+      >
+        <Icon name="terminal" size={13} />
+        터미널
+      </button>
       {offline && <span className="text-hash">연결 끊김</span>}
       {path && (
         <span className="flex items-center gap-1.5">
