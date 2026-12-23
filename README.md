@@ -18,7 +18,7 @@ npm ci
 npm run dev
 ```
 
-http://localhost:3000 에서 봅니다. 글 관리 로그인은 `hyungjinhan.com`에서만 됩니다.
+http://localhost:4870 에서 봅니다. 글 관리 로그인은 `hyungjinhan.com`에서만 됩니다.
 
 | 명령 | 하는 일 |
 | :-- | :-- |
