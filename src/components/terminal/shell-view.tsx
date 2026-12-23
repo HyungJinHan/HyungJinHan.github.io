@@ -1,11 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import type { KeyboardEvent } from "react";
+import { useEffect, useRef, type KeyboardEvent } from "react";
 import { useRootData } from "@/hooks/use-root-data";
 import { prompt, type Line, type Span, type Tone } from "@/lib/terminal/commands";
 import { cn } from "@/lib/utils";
 import type { ShellSession } from "./use-shell-session";
+import { useTypedCommand } from "./use-typed-command";
 
 const TONE: Record<Tone, string> = {
   text: "text-text",
@@ -20,6 +21,12 @@ const TONE: Record<Tone, string> = {
 export function ShellView({ session }: { session: ShellSession }) {
   const os = useRootData("os", "mac");
   const { lines, input, cwd, setInput, submit, fill, recall, clear } = session;
+  const field = useRef<HTMLInputElement>(null);
+  const request = useTypedCommand(session);
+
+  useEffect(() => {
+    if (request) field.current?.focus({ preventScroll: true });
+  }, [request]);
 
   const onKeyDown = (event: KeyboardEvent) => {
     // 한글을 조합하는 중의 Enter 는 글자를 끝내는 것이지 명령을 보내는 것이 아니다
@@ -50,6 +57,7 @@ export function ShellView({ session }: { session: ShellSession }) {
           <Spans line={prompt(os, cwd)} />
         </span>
         <input
+          ref={field}
           autoFocus
           aria-label="터미널 명령"
           autoComplete="off"

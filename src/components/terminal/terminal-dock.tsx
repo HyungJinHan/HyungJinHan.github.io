@@ -2,7 +2,7 @@
 
 import dynamic from "next/dynamic";
 import { useEffect, useState, type PointerEvent } from "react";
-import { growTerminal, setTerminalHeight, toggleTerminal, useTerminalHeight } from "@/hooks/use-terminal-height";
+import { growTerminal, setTerminalHeight, toggleTerminal, useTerminalHeight } from "@/hooks/use-terminal";
 import type { Owner } from "@/lib/terminal/commands";
 
 const Terminal = dynamic(() => import("./terminal"), { ssr: false });

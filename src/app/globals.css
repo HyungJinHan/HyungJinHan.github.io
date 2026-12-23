@@ -70,7 +70,7 @@
 @layer base {
   :root {
     --nav-row: 56px;
-    /* 창이 낮아져도 터미널이 본문을 다 덮지 않게 한다. --terminal-height 는 use-terminal-height.ts 가 채운다 */
+    /* 창이 낮아져도 터미널이 본문을 다 덮지 않게 한다. --terminal-height 는 use-terminal.ts 가 채운다 */
     --terminal-space: min(var(--terminal-height, 0px), 100dvh - 200px);
 
     @variant short {

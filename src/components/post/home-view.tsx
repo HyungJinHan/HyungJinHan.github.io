@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { EditorPage } from "@/components/editor/editor-page";
 import { Icon } from "@/components/icons";
+import { RunButton } from "@/components/terminal/run-button";
 import { site } from "@/config/site";
 import { getHomePages, getPosts } from "@/lib/posts";
 import { formatDate } from "@/lib/posts/date";
@@ -41,16 +42,26 @@ function Lens() {
     ...(latest ? [{ label: `최근 글 ${formatDate(latest.date)}`, href: latest.url }] : []),
     { label: "소개", href: "/about/" },
   ];
-  return links.map(({ label, href }, index) => (
-    <span key={href} className="flex items-center">
-      {index > 0 && (
-        <span aria-hidden="true" className="px-2">
-          |
+  return (
+    <>
+      {links.map(({ label, href }, index) => (
+        <span key={href} className="flex items-center">
+          {index > 0 && <Divider />}
+          <Link href={href} className="py-3 transition-colors hover:text-link lg:py-0.5">
+            {label}
+          </Link>
         </span>
-      )}
-      <Link href={href} className="py-3 transition-colors hover:text-link lg:py-0.5">
-        {label}
-      </Link>
-    </span>
-  ));
+      ))}
+      <span className="hidden items-center lg:flex">
+        <Divider />
+        <RunButton />
+      </span>
+    </>
+  );
 }
+
+const Divider = () => (
+  <span aria-hidden="true" className="px-2">
+    |
+  </span>
+);

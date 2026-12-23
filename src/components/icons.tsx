@@ -28,7 +28,7 @@ const PATHS = {
   ),
   terminal: (
     <>
-      <path d="M4 5h16v14H4z"/><path d="M7.5 9.5l2.5 2.5-2.5 2.5M12.5 15h4"/>
+      <path d="M4 5h16v14H4z"/><path d="M7.5 9.5l2.5 2.5-2.5 2.5"/><path className="cursor" d="M12.5 15h4"/>
     </>
   ),
   info: (

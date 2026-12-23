@@ -86,7 +86,8 @@ export function run(input: string, context: Context): Result {
       return grep(target, context);
     case "whoami": {
       const { name: owner, job, tagline } = context.owner;
-      return { lines: [[span(owner, "string"), span(` · ${job}`)], [span(tagline)]] };
+      const hint = [span("help", "string"), span("로 명령 보기, ", "dim"), span("swim", "string"), span("으로 게임하기", "dim")];
+      return { lines: [[span(owner, "string"), span(` · ${job}`)], [span(tagline)], hint] };
     }
     case "theme":
     case "race":

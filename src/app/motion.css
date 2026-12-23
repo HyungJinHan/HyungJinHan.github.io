@@ -179,6 +179,21 @@
   }
 }
 
+/* 터미널을 열어 본 적이 없으면 아이콘의 커서만 몇 번 깜빡인다 */
+.terminal-hint .cursor {
+  animation: hint 1s steps(1) 1.2s 6;
+}
+
+@keyframes hint {
+  0% {
+    stroke: var(--accent);
+  }
+
+  50% {
+    opacity: 0;
+  }
+}
+
 .collapse-panel {
   display: grid;
   grid-template-rows: 0fr;

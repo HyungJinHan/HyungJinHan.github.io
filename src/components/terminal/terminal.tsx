@@ -3,6 +3,7 @@
 import { useState, type MouseEvent } from "react";
 import { Icon } from "@/components/icons";
 import { useRootData } from "@/hooks/use-root-data";
+import { useTerminalRequest } from "@/hooks/use-terminal";
 import { SHELL_NAME, type Owner } from "@/lib/terminal/commands";
 import { RaceView } from "./race-view";
 import { ShellView } from "./shell-view";
@@ -24,6 +25,8 @@ export default function Terminal({ owner, isOpen, onClose, onNeedHeight }: Termi
     setGame(chosen);
     onNeedHeight(GAME[chosen].height);
   });
+  // 게임을 하다가 다른 명령을 부탁하면 게임을 마친다
+  if (useTerminalRequest() && game) setGame(null);
   if (!isOpen) return null;
   const GameView = game && GAME[game].View;
 
