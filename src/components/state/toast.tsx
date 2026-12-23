@@ -6,7 +6,7 @@ type ToastProps = { icon: ReactNode; title: string; description: string; actions
 export const Toast = ({ icon, title, description, actions }: ToastProps) => (
   <div
     role="status"
-    className="fixed inset-x-3 bottom-[calc(var(--spacing-nav)+12px)] z-30 flex animate-toast gap-3 rounded-lg border border-field-line bg-widget px-4 py-3.5 shadow-[0_6px_20px_rgb(0_0_0/.3)] sm:left-auto sm:w-[420px] lg:right-3.5 lg:bottom-[calc(var(--spacing-status)+14px)]"
+    className="fixed inset-x-3 bottom-[calc(var(--spacing-nav)+12px)] z-30 flex animate-toast gap-3 rounded-lg border border-field-line bg-widget px-4 py-3.5 shadow-[0_6px_20px_rgb(0_0_0/.3)] sm:left-auto sm:w-[420px] lg:right-3.5 lg:bottom-[calc(var(--spacing-dock)+14px)]"
   >
     <span className="mt-0.5 shrink-0">{icon}</span>
     <div className="min-w-0 flex-1">

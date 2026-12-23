@@ -13,7 +13,7 @@ export function StatusBar({ postCount }: { postCount: number }) {
   const offline = useOffline();
   const { path } = useLoading();
   return (
-    <footer className="fixed inset-x-0 bottom-0 z-20 hidden h-status items-center gap-[18px] border-t bg-shell pr-4 text-xs text-text-dim lg:flex">
+    <footer data-status-bar className="fixed inset-x-0 bottom-0 z-20 hidden h-status items-center gap-[18px] border-t bg-shell pr-4 text-xs text-text-dim lg:flex">
       <span
         aria-hidden="true"
         className={cn("flex h-status w-[34px] items-center justify-center text-white", offline ? "bg-danger" : "bg-remote")}

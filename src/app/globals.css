@@ -19,6 +19,8 @@
 }
 
 @theme inline {
+  /* 상태 줄과 그 위에 열린 터미널이 차지하는 높이 */
+  --spacing-dock: calc(var(--spacing-status) + var(--terminal-space));
   /* 휴대폰의 아래 메뉴가 차지하는 높이. 1px 은 위쪽 테두리 */
   --spacing-nav: calc(var(--nav-row) + env(safe-area-inset-bottom) + 1px);
   --font-sans: "Pretendard Variable", Pretendard, -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
@@ -60,6 +62,8 @@
 @layer base {
   :root {
     --nav-row: 56px;
+    /* 창이 낮아져도 터미널이 본문을 다 덮지 않게 한다. --terminal-height 는 terminal-dock.tsx 가 채운다 */
+    --terminal-space: min(var(--terminal-height, 0px), 100dvh - 200px);
 
     @variant short {
       --nav-row: 44px;

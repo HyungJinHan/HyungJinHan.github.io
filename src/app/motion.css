@@ -12,6 +12,7 @@
   --animate-appear: fade-in 0.15s ease both;
   --animate-cursor: blink 1.1s steps(1) infinite;
   --animate-token: token 1.8s ease-in-out infinite;
+  --animate-hop: hop 0.3s ease-in-out infinite;
   --animate-pop-in: pop 0.15s ease;
   --animate-pop-out: pop 0.12s ease reverse forwards;
 
@@ -60,6 +61,13 @@
   @keyframes token {
     50% {
       opacity: 0.16;
+    }
+  }
+
+  /* 왼쪽을 보는 이모지를 뒤집어 놓은 채로 뛴다 */
+  @keyframes hop {
+    50% {
+      translate: 0 -3px;
     }
   }
 

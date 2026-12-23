@@ -26,6 +26,11 @@ const PATHS = {
       <path d="M3 5h18v4H3zM5 9v11h14V9M10 13h4"/>
     </>
   ),
+  terminal: (
+    <>
+      <path d="M4 5h16v14H4z"/><path d="M7.5 9.5l2.5 2.5-2.5 2.5M12.5 15h4"/>
+    </>
+  ),
   info: (
     <>
       <circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/>

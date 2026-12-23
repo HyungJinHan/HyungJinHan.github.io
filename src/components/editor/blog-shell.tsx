@@ -3,7 +3,9 @@ import { SearchPanel } from "@/components/search/search-panel";
 import { LoadingArea } from "@/components/state/loading-area";
 import { OfflineToast } from "@/components/state/offline-toast";
 import { UpdateToast } from "@/components/state/update-toast";
+import { TerminalDock } from "@/components/terminal/terminal-dock";
 import { absoluteUrl, site } from "@/config/site";
+import { getOwner } from "@/lib/about";
 import { getPosts } from "@/lib/posts";
 import { getExplorer, getRecentUpdates } from "@/lib/posts/explorer";
 import { getPopularTags } from "@/lib/posts/related";
@@ -30,10 +32,11 @@ export function BlogShell({ children }: { children: ReactNode }) {
       <TitleBar />
       <ActivityBar />
       <Sidebar recent={recent} />
-      <div className="px-safe pb-nav transition-[padding] duration-200 lg:pt-title lg:pb-status lg:pl-[calc(3rem+var(--spacing-sidebar))] lg:explorer-closed:pl-12">
+      <div className="px-safe pb-nav transition-[padding] duration-200 lg:pt-title lg:pb-dock lg:pl-[calc(3rem+var(--spacing-sidebar))] lg:explorer-closed:pl-12">
         <LoadingArea>{children}</LoadingArea>
       </div>
       <StatusBar postCount={getPosts().length} />
+      <TerminalDock owner={getOwner()} />
       <BottomNav />
       <SearchPanel />
       <OfflineToast />
