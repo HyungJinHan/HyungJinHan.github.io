@@ -21,10 +21,10 @@ cpSync(`${katex}/katex.min.css`, "public/katex/katex.min.css");
 cpSync(`${katex}/fonts`, "public/katex/fonts", { recursive: true, filter: (path) => !/\.(ttf|woff)$/.test(path) });
 
 // 댓글(giscus)은 다른 주소의 틀 안에 있어 블로그의 CSS 를 쓸 수 없다. 같은 색으로 된 파일을 따로 만들어 준다.
-const colors = readFileSync("src/app/theme.css", "utf8");
+const palettes = readFileSync("src/app/theme.css", "utf8").matchAll(/^(?:\[data-color="(\w+)"\])?\[data-theme="(\w+)"\] (\{.+?^\})/gms);
 const comments = readFileSync("src/app/comments.css", "utf8");
 mkdirSync("public/comments", { recursive: true });
-for (const theme of ["dark", "light"]) {
+for (const [, color = "one", theme, values] of palettes) {
   const base = `@import url("https://giscus.app/themes/${theme}.css");\n`;
-  writeFileSync(`public/comments/${theme}.css`, base + colors.replace(`[data-theme="${theme}"]`, "main") + comments);
+  writeFileSync(`public/comments/${color}-${theme}.css`, `${base}main ${values}\n${comments}`);
 }

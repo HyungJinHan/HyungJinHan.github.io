@@ -1,0 +1,122 @@
+"use client";
+
+import { Dialog, Tabs } from "radix-ui";
+import { useRef, useState, type PointerEvent, type ReactNode } from "react";
+import { keepForPanelButtons } from "@/components/editor/shell-context";
+import { Icon } from "@/components/icons";
+import { site } from "@/config/site";
+import { TabTrigger } from "./tab-trigger";
+
+const HEAD_HEIGHT = 45;
+/** 이만큼 움직이기 전에는 끄는 것이 아니라 탭이나 닫기를 누르는 것으로 본다 */
+const DRAG_START = 5;
+
+type BottomPanelProps = {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  title: string;
+  height: number;
+  /** 이보다 작게 끌어 내리면 닫는다 */
+  closeBelow: number;
+  /** fixed 는 끌어 내려 닫기만 하고, locked 는 끌 수 없다 */
+  resize?: "free" | "fixed" | "locked";
+  tabs: { label: string; content: ReactNode }[];
+};
+
+/** 휴대폰에서 아래 메뉴 위로 올라오는 창. PC 의 터미널처럼 윗줄을 끌어 크기를 바꾼다. 바꾼 크기는 닫았다 열어도 남는다 */
+export function BottomPanel({ open, onOpenChange, title, height, ...body }: BottomPanelProps) {
+  const [size, setSize] = useState(height);
+  return (
+    <Dialog.Root open={open} onOpenChange={onOpenChange}>
+      <Dialog.Portal>
+        {/* 보이지 않지만, 창이 열린 동안 뒤의 글이 움직이거나 눌리지 않게 한다 */}
+        <Dialog.Overlay className="fixed inset-0 z-40" />
+        <Dialog.Content
+          aria-describedby={undefined}
+          onInteractOutside={keepForPanelButtons}
+          className="fixed inset-x-0 bottom-nav z-40 border-t border-field-line bg-shell px-safe text-text shadow-[0_-6px_18px_rgb(0_0_0/0.18)] outline-none data-[state=closed]:animate-slide-out-bottom data-[state=open]:animate-slide-in-bottom"
+        >
+          <Dialog.Title className="sr-only">{title}</Dialog.Title>
+          <PanelBody {...body} size={size} onResize={setSize} onClose={() => onOpenChange(false)} />
+        </Dialog.Content>
+      </Dialog.Portal>
+    </Dialog.Root>
+  );
+}
+
+type PanelBodyProps = Pick<BottomPanelProps, "closeBelow" | "resize" | "tabs"> & {
+  size: number;
+  onResize: (size: number) => void;
+  onClose: () => void;
+};
+
+function PanelBody({ size, onResize, onClose, closeBelow, resize = "free", tabs }: PanelBodyProps) {
+  const box = useRef<HTMLDivElement>(null);
+  const start = useRef<{ y: number; height: number } | null>(null);
+  /** 끄는 동안의 높이. 끌어 내려 닫을 때는 그 자리에서 내려가게 그대로 둔다 */
+  const [dragged, setDragged] = useState<number | null>(null);
+
+  const grab = ({ clientY }: PointerEvent) => {
+    if (box.current && resize !== "locked") start.current = { y: clientY, height: box.current.offsetHeight };
+  };
+  const drag = ({ clientY, pointerId, currentTarget }: PointerEvent) => {
+    if (!start.current) return;
+    const moved = start.current.y - clientY;
+    if (dragged === null && Math.abs(moved) < DRAG_START) return;
+    currentTarget.setPointerCapture(pointerId);
+    const next = Math.max(HEAD_HEIGHT, start.current.height + moved);
+    setDragged(resize === "fixed" ? Math.min(size, next) : next);
+  };
+  const drop = () => {
+    start.current = null;
+    if (dragged === null || !box.current) return;
+    if (dragged < closeBelow) return onClose();
+    if (resize === "free") onResize(box.current.offsetHeight);
+    setDragged(null);
+  };
+
+  return (
+    <Tabs.Root
+      ref={box}
+      defaultValue={tabs[0].label}
+      style={{ height: dragged ?? size }}
+      className="flex max-h-[calc(100dvh-var(--spacing-nav)-env(safe-area-inset-top)-49px)] flex-col short:max-h-[calc(100dvh-var(--spacing-nav)-env(safe-area-inset-top)-1px)]"
+    >
+      <div
+        onPointerDown={grab}
+        onPointerMove={drag}
+        onPointerUp={drop}
+        onPointerCancel={drop}
+        className="relative flex h-[45px] shrink-0 touch-none items-center justify-between border-b px-4 select-none"
+      >
+        <span aria-hidden="true" className="absolute top-[5px] left-1/2 h-[3px] w-9 -translate-x-1/2 rounded-full bg-guide" />
+        <Tabs.List aria-label={title(tabs)} className="flex gap-[22px]">
+          {tabs.map(({ label }) => (
+            <TabTrigger key={label} value={label} className="h-11 text-sm">
+              {label}
+            </TabTrigger>
+          ))}
+        </Tabs.List>
+        <Dialog.Close aria-label="닫기" className="-mr-3.5 flex size-11 items-center justify-center text-text-dim">
+          <Icon name="close" size={18} />
+        </Dialog.Close>
+      </div>
+      {tabs.map(({ label, content }) => (
+        <Tabs.Content key={label} value={label} className="flex min-h-0 flex-1 flex-col outline-none">
+          {content}
+        </Tabs.Content>
+      ))}
+    </Tabs.Root>
+  );
+}
+
+const title = (tabs: { label: string }[]) => tabs.map(({ label }) => label).join(" · ");
+
+/** 창의 내용이 어떤 명령에서 나온 것처럼 보이게 하는 첫 줄 */
+export const PromptLine = ({ command }: { command: string }) => (
+  <div aria-hidden="true" className="font-mono text-sm leading-7">
+    <span className="text-syntax-string">{site.title}</span>
+    <span className="text-text-dim"> % </span>
+    {command}
+  </div>
+);

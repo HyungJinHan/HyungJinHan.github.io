@@ -3,13 +3,13 @@
 import { Icon } from "@/components/icons";
 import { site } from "@/config/site";
 import { PANEL_BUTTONS, useShell } from "./shell-context";
-import { WindowLights } from "./window-lights";
+import { WindowButtons } from "./window-buttons";
 
 export function TitleBar() {
   const { setPanel } = useShell();
   return (
     <header className="fixed inset-x-0 top-0 z-30 hidden h-title items-center justify-center border-b bg-shell lg:flex">
-      <WindowLights />
+      <WindowButtons />
       <button
         type="button"
         {...PANEL_BUTTONS}
