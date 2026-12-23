@@ -47,3 +47,10 @@ SOFTWARE.
 
 - [Pretendard](https://github.com/orioncactus/pretendard): Copyright (c) 2021, Kil Hyung-jin. [SIL Open Font License 1.1](https://github.com/orioncactus/pretendard/blob/main/LICENSE)
 - [KaTeX](https://github.com/KaTeX/KaTeX)의 수식 글꼴: Copyright (c) 2013-2020 Khan Academy and other contributors. [MIT](https://github.com/KaTeX/KaTeX/blob/main/LICENSE)
+
+## 그림
+
+저장소에 넣지 않고 주소로 불러옵니다.
+
+- [Noto Emoji Animation](https://googlefonts.github.io/noto-emoji-animation/)의 움직이는 이모지: Google. [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
+- [Skill Icons](https://github.com/tandpfun/skill-icons)의 기술 아이콘: Copyright (c) 2022 tandpfun. [MIT](https://github.com/tandpfun/skill-icons/blob/main/LICENSE)
