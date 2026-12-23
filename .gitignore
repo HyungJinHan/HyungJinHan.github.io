@@ -1,17 +1,4 @@
-# Bundler cache
-.bundle
-vendor
-Gemfile.lock
-
-# Jekyll cache
-.jekyll-cache
-.jekyll-metadata
-_site
-
-# RubyGems
-*.gem
-
-# NPM dependencies
+# Node.js
 node_modules
 
 # Next.js (public 은 scripts/copy-static.mjs 가 만든다)
@@ -21,24 +8,17 @@ node_modules
 next-env.d.ts
 *.tsbuildinfo
 
-# IDE configurations
+# 비밀 값
+.env*
+
+# 편집기 · 운영체제
 .idea
 .vscode
-!.vscode/settings.json
-!.vscode/extensions.json
-
-# # Misc
-# _sass/dist
-# assets/js/dist
-
-*.DS_Store
 .DS_Store
 
+# 개인 파일
 mypage.html
-
 Example.java
 Example.class
-
 nohup.out
-
 /answer

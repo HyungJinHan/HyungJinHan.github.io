@@ -2,7 +2,7 @@ import "server-only";
 
 import { execFileSync } from "node:child_process";
 
-/** 커밋이 두 번 이상 되었거나 다른 폴더에서 옮겨 온 글만 마지막 커밋 시각을 수정일로 삼는다 (지금 블로그와 같은 규칙) */
+/** 커밋이 두 번 이상 되었거나 다른 폴더에서 옮겨 온 글만 마지막 커밋 시각을 수정일로 삼는다 (예전 블로그와 같은 규칙) */
 export function readUpdatedDates(directory: string) {
   const log = execFileSync(
     "git",
