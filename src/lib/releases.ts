@@ -39,6 +39,7 @@ export const RELEASES: Release[] = [
         items: [
           { title: "색 테마", text: "One, GitHub, Dracula, Catppuccin 가운데서 골라요. 테마마다 밝은 색과 어두운 색이 있고, 코드와 댓글까지 같은 색으로 바뀌어요." },
           { title: "터미널", text: "PC에서 상태 줄의 터미널 버튼이나 Ctrl+` 를 누르면 열려요. 상태 줄 위쪽 선을 끌어 올려도 돼요. help를 쳐 보세요." },
+          { title: "미니 게임", text: "터미널에서 race를 치면 토끼와 거북이가, swim을 치면 헤엄치는 거북이가 시작돼요." },
         ],
       },
       {

@@ -2,9 +2,10 @@
 
 import { useEffect, useState, type KeyboardEvent, type ReactNode } from "react";
 import { accuracy, CODE, isNapping, press, rabbitAt, READY, seconds, tick, turtleAt, type Race } from "@/lib/terminal/race";
+import { readRecord, saveRecord } from "@/lib/terminal/record";
 import { cn } from "@/lib/utils";
+import { KeyInput } from "./key-input";
 
-const BEST = "race-best";
 const HANGUL = /[ㄱ-힣]/;
 
 export function RaceView({ onQuit }: { onQuit: () => void }) {
@@ -35,7 +36,7 @@ export function RaceView({ onQuit }: { onQuit: () => void }) {
     event.preventDefault();
     setIsHangul(false);
     const next = press(race, event.key, Date.now());
-    if (next.winner === "turtle") saveBest(next.elapsed);
+    if (next.winner === "turtle") saveRecord("race", Math.min(next.elapsed, readRecord("race") ?? next.elapsed));
     setRace(next);
   };
 
@@ -59,17 +60,7 @@ export function RaceView({ onQuit }: { onQuit: () => void }) {
       {CODE.map((line, index) => (
         <CodeLine key={line} number={index + 1} line={line} typed={race.typed - CODE.slice(0, index).join("").length} race={race} />
       ))}
-      <input
-        autoFocus
-        aria-label="코드 치기"
-        autoComplete="off"
-        autoCapitalize="off"
-        spellCheck={false}
-        value=""
-        onChange={() => {}}
-        onKeyDown={onKeyDown}
-        className="absolute bottom-0 left-0 size-px opacity-0"
-      />
+      <KeyInput label="코드 치기" onKeyDown={onKeyDown} />
     </div>
   );
 }
@@ -115,7 +106,7 @@ const HANGUL_MESSAGE: Message = { text: "한/영 키를 눌러 영문으로 바�
 
 function describe(race: Race, napping: boolean): Message {
   if (race.winner === "turtle") {
-    const best = `최고 기록 ${seconds(readBest() ?? race.elapsed)}`;
+    const best = `최고 기록 ${seconds(readRecord("race") ?? race.elapsed)}`;
     return { text: `🐢 거북이가 이겼습니다! ${seconds(race.elapsed)} · 정확도 ${accuracy(race)}% · ${best}`, isWin: true };
   }
   if (race.winner) return { text: "🐇 토끼가 먼저 도착했습니다. 틀리지 않으면 토끼가 더 오래 잡니다.", isAlert: true };
@@ -123,20 +114,4 @@ function describe(race: Race, napping: boolean): Message {
   if (napping) return { text: "토끼가 낮잠을 잡니다. 틀리면 일찍 깹니다." };
   if (rabbitAt(race) < 60) return { text: "토끼가 앞서갑니다. 서두르지 마세요." };
   return { text: "토끼가 깼습니다!", isAlert: true };
-}
-
-function readBest() {
-  try {
-    return Number(localStorage.getItem(BEST)) || null;
-  } catch {
-    return null;
-  }
-}
-
-function saveBest(time: number) {
-  try {
-    localStorage.setItem(BEST, String(Math.min(time, readBest() ?? time)));
-  } catch {
-    // 저장할 수 없는 브라우저에서는 이번 기록만 보인다
-  }
 }

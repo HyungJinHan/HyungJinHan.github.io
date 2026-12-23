@@ -6,10 +6,11 @@ import { useShell } from "@/components/editor/shell-context";
 import { useSetting } from "@/hooks/use-root-data";
 import { complete, prompt, run, WELCOME, type Line, type Owner } from "@/lib/terminal/commands";
 
+export type Game = "race" | "swim";
 export type ShellSession = ReturnType<typeof useShellSession>;
 
 /** 터미널에 나온 글, 친 명령, 지금 폴더 */
-export function useShellSession(owner: Owner, onRace: () => void) {
+export function useShellSession(owner: Owner, onGame: (game: Game) => void) {
   const router = useRouter();
   const { folders } = useShell();
   const [, setTheme] = useSetting("themeChoice", "auto");
@@ -38,7 +39,7 @@ export function useShellSession(owner: Owner, onRace: () => void) {
     }
     print(result);
     if (effect?.type === "open") router.push(effect.url);
-    if (effect?.type === "race") onRace();
+    if (effect?.type === "race" || effect?.type === "swim") onGame(effect.type);
   };
 
   const fill = () => {

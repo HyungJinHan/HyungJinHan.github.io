@@ -6,21 +6,26 @@ import { useRootData } from "@/hooks/use-root-data";
 import { SHELL_NAME, type Owner } from "@/lib/terminal/commands";
 import { RaceView } from "./race-view";
 import { ShellView } from "./shell-view";
-import { useShellSession } from "./use-shell-session";
+import { SwimView } from "./swim-view";
+import { useShellSession, type Game } from "./use-shell-session";
 
-const RACE_HEIGHT = 330;
+const GAME = {
+  race: { View: RaceView, height: 330 },
+  swim: { View: SwimView, height: 372 },
+};
 
 type TerminalProps = { owner: Owner; isOpen: boolean; onClose: () => void; onNeedHeight: (height: number) => void };
 
-/** 닫아도 치던 것과 나온 글이 남는다. 경주는 닫으면 처음부터다 */
+/** 닫아도 치던 것과 나온 글이 남는다. 게임은 닫으면 처음부터다 */
 export default function Terminal({ owner, isOpen, onClose, onNeedHeight }: TerminalProps) {
   const os = useRootData("os", "mac");
-  const [isRacing, setIsRacing] = useState(false);
-  const session = useShellSession(owner, () => {
-    setIsRacing(true);
-    onNeedHeight(RACE_HEIGHT);
+  const [game, setGame] = useState<Game | null>(null);
+  const session = useShellSession(owner, (chosen) => {
+    setGame(chosen);
+    onNeedHeight(GAME[chosen].height);
   });
   if (!isOpen) return null;
+  const GameView = game && GAME[game].View;
 
   /** 글자를 골라 복사하는 중에는 입력 칸으로 옮기지 않는다 */
   const focusInput = (event: MouseEvent<HTMLElement>) => {
@@ -51,7 +56,7 @@ export default function Terminal({ owner, isOpen, onClose, onNeedHeight }: Termi
       {/* 거꾸로 쌓아서 새로 나온 글이 늘 보인다 */}
       <div onClick={focusInput} className="thin-scroll flex min-h-0 flex-1 flex-col-reverse overflow-y-auto overscroll-contain px-5">
         <div className="shrink-0 grow pt-2 pb-3 font-mono text-sm leading-6">
-          {isRacing ? <RaceView onQuit={() => setIsRacing(false)} /> : <ShellView session={session} />}
+          {GameView ? <GameView onQuit={() => setGame(null)} /> : <ShellView session={session} />}
         </div>
       </div>
     </section>

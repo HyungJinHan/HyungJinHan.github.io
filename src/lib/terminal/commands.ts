@@ -10,7 +10,7 @@ export type Place = { folders: ExplorerFolder[]; cwd: string[] };
 
 type Context = Place & { owner: Owner; os: System };
 /** 글자를 내보내는 것 말고 화면이 대신 해 주어야 하는 일 */
-type Effect = { type: "open"; url: string } | { type: "theme" | "race" | "clear" };
+type Effect = { type: "open"; url: string } | { type: "theme" | "race" | "swim" | "clear" };
 type Result = { lines: Line[]; cwd?: string[]; effect?: Effect };
 
 const span = (text: string, tone: Tone = "text"): Span => ({ text, tone });
@@ -26,6 +26,7 @@ const COMMANDS: { name: string; windows?: string; usage?: string; about: string 
   { name: "whoami", about: "블로그 주인 소개" },
   { name: "theme", about: "밝은 테마와 어두운 테마 바꾸기" },
   { name: "race", about: "토끼와 거북이 경주" },
+  { name: "swim", about: "헤엄치는 거북이" },
   { name: "clear", windows: "clear, cls", about: "화면 지우기" },
 ];
 
@@ -89,6 +90,7 @@ export function run(input: string, context: Context): Result {
     }
     case "theme":
     case "race":
+    case "swim":
       return { lines: [], effect: { type: name } };
     case "clear":
     case "cls":
