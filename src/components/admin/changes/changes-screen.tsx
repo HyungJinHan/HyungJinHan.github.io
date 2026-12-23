@@ -1,33 +1,27 @@
 "use client";
 
-import { useRef, useState, type ReactNode } from "react";
+import { useState } from "react";
 import { Icon } from "@/components/icons";
-import { Button, buttonStyle } from "@/components/ui/button";
 import { usePlan } from "@/hooks/use-plan";
 import type { usePublish } from "@/hooks/use-publish";
-import type { Blank } from "@/lib/admin/blanks";
-import { defaultMessage, isPrivate, type Change, type PostChange } from "@/lib/admin/changes";
-import { findLinking } from "@/lib/admin/check";
-import { isDemo } from "@/lib/admin/demo";
-import { discardDraft } from "@/lib/admin/discard";
-import { isSame, toDocument } from "@/lib/admin/document";
-import { draftStore, aboutStore, removalStore } from "@/lib/admin/drafts";
+import type { Change } from "@/lib/admin/changes";
+import { removalStore } from "@/lib/admin/drafts";
 import type { RepoFile } from "@/lib/admin/github";
-import type { TextChange } from "@/lib/admin/plan";
 import type { ManagedPost } from "@/lib/admin/posts";
-import { editPath as toEdit } from "@/lib/admin/route";
-import { parseFileName } from "@/lib/posts/file-name";
+import { accept, makePublic } from "@/lib/admin/settle";
 import { cn } from "@/lib/utils";
 import type { Account } from "../account-menu";
 import { AdminShell } from "../admin-shell";
 import { ConfirmDialog, type Confirm } from "../confirm-dialog";
 import { AccountStatus, DemoBar } from "../demo-badge";
-import { FIELD } from "../editor/field";
 import { LoadFailed } from "../editor/load-failed";
 import { MobileNav } from "../mobile-nav";
 import { ChangeList } from "./change-list";
-import { DiffView } from "./diff-view";
+import { Differences } from "./diff-view";
+import { LinkNotice, StaleNotice } from "./notices";
+import { actionOf, PublishForm } from "./publish-form";
 import { PublishSteps } from "./publish-steps";
+import { toUndo } from "./undo";
 
 type ChangesScreenProps = {
   id: string;
@@ -40,55 +34,6 @@ type ChangesScreenProps = {
   refresh: (token: string) => Promise<RepoFile[]>;
   onExpire: () => void;
 };
-
-/** 되돌리면 사라지는 내용이 있을 때만 묻는다 */
-function toUndo(change: Change): Confirm | null {
-  if (change.kind === "delete") return null;
-  const run = () => discardDraft(change.id);
-  if (change.kind === "about") {
-    return {
-      title: "정보 화면을 되돌릴까요?",
-      description: "이 브라우저에서 고친 내용을 버리고 GitHub에 있는 내용으로 돌아갑니다. 버린 내용은 되살릴 수 없습니다.",
-      action: "되돌리기",
-      run,
-    };
-  }
-  return change.kind === "new"
-    ? {
-        title: `«${change.title}» 글을 삭제할까요?`,
-        description: "아직 올리지 않은 글이라 이 브라우저에서 바로 지워지고 되살릴 수 없습니다.",
-        action: "삭제",
-        run,
-      }
-    : {
-        title: `«${change.title}» 글을 되돌릴까요?`,
-        description: "이 브라우저에서 고친 내용을 버리고 GitHub에 있는 글로 돌아갑니다. 버린 내용은 되살릴 수 없습니다.",
-        action: "되돌리기",
-        run,
-      };
-}
-
-/** GitHub 에 지금 있는 것에 덮어쓰기로 한다 */
-function accept(change: Change) {
-  if (change.kind === "edit") draftStore.save({ ...change.draft, sha: change.post.sha });
-  if (change.kind === "about") aboutStore.save({ ...change.draft, sha: change.sha });
-  if (change.kind === "delete") removalStore.save({ ...change.removal, sha: change.post.sha });
-}
-
-/** before 는 GitHub 에 지금 있는 글. 공개를 끈 것 말고는 고친 것이 없었다면 올릴 것도 없다 */
-function makePublic(change: PostChange, before: string) {
-  if (change.kind === "delete") return;
-  const document = { ...change.draft.document, published: true };
-  const isRestored = change.post && isSame(document, toDocument(before, parseFileName(change.post.file)!.slug));
-  if (isRestored) draftStore.remove(change.id);
-  else draftStore.save({ ...change.draft, savedAt: Date.now(), document });
-}
-
-/** 버튼에 적힌 말. 진행 상황의 안내도 이 말을 따라 쓴다 */
-function actionOf(change?: Change) {
-  if (change && isPrivate(change)) return isDemo ? "비공개로 저장해 보기" : "비공개로 저장하기";
-  return isDemo ? "발행해 보기" : "발행하기";
-}
 
 /** 한 번에 고른 것 하나를 발행한다. 쓰다 만 다른 글이 함께 올라가지 않는다 */
 export function ChangesScreen({ id, changes, posts, token, account, editPath, publisher, refresh, onExpire }: ChangesScreenProps) {
@@ -178,155 +123,3 @@ export function ChangesScreen({ id, changes, posts, token, account, editPath, pu
     </AdminShell>
   );
 }
-
-/** 정보 화면은 파일이 둘이라, 달라진 파일마다 이름을 붙인다 */
-function Differences({ texts }: { texts: TextChange[] }) {
-  if (texts.length === 1) return <DiffView {...texts[0]} />;
-  const changed = texts.filter(({ before, after }) => before !== after);
-  if (!changed.length) return <DiffView before="" after="" />;
-  return changed.map(({ path, before, after }) => (
-    <section key={path} className="not-first-of-type:mt-6">
-      <h3 className="flex items-center gap-2 px-4 pb-2 font-mono text-[13px] text-text-strong lg:px-5">{path.slice(path.lastIndexOf("/") + 1)}</h3>
-      <DiffView before={before} after={after} />
-    </section>
-  ));
-}
-
-type PublishFormProps = {
-  change: Change;
-  /** 다 확인하기 전에는 undefined */
-  problems?: string[];
-  blanks?: Blank[];
-  isSaving: boolean;
-  onPublish: (message: string) => void;
-  onMakePublic: () => void;
-  children: ReactNode;
-};
-
-function PublishForm({ change, problems, blanks = [], isSaving, onPublish, onMakePublic, children }: PublishFormProps) {
-  const box = useRef<HTMLDivElement>(null);
-  const [typed, setTyped] = useState<string>();
-  const message = typed ?? defaultMessage(change);
-  return (
-    <div ref={box} tabIndex={-1} className="flex flex-col gap-2 px-4 pt-4 outline-none pb-[18px] lg:px-3.5 lg:pt-0 lg:pb-3.5">
-      <textarea
-        aria-label="변경 내용 메모"
-        value={message}
-        onChange={(event) => setTyped(event.target.value)}
-        className={cn(FIELD, "thin-scroll block h-[76px] resize-none py-2 leading-normal lg:h-16 lg:text-[13px]")}
-      />
-      {isPrivate(change) && (
-        <PrivateNotice
-          isLeaving={change.kind === "edit" && change.post.status === "published"}
-          disabled={isSaving || problems === undefined}
-          onMakePublic={() => {
-            onMakePublic();
-            // 누른 단추가 사라지므로 초점을 남겨 둔다
-            box.current?.focus();
-          }}
-        />
-      )}
-      <div className="grid lg:[&>button]:h-8">
-        <Button
-          onClick={() => onPublish(message.trim() || defaultMessage(change))}
-          disabled={isSaving || change.isStale || problems === undefined || problems.length > 0}
-        >
-          {isSaving && !isDemo ? (isPrivate(change) ? "저장하는 중…" : "발행하는 중…") : actionOf(change)}
-        </Button>
-      </div>
-      {children}
-      {problems && problems.length > 0 && (
-        <Notice color="border-hash/50">
-          <p className="font-bold text-hash">발행하기 전에 고쳐 주세요</p>
-          <ul className="mt-1 flex flex-col gap-1">
-            {problems.map((problem) => (
-              <li key={problem} className="wrap-anywhere">
-                {problem}
-              </li>
-            ))}
-          </ul>
-        </Notice>
-      )}
-      {blanks.length > 0 && <BlankNotice id={change.id} blanks={blanks} />}
-    </div>
-  );
-}
-
-const Notice = ({ color, children }: { color: string; children: ReactNode }) => (
-  <div role="alert" className={cn("rounded-md border px-3 py-2.5 text-sm leading-relaxed lg:text-[13px]", color)}>
-    {children}
-  </div>
-);
-
-const SMALL = cn(buttonStyle("outline"), "h-11 px-3 text-sm lg:h-[30px] lg:px-3 lg:text-[13px]");
-
-function StaleNotice({ change, onAccept, onUndo }: { change: Change; onAccept: () => void; onUndo: () => void }) {
-  return (
-    <Notice color="border-syntax-number/60">
-      <p className="font-bold text-syntax-number">그 사이 GitHub의 {change.kind === "about" ? "정보가" : "글이"} 바뀌었습니다</p>
-      <p className="mt-1">달라진 부분을 확인하고 어떻게 할지 골라 주세요.</p>
-      <div className="mt-2.5 flex gap-2">
-        <button type="button" onClick={onAccept} className={SMALL}>
-          {change.kind === "delete" ? "그래도 삭제" : change.kind === "about" ? "내 것으로 덮어쓰기" : "내 글로 덮어쓰기"}
-        </button>
-        <button type="button" onClick={onUndo} className={SMALL}>
-          되돌리기
-        </button>
-      </div>
-    </Notice>
-  );
-}
-
-type PrivateNoticeProps = { /** 지금은 블로그에 나오는 글 */ isLeaving: boolean; disabled: boolean; onMakePublic: () => void };
-
-/** 새 글은 비공개로 시작한다. 모르고 넘어가지 않게 버튼보다 먼저 보여 준다 */
-const PrivateNotice = ({ isLeaving, disabled, onMakePublic }: PrivateNoticeProps) => (
-  <section aria-label="비공개 글" className="rounded-md border border-link/55 bg-link/10 p-3 text-sm leading-relaxed lg:text-[13px]">
-    <p className="flex items-center gap-[7px] text-[15px] font-bold text-text-strong lg:text-sm">
-      <Icon name="lock" size={15} className="text-link" />
-      비공개 글입니다
-    </p>
-    <p className="mt-1 mb-2.5">
-      {isLeaving ? "지금 저장하면 블로그에 있던 글이 더는 나오지 않습니다." : "지금 저장하면 GitHub에만 올라가고 블로그에는 나오지 않습니다."} 공개로 바꾸면 빠진
-      항목이 있는지 알려 드립니다.
-    </p>
-    <button type="button" onClick={onMakePublic} disabled={disabled} className={cn(SMALL, "w-full")}>
-      공개로 바꾸기
-    </button>
-  </section>
-);
-
-/** 블로그에서 사라지는 글을 다른 글이 링크하고 있으면 알린다 */
-function LinkNotice({ change, posts }: { change: Change; posts: ManagedPost[] }) {
-  if (change.kind === "about") return null;
-  const leaves = change.post?.status === "published" && (change.kind === "delete" || !change.draft?.document.published);
-  const linking = leaves ? findLinking(change.id, posts) : [];
-  if (!linking.length) return null;
-  return (
-    <Notice color="border-syntax-number/60">
-      <p className="font-bold text-syntax-number">이 글로 가는 링크가 있는 글 {linking.length}개</p>
-      <p className="mt-1">{linking.map(({ title }) => title).join(", ")}. 발행하면 그 링크는 열리지 않습니다.</p>
-    </Notice>
-  );
-}
-
-/** 비워도 되는 항목이라 발행을 막지 않는다 */
-const BlankNotice = ({ id, blanks }: { id: string; blanks: Blank[] }) => (
-  <section aria-label="비어 있는 항목" className="rounded-md border border-syntax-number/60 px-3 pt-2.5 pb-1 text-sm leading-relaxed lg:text-[13px]">
-    <p className="font-bold text-syntax-number">비어 있는 항목이 있습니다</p>
-    <p className="mb-2">채우지 않아도 발행할 수 있습니다.</p>
-    <ul>
-      {blanks.map(({ part, name, detail }) => (
-        <li key={part} className="border-t py-2">
-          <div className="flex items-center justify-between gap-2.5">
-            <b className="text-text-strong">{name}</b>
-            <a href={toEdit(id, part)} aria-label={`${name} 채우기`} className="-mx-1.5 -my-3 flex h-11 shrink-0 items-center px-1.5 text-link lg:m-0 lg:h-auto lg:px-0">
-              채우기
-            </a>
-          </div>
-          <p className="text-text-dim">{detail}</p>
-        </li>
-      ))}
-    </ul>
-  </section>
-);

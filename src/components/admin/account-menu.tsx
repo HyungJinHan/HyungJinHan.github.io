@@ -2,6 +2,7 @@
 
 import { Avatar } from "@/components/ui/avatar";
 import { Menu } from "@/components/ui/menu";
+import { MenuProfile } from "@/components/ui/menu-profile";
 import { isDemo } from "@/lib/admin/demo";
 
 export type Account = { login: string; onLogout: () => void };
@@ -11,13 +12,7 @@ type AccountMenuProps = Account & { side: "right" | "bottom"; className: string;
 export function AccountMenu({ login, onLogout, side, className, imageClass }: AccountMenuProps) {
   return (
     <Menu label="로그인 정보" side={side} className={className} icon={<Avatar className={imageClass} />}>
-      <div className="mb-1.5 flex items-center gap-3 border-b px-2.5 pt-2 pb-3">
-        <Avatar className="size-11 border border-field-line" />
-        <div className="text-[15px] lg:text-xs">
-          <div className="text-[17px] font-bold text-text-strong lg:text-sm">{login}</div>
-          <div className="text-text-dim">{isDemo ? "로컬에서 둘러보는 중" : "GitHub로 로그인됨"}</div>
-        </div>
-      </div>
+      <MenuProfile name={login} detail={isDemo ? "로컬에서 둘러보는 중" : "GitHub로 로그인됨"} />
       <button
         type="button"
         onClick={onLogout}

@@ -29,6 +29,21 @@ const SECTION_TITLE: Record<SectionKind, string> = {
 
 export const RELEASES: Release[] = [
   {
+    version: "2.5.1",
+    date: "2026-12-23",
+    title: "라이선스와 코드 정리",
+    intro: "화면과 쓰는 방법은 그대로예요. 다른 사람이 가져다 쓰기 쉽도록 속을 정리했어요.",
+    sections: [
+      {
+        kind: "fix",
+        items: [
+          { title: "라이선스", text: "예전 테마의 것이던 라이선스를 지금 코드에 맞게 바꾸고, 가져다 쓴 코드와 색, 아이콘, 글꼴의 출처를 한 문서에 모았어요." },
+          { title: "코드", text: "너무 길던 파일을 나누고, 블로그와 글 관리에 똑같이 두 번 쓴 부분을 하나로 합쳤어요." },
+        ],
+      },
+    ],
+  },
+  {
     version: "2.5.0",
     date: "2026-12-23",
     title: "글처럼 쓰는 정보 화면, 발행 전 안내",

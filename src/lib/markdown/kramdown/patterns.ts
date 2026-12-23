@@ -1,14 +1,13 @@
 // kramdown 의 정규식을 옮긴 것. JS 의 \s 는 전각 공백까지 잡으므로 Ruby 와 같은 WS 를 따로 쓴다.
-export const WS = "[ \\t\\r\\n\\f\\v]";
+const WS = "[ \\t\\r\\n\\f\\v]";
 const NWS = "[^ \\t\\r\\n\\f\\v]";
 const WORD = "[\\p{L}\\p{M}\\p{N}\\p{Pc}]";
-export const ALNUM = "[\\p{L}\\p{N}\\p{M}]";
 const NAME = "(?:[\\p{L}_][-\\p{L}\\p{N}\\p{M}._]*:)?[\\p{L}_][-\\p{L}\\p{N}\\p{M}._]*(?![-\\p{L}\\p{N}\\p{M}._])";
 const OPT_SPACE = " {0,3}";
 
 const re = (source: string, flags = "") => new RegExp(source, "mu" + flags);
 
-export const words = (list: string) => new Set(list.trim().split(/\s+/));
+const words = (list: string) => new Set(list.trim().split(/\s+/));
 
 export const SPAN_ELEMENTS = words(`a abbr acronym b big bdo br button cite code del dfn em i img input
   ins kbd label mark option q rb rbc rp rt rtc ruby samp select small span strong sub sup time tt u var`);
@@ -142,7 +141,7 @@ export const ENTITY = re("&([\\w:][\\w.:\\-]*);|&#(\\d+);|&#x([0-9a-fA-F]+);");
 export const STRIKE = re(`~~(?!${WS}|~)[\\s\\S]*?[^ \\t\\r\\n\\f\\v~]~~`);
 
 /** 문장 안에서 무언가 시작할 수 있는 자리 */
-export const SPAN_STARTS = {
+const SPAN_STARTS = {
   emphasis: "\\*|_",
   codespan: "`",
   autolink: "<",

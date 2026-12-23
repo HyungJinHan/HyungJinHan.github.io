@@ -4,34 +4,20 @@ import Link from "next/link";
 import { Icon } from "@/components/icons";
 import { useCurrentPath } from "@/hooks/use-navigation";
 import { isCurrent, navigation } from "@/config/navigation";
-import { useSetting } from "@/hooks/use-root-data";
 import { cn } from "@/lib/utils";
 import { Tip, TipArea } from "@/components/ui/tip";
+import { ExplorerToggle } from "./explorer-toggle";
+import { CURRENT, SIDE_ITEM } from "./nav-style";
 import { ProfileMenu } from "./profile-menu";
 import { SettingsMenu } from "./settings-menu";
 
-const BUTTON =
-  "flex h-11 w-12 items-center justify-center border-l-2 border-transparent text-text-dim transition-colors hover:text-text-strong";
-
 export function ActivityBar() {
   const pathname = useCurrentPath();
-  const [explorer, setExplorer] = useSetting("explorer", "open");
-  const open = explorer === "open";
   return (
     <TipArea>
       <div className="fixed top-title bottom-status left-0 z-20 hidden w-12 flex-col justify-between border-r bg-shell lg:flex">
         <div>
-          <Tip label="글 탐색기">
-            <button
-              type="button"
-              aria-label="글 탐색기 열기/닫기"
-              aria-expanded={open}
-              onClick={() => setExplorer(open ? "closed" : "open")}
-              className={cn(BUTTON, open && "text-text-strong")}
-            >
-              <Icon name="files" size={22} />
-            </button>
-          </Tip>
+          <ExplorerToggle openClass="text-text-strong" />
           <nav aria-label="메뉴">
             {navigation.map(({ icon, label, href }) => {
               const current = isCurrent(href, pathname);
@@ -41,7 +27,7 @@ export function ActivityBar() {
                     href={href}
                     aria-label={label}
                     aria-current={current ? "page" : undefined}
-                    className={cn(BUTTON, current && "border-accent text-text-strong")}
+                    className={cn(SIDE_ITEM, current && CURRENT)}
                   >
                     <Icon name={icon} size={22} />
                   </Link>
@@ -51,8 +37,8 @@ export function ActivityBar() {
           </nav>
         </div>
         <div className="pb-1.5">
-          <ProfileMenu side="right" className={BUTTON} imageClass="size-[18px]" />
-          <SettingsMenu className={BUTTON} />
+          <ProfileMenu side="right" className={SIDE_ITEM} imageClass="size-[18px]" />
+          <SettingsMenu className={SIDE_ITEM} />
         </div>
       </div>
     </TipArea>
