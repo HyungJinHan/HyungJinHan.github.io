@@ -27,6 +27,7 @@ function checkValues({ site, profile, images, features, admin }: BlogConfig, has
       path !== "" && !(path.startsWith("/assets/") && hasFile(path.slice(1))),
       `${path} 파일이 없습니다. assets/img 폴더에 넣고 /assets/img/ 부터 적어 주세요.`,
     ]),
+    ["features.viewCounterUrl", Boolean(features.viewCounterUrl) && !isWeb(features.viewCounterUrl!), "https:// 부터 적어 주세요."],
     ["features.adsenseClient", !/^(ca-pub-\d{16})?$/.test(features.adsenseClient), "ca-pub- 뒤에 숫자 16자리를 적어 주세요."],
     ["admin", !admin.loginServer.trim() !== !admin.clientId.trim(), "loginServer 와 clientId 를 둘 다 적거나 둘 다 비워 주세요."],
   ];

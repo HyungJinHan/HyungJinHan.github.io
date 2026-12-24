@@ -32,7 +32,10 @@ export const RELEASES: Release[] = [
     version: "1.3.3",
     date: "2026-12-25",
     title: "비공개 글과 언어 설정에서 배포가 멈추던 문제 고치기",
-    sections: [{ kind: "fix", items: [{ text: "카테고리를 비운 비공개 글이 있으면 블로그를 만들지 못하던 문제" }, { text: "화면의 언어를 하나만 쓰면 배포 전 검사에서 멈추던 문제" }] }],
+    sections: [
+      { kind: "new", items: [{ title: "조회수 이어 세기", text: "블로그 주소를 바꿔도 예전 주소를 적어 두면 조회수가 이어져요." }] },
+      { kind: "fix", items: [{ text: "카테고리를 비운 비공개 글이 있으면 블로그를 만들지 못하던 문제" }, { text: "화면의 언어를 하나만 쓰면 배포 전 검사에서 멈추던 문제" }] },
+    ],
   },
   {
     version: "1.3.2",

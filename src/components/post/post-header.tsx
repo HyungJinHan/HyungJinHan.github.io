@@ -14,9 +14,9 @@ import { originalPath } from "@/lib/posts/translation";
 import { cn } from "@/lib/utils";
 import { Name } from "./name";
 
-/** 조회 수는 블로그 주소와 글 주소로 쌓인다. 번역은 원본과 함께 센다. 둘 중 하나가 바뀌면 처음부터 다시 센다 */
+/** 조회 수는 블로그 주소와 글 주소로 쌓인다. 번역은 원본과 함께 센다. 둘 중 하나가 바뀌면 처음부터 다시 세므로, 예전 주소를 적어 두면 그 주소로 이어서 센다 */
 const viewBadge = (post: Pick<Post, "url">) =>
-  `https://myhits.vercel.app/api/hit/${slugify(site.url)}${encodeURIComponent(slugify(decodeURI(originalPath(post.url))))}?color=blue&label=${encodeURIComponent("\u00a0VIEW\u00a0")}&size=medium`;
+  `https://myhits.vercel.app/api/hit/${slugify(features.viewCounterUrl || site.url)}${encodeURIComponent(slugify(decodeURI(originalPath(post.url))))}?color=blue&label=${encodeURIComponent("\u00a0VIEW\u00a0")}&size=medium`;
 
 type PostHeaderProps = {
   post: Pick<Post, "url" | "title" | "description" | "categories" | "date" | "updatedAt" | "author" | "image">;

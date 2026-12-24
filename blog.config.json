@@ -42,7 +42,8 @@
       "category": "Announcements",
       "categoryId": "DIC_kwDOMW21zM4Cg2cS"
     },
-    "viewCounter": false,
+    "viewCounter": true,
+    "viewCounterUrl": "https://hyungjinhan.github.io",
     "adsenseClient": "ca-pub-7686311955969765",
     "adBlockNotice": true,
     "googleVerification": "google-site-verification: google761ce7e3bcb1a1d4.html"

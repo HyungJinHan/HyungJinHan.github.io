@@ -68,7 +68,7 @@ Cloudflare라면 **Proxy status**는 **DNS only**(회색 구름)로 둡니다.
 
 ### 조회수
 
-켜면 글마다 조회수가 나옵니다. [myhits](https://myhits.vercel.app){: target="_blank" }가 세며, 블로그 주소나 글 주소가 바뀌면 처음부터 다시 셉니다.
+켜면 글마다 조회수가 나옵니다. [myhits](https://myhits.vercel.app){: target="_blank" }가 세며, 블로그 주소나 글 주소가 바뀌면 처음부터 다시 셉니다. 쓰던 블로그의 주소를 바꿨다면 `blog.config.json`의 `viewCounter` 아래에 `"viewCounterUrl": "https://예전-주소",`를 적습니다. 세던 숫자가 이어집니다.
 
 ### 광고
 

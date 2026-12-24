@@ -129,3 +129,9 @@ test("쓰는 그림만 함께 올리고, 이름이 겹치면 설정도 새 이�
   expect(plan.files.map(({ path }) => path)).toEqual([CONFIG_FILE, "assets/img/blog/share-1.jpg", "assets/img/blog/icon-10.png"]);
   expect(parseSettings(plan.texts[0].after)).toMatchObject({ shareImage: SHARE, icon: "/assets/img/blog/icon-10.png" });
 });
+
+test("화면에서 고치지 않는 조회수의 예전 주소는 파일에 그대로 남는다", () => {
+  const source = SOURCE.replace(/^( *)"viewCounter".*$/m, (line, space) => `${line}\n${space}"viewCounterUrl": "https://old.example.com",`);
+  expect(parseSettings(source)).toEqual(SETTINGS);
+  expect(writeSettings(source, { ...SETTINGS, viewCounter: true })).toContain('"viewCounterUrl": "https://old.example.com"');
+});
