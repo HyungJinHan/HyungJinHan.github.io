@@ -1,10 +1,11 @@
 import { site } from "@/config/site";
+import { template, templateLinks } from "@/config/template";
 import { nameOf, t } from "@/lib/i18n";
 import type { ExplorerFolder, ExplorerPost } from "@/lib/posts/explorer-tree";
 import type { RootData } from "@/lib/preferences";
 
 export type Tone = "text" | "dim" | "string" | "folder" | "link" | "error" | "mark" | "here" | "rule";
-export type Span = { text: string; tone: Tone; href?: string; /** 뒤의 글을 나란히 맞춘다 */ isWide?: boolean; /** 누르면 대신 친다. 빈칸으로 끝나면 나머지를 기다린다 */ command?: string };
+export type Span = { text: string; tone: Tone; /** https:// 로 시작하면 새 창으로 연다 */ href?: string; /** 뒤의 글을 나란히 맞춘다 */ isWide?: boolean; /** 누르면 대신 친다. 빈칸으로 끝나면 나머지를 기다린다 */ command?: string };
 export type Line = Span[];
 export type Owner = { name: string; job: string; tagline: string };
 export type System = RootData["os"];
@@ -39,6 +40,7 @@ const MAIN: Command[] = [
 ];
 const OTHERS: Command[] = [
   { name: "whoami", about: "소개" },
+  { name: "credits", about: "템플릿 정보" },
   { name: "clear", windows: "clear, cls", about: "화면 지우기" },
 ];
 const COMMANDS: Command[] = [...MAIN, ...OTHERS, { name: "help", target: "명령", about: "쓰는 법 보기" }];
@@ -127,6 +129,8 @@ export function run(input: string, context: Context): Result {
       const hint = sentence(t("«help»로 명령 보기, «game»으로 게임 고르기"));
       return { lines: [[span(owner, "string"), span(` · ${job}`)], [span(tagline)], hint] };
     }
+    case "credits":
+      return { lines: credits(context.owner) };
     case "theme":
     case "race":
     case "swim":
@@ -142,6 +146,14 @@ export function run(input: string, context: Context): Result {
 }
 
 const wide = (text: string, tone: Tone): Span => ({ ...span(text, tone), isWide: true });
+
+/** 블로그와 그것을 만든 템플릿 */
+const credits = ({ name }: Owner): Line[] => [
+  [wide(site.title, "string"), span(name)],
+  [wide(t("템플릿"), "dim"), span(template.name)],
+  [wide(t("만든 사람"), "dim"), span(template.repo.split("/")[0])],
+  [wide("GitHub", "dim"), { ...span(templateLinks.repo.replace("https://", ""), "link"), href: templateLinks.repo }],
+];
 
 const usageOf = ({ name, target }: Command) => (target ? `${name} ${t(target, { context: "argument" })}` : name);
 /** 누르면 치는 명령. 뒤에 더 적어야 하면 거기까지만 친다 */

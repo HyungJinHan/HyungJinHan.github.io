@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, type KeyboardEvent } from "react";
 import { useTranslation } from "react-i18next";
+import { Icon } from "@/components/icons";
 import { useRootData } from "@/hooks/use-root-data";
 import { runInTerminal } from "@/hooks/use-terminal";
 import { prompt, promptHeading, type Line, type Span, type Tone } from "@/lib/terminal/commands";
@@ -93,7 +94,7 @@ type OnFill = { onFill?: (command: string) => void };
 const Spans = ({ line, onFill }: { line: Line } & OnFill) => line.map((span, index) => <Text key={index} {...span} onFill={onFill} />);
 
 function Text({ text, tone, href, isWide, command, onFill }: Span & OnFill) {
-  const className = cn(TONE[tone], isWide && "inline-block min-w-[110px]");
+  const className = cn(TONE[tone], isWide && "inline-block min-w-[110px] pr-3");
   if (command) {
     return (
       <button type="button" onClick={() => (command.endsWith(" ") ? onFill?.(command) : runInTerminal(command))} className={cn(className, "text-left hover:underline")}>
@@ -102,6 +103,14 @@ function Text({ text, tone, href, isWide, command, onFill }: Span & OnFill) {
     );
   }
   if (!href) return <span className={className}>{text}</span>;
+  if (href.startsWith("https://")) {
+    return (
+      <a href={href} target="_blank" rel="noopener noreferrer" className={cn(className, "hover:underline")}>
+        {text}
+        <Icon name="external" size={13} className="ml-1.5 inline align-[-1px]" />
+      </a>
+    );
+  }
   return (
     <Link href={href} prefetch={false} className={cn(className, "hover:underline")}>
       {text}

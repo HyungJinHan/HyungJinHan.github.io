@@ -22,6 +22,7 @@ export const templateBase = isTemplateSite ? basePath : template.site;
 
 export const templateLinks = {
   home: `${templateBase}/`,
+  repo: `https://github.com/${template.repo}`,
   releases: (version?: string) => `${templateBase}/releases/${version ? `#v${version}` : ""}`,
   olderReleases: `https://github.com/${template.repo}/releases`,
   /** 해결된 것까지 */

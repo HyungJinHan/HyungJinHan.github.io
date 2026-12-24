@@ -1,6 +1,7 @@
 import i18n from "i18next";
 import { afterEach, describe, expect, it } from "vitest";
 import { names, site } from "@/config/site";
+import { template } from "@/config/template";
 import { buildExplorer } from "@/lib/posts/explorer-tree";
 import { complete, prompt, promptHeading, run, type Line } from "./commands";
 
@@ -74,9 +75,15 @@ describe("명령", () => {
     expect(text(lines).join()).not.toMatch(/race|swim/);
     // 더 적어야 하는 명령은 빈칸으로 끝난다
     const commands = lines.flat().flatMap(({ command }) => command ?? []);
-    expect(commands).toEqual(["ls", "cd ", "open ", "grep ", "theme", "game", "whoami", "clear"]);
+    expect(commands).toEqual(["ls", "cd ", "open ", "grep ", "theme", "game", "whoami", "credits", "clear"]);
     expect(text(run("help cd", context).lines)).toEqual(["cd 폴더폴더로 들어가기 (cd .. 은 위로)"]);
     expect(text(run("help 없음", context).lines)).toEqual(["없음 명령은 없습니다."]);
+  });
+
+  it("credits 는 블로그와 템플릿을 알려 주고 저장소로 이어 준다", () => {
+    const { lines } = run("credits", context);
+    expect(text(lines).slice(0, 2)).toEqual([`${site.title}주인`, `템플릿${template.name}`]);
+    expect(lines.flat().flatMap(({ href }) => href ?? [])).toEqual([`https://github.com/${template.repo}`]);
   });
 
   it("game 으로 고르거나 이름만 쳐서 시작한다", () => {
