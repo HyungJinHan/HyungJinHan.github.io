@@ -1,25 +1,33 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { useDrafts, useAboutDraft, useRemovals } from "@/hooks/use-drafts";
+import { useTranslation } from "react-i18next";
+import { useDrafts, useAboutDraft, useBlogDraft, useRemovals, useVisibilities } from "@/hooks/use-drafts";
+import { useTemplateUpdate } from "@/hooks/use-template-update";
 import { usePublish } from "@/hooks/use-publish";
 import { useRoute } from "@/hooks/use-route";
 import type { Session } from "@/lib/admin/auth";
-import { toChanges, toAboutChange } from "@/lib/admin/changes";
+import { removedFiles, toChanges, toAboutChange, toBlogChange } from "@/lib/admin/changes";
 import type { Content } from "@/lib/admin/content";
-import { createId, draftStore, aboutStore } from "@/lib/admin/drafts";
+import { createId, draftStore, aboutStore, blogStore } from "@/lib/admin/drafts";
 import { photoStore } from "@/lib/admin/photos/store";
 import type { RepoFile } from "@/lib/admin/github";
+import type { ManagedPost } from "@/lib/admin/posts";
 import { editPath } from "@/lib/admin/route";
 import { findTarget, toRows } from "@/lib/admin/rows";
 import type { Calendar } from "@/lib/archive/calendar";
 import { AboutScreen } from "./about/about-screen";
 import { AdminShell } from "./admin-shell";
+import { BlogScreen } from "./blog/blog-screen";
 import { ChangesScreen } from "./changes/changes-screen";
+import { ContactScreen } from "./contact/contact-screen";
 import { AccountStatus } from "./demo-badge";
 import { EditScreen } from "./editor/edit-screen";
 import { ListScreen } from "./list-screen";
+import { useTemplateNews } from "./news/template-news";
 import { PostList } from "./post-list";
+import { DoneToast } from "./update/done-toast";
+import { UpdateScreen } from "./update/update-screen";
 
 type AdminHomeProps = {
   session: Session;
@@ -38,24 +46,35 @@ const openNew = () => {
 };
 
 /** 목록은 글을 고치는 동안에도 남겨 두어 돌아왔을 때 찾던 말과 보던 자리가 그대로다 */
-export function AdminHome({ session, content: { posts: saved, aboutSha }, calendar, onLogout, expire, renew, refresh, changeContent }: AdminHomeProps) {
+export function AdminHome({ session, content: { posts: saved, aboutSha, blogSha, samples }, calendar, onLogout, expire, renew, refresh, changeContent }: AdminHomeProps) {
+  const { t } = useTranslation();
   const written = useDrafts();
   const removals = useRemovals();
+  const visibilities = useVisibilities();
   const aboutDraft = useAboutDraft();
-  const changes = [...toAboutChange(aboutDraft, aboutSha), ...toChanges(saved, written, removals)];
-  // 지우기로 한 글은 발행하기 전에도 목록에서 뺀다
-  const removed = new Set(changes.filter(({ kind }) => kind === "delete").map(({ id }) => id));
-  const posts = saved.filter(({ file }) => !removed.has(file));
+  const blogDraft = useBlogDraft();
+  const changes = [...toChanges(saved, written, removals, visibilities), ...toAboutChange(aboutDraft, aboutSha), ...toBlogChange(blogDraft, blogSha)];
+  // 지우기로 한 글은 올리기 전에도 목록에서 뺀다
+  const removed = new Set(changes.flatMap(removedFiles));
+  const visibility = changes.find((change) => change.kind === "visibility");
+  const switched = new Set(visibility?.posts.map(({ file }) => file));
+  const posts = saved
+    .filter(({ file }) => !removed.has(file))
+    .map((post): ManagedPost => (visibility && switched.has(post.file) ? { ...post, status: visibility.published ? "published" : "private" } : post));
   const drafts = written.filter(({ id }) => !removed.has(id));
   const route = useRoute();
   const target = findTarget(route.screen === "edit" ? route.id : null, posts, drafts);
-  const isList = !target && route.screen !== "changes" && route.screen !== "about";
+  const isList = !target && !["changes", "update", "about", "blog", "contact"].includes(route.screen);
   const publisher = usePublish({ posts: saved, token: session.token, renew, refresh, onContent: changeContent, onExpire: expire });
+  const isUpdate = route.screen === "update";
+  const { installed } = useTemplateNews();
+  const updater = useTemplateUpdate({ isOpen: isUpdate, isStatusOpen: route.screen === "changes", sample: isUpdate ? route.sample : undefined, installed, token: session.token, renew, onExpire: expire });
   const rows = toRows(posts, drafts);
+  const untouched = rows.filter(({ id, sha, changed }) => !changed && samples.some((file) => file.path === id && file.sha === sha));
   const [lastId, setLastId] = useState<string>();
   if (target && target.id !== lastId) setLastId(target.id);
   useEffect(() => {
-    photoStore.sweep([...draftStore.all(), ...aboutStore.all()].map(({ id }) => id)).catch(() => {});
+    photoStore.sweep([...draftStore.all(), ...aboutStore.all(), ...blogStore.all()].map(({ id }) => id)).catch(() => {});
   }, []);
   const list = useScrollMemory(isList);
 
@@ -72,12 +91,12 @@ export function AdminHome({ session, content: { posts: saved, aboutSha }, calend
           status={
             <>
               <AccountStatus login={session.login} />
-              <span className="ml-auto">글 {posts.length}개</span>
+              <span className="ml-auto">{t("글 {{count}}개", { count: posts.length })}</span>
             </>
           }
         >
           <ListScreen account={account} onNew={openNew} changeCount={changes.length}>
-            <PostList rows={rows} onNew={openNew} />
+            <PostList rows={rows} samples={untouched} removedSamples={changes.find((change) => change.kind === "samples")} visibility={visibility} onNew={openNew} />
           </ListScreen>
         </AdminShell>
       </div>
@@ -108,6 +127,24 @@ export function AdminHome({ session, content: { posts: saved, aboutSha }, calend
           onExpire={expire}
         />
       )}
+      {route.screen === "blog" && (
+        <BlogScreen
+          sha={blogSha}
+          draft={blogDraft}
+          token={session.token}
+          account={account}
+          changeCount={changes.length}
+          editPath={last && editPath(last)}
+          postCount={posts.length}
+          onExpire={expire}
+        />
+      )}
+      {route.screen === "contact" && (
+        <ContactScreen isList={route.isList} account={account} installed={installed} changeCount={changes.length} editPath={last && editPath(last)} postCount={posts.length} />
+      )}
+      {isUpdate && (
+        <UpdateScreen updater={updater} account={account} changeCount={changes.length} editPath={last && editPath(last)} postCount={posts.length} />
+      )}
       {route.screen === "changes" && (
         <ChangesScreen
           id={route.id}
@@ -117,10 +154,14 @@ export function AdminHome({ session, content: { posts: saved, aboutSha }, calend
           account={account}
           editPath={last && editPath(last)}
           publisher={publisher}
+          updater={updater}
+          installed={installed}
           refresh={refresh}
           onExpire={expire}
         />
       )}
+      {/* 글을 쓰는 중에는 미룬다 */}
+      {updater.finished && !target && <DoneToast finished={updater.finished} onCelebrated={updater.celebrated} onClose={updater.dismiss} />}
     </>
   );
 }

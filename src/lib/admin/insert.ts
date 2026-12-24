@@ -1,9 +1,18 @@
+import { tRaw } from "@/lib/i18n";
+
 /** 본문에 넣는 문법. text 자리는 고른 글자가 있으면 그것으로 바뀐다 */
 export type Snippet = { before: string; text: string; after: string; block?: boolean };
 export type Range = { from: number; to: number };
 
+/** 넣어 둔 예시 말도 화면의 언어로 바꾼다. 본문의 {{ }} 는 문법이라 건드리지 않는다 */
+export const localize = <T extends Snippet>(snippet: T): T => ({
+  ...snippet,
+  before: tRaw(snippet.before),
+  text: tRaw(snippet.text),
+  after: tRaw(snippet.after),
+});
+
 export const BOLD: Snippet = { before: "**", text: "굵은 글씨", after: "**" };
-export const LINK: Snippet = { before: "[", text: "링크 이름", after: "](https://)" };
 
 /** 넣을 글과 넣은 뒤 골라 둘 자리를 정한다. 상자처럼 한 덩어리인 문법은 앞뒤 줄과 띄운다 */
 export function planInsert(source: string, { from, to }: Range, { before, text, after, block }: Snippet, keepSelected = true) {
@@ -36,7 +45,7 @@ export function insertBlock(field: HTMLTextAreaElement, text: string) {
 /** 고른 자리에 넣는다. replace 를 주면 그 자리를 지우고 넣는다 */
 export function insertSnippet(field: HTMLTextAreaElement, snippet: Snippet, replace?: Range) {
   const range = replace ?? { from: field.selectionStart, to: field.selectionEnd };
-  const { value, select } = planInsert(field.value, range, snippet, !replace);
+  const { value, select } = planInsert(field.value, range, localize(snippet), !replace);
   replaceText(field, range, value, select);
 }
 

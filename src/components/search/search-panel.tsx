@@ -2,11 +2,13 @@
 
 import { Dialog } from "radix-ui";
 import { useEffect } from "react";
+import { useTranslation } from "react-i18next";
 import { keepForPanelButtons, useShell } from "@/components/editor/shell-context";
 import { SearchBox } from "./search-box";
 
 /** 넓은 화면에서는 제목 줄 아래로 펼치고, 휴대폰에서는 아래 메뉴만 남기고 화면을 채운다 */
 export function SearchPanel() {
+  const { t } = useTranslation();
   const { panel, setPanel, popularTags } = useShell();
   const open = panel === "search";
   const close = () => setPanel(null);
@@ -29,7 +31,7 @@ export function SearchPanel() {
           onInteractOutside={keepForPanelButtons}
           className="fixed inset-x-0 top-0 bottom-nav z-30 flex flex-col px-safe bg-editor text-text outline-none data-[state=open]:animate-fade-in lg:right-auto lg:bottom-auto lg:left-1/2 lg:w-[704px] lg:-translate-x-1/2 lg:bg-transparent"
         >
-          <Dialog.Title className="sr-only">글 검색</Dialog.Title>
+          <Dialog.Title className="sr-only">{t("글 검색")}</Dialog.Title>
           <SearchBox popularTags={popularTags.slice(0, 5)} onClose={close} />
         </Dialog.Content>
       </Dialog.Portal>

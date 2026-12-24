@@ -11,6 +11,27 @@
 /* 눕힌 휴대폰처럼 높이가 낮은 화면 */
 @custom-variant short (@media (height < 480px));
 
+/* 고른 언어의 문구를 받는 동안 다른 언어가 먼저 보이지 않게 한다. 받지 못해도 1.5초 뒤에는 보인다 */
+[data-translating] body {
+  animation: wait-words 1.5s step-end;
+}
+
+@keyframes wait-words {
+  from {
+    visibility: hidden;
+  }
+}
+
+/* 한자를 일본어 모양으로 보인다 */
+:lang(ja) {
+  --font-sans: "Pretendard Variable", Pretendard, "Hiragino Sans", "Yu Gothic UI", "Noto Sans JP", "Noto Sans CJK JP", sans-serif;
+}
+
+/* 일본어는 띄어쓰지 않아 낱말 사이에서도 줄을 바꿔야 한다 */
+.break-keep:lang(ja) {
+  word-break: normal;
+}
+
 @theme {
   --spacing-title: 36px;
   --spacing-tabs: 36px;
@@ -94,6 +115,17 @@
     overflow-wrap: anywhere;
   }
 
+  /* 화면과 글의 언어가 다를 수 있어 따로 정한다 */
+  body:lang(ja),
+  article:lang(ja) {
+    word-break: normal;
+    line-break: strict;
+  }
+
+  article:lang(ko) {
+    word-break: keep-all;
+  }
+
   time,
   dd {
     font-variant-numeric: tabular-nums;
@@ -109,11 +141,16 @@
   }
 }
 
-/* 스크롤 바: 보이는 막대는 화면 6px, 안쪽 목록 4px 이고 둘레 2px 은 비워 둔다. 휴대폰은 기본 모양을 쓴다 */
+/* 스크롤 바: 어디서나 같은 모양. 보이는 막대는 화면 6px, 안쪽 칸 4px 이고 둘레 2px 은 비워 둔다. 휴대폰은 기본 모양을 쓴다 */
 @media (pointer: fine) {
   :root {
     --thumb: color-mix(in srgb, var(--text-dim) 40%, transparent);
     --thumb-hover: color-mix(in srgb, var(--text-dim) 65%, transparent);
+  }
+
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
   }
 
   html::-webkit-scrollbar {
@@ -125,45 +162,31 @@
     background: var(--editor);
   }
 
-  html::-webkit-scrollbar-thumb {
+  ::-webkit-scrollbar-corner {
+    background: transparent;
+  }
+
+  ::-webkit-scrollbar-thumb {
     border: 2px solid transparent;
     border-radius: 5px;
     background: var(--thumb) content-box;
   }
 
-  html::-webkit-scrollbar-thumb:hover {
+  ::-webkit-scrollbar-thumb:hover {
     background-color: var(--thumb-hover);
   }
 
   /* 크기를 정할 수 없는 브라우저(Firefox) */
   @supports not selector(::-webkit-scrollbar) {
-    html {
-      scrollbar-width: thin;
-      scrollbar-color: var(--thumb) var(--editor);
-    }
-  }
-}
+    @layer base {
+      * {
+        scrollbar-width: thin;
+        scrollbar-color: var(--thumb) transparent;
+      }
 
-@utility thin-scroll {
-  @media (pointer: fine) {
-    &::-webkit-scrollbar {
-      width: 8px;
-      height: 8px;
-    }
-
-    &::-webkit-scrollbar-thumb {
-      border: 2px solid transparent;
-      border-radius: 5px;
-      background: var(--thumb) content-box;
-    }
-
-    &::-webkit-scrollbar-thumb:hover {
-      background-color: var(--thumb-hover);
-    }
-
-    @supports not selector(::-webkit-scrollbar) {
-      scrollbar-width: thin;
-      scrollbar-color: var(--thumb) transparent;
+      html {
+        scrollbar-color: var(--thumb) var(--editor);
+      }
     }
   }
 }
@@ -221,6 +244,18 @@
 }
 
 /* 줄 번호 칸 다음에 두 칸 들여 쓴 자리 */
+@utility gif-on-hover {
+  position: absolute;
+  inset: 0;
+  background: center / contain no-repeat;
+
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .group:hover & {
+      background-image: var(--gif);
+    }
+  }
+}
+
 @utility code-indent {
   padding-left: 57px;
 

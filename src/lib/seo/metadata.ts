@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import { absoluteUrl, site } from "@/config/site";
+import { defaultLanguage } from "@/lib/i18n";
+import { LANGUAGES, type Language } from "@/lib/languages";
 import { toKstIso } from "@/lib/posts/date";
-import type { Post } from "@/lib/posts";
+import { getPostUrls, type Post } from "@/lib/posts";
 
 type PageMeta = {
   path: string;
@@ -11,23 +13,32 @@ type PageMeta = {
   article?: { published: Date; modified: Date };
   previous?: string;
   next?: string;
+  language?: Language;
+  /** 같은 글의 언어마다 다른 주소 */
+  urls?: Partial<Record<Language, string>>;
 };
 
-export function pageMetadata({ path, title, description = site.description, image, article, previous, next }: PageMeta): Metadata {
+/** 검색 엔진에 같은 글의 다른 언어를 알린다. 맞는 언어가 없는 사람에게는 원본을 보인다 */
+const toAlternates = (urls: Partial<Record<Language, string>>) => ({
+  ...Object.fromEntries(Object.entries(urls).map(([language, path]) => [language, absoluteUrl(path)])),
+  "x-default": absoluteUrl(urls[defaultLanguage]!),
+});
+
+export function pageMetadata({ path, title, description = site.description, image, article, previous, next, language = defaultLanguage, urls }: PageMeta): Metadata {
   const url = absoluteUrl(path);
-  const { path: src, ...size } = image ?? site.shareImage;
+  const { path: src, ...size } = image ?? { ...site.shareImage, alt: site.title };
   const images = [{ url: absoluteUrl(src), ...size }];
   const social = { title: title ?? site.title, description, images };
   return {
     title: title ? `${title} | ${site.title}` : site.title,
     description,
-    alternates: { canonical: url },
+    alternates: { canonical: url, languages: urls && toAlternates(urls) },
     pagination: { previous: previous && absoluteUrl(previous), next: next && absoluteUrl(next) },
     openGraph: {
       ...social,
       url,
       siteName: site.title,
-      locale: site.locale,
+      locale: LANGUAGES[language].locale,
       ...(article
         ? { type: "article", publishedTime: toKstIso(article.published), modifiedTime: toKstIso(article.modified) }
         : { type: "website" }),
@@ -39,6 +50,8 @@ export function pageMetadata({ path, title, description = site.description, imag
 export const postMetadata = (post: Post) =>
   pageMetadata({
     path: post.url,
+    language: post.language,
+    urls: getPostUrls(post),
     title: post.title,
     description: post.description,
     image: post.image,
@@ -61,9 +74,10 @@ export const postJsonLd = (post: Post) => ({
   headline: post.title,
   description: post.description,
   image: post.image && absoluteUrl(post.image.path),
+  inLanguage: LANGUAGES[post.language].tag,
   datePublished: toKstIso(post.date),
   dateModified: toKstIso(post.updatedAt ?? post.date),
-  author: { "@type": "Person", name: site.author, url: site.authorUrl },
+  author: { "@type": "Person", ...(post.author ? { name: post.author } : { name: site.author, url: site.authorUrl }) },
   mainEntityOfPage: { "@type": "WebPage", "@id": absoluteUrl(post.url) },
   url: absoluteUrl(post.url),
 });

@@ -22,7 +22,7 @@ const memory = (): Storage => {
 
 const answer = (status: number, body: unknown = {}) => vi.fn(async () => new Response(JSON.stringify(body), { status }));
 const tokens = (name: string, seconds = 28800) => ({
-  login: "HyungJinHan",
+  login: "owner",
   access_token: name,
   expires_in: seconds,
   refresh_token: `${name}-refresh`,

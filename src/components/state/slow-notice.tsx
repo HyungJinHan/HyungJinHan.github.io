@@ -1,7 +1,9 @@
+import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { Turtle } from "./turtle";
 
 export function SlowNotice({ onRetry }: { onRetry: () => void }) {
+  const { t } = useTranslation();
   return (
     <div className="pointer-events-none fixed inset-0 z-30 flex items-center justify-center">
       <div
@@ -11,13 +13,13 @@ export function SlowNotice({ onRetry }: { onRetry: () => void }) {
         <div className="w-[250px]">
           <Turtle />
           <p className="mt-2.5 text-center text-sm text-text-dim">
-            조금 오래 걸리고 있습니다.
+            {t("조금 오래 걸리고 있습니다.")}
             <br />
-            천천히, 끝까지 가져올게요.
+            {t("천천히, 끝까지 가져올게요.")}
           </p>
         </div>
         <Button variant="outline" onClick={onRetry}>
-          다시 시도
+          {t("다시 시도")}
         </Button>
       </div>
     </div>

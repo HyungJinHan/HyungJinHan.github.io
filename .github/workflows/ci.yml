@@ -9,6 +9,7 @@ on:
 
 permissions:
   contents: read
+  pages: read # build.yml 이 배포할 때 쓴다. 여기서 주지 않으면 불러 쓸 수 없다
 
 concurrency:
   group: ci-${{ github.ref }}

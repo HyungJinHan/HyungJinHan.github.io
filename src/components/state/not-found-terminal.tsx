@@ -1,4 +1,5 @@
 import type { CSSProperties, ReactNode } from "react";
+import { useTranslation } from "react-i18next";
 import { site } from "@/config/site";
 import { lastSegment } from "@/lib/posts/find";
 import { commonStart } from "@/lib/search/similar";
@@ -10,6 +11,7 @@ const shorten = (text: string) => (text.length > LONGEST ? `${text.slice(0, LONG
 
 /** 잘못된 주소를 열어 보고 비슷한 글을 찾는 과정을 터미널처럼 한 줄씩 보인다 */
 export function NotFoundTerminal({ address, found }: { address: string; found?: string }) {
+  const { t } = useTranslation();
   const wrong = lastSegment(address);
   const open = `open ${shorten(decodeURIComponentSafe(address))}`;
   const find = `find posts -name "${shorten((found && commonStart(wrong, found)) || wrong)}*"`;
@@ -18,14 +20,14 @@ export function NotFoundTerminal({ address, found }: { address: string; found?: 
   return (
     <div aria-hidden="true" className="border-t bg-shell">
       <div className="hidden h-[34px] items-center px-5 text-xs lg:flex">
-        <span className="flex h-full items-center border-b border-accent text-text-strong">터미널</span>
+        <span className="flex h-full items-center border-b border-accent text-text-strong">{t("터미널")}</span>
       </div>
       <div className="h-[150px] overflow-hidden px-5 pt-3.5 font-mono text-[13px] leading-[1.75] whitespace-nowrap lg:pt-1.5 lg:text-sm">
         <Prompt at={0}>
           <Typed text={open} at={0.4} />
         </Prompt>
         <Line at={failedAt} className="text-hash">
-          open: 그런 글이 없습니다
+          {t("open: 그런 글이 없습니다")}
         </Line>
         <Prompt at={failedAt + 0.3}>
           <Typed text={find} at={failedAt + 0.6} />

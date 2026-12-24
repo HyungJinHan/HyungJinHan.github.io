@@ -5,6 +5,10 @@ import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { Tip } from "./tip";
 
+/** 떠 있는 창의 모양 */
+export const POPOVER =
+  "z-50 rounded-lg border border-field-line bg-widget text-text shadow-[0_4px_16px_rgb(0_0_0/.3)] outline-none data-[state=closed]:animate-pop-out data-[state=open]:animate-pop-in";
+
 type MenuProps = {
   /** 화면 낭독기가 읽는 이름 */
   label: string;
@@ -34,10 +38,7 @@ export function Menu({ label, tip = label, side, className, icon, width = "w-[27
           align="end"
           sideOffset={6}
           collisionPadding={8}
-          className={cn(
-            "z-50 rounded-lg border border-field-line bg-widget p-1.5 text-text shadow-[0_4px_16px_rgb(0_0_0/.3)] outline-none data-[state=closed]:animate-pop-out data-[state=open]:animate-pop-in",
-            width,
-          )}
+          className={cn(POPOVER, "p-1.5", width)}
         >
           {children}
         </Popover.Content>

@@ -60,6 +60,18 @@
     &:hover {
       text-decoration-color: currentColor;
     }
+
+    /* 새 창으로 열리는 링크. 글 관리의 미리보기는 모든 링크를 새 창으로 열어, 글에서는 아닌 것에 표시해 둔다 */
+    &[target="_blank"]:not([data-same-window])::after {
+      content: "";
+      display: inline-block;
+      width: 0.8em;
+      height: 0.8em;
+      margin-left: 0.2em;
+      vertical-align: -0.04em;
+      background: currentColor;
+      mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14 4h6v6M20 4l-9 9M18 14v6H4V6h6'/%3E%3C/svg%3E") center / contain no-repeat;
+    }
   }
 
   :not(pre) > code {
@@ -420,8 +432,6 @@
     margin: 0;
     padding: 0.9rem 1rem;
     overflow-x: auto;
-    scrollbar-width: thin;
-    scrollbar-color: var(--guide) transparent;
     word-break: normal;
     overflow-wrap: normal;
   }
@@ -461,8 +471,6 @@
 
     overflow-x: auto;
     text-align: center;
-    scrollbar-width: thin;
-    scrollbar-color: var(--guide) transparent;
 
     svg {
       display: inline-block;
@@ -547,4 +555,100 @@
 
 .post-content :is(.prompt-warning, .prompt-danger) {
   --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 4l9 16H3zM12 10v4M12 17v.1'/%3E%3C/svg%3E");
+}
+
+/* 설명 글: 글 파일과 그 파일로 만든 글을 같은 번호로 잇는다 */
+.post-example-pair {
+  --part: 18px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  align-items: start;
+  margin: 1.25rem 0;
+
+  @media (width >= 64rem) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .code-block { margin: 0; }
+
+  /* 긴 줄을 옆으로 밀어도 번호를 지나가지 않는다 */
+  .code-body {
+    position: relative;
+    padding-right: 36px;
+  }
+
+  .code-body pre { padding-right: 0; }
+
+  .code-body .part {
+    position: absolute;
+    top: calc(0.9rem + (var(--row) - 1) * 22px + 2px);
+    right: 10px;
+  }
+}
+
+.post-example-pair .part,
+.post-example-page [data-part]::after {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--part);
+  height: var(--part);
+  border-radius: 50%;
+  background: var(--primary);
+  color: #fff;
+  font-family: var(--font-jetbrains-mono), monospace;
+  font-size: calc(var(--part) * 0.62);
+  font-weight: 700;
+  line-height: 1;
+  user-select: none;
+}
+
+.post-example-url {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 43px;
+  padding: 0 1rem;
+  border-bottom: 1px solid var(--field-line);
+  font-size: 13px;
+  color: var(--text-dim);
+}
+
+.post-example-pair > .post-content,
+.post-example-pair + .post-content {
+  margin-top: 0;
+}
+
+/* 진짜 글을 줄여서 보인다. 번호는 줄어든 만큼 키워 파일 쪽과 크기를 맞춘다 */
+.post-example-page {
+  --scale: 0.8;
+  --part: calc(18px / var(--scale));
+  zoom: var(--scale);
+  padding: 18px 18px 22px calc(40px / var(--scale));
+
+  @media (width >= 64rem) {
+    --scale: 0.68;
+  }
+
+  img {
+    height: auto;
+    aspect-ratio: 1200 / 630;
+  }
+
+  [data-part] { position: relative; }
+
+  [data-part]::after {
+    content: attr(data-part);
+    position: absolute;
+    top: 50%;
+    left: calc(-28px / var(--scale));
+    translate: 0 -50%;
+  }
+
+  [data-part]:has(> img)::after {
+    top: 8px;
+    translate: none;
+  }
 }

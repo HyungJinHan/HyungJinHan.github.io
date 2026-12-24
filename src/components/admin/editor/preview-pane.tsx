@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useEffectEvent, useRef, type ReactNode, type RefObject } from "react";
+import { useTranslation } from "react-i18next";
 import { usePreview } from "@/hooks/use-preview";
 import type { PreviewSource } from "@/lib/admin/preview";
 import { openAt, pointAt } from "@/lib/admin/reveal";
@@ -23,6 +24,7 @@ type PreviewPaneProps = {
 };
 
 export function PreviewPane({ source, head, foot, calendar, caret, pointed, toOpen, onImage }: PreviewPaneProps) {
+  const { t } = useTranslation();
   const preview = usePreview(source);
   const scroller = useRef<HTMLDivElement>(null);
   const isReady = preview !== null;
@@ -49,7 +51,7 @@ export function PreviewPane({ source, head, foot, calendar, caret, pointed, toOp
   }, [isReady, toOpen]);
 
   return (
-    <div ref={scroller} className="thin-scroll h-full overflow-x-hidden overflow-y-auto px-5 pt-[18px] pb-10 lg:px-7 lg:pt-[22px]">
+    <div ref={scroller} className="h-full overflow-x-hidden overflow-y-auto px-5 pt-[18px] pb-10 lg:px-7 lg:pt-[22px]">
       {head}
       {preview?.error && (
         <p role="alert" className="mt-4 rounded-md border border-hash/50 px-3.5 py-2.5 text-sm text-hash">
@@ -62,7 +64,7 @@ export function PreviewPane({ source, head, foot, calendar, caret, pointed, toOp
           <PreviewContent html={preview.html} isAbout={source.isAbout} calendar={calendar} onImage={(...image) => preview.body === source.body && onImage(...image)} />
         )
       ) : (
-        <p className="mt-6 text-[15px] text-text-dim">본문을 쓰면 블로그에 나올 모습이 여기에 보입니다.</p>
+        <p className="mt-6 text-[15px] text-text-dim">{t("본문을 쓰면 블로그에 나올 모습이 여기에 보입니다.")}</p>
       )}
       {foot}
     </div>

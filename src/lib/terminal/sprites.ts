@@ -12,6 +12,7 @@ const COLORS: Record<string, string> = {
   p: "#ff9aa4",
   O: "#4a4458",
   d: "#8a8f98",
+  s: "#7cc7ee",
 };
 
 const TURTLE_TOP = [
@@ -28,6 +29,19 @@ const TURTLE_HURT_FACE = [
   "..oGGLLLLGGLLGGokgkgo",
   "..oGGLLLLGGGGGGogkggo",
   "..oGGGLLGGLLGGGokgkgo",
+];
+/** 눈을 감고 땀을 흘린다 */
+const TURTLE_TIRED_TOP = [
+  "...............s.....",
+  "..............sss....",
+  "..............sss....",
+  ".....................",
+];
+const TURTLE_TIRED_FACE = [
+  "..oGGLLLLGGLLGGoggggo",
+  "..oGGLLLLGGGGGGoggggo",
+  "..oGGGLLGGLLGGGogkkgo",
+  "..oLGGGGGLLLLGGoppggo",
 ];
 const TURTLE_BELLY = [
   "..oLGGGGGLLLLGGopgggo",
@@ -73,6 +87,14 @@ export const TURTLE = {
     ".oogoooooooooggo.....",
     "...oo........oo......",
     ".....................",
+  ],
+  tired: [
+    ...TURTLE_TIRED_TOP,
+    ...TURTLE_TOP,
+    ...TURTLE_TIRED_FACE,
+    ...TURTLE_BELLY.slice(1),
+    ".oogoooooooooggo.....",
+    "...oo........oo......",
   ],
 } satisfies Record<string, Sprite>;
 

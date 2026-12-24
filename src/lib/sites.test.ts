@@ -17,6 +17,6 @@ test("주소를 덜 적은 링크는 내지 않고, 비운 이름은 사이트 �
 
 test("주소에서 그곳에서 쓰는 이름을 읽는다", () => {
   expect(accountName("https://github.com/me/")).toBe("me");
-  expect(accountName("https://me.notion.site/About-Me-90215f2a91c783e98744014ec34da3b5")).toBe("About Me");
+  expect(accountName("https://me.notion.site/About-Me-0123456789abcdef0123456789abcdef")).toBe("About Me");
   expect(accountName("https://www.example.com")).toBe("example.com");
 });

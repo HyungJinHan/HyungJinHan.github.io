@@ -31,10 +31,14 @@ function change(next: { height?: number; request?: typeof request }) {
 export const setTerminalHeight = (next: number) => change({ height: next });
 export const growTerminal = (needed: number) => change({ height: Math.max(height, needed) });
 export const toggleTerminal = () => change({ height: height ? 0 : FIRST_HEIGHT });
+/** 창 높이만큼 달라고 하면 --terminal-space 가 본문이 조금 보이는 데까지 키운다 */
+export const toggleLargeTerminal = () => change({ height: isLarge() ? FIRST_HEIGHT : window.innerHeight });
+const isLarge = () => height >= window.innerHeight - 200;
 export const runInTerminal = (command: string) => change({ height: height || FIRST_HEIGHT, request: { command } });
 export const finishRequest = () => change({ request: null });
 
 export const useTerminalHeight = () => useSyncExternalStore(subscribe, () => height, () => 0);
+export const useIsLargeTerminal = () => useSyncExternalStore(subscribe, isLarge, () => false);
 export const useTerminalRequest = () => useSyncExternalStore(subscribe, () => request, () => null);
 
 /** 터미널을 한 번이라도 열어 본 사람인지. 알 수 없으면 열어 본 것으로 본다 */

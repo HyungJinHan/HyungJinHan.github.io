@@ -1,19 +1,27 @@
+import { notFound } from "next/navigation";
 import { HomeView } from "@/components/post/home-view";
 import { getHomePages } from "@/lib/posts";
 import { homePath } from "@/lib/posts/paths";
 import { pageMetadata } from "@/lib/seo/metadata";
+import { staticParams } from "@/lib/static-params";
 
 export const dynamicParams = false;
 
-const numberOf = (page: string) => Number(page.replace("page", ""));
-
 export const generateStaticParams = () =>
-  getHomePages()
-    .slice(1)
-    .map((_, index) => ({ page: `page${index + 2}` }));
+  staticParams(
+    "page",
+    getHomePages()
+      .slice(1)
+      .map((_, index) => `page${index + 2}`),
+  );
 
-export async function generateMetadata({ params }: PageProps<"/[page]">) {
-  const number = numberOf((await params).page);
+async function findNumber({ params }: PageProps<"/[page]">) {
+  const number = Number((await params).page.replace("page", ""));
+  return getHomePages()[number - 1] ? number : notFound();
+}
+
+export async function generateMetadata(props: PageProps<"/[page]">) {
+  const number = await findNumber(props);
   return pageMetadata({
     path: homePath(number),
     previous: homePath(number - 1),
@@ -21,6 +29,6 @@ export async function generateMetadata({ params }: PageProps<"/[page]">) {
   });
 }
 
-export default async function HomeListPage({ params }: PageProps<"/[page]">) {
-  return <HomeView page={numberOf((await params).page)} />;
+export default async function HomeListPage(props: PageProps<"/[page]">) {
+  return <HomeView page={await findNumber(props)} />;
 }

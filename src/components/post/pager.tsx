@@ -1,4 +1,7 @@
+"use client";
+
 import Link from "next/link";
+import { useTranslation } from "react-i18next";
 import { Icon } from "@/components/icons";
 import { homePath } from "@/lib/posts/paths";
 import { cn } from "@/lib/utils";
@@ -14,6 +17,7 @@ export function pageNumbers(current: number, total: number) {
 }
 
 export function Pager({ current, total }: { current: number; total: number }) {
+  const { t } = useTranslation();
   const arrow = (page: number, label: string, className?: string) =>
     page >= 1 && page <= total ? (
       <Link href={homePath(page)} aria-label={label} className={cn(ITEM, "text-text-dim hover:bg-hover")}>
@@ -23,8 +27,8 @@ export function Pager({ current, total }: { current: number; total: number }) {
       <span className={ITEM} />
     );
   return (
-    <nav aria-label="쪽 이동" className="mt-6 flex items-center justify-center gap-1 sm:border-t sm:pt-6">
-      {arrow(current - 1, "이전 쪽", "rotate-180")}
+    <nav aria-label={t("쪽 이동")} className="mt-6 flex items-center justify-center gap-1 sm:border-t sm:pt-6">
+      {arrow(current - 1, t("이전 쪽"), "rotate-180")}
       {pageNumbers(current, total).map((page, index) =>
         page === null ? (
           <span key={`gap-${index}`} className="px-1 text-text-dim">
@@ -34,7 +38,7 @@ export function Pager({ current, total }: { current: number; total: number }) {
           <Link
             key={page}
             href={homePath(page)}
-            aria-label={`${page}쪽`}
+            aria-label={t("{{page}}쪽", { page })}
             aria-current={page === current ? "page" : undefined}
             className={cn(ITEM, page === current ? "bg-selected font-bold text-text-strong" : "text-text-dim hover:bg-hover")}
           >
@@ -42,7 +46,7 @@ export function Pager({ current, total }: { current: number; total: number }) {
           </Link>
         ),
       )}
-      {arrow(current + 1, "다음 쪽")}
+      {arrow(current + 1, t("다음 쪽"))}
     </nav>
   );
 }

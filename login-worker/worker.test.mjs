@@ -5,10 +5,10 @@ import { readFileSync } from 'node:fs';
 
 const source = readFileSync(new URL('./worker.js', import.meta.url), 'utf8');
 const worker = (await import('data:text/javascript,' + encodeURIComponent(source))).default;
-const OWNER_ID = Number(source.match(/OWNER_ID = (\d+)/)[1]);
-const BLOG = 'https://hyungjinhan.com';
+const OWNER_ID = 42;
+const BLOG = 'https://blog.test';
 const HOST = 'https://login.test';
-const env = { GITHUB_CLIENT_SECRET: 'test-secret' };
+const env = { BLOG, CLIENT_ID: 'client', OWNER_ID: String(OWNER_ID), GITHUB_CLIENT_SECRET: 'test-secret' };
 
 let calls, token, userId;
 beforeEach(() => {
@@ -29,6 +29,15 @@ test('callback 은 코드만 블로그로 넘긴다', async () => {
   const r = await call('/callback?code=c&state=s&next=https://evil.test', { method: 'GET', origin: null });
   assert.equal(r.status, 302);
   assert.equal(r.headers.get('Location'), BLOG + '/admin/?code=c&state=s');
+});
+test('블로그 주소 뒤에 폴더가 있어도 된다', async () => {
+  const e = { ...env, BLOG: BLOG + '/blog' };
+  const back = await call('/callback?code=c&state=s', { method: 'GET', origin: null, e });
+  assert.equal(back.headers.get('Location'), BLOG + '/blog/admin/?code=c&state=s');
+  const r = await call('/token', { body: { code: 'c', verifier: 'v' }, e });
+  assert.equal(r.status, 200);
+  assert.equal(r.headers.get('Access-Control-Allow-Origin'), BLOG);
+  assert.equal((await call('/token', { origin: 'https://evil.test', body: { code: 'c', verifier: 'v' }, e })).status, 403);
 });
 test('주인이면 토큰을 준다', async () => {
   const r = await call('/token', { body: { code: 'c', verifier: 'v' } });
@@ -51,7 +60,7 @@ test('다른 사이트의 요청은 GitHub 까지 가지 않는다', async () =>
 });
 test('잘못된 코드 · 빈 값 · 비밀 값 없음', async () => {
   assert.equal((await call('/token', { body: { code: 'c' } })).status, 400);
-  assert.equal((await call('/token', { body: { code: 'c', verifier: 'v' }, e: {} })).status, 500);
+  assert.equal((await call('/token', { body: { code: 'c', verifier: 'v' }, e: { ...env, GITHUB_CLIENT_SECRET: '' } })).status, 500);
   token = { error: 'bad_verification_code' };
   assert.equal((await call('/token', { body: { code: 'c', verifier: 'v' } })).status, 401);
 });

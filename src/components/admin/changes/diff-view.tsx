@@ -1,4 +1,5 @@
 import { useMemo } from "react";
+import { useTranslation } from "react-i18next";
 import { diffLines, type DiffLine } from "@/lib/admin/diff";
 import type { TextChange } from "@/lib/admin/plan";
 import { cn } from "@/lib/utils";
@@ -22,9 +23,10 @@ export function Differences({ texts }: { texts: TextChange[] }) {
   ));
 }
 
-function DiffView({ before, after }: { before: string; after: string }) {
+export function DiffView({ before, after }: { before: string; after: string }) {
+  const { t } = useTranslation();
   const chunks = useMemo(() => diffLines(before, after), [before, after]);
-  if (!chunks.length) return <p className="px-4 text-sm text-text-dim lg:px-5">달라진 부분이 없습니다.</p>;
+  if (!chunks.length) return <p className="px-4 text-sm text-text-dim lg:px-5">{t("달라진 부분이 없습니다.")}</p>;
   return (
     <div className="font-mono text-[13px] leading-[26px] lg:text-sm lg:leading-[26px]">
       {chunks.map((lines, index) => (
@@ -39,6 +41,7 @@ function DiffView({ before, after }: { before: string; after: string }) {
 }
 
 function Line({ kind, text, number }: DiffLine) {
+  const { t } = useTranslation();
   const { mark, label, color } = STYLE[kind];
   return (
     <div className={cn("flex min-h-[26px]", color)}>
@@ -49,7 +52,7 @@ function Line({ kind, text, number }: DiffLine) {
         {mark}
       </span>
       <span className="min-w-0 flex-1 pr-4 wrap-anywhere whitespace-pre-wrap">
-        {label && <span className="sr-only">{label} </span>}
+        {label && <span className="sr-only">{t(label)} </span>}
         {text}
       </span>
     </div>

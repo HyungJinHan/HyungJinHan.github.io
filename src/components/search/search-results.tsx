@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { useTranslation } from "react-i18next";
 import { Icon, type IconName } from "@/components/icons";
 import type { SearchResult } from "@/lib/search/match";
 import { cn } from "@/lib/utils";
@@ -13,8 +14,9 @@ type SearchResultsProps = {
 };
 
 export function SearchResults({ id, results, active, optionId, onActive, onNavigate }: SearchResultsProps) {
+  const { t } = useTranslation();
   return (
-    <div id={id} role="listbox" aria-label="검색 결과">
+    <div id={id} role="listbox" aria-label={t("검색 결과")}>
       {results.map(({ title, url, categories, tags, excerpt }, index) => (
         <Link
           key={url}

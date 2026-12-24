@@ -19,6 +19,7 @@ concurrency:
 
 jobs:
   sync:
+    # 이 블로그에서도 develop 을 쓰므로 템플릿의 저장소 확인을 지웠다
     if: github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     steps:

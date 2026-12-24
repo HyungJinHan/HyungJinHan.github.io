@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, type ReactNode } from "react";
+import { withBase } from "@/config/base-path";
 import { useLoading } from "@/hooks/use-navigation";
 import { PageSkeleton } from "./page-skeleton";
 import { SlowNotice } from "./slow-notice";
@@ -18,7 +19,7 @@ export function LoadingArea({ children }: { children: ReactNode }) {
   return (
     <>
       {path && <PageSkeleton path={path} />}
-      {path && slow && <SlowNotice onRetry={() => location.assign(path)} />}
+      {path && slow && <SlowNotice onRetry={() => location.assign(withBase(path))} />}
       {/* 처음 연 화면은 바로 보이고, 스켈레톤 다음에 온 화면만 부드럽게 나타난다 */}
       <div hidden={path !== null} className={used ? "animate-fade-in" : undefined}>
         {children}

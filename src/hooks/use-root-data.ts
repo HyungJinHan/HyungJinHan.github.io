@@ -13,7 +13,7 @@ function subscribe(notify: () => void) {
 export const useRootData = <K extends keyof RootData>(key: K, initial: RootData[K]) =>
   useSyncExternalStore(
     subscribe,
-    () => document.documentElement.dataset[key] as RootData[K],
+    () => (document.documentElement.dataset[key] as RootData[K] | undefined) ?? initial,
     () => initial,
   );
 

@@ -1,8 +1,10 @@
+import { nameOf, t } from "@/lib/i18n";
 import type { IconName } from "@/components/icons";
 import { isCurrent, navigation } from "@/config/navigation";
 import type { ExplorerFolder, ExplorerPost } from "./explorer-tree";
 import { categoryPath } from "./paths";
 import { slugify } from "./slug";
+import { isPostPath, originalPath } from "./translation";
 
 const decode = (path: string) => {
   try {
@@ -19,9 +21,10 @@ const trimSlash = (path: string) => path.replace(/\/$/, "");
 
 export const lastSegment = (path: string) => trimSlash(decode(path)).split("/").at(-1) ?? "";
 
+/** 어느 언어의 주소로 열었든 같은 글을 찾는다 */
 export function findPost(folders: ExplorerFolder[], pathname: string): { post: ExplorerPost; path: string[] } | null {
   for (const folder of folders) {
-    const post = folder.posts.find(({ url }) => samePath(url, pathname));
+    const post = folder.posts.find(({ url }) => samePath(originalPath(url), originalPath(pathname)));
     if (post) return { post, path: [folder.name] };
     const inner = findPost(folder.folders, pathname);
     if (inner) return { post: inner.post, path: [folder.name, ...inner.path] };
@@ -38,7 +41,7 @@ type PageInfo = {
 
 /** 화면이 아직 없거나 그리다 멈췄을 때, 주소만 보고 탭과 위치 표시를 채운다 */
 export function describePage(pathname: string, folders: ExplorerFolder[]): PageInfo {
-  if (pathname.startsWith("/posts/")) {
+  if (isPostPath(pathname)) {
     const found = findPost(folders, pathname);
     const title = found?.post.title ?? lastSegment(pathname);
     const categories = found?.path ?? [];
@@ -46,27 +49,28 @@ export function describePage(pathname: string, folders: ExplorerFolder[]): PageI
       kind: "post",
       icon: "markdown",
       title,
-      crumbs: [...categories.map((label) => ({ label, href: categoryPath(label) })), { label: title }],
+      crumbs: [...categories.map((name) => ({ label: nameOf(name), href: categoryPath(name) })), { label: title }],
     };
   }
   const section = navigation.find(({ href }) => isCurrent(href, pathname)) ?? navigation[0];
-  if (section.icon === "home") return { kind: "home", icon: "home", title: section.label, crumbs: [{ label: section.label }] };
+  const name = t(section.label);
+  if (section.icon === "home") return { kind: "home", icon: "home", title: name, crumbs: [{ label: name }] };
   if (samePath(section.href, pathname)) {
     return {
       kind: section.icon === "info" ? "detail" : "section",
       icon: section.icon,
-      title: section.label,
-      crumbs: [{ label: section.label }],
+      title: name,
+      crumbs: [{ label: name }],
     };
   }
   const slug = lastSegment(pathname);
   const isTag = section.icon === "tag";
-  const title = (!isTag && findFolderName(folders, slug)) || slug;
+  const title = nameOf((!isTag && findFolderName(folders, slug)) || slug);
   return {
     kind: "detail",
     icon: isTag ? "tag" : "folder",
     title,
-    crumbs: [{ label: section.label, href: section.href }, { label: title }],
+    crumbs: [{ label: name, href: section.href }, { label: title }],
   };
 }
 

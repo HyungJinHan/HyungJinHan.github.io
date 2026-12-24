@@ -1,7 +1,10 @@
+import { storageName } from "@/config/base-path";
+
 type Item = { id: string; savedAt: number };
 
 /** 이 브라우저에 하나씩 나누어 저장하는 목록. read 가 읽지 못한 것은 없는 것으로 본다 */
-export function createStore<T extends Item>(prefix: string, read: (item: T) => T | null) {
+export function createStore<T extends Item>(name: string, read: (item: T) => T | null) {
+  const prefix = storageName(name);
   const NONE: T[] = [];
   let items: T[] | undefined;
   let failed = false;

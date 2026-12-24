@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { Avatar } from "@/components/ui/avatar";
+import { T } from "@/components/ui/t";
 import { site } from "@/config/site";
 import { cn } from "@/lib/utils";
 
@@ -9,7 +10,7 @@ export const CodeLine = ({ number, current, children }: CodeLineProps) => (
   <div
     data-line={number}
     data-current={current || undefined}
-    className={cn("code-line min-h-[23px] font-mono text-sm leading-[23px] sm:min-h-[25px] sm:text-base sm:leading-[25px]", current && "bg-hover")}
+    className={cn("code-line min-h-[23px] font-mono text-sm leading-[23px] max-[359px]:text-[13px] sm:min-h-[25px] sm:text-base sm:leading-[25px]", current && "bg-hover")}
   >
     {children}
   </div>
@@ -22,9 +23,12 @@ const Mark = ({ className, children }: { className?: string; children: ReactNode
   </span>
 );
 
-export const Declare = ({ name, open }: { name: string; open: string }) => (
+type DeclareProps = { name: string; type: string; open: string };
+
+export const Declare = ({ name, type, open }: DeclareProps) => (
   <Mark>
-    <span className="text-syntax-keyword">const</span> <span className="text-syntax-class">{name}</span> = {open}
+    <span className="text-syntax-keyword">const</span> <span className="text-syntax-class">{name}</span>: <span className="text-syntax-function">{type}</span>
+    {open === "[" && "[]"} = {open}
   </Mark>
 );
 
@@ -44,7 +48,7 @@ const INTRO = [
       {site.tagline}
     </span>
   ),
-  <Declare key="blog" name="blog" open="{" />,
+  <Declare key="blog" name="blog" type="Blog" open="{" />,
   <Field key="name" name="name">
     <h1 className="inline">{site.title}</h1>
   </Field>,
@@ -58,8 +62,18 @@ const INTRO = [
   ),
 ].filter(Boolean);
 
-/** 소개 코드가 끝나고 빈 줄 다음, 글 목록이 시작하는 줄 */
-export const POSTS_START = INTRO.length + 3;
+/** 소개 코드가 끝나고 게시글 구역을 여는 줄까지 지나, 글 목록이 시작하는 줄 */
+export const POSTS_START = INTRO.length + 5;
+
+/** 게시글 구역을 닫는 줄. number 는 그 앞 빈 줄의 번호다 */
+export const RegionEnd = ({ number }: { number: number }) => (
+  <>
+    <CodeLine number={number} />
+    <CodeLine number={number + 1}>
+      <Mark className="text-syntax-comment">{"// #endregion"}</Mark>
+    </CodeLine>
+  </>
+);
 
 /** 홈 첫 쪽의 소개. 이름과 직업은 글 관리의 정보에서 고친다. lens 는 코드 위에 작게 붙는 줄이다 */
 export const HomeCode = ({ lens }: { lens: ReactNode }) => (
@@ -79,6 +93,13 @@ export const HomeCode = ({ lens }: { lens: ReactNode }) => (
       </Mark>
     </CodeLine>
     <CodeLine number={INTRO.length + 2} />
-    <Avatar src={site.logo} className="absolute top-[34px] right-3 size-24 max-sm:hidden" />
+    <CodeLine number={INTRO.length + 3}>
+      <Mark className="block overflow-hidden whitespace-nowrap text-syntax-comment">
+        {"// #region "}
+        <T k="게시글" /> {"-".repeat(200)}
+      </Mark>
+    </CodeLine>
+    <CodeLine number={INTRO.length + 4} />
+    {site.avatar && <Avatar className="absolute top-[34px] right-3 size-24 border border-field-line max-sm:hidden" />}
   </div>
 );

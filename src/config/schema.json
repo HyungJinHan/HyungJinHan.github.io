@@ -1,0 +1,266 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "site": {
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "description": "블로그 제목"
+        },
+        "description": {
+          "type": "string",
+          "description": "블로그 소개. 검색 결과와 메신저에 나옵니다"
+        },
+        "url": {
+          "type": "string",
+          "description": "다른 주소를 쓸 때만 https:// 부터 적습니다. 비워 두면 GitHub Pages 설정의 주소를 저절로 씁니다"
+        },
+        "languages": {
+          "minItems": 1,
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "ko",
+              "en",
+              "ja"
+            ]
+          },
+          "description": "화면의 언어. 맨 앞의 것으로 만들고, 둘 이상이면 방문자가 고를 수 있습니다"
+        },
+        "postsPerPage": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991,
+          "description": "글 목록 한 쪽에 보일 글의 수"
+        }
+      },
+      "required": [
+        "title",
+        "description",
+        "url",
+        "languages",
+        "postsPerPage"
+      ],
+      "additionalProperties": false,
+      "description": "블로그"
+    },
+    "profile": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "글쓴이 이름"
+        },
+        "job": {
+          "type": "string",
+          "description": "직업"
+        },
+        "tagline": {
+          "type": "string",
+          "description": "한 줄 소개"
+        },
+        "email": {
+          "type": "string",
+          "description": "비워 두면 이메일 버튼이 나오지 않습니다. 적으면 누구나 볼 수 있습니다"
+        },
+        "contactTitle": {
+          "type": "string",
+          "description": "정보 화면에서 링크 위에 적는 제목"
+        },
+        "links": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "description": "비워 두면 GitHub 처럼 사이트 이름이 저절로 나옵니다"
+              },
+              "url": {
+                "type": "string",
+                "description": "https:// 부터 적습니다"
+              }
+            },
+            "required": [
+              "name",
+              "url"
+            ],
+            "additionalProperties": false
+          },
+          "description": "적은 순서대로 버튼이 됩니다"
+        }
+      },
+      "required": [
+        "name",
+        "job",
+        "tagline",
+        "email",
+        "contactTitle",
+        "links"
+      ],
+      "additionalProperties": false,
+      "description": "글쓴이. 정보 화면의 글은 about.md 에 씁니다"
+    },
+    "images": {
+      "type": "object",
+      "properties": {
+        "profile": {
+          "type": "string",
+          "description": "프로필 사진. 비워 두면 사진 없이 보입니다"
+        },
+        "icon": {
+          "type": "string",
+          "description": "파비콘으로 쓸 정사각형 그림. 비워 두면 처음 아이콘을 씁니다"
+        },
+        "share": {
+          "type": "string",
+          "description": "주소를 메신저에 보낼 때 나오는 1200×630 그림. 비워 두면 제목과 정보로 저절로 만듭니다"
+        }
+      },
+      "required": [
+        "profile",
+        "icon",
+        "share"
+      ],
+      "additionalProperties": false,
+      "description": "그림. assets/img 폴더에 넣고 /assets/img/… 로 적습니다"
+    },
+    "features": {
+      "type": "object",
+      "properties": {
+        "comments": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "repo": {
+                  "type": "string"
+                },
+                "repoId": {
+                  "type": "string"
+                },
+                "category": {
+                  "type": "string"
+                },
+                "categoryId": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "repo",
+                "repoId",
+                "category",
+                "categoryId"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "댓글. giscus.app 에서 만든 네 값. null 이면 끕니다"
+        },
+        "viewCounter": {
+          "type": "boolean",
+          "description": "글마다 조회수를 보입니다"
+        },
+        "adsenseClient": {
+          "type": "string",
+          "description": "구글 애드센스의 ca-pub- 으로 시작하는 번호. 비워 두면 광고가 없습니다"
+        },
+        "adBlockNotice": {
+          "description": "광고를 막아 둔 방문자에게 글을 가리지 않고 한 번 부탁합니다. 닫으면 일주일 동안 나오지 않습니다. adsenseClient 를 적었을 때만 나옵니다",
+          "type": "boolean"
+        },
+        "googleVerification": {
+          "type": "string",
+          "description": "구글 서치 콘솔의 확인 값(content 부분)"
+        }
+      },
+      "required": [
+        "comments",
+        "viewCounter",
+        "adsenseClient",
+        "googleVerification"
+      ],
+      "additionalProperties": false,
+      "description": "선택 사항"
+    },
+    "admin": {
+      "type": "object",
+      "properties": {
+        "loginServer": {
+          "type": "string",
+          "description": "로그인 서버의 주소"
+        },
+        "clientId": {
+          "type": "string",
+          "description": "GitHub 앱의 Client ID"
+        }
+      },
+      "required": [
+        "loginServer",
+        "clientId"
+      ],
+      "additionalProperties": false,
+      "description": "글 관리. 둘 다 공개해도 되는 값입니다. 비밀 값은 여기에 적지 않습니다"
+    },
+    "license": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "라이선스 이름"
+        },
+        "url": {
+          "type": "string",
+          "description": "라이선스 주소"
+        }
+      },
+      "required": [
+        "name",
+        "url"
+      ],
+      "additionalProperties": false,
+      "description": "글 아래에 적는 글의 라이선스"
+    },
+    "names": {
+      "type": "object",
+      "propertyNames": {
+        "type": "string"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "ko": {
+            "type": "string"
+          },
+          "en": {
+            "type": "string"
+          },
+          "ja": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "description": "카테고리와 태그를 다른 언어로 볼 때의 이름. 적지 않은 것은 글에 쓴 이름 그대로 보이고, 주소는 바뀌지 않습니다"
+    }
+  },
+  "required": [
+    "site",
+    "profile",
+    "images",
+    "features",
+    "admin",
+    "license",
+    "names"
+  ],
+  "additionalProperties": false
+}

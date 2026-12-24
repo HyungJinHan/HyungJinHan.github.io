@@ -1,14 +1,17 @@
 import type { ReactNode } from "react";
+import { AdNotice } from "@/components/ad-notice/ad-notice";
 import { SearchPanel } from "@/components/search/search-panel";
 import { LoadingArea } from "@/components/state/loading-area";
 import { OfflineToast } from "@/components/state/offline-toast";
 import { UpdateToast } from "@/components/state/update-toast";
 import { TerminalDock } from "@/components/terminal/terminal-dock";
-import { absoluteUrl, site } from "@/config/site";
+import { absoluteUrl, features, site } from "@/config/site";
 import { getOwner } from "@/lib/about";
+import { adScript } from "@/lib/ad-notice";
 import { getPosts } from "@/lib/posts";
 import { getExplorer, getRecentUpdates } from "@/lib/posts/explorer";
 import { getPopularTags } from "@/lib/posts/related";
+import { RELEASES } from "@/lib/releases";
 import { ActivityBar } from "./activity-bar";
 import { BottomNav } from "./bottom-nav";
 import { Drawer } from "./drawer";
@@ -23,14 +26,16 @@ export function BlogShell({ children }: { children: ReactNode }) {
   const popularTags = getPopularTags().map(({ name }) => name);
   return (
     <ShellProvider folders={getExplorer()} popularTags={popularTags}>
-      <script
-        async
-        src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${site.adsenseClient}`}
-        crossOrigin="anonymous"
-      />
+      {features.adsenseClient && (
+        <script
+          async
+          src={adScript(features.adsenseClient)}
+          crossOrigin="anonymous"
+        />
+      )}
       <link rel="alternate" type="application/atom+xml" title={site.title} href={absoluteUrl("/feed.xml")} />
       <TitleBar />
-      <ActivityBar />
+      <ActivityBar version={RELEASES[0].version} />
       <Sidebar recent={recent} />
       <div className="px-safe pb-nav transition-[padding] duration-200 lg:pt-title lg:pb-dock lg:pl-[calc(3rem+var(--spacing-sidebar))] lg:explorer-closed:pl-12">
         <LoadingArea>{children}</LoadingArea>
@@ -41,7 +46,8 @@ export function BlogShell({ children }: { children: ReactNode }) {
       <SearchPanel />
       <OfflineToast />
       <UpdateToast />
-      <Drawer recent={recent} />
+      <AdNotice client={features.adBlockNotice ? features.adsenseClient : ""} />
+      <Drawer recent={recent} version={RELEASES[0].version} />
     </ShellProvider>
   );
 }

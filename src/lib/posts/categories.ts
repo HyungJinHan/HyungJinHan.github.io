@@ -1,7 +1,7 @@
 import "server-only";
 
 import { cache } from "react";
-import { getPosts } from ".";
+import { getPosts, toTitles } from ".";
 import type { Calendar, CalendarYear } from "@/lib/archive/calendar";
 import { formatDate } from "./date";
 
@@ -34,7 +34,7 @@ function getCalendarYears(): CalendarYear[] {
     count: posts.length,
     days: [...Map.groupBy(posts, ({ date }) => formatDate(date).replaceAll(".", "-"))].map(([date, items]) => {
       const [most] = [...Map.groupBy(items, ({ categories }) => categories[0])].sort((a, b) => b[1].length - a[1].length);
-      return { date, titles: items.map(({ title }) => title), color: categoryColor(most[0]) };
+      return { date, titles: items.map(toTitles), color: categoryColor(most[0]) };
     }),
   }));
 }
