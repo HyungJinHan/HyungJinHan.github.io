@@ -1,5 +1,12 @@
 {
-  "주인에게는 광고 차단 안내 빼기": "No ad blocker notice for the owner",
+  "변경 사항에서 커밋 기록 보기": "Commit history in Changes",
+  "글 관리의 «변경 사항» 맨 아래에서 블로그에 최근 올라간 커밋 15개를 볼 수 있어요. 누르면 GitHub에서 바뀐 내용이 열려요.": "See the blog's 15 most recent commits at the bottom of Changes in post management. Select one to open what changed on GitHub.",
+  "«변경 사항»의 칸 제목을 굵게 해서 칸이 어디서 나뉘는지 바로 보여요.": "Section titles in Changes are now bold, so you can see where each section starts.",
+  "커밋 기록": "Commit history",
+  "커밋 기록을 불러오는 중입니다.": "Loading commits.",
+  "커밋 기록을 불러오지 못했습니다. GitHub에서는 볼 수 있습니다.": "Could not load the commits. You can still see them on GitHub.",
+  "아직 커밋이 없습니다.": "No commits yet.",
+  "GitHub에서 모두 보기": "View all on GitHub",
   "글 관리에 로그인한 블로그 주인에게도 광고 차단 안내가 뜨던 문제": "The ad blocker notice also appeared for the blog's owner while signed in to the post manager",
   "광고 코드를 한 번 부르지 못했다고 광고 차단으로 보던 문제": "One failed request to the ad code was enough to count as ad blocking",
   "템플릿 정보와 조회수 이어 세기": "Template credits and kept view counts",

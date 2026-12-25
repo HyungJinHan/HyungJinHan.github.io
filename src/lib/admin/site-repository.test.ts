@@ -46,3 +46,25 @@ test("받지 못하면 다음에 다시 받는다", async () => {
   vi.stubGlobal("fetch", works);
   expect(await listFiles("demo")).toHaveLength(2);
 });
+
+test("체험하며 올린 커밋은 실제 커밋 위에 쌓인다", async () => {
+  vi.stubEnv("NEXT_PUBLIC_REPOSITORY", "someone/blog");
+  const { commit, lastCommit, listCommits } = await import("./github");
+  const works = fetch;
+  const real = [{ sha: "r", html_url: "https://github.com/someone/blog/commit/r", commit: { message: "실제", committer: { date: "2026-01-01T00:00:00Z" } }, parents: [] }];
+  vi.stubGlobal("fetch", async (url: string) => (url.startsWith("https://api.github.com/repos/someone/blog/commits?") ? Response.json(real) : works(url)));
+  expect(await listCommits("demo")).toEqual(real);
+  await commit("demo", "첫째", async () => [{ path: "_posts/a.md", content: "1" }]);
+  await commit("demo", "둘째", async () => [{ path: "_posts/a.md", content: "2" }]);
+  const found = await listCommits("demo");
+  expect(found.map(({ commit }) => commit.message)).toEqual(["둘째", "첫째", "실제"]);
+  expect(found[0].html_url).toBeUndefined();
+  await expect(lastCommit("demo", "package.json")).rejects.toThrow();
+});
+
+test("실제 커밋을 읽지 못해도 체험은 이어진다", async () => {
+  vi.stubEnv("NEXT_PUBLIC_REPOSITORY", "someone/blog");
+  const { listCommits } = await import("./github");
+  vi.stubGlobal("fetch", async () => Promise.reject(new Error("offline")));
+  expect(await listCommits("demo")).toEqual([]);
+});

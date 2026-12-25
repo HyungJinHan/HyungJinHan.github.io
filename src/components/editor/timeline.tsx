@@ -72,7 +72,7 @@ export function Timeline({ post, recent, defaultOpen, onNavigate }: TimelineProp
   );
 }
 
-function Dot({ first, last }: { first: boolean; last: boolean }) {
+export function Dot({ first, last }: { first: boolean; last: boolean }) {
   return (
     <span aria-hidden="true" className="flex w-[9px] shrink-0 flex-col items-center self-stretch">
       <span className={cn("w-px flex-1", !first && "bg-guide")} />

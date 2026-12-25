@@ -29,10 +29,12 @@ export const SECTION_TITLE: Record<SectionKind, string> = {
 
 export const RELEASES: Release[] = [
   {
-    version: "1.4.1",
+    version: "1.5.0",
     date: "2026-12-25",
-    title: "주인에게는 광고 차단 안내 빼기",
+    title: "변경 사항에서 커밋 기록 보기",
     sections: [
+      { kind: "new", items: [{ title: "커밋 기록", text: "글 관리의 «변경 사항» 맨 아래에서 블로그에 최근 올라간 커밋 15개를 볼 수 있어요. 누르면 GitHub에서 바뀐 내용이 열려요." }] },
+      { kind: "ui", items: [{ text: "«변경 사항»의 칸 제목을 굵게 해서 칸이 어디서 나뉘는지 바로 보여요." }] },
       {
         kind: "fix",
         items: [
