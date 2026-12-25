@@ -29,6 +29,12 @@ export const SECTION_TITLE: Record<SectionKind, string> = {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.4.1",
+    date: "2026-12-25",
+    title: "광고 차단 여부를 더 정확하게 확인하기",
+    sections: [{ kind: "fix", items: [{ text: "광고 코드를 한 번 부르지 못했다고 광고 차단으로 보던 문제" }] }],
+  },
+  {
     version: "1.4.0",
     date: "2026-12-25",
     title: "템플릿 정보와 조회수 이어 세기",

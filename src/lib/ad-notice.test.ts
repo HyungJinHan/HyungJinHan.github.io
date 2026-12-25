@@ -1,4 +1,4 @@
-import { afterEach, expect, test, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { findBlocked, firstStep, isResting } from "./ad-notice";
 
 const DAY = 24 * 60 * 60_000;
@@ -22,14 +22,34 @@ test("닫으면 일주일 동안 쉰다", () => {
   expect(isResting({ restedAt: NOW, isHelping: true }, NOW)).toBe(false);
 });
 
-test("광고 코드에만 닿지 못할 때 막힌 것으로 본다", async () => {
-  const connect = (reachable: string[]) =>
+describe("막혔는지 알아보기", () => {
+  const connect = (...reachable: string[]) =>
     vi.stubGlobal("fetch", (url: string) => (reachable.some((part) => url.includes(part)) ? Promise.resolve(new Response()) : Promise.reject(new TypeError())));
-  vi.stubGlobal("location", { href: "https://blog.example/" });
-  connect(["googlesyndication", "blog.example"]);
-  expect(await findBlocked("ca-pub-1")).toBe(false);
-  connect(["blog.example"]);
-  expect(await findBlocked("ca-pub-1")).toBe(true);
-  connect([]);
-  expect(await findBlocked("ca-pub-1")).toBeNull();
+  const find = async () => {
+    const found = findBlocked("ca-pub-1");
+    await vi.runAllTimersAsync();
+    return found;
+  };
+
+  beforeEach(() => {
+    vi.useFakeTimers();
+    vi.stubGlobal("location", { href: "https://blog.example/" });
+    vi.stubGlobal("window", {});
+  });
+  afterEach(() => vi.useRealTimers());
+
+  test("광고 코드에만 닿지 못할 때 막힌 것으로 본다", async () => {
+    connect("googlesyndication", "blog.example");
+    expect(await find()).toBe(false);
+    connect("blog.example");
+    expect(await find()).toBe(true);
+    connect();
+    expect(await find()).toBeNull();
+  });
+
+  test("광고 코드가 뒤늦게라도 실행되면 막힌 것이 아니다", async () => {
+    connect("blog.example");
+    setTimeout(() => vi.stubGlobal("window", { adsbygoogle: { loaded: true } }), 3000);
+    expect(await find()).toBe(false);
+  });
 });

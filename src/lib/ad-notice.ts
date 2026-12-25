@@ -41,14 +41,30 @@ export function firstStep(isBlocked: boolean, { isHelping }: Memory): Step | nul
   return isHelping ? "thanks" : null;
 }
 
-const canReach = (url: string) =>
-  fetch(url, { method: "HEAD", mode: "no-cors", cache: "no-store" }).then(
+const canReach = (url: string, init: RequestInit) =>
+  fetch(url, init).then(
     () => true,
     () => false,
   );
 
-/** 광고 코드에만 닿지 못하면 막아 둔 것으로 본다. 블로그에도 닿지 못하면 인터넷이 끊긴 것이라 알 수 없다(null) */
+/** 광고 코드는 실행되면 이 자리에 표시를 남긴다 */
+const areAdsRunning = () => (window as { adsbygoogle?: { loaded?: boolean } }).adsbygoogle?.loaded === true;
+
+/** 느린 인터넷에서 광고 코드가 뒤늦게 실행되는 것을 기다린다 */
+async function waitForAds() {
+  for (let left = 10; left > 0; left -= 1) {
+    if (areAdsRunning()) return true;
+    await new Promise((resolve) => setTimeout(resolve, 500));
+  }
+  return areAdsRunning();
+}
+
+/**
+ * 광고 코드가 받아지지도 실행되지도 않을 때만 막아 둔 것으로 본다. 막지 않은 사람에게 부탁하는 것이 더 나쁘다.
+ * 블로그에도 닿지 못하면 인터넷이 끊긴 것이라 알 수 없다(null)
+ */
 export async function findBlocked(client: string): Promise<boolean | null> {
-  if (await canReach(adScript(client))) return false;
-  return (await canReach(location.href)) || null;
+  // 화면에 넣은 광고 코드와 똑같이 부른다. HEAD 로 부르면 막지 않은 브라우저에서도 실패할 수 있다
+  if (areAdsRunning() || (await canReach(adScript(client), { credentials: "same-origin" })) || (await waitForAds())) return false;
+  return (await canReach(location.href, { method: "HEAD", cache: "no-store" })) || null;
 }
