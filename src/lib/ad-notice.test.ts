@@ -1,5 +1,5 @@
-import { afterEach, expect, test, vi } from "vitest";
-import { findBlocked, firstStep, isResting } from "./ad-notice";
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
+import { findBlocked, firstStep, isOwner, isResting } from "./ad-notice";
 
 const DAY = 24 * 60 * 60_000;
 const NOW = 100 * DAY;
@@ -22,14 +22,46 @@ test("닫으면 일주일 동안 쉰다", () => {
   expect(isResting({ restedAt: NOW, isHelping: true }, NOW)).toBe(false);
 });
 
-test("광고 코드에만 닿지 못할 때 막힌 것으로 본다", async () => {
-  const connect = (reachable: string[]) =>
+test("글 관리에 로그인한 브라우저는 주인의 것으로 본다", () => {
+  const storage = (saved: string | null) => ({ getItem: () => saved });
+  vi.stubGlobal("sessionStorage", storage(null));
+  vi.stubGlobal("localStorage", storage(null));
+  expect(isOwner()).toBe(false);
+  vi.stubGlobal("localStorage", storage('{"login":"me"}'));
+  expect(isOwner()).toBe(true);
+  // 저장소를 막아 두어 읽을 수 없을 때
+  vi.unstubAllGlobals();
+  expect(isOwner()).toBe(false);
+});
+
+describe("막혔는지 알아보기", () => {
+  const connect = (...reachable: string[]) =>
     vi.stubGlobal("fetch", (url: string) => (reachable.some((part) => url.includes(part)) ? Promise.resolve(new Response()) : Promise.reject(new TypeError())));
-  vi.stubGlobal("location", { href: "https://blog.example/" });
-  connect(["googlesyndication", "blog.example"]);
-  expect(await findBlocked("ca-pub-1")).toBe(false);
-  connect(["blog.example"]);
-  expect(await findBlocked("ca-pub-1")).toBe(true);
-  connect([]);
-  expect(await findBlocked("ca-pub-1")).toBeNull();
+  const find = async () => {
+    const found = findBlocked("ca-pub-1");
+    await vi.runAllTimersAsync();
+    return found;
+  };
+
+  beforeEach(() => {
+    vi.useFakeTimers();
+    vi.stubGlobal("location", { href: "https://blog.example/" });
+    vi.stubGlobal("window", {});
+  });
+  afterEach(() => vi.useRealTimers());
+
+  test("광고 코드에만 닿지 못할 때 막힌 것으로 본다", async () => {
+    connect("googlesyndication", "blog.example");
+    expect(await find()).toBe(false);
+    connect("blog.example");
+    expect(await find()).toBe(true);
+    connect();
+    expect(await find()).toBeNull();
+  });
+
+  test("광고 코드가 뒤늦게라도 실행되면 막힌 것이 아니다", async () => {
+    connect("blog.example");
+    setTimeout(() => vi.stubGlobal("window", { adsbygoogle: { loaded: true } }), 3000);
+    expect(await find()).toBe(false);
+  });
 });

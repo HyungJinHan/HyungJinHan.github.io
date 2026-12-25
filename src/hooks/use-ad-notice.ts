@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { findBlocked, firstStep, isResting, readMemory, remember, type Step } from "@/lib/ad-notice";
+import { findBlocked, firstStep, isOwner, isResting, readMemory, remember, type Step } from "@/lib/ad-notice";
 
 /** 인사를 읽을 만큼 두었다가 치운다 */
 const GOODBYE = 6000;
@@ -20,7 +20,8 @@ export function useAdNotice(client: string) {
     let isGone = false;
     const memory = readMemory();
     const preview = readPreview();
-    if ((!client && preview === null) || isResting(memory, Date.now())) return;
+    if (preview === null && (!client || isOwner())) return;
+    if (isResting(memory, Date.now())) return;
     void Promise.resolve(preview ?? findBlocked(client)).then((isBlocked) => {
       if (isGone || isBlocked === null) return;
       const first = firstStep(isBlocked, memory);

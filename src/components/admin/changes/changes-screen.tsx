@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Icon } from "@/components/icons";
+import { useCommits } from "@/hooks/use-commits";
 import { usePicks } from "@/hooks/use-drafts";
 import { usePlan } from "@/hooks/use-plan";
 import type { usePublish } from "@/hooks/use-publish";
@@ -24,6 +25,7 @@ import { LoadFailed } from "../editor/load-failed";
 import { MobileNav } from "../mobile-nav";
 import { TemplateSection } from "../update/template-section";
 import { ChangeList } from "./change-list";
+import { CommitHistory } from "./commit-history";
 import { Differences } from "./diff-view";
 import { LinkNotice, StaleNotice } from "./notices";
 import { actionOf, PublishForm } from "./publish-form";
@@ -56,6 +58,8 @@ export function ChangesScreen({ id, changes, posts, token, account, editPath, pu
   const change = changes.find((item) => item.id === id) ?? picked[0] ?? changes[0];
   const targets = picked.length || !change ? picked : [change];
   const { checked, results, failure, retry } = usePlan({ change, targets, posts, token, refresh, onExpire });
+  // 올리거나 업데이트해서 커밋이 늘면 다시 읽는다
+  const commits = useCommits(token, `${uploads.filter(({ step }) => step !== "save").length} ${updater.isRunning}`);
   const [confirm, setConfirm] = useState<Confirm | null>(null);
   const undo = (target: Change) => {
     const question = toUndo(target);
@@ -116,6 +120,7 @@ export function ChangesScreen({ id, changes, posts, token, account, editPath, pu
           {uploads.length > 0 && <div className={cn("px-4 pb-[18px] lg:hidden", !change && "pt-4")}>{steps}</div>}
           <ChangeList changes={changes} picked={picked} current={change?.id} onUndo={undo} />
           <TemplateSection updater={updater} installed={installed} onAsk={setConfirm} />
+          <CommitHistory commits={commits} className={cn(change && "max-lg:hidden")} />
         </div>
         <div className="lg:flex lg:min-w-0 lg:flex-1 lg:flex-col">
           {change && (
@@ -129,7 +134,7 @@ export function ChangesScreen({ id, changes, posts, token, account, editPath, pu
           {change && !checked && !failure && <div aria-hidden="true" className="progress" />}
           <section aria-label={t("달라진 부분")} className="flex min-h-0 flex-1 flex-col py-3.5 lg:overflow-y-auto">
             {!change ? (
-              <p className="m-auto py-12 text-[15px] text-text-dim">{t("바뀐 내용이 없습니다.")}</p>
+              <p className="m-auto py-12 text-[15px] text-text-dim max-lg:hidden">{t("바뀐 내용이 없습니다.")}</p>
             ) : failure ? (
               <LoadFailed title={change.kind === "about" ? t("정보를 불러오지 못했습니다") : change.kind === "blog" ? t("설정을 불러오지 못했습니다") : t("글을 불러오지 못했습니다")} message={failure} onRetry={retry} />
             ) : (
@@ -149,6 +154,8 @@ export function ChangesScreen({ id, changes, posts, token, account, editPath, pu
           <ProgressPanel label={t("진행 상황")} status={uploads[0] && statusOf(uploads[0], uploads[0].items.find(({ isPrivate }) => !isPrivate) ?? uploads[0].items[0])}>
             {steps}
           </ProgressPanel>
+          {/* 휴대폰에서는 달라진 부분을 먼저 본다 */}
+          {change && <CommitHistory commits={commits} className="lg:hidden" />}
         </div>
       </main>
       <MobileNav screen="changes" changeCount={changes.length} />
