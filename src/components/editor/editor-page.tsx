@@ -1,14 +1,18 @@
+"use client";
+
 import Link from "next/link";
 import { Fragment, type ReactNode } from "react";
+import { useTranslation } from "react-i18next";
 import { Icon } from "@/components/icons";
 import { site } from "@/config/site";
 import { cn } from "@/lib/utils";
 import { MobileBar } from "./mobile-bar";
 
-type Crumb = { label: string; href?: string };
+type Crumb = { label: ReactNode; href?: string };
 
 type EditorPageProps = {
-  title: string;
+  title: ReactNode;
+  isHome?: boolean;
   icon: ReactNode;
   crumbs: Crumb[];
   /** 홈 탭을 함께 연다 (글 화면) */
@@ -30,9 +34,9 @@ type EditorPageProps = {
 const TAB = "flex h-tabs max-w-80 items-center gap-2 border-r border-t-2 px-3 text-[13px]";
 
 /** 편집기 한 칸: 탭, 위치 표시, 본문, 오른쪽 칸 */
-export function EditorPage({ title, icon, crumbs, homeTab, aside, stackAside, panel, centered, hasProblem, isLoading, children }: EditorPageProps) {
+export function EditorPage({ title, isHome, icon, crumbs, homeTab, aside, stackAside, panel, centered, hasProblem, isLoading, children }: EditorPageProps) {
+  const { t } = useTranslation();
   const home = <Icon name="home" size={14} />;
-  const isHome = title === "홈";
   return (
     <div
       className={cn(
@@ -45,7 +49,8 @@ export function EditorPage({ title, icon, crumbs, homeTab, aside, stackAside, pa
       <div className="sticky top-title z-10 hidden h-tabs bg-shell shadow-[inset_0_-1px_var(--line)] lg:flex">
         {homeTab && (
           <Link href="/" className={cn(TAB, "border-t-transparent text-text-dim transition-colors hover:text-text-strong")}>
-            {home}홈
+            {home}
+            {t("홈")}
           </Link>
         )}
         <div className={cn(TAB, "border-t-accent bg-editor", hasProblem ? "text-hash" : "text-text-strong")}>
@@ -53,15 +58,15 @@ export function EditorPage({ title, icon, crumbs, homeTab, aside, stackAside, pa
           <span className="truncate">{title}</span>
           {hasProblem && <span className="text-xs">1</span>}
           {!isHome && (
-            <Link href="/" aria-label="탭 닫기" title="탭 닫기" className="rounded transition-colors hover:bg-hover">
+            <Link href="/" aria-label={t("탭 닫기")} title={t("탭 닫기")} className="rounded transition-colors hover:bg-hover">
               <Icon name="close" size={14} />
             </Link>
           )}
         </div>
       </div>
-      <nav aria-label="현재 위치" className="-mb-3 truncate px-4 py-3 text-sm text-text-dim lg:mb-0 lg:py-[5px] lg:text-[13px]">
+      <nav aria-label={t("현재 위치")} className="-mb-3 truncate px-4 py-3 text-sm text-text-dim lg:mb-0 lg:py-[5px] lg:text-[13px]">
         {[{ label: site.title, href: "/" }, ...crumbs].map(({ label, href }, index) => (
-          <Fragment key={label}>
+          <Fragment key={index}>
             {index > 0 && <span className="px-1 lg:px-2">›</span>}
             {href ? (
               <Link href={href} className="py-3 transition-colors hover:text-text-strong">
@@ -80,7 +85,7 @@ export function EditorPage({ title, icon, crumbs, homeTab, aside, stackAside, pa
           {aside && (
             <aside
               className={cn(
-                "thin-scroll hover-scroll shrink-0 @min-[860px]:sticky @min-[860px]:top-[calc(var(--spacing-title)+var(--spacing-tabs)+20px)] @min-[860px]:block @min-[860px]:max-h-[calc(100dvh-var(--spacing-title)-var(--spacing-tabs)-var(--spacing-dock)-40px)] @min-[860px]:w-60 @min-[860px]:self-start @min-[860px]:overflow-y-auto",
+                "hover-scroll shrink-0 @min-[860px]:sticky @min-[860px]:top-[calc(var(--spacing-title)+var(--spacing-tabs)+20px)] @min-[860px]:block @min-[860px]:max-h-[calc(100dvh-var(--spacing-title)-var(--spacing-tabs)-var(--spacing-dock)-40px)] @min-[860px]:w-60 @min-[860px]:self-start @min-[860px]:overflow-y-auto",
                 !stackAside && "hidden",
               )}
             >

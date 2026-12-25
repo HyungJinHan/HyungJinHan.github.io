@@ -1,4 +1,6 @@
+import { withBase } from "@/config/base-path";
 import { animateHeadings } from "@/lib/emoji";
+import { t } from "@/lib/i18n";
 import type { Attrs } from "@/lib/markdown/kramdown/types";
 import type { PostDocument } from "./document";
 import { markImages, readMark, removeMarks } from "./photos/image-text";
@@ -13,6 +15,9 @@ const YOUTUBE = /^https:\/\/www\.youtube\.com\/embed\//;
 export const toImageUrl = (src: string) =>
   src.startsWith("/assets/") ? src.replace(PLAIN_PERCENT, "%25").replace(/[?#]/g, encodeURIComponent) : src;
 
+/** 화면에 보일 사진 주소 */
+export const toPhotoSrc = (path: string) => withBase(toImageUrl(path));
+
 async function loadCleaner() {
   const { default: cleaner } = await import("dompurify");
   cleaner.removeAllHooks();
@@ -25,6 +30,7 @@ async function loadCleaner() {
     }
     // 새 탭으로 연다. 이 탭에서 열면 쓰던 화면을 떠나고 로그인 정보가 블로그의 광고 스크립트와 섞인다
     if (node.nodeName === "A" && !node.getAttribute("href")?.startsWith("#")) {
+      if (node.getAttribute("target") !== "_blank") node.setAttribute("data-same-window", "");
       node.setAttribute("target", "_blank");
       node.setAttribute("rel", "noopener");
     }
@@ -48,7 +54,7 @@ export async function renderPreview({ body, imagePath, math, mermaid, isAbout }:
     const { index, alt } = readMark(attrs.alt);
     return `<img${attributes({ src: toImageUrl(src), ...attrs, alt, ...(index && { "data-image": index, role: "button", tabindex: "0" }) })} />`;
   };
-  const markdown = expandLiquid(markImages(body), { imagePath, name: isAbout ? "정보" : "이 글", isAbout });
+  const markdown = expandLiquid(markImages(body), { imagePath, name: isAbout ? t("정보") : t("이 글"), isAbout });
   const html = removeMarks(renderMarkdown(markdown, { image, diagram: diagram?.renderDiagram, lines: true }));
   const written = formula ? formula.renderMath(html) : html;
   return clean(isAbout ? animateHeadings(written) : written);

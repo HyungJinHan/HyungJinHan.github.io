@@ -2,9 +2,10 @@ import "server-only";
 
 import { readFileSync } from "node:fs";
 import { renderAbout } from "./markdown";
-import { ABOUT_FILE, parseProfile, PROFILE_FILE } from "./profile";
+import { ABOUT_FILE, CONFIG_FILE } from "@/config/schema";
+import { parseProfile } from "./profile";
 
-const getProfile = () => parseProfile(readFileSync(PROFILE_FILE, "utf8"));
+const getProfile = () => parseProfile(readFileSync(CONFIG_FILE, "utf8"));
 
 export function getOwner() {
   const { name, job, tagline } = getProfile();

@@ -1,6 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
+import { useTranslation } from "react-i18next";
 import type { ImageStyle } from "@/lib/admin/photos/image-text";
 import { cn } from "@/lib/utils";
 import { FIELD } from "../field";
@@ -13,39 +14,40 @@ const WIDEST_SIDE = 80;
 
 /** 사진 한 장의 설명과 모양 */
 export function StyleFields({ style, isCover, onChange }: StyleFieldsProps) {
+  const { t } = useTranslation();
   const setPlace = (place: ImageStyle["place"]) =>
     onChange(place !== "center" && (style.width ?? 100) > WIDEST_SIDE ? { place, width: 50 } : { place });
   return (
     <>
-      <TextField label="설명" placeholder="무엇이 보이는 사진인지. 예: 트리의 순회 순서" value={style.alt} onChange={(alt) => onChange({ alt })} />
+      <TextField label={t("설명")} placeholder={t("무엇이 보이는 사진인지. 예: 트리의 순회 순서")} value={style.alt} onChange={(alt) => onChange({ alt })} />
       {!isCover && (
         <>
           <WidthField width={style.width} onChange={(width) => onChange(width === null ? { width, place: "center" } : { width })} />
           <div className="flex gap-3 max-lg:flex-col">
             <Choice
-              label="자리"
+              label={t("자리")}
               value={style.place}
               options={[
-                { value: "center", label: "가운데" },
-                { value: "left", label: "왼쪽" },
-                { value: "right", label: "오른쪽" },
+                { value: "center", label: t("가운데") },
+                { value: "left", label: t("왼쪽") },
+                { value: "right", label: t("오른쪽") },
               ]}
               onChange={setPlace}
             />
             <Choice
-              label="그림자"
+              label={t("그림자")}
               value={style.shadow}
               options={[
-                { value: false, label: "없음" },
-                { value: true, label: "넣기" },
+                { value: false, label: t("없음") },
+                { value: true, label: t("넣기") },
               ]}
               onChange={(shadow) => onChange({ shadow })}
             />
           </div>
           {style.place === "center" ? (
-            <TextField label="사진 아래 글 (선택)" placeholder="사진 밑에 작게 보일 글" value={style.caption} onChange={(caption) => onChange({ caption })} />
+            <TextField label={t("사진 아래 글 (선택)")} placeholder={t("사진 밑에 작게 보일 글")} value={style.caption} onChange={(caption) => onChange({ caption })} />
           ) : (
-            <p className="text-xs leading-normal text-text-dim">글이 사진 옆으로 흐릅니다. 사진 아래 글은 가운데일 때만 넣습니다.</p>
+            <p className="text-xs leading-normal text-text-dim">{t("글이 사진 옆으로 흐릅니다. 사진 아래 글은 가운데일 때만 넣습니다.")}</p>
           )}
         </>
       )}

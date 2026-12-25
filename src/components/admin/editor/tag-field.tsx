@@ -1,11 +1,13 @@
 "use client";
 
 import { useState, type KeyboardEvent } from "react";
+import { useTranslation } from "react-i18next";
 import { Icon } from "@/components/icons";
 import { cn } from "@/lib/utils";
 import { FIELD } from "./field";
 
 export function TagField({ tags, onChange }: { tags: string[]; onChange: (tags: string[]) => void }) {
+  const { t } = useTranslation();
   const [text, setText] = useState("");
   const add = () => {
     const name = text.trim();
@@ -19,14 +21,14 @@ export function TagField({ tags, onChange }: { tags: string[]; onChange: (tags: 
   };
   return (
     <div className="mb-3.5 text-[13px] text-text-dim">
-      태그
+      {t("태그")}
       <div data-part="tags" className="mt-[5px] flex flex-wrap gap-1.5">
         {tags.map((tag) => (
           <span key={tag} className="flex h-9 items-center rounded border border-field-line pl-2.5 text-text lg:h-7">
             {tag}
             <button
               type="button"
-              aria-label={`${tag} 태그 빼기`}
+              aria-label={t("{{tag}} 태그 빼기", { tag })}
               onClick={() => onChange(tags.filter((item) => item !== tag))}
               className="flex h-full w-9 items-center justify-center text-text-dim transition-colors hover:text-text-strong lg:w-[26px]"
             >
@@ -36,8 +38,8 @@ export function TagField({ tags, onChange }: { tags: string[]; onChange: (tags: 
         ))}
         <input
           type="text"
-          aria-label="태그 추가"
-          placeholder="태그 입력 후 Enter"
+          aria-label={t("태그 추가")}
+          placeholder={t("태그 입력 후 Enter")}
           enterKeyHint="done"
           value={text}
           onChange={(event) => setText(event.target.value)}

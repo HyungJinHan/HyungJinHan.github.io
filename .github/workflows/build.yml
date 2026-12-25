@@ -15,11 +15,18 @@ on:
 
 permissions:
   contents: read
+  pages: read # 블로그 주소를 읽는다
 
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
+      # Settings → Pages 에서 켜 두지 않았으면 여기서 멈춘다
+      - name: Read the blog address
+        id: pages
+        if: inputs.upload
+        uses: actions/configure-pages@v5
+
       - uses: actions/checkout@v4
         with:
           ref: ${{ inputs.ref }}
@@ -47,8 +54,13 @@ jobs:
       - name: Unit tests
         run: npm test
 
+      - name: Worker tests
+        run: node --test login-worker/*.test.mjs contact-worker/*.test.mjs
+
       - name: Build
         run: npm run build
+        env:
+          PAGES_URL: ${{ steps.pages.outputs.base_url }}
 
       # 경로 타입(.next/types)이 빌드 때 만들어져 빌드 뒤에 본다
       - name: Type check

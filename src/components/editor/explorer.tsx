@@ -5,6 +5,7 @@ import { MarkdownIcon } from "@/components/icons";
 import { useCurrentPath } from "@/hooks/use-navigation";
 import type { ExplorerFolder, ExplorerPost } from "@/lib/posts/explorer-tree";
 import { findPost, samePath } from "@/lib/posts/find";
+import { originalPath } from "@/lib/posts/translation";
 import { cn } from "@/lib/utils";
 import { FolderTree, TREE_ROW, useOpenFolders } from "./folder-tree";
 
@@ -26,7 +27,7 @@ export const ExplorerTree = ({ onNavigate, ...tree }: TreeProps) => (
 );
 
 function PostRow({ post, indent, onNavigate }: { post: ExplorerPost; indent: number; onNavigate?: () => void }) {
-  const current = samePath(post.url, useCurrentPath());
+  const current = samePath(originalPath(post.url), originalPath(useCurrentPath()));
   return (
     <Link
       href={post.url}

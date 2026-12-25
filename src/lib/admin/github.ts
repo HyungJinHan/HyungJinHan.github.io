@@ -1,6 +1,6 @@
 import { admin } from "@/config/admin";
 import { ConnectionError } from "./auth";
-import { demoUrl, isDemo } from "./demo";
+import { askDemo, isDemo } from "./demo";
 
 /** 토큰이 끝났거나 GitHub 에서 권한을 거뒀다 */
 export class TokenRejectedError extends Error {}
@@ -11,16 +11,19 @@ export class RequestError extends ConnectionError {
   }
 }
 
-type Options = { accept?: string; cache?: RequestCache; method?: "POST" | "PATCH"; body?: unknown };
+type Options = { /** 내 저장소가 아닌 공개 저장소를 읽을 때 */ repo?: string; accept?: string; cache?: RequestCache; method?: "POST" | "PATCH"; body?: unknown };
 
-async function request(token: string, path: string, { accept, cache = "no-store", method, body }: Options = {}) {
-  const url = isDemo ? demoUrl(path) : `https://api.github.com/repos/${admin.repo}${path}`;
-  const response = await fetch(url, {
-    method,
-    headers: { Authorization: `Bearer ${token}`, Accept: accept ?? "application/vnd.github+json" },
-    cache,
-    body: body === undefined ? undefined : JSON.stringify(body),
-  }).catch(() => {
+async function request(token: string, path: string, { repo = admin.repo, accept, cache = "no-store", method, body }: Options = {}) {
+  const ask = () =>
+    isDemo
+      ? askDemo(path, { method, body })
+      : fetch(`https://api.github.com${path.startsWith("/user/") ? "" : `/repos/${repo}`}${path}`, {
+          method,
+          headers: { Authorization: `Bearer ${token}`, Accept: accept ?? "application/vnd.github+json" },
+          cache,
+          body: body === undefined ? undefined : JSON.stringify(body),
+        });
+  const response = await ask().catch(() => {
     throw new ConnectionError();
   });
   if (response.status === 401) throw new TokenRejectedError();
@@ -28,20 +31,20 @@ async function request(token: string, path: string, { accept, cache = "no-store"
   return response;
 }
 
-const read = async (token: string, path: string) => (await request(token, path)).json();
+const read = async (token: string, path: string, repo?: string) => (await request(token, path, { repo })).json();
 const post = async (token: string, path: string, body: unknown) => (await request(token, path, { method: "POST", body })).json();
 
 export type RepoFile = { path: string; sha: string };
 
 /** 파일 전부. 정하지 않으면 main 에 지금 있는 것 */
-export const listFiles = async (token: string, tree: string = admin.branch): Promise<RepoFile[]> =>
-  (await read(token, `/git/trees/${tree}?recursive=1`)).tree;
+export const listFiles = async (token: string, tree: string = admin.branch, repo?: string): Promise<RepoFile[]> =>
+  (await read(token, `/git/trees/${tree}?recursive=1`, repo)).tree.filter(({ type }: { type?: string }) => type !== "tree");
 
 /** 파일의 내용. sha 가 같으면 내용도 같아서 받아 둔 것을 다시 쓴다 */
-export async function readFile(token: string, sha: string) {
-  const response = await request(token, `/git/blobs/${sha}`, { accept: "application/vnd.github.raw+json", cache: "force-cache" });
-  return response.text();
-}
+const readRaw = (token: string, sha: string, repo?: string) =>
+  request(token, `/git/blobs/${sha}`, { repo, accept: "application/vnd.github.raw+json", cache: "force-cache" });
+export const readFile = async (token: string, sha: string) => (await readRaw(token, sha)).text();
+export const readBlob = async (token: string, sha: string, repo?: string) => (await readRaw(token, sha, repo)).blob();
 
 /** GitHub 이 파일 내용으로 만드는 지문과 같은 값 */
 export async function contentSha(content: string | Blob) {
@@ -106,3 +109,18 @@ export const listDeploys = async (token: string): Promise<DeployRun[]> =>
 
 export const listJobs = async (token: string, run: number): Promise<{ name: string; status: string }[]> =>
   (await read(token, `/actions/runs/${run}/jobs`)).jobs;
+
+export type LastCommit = { sha: string; commit: { message: string; committer: { date: string } }; parents: { sha: string }[] };
+
+/** main 에서 그 파일을 마지막으로 바꾼 커밋 */
+export const lastCommit = async (token: string, path: string): Promise<LastCommit | undefined> =>
+  (await read(token, `/commits?sha=${admin.branch}&path=${encodeURIComponent(path)}&per_page=1`))[0];
+
+export type Installation = { app_slug: string; html_url: string; account: { login: string }; permissions: Record<string, string> };
+
+/** 내 저장소에 설치한 글 관리 앱 */
+export async function findInstallation(token: string): Promise<Installation | undefined> {
+  const { installations } = (await read(token, "/user/installations?per_page=100")) as { installations: Installation[] };
+  const owner = admin.repo.split("/")[0].toLowerCase();
+  return installations.find(({ account }) => account.login.toLowerCase() === owner);
+}

@@ -1,4 +1,5 @@
 import type { IconName } from "@/components/icons";
+import { isTemplateSite } from "./template";
 
 type NavigationItem = { icon: IconName; label: string; href: string };
 
@@ -13,3 +14,12 @@ export const navigation: NavigationItem[] = [
 /** 홈은 2쪽부터 주소가 /page2/ 다 */
 export const isCurrent = (href: string, pathname: string) =>
   href === "/" ? /^\/(page\d+\/?)?$/.test(pathname) : pathname.startsWith(href);
+
+/** 블로그가 아니라 템플릿 이야기라서 설정 메뉴에 둔다. 템플릿을 설명하는 사이트에만 있다 */
+export const templateMenu: { icon: IconName; label: string; href: string }[] = isTemplateSite
+  ? [
+      { icon: "pen", label: "글 관리 체험", href: "/admin/" },
+      { icon: "news", label: "릴리스 노트", href: "/releases/" },
+      { icon: "talk", label: "문의하기", href: "/contact/" },
+    ]
+  : [];

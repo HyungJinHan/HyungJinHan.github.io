@@ -1,14 +1,16 @@
-import { site } from "./site";
+import config from "../../blog.config.json";
+import { deployment } from "./deployment";
+import { template } from "./template";
 
 /**
- * 글 관리. 비밀 값은 로그인 서버(login-worker)에만 있고 여기 있는 것은 모두 공개해도 된다.
- * 글 관리를 쓰지 않으면 loginServer 와 clientId 를 비워 둔다. 로그인 대신 연결하는 방법이 나온다.
+ * 글 관리. 로그인 서버의 주소와 Client ID 는 blog.config.json 의 admin 에 적는다. 비밀 값은 로그인 서버(login-worker)에만 두고, 이 두 값은 공개해도 된다.
+ * 비워 두면 글 관리를 쓰지 않는다. 그 화면에는 로그인 대신 연결하는 방법이 나온다.
  */
 export const admin = {
-  title: `${site.title} 글 관리`,
-  loginServer: "https://devlog-login.han1210-36.workers.dev" as string,
-  clientId: "Iv23liUy6czZ7AbwFLPb" as string,
-  repo: "HyungJinHan/HyungJinHan.github.io",
+  loginServer: config.admin.loginServer.trim().replace(/\/+$/, ""),
+  clientId: config.admin.clientId.trim(),
+  /** 글을 올릴 저장소. "계정/저장소". 이 블로그의 저장소를 저절로 읽는다 */
+  repo: deployment.repo,
   branch: "main",
   /** main 이 바뀌면 블로그를 새로 만들어 올리는 작업 */
   deployWorkflow: "pages-deploy.yml",
@@ -25,7 +27,7 @@ export const adminPolicy = [
   "script-src 'self' 'unsafe-inline'",
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob: https:",
-  `connect-src 'self' ${admin.loginServer} https://api.github.com`,
+  `connect-src 'self' ${admin.loginServer} https://api.github.com ${template.site}`,
   "frame-src https://www.youtube.com", // 미리보기의 동영상
   "object-src 'none'",
   "base-uri 'none'",

@@ -1,37 +1,44 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
+import { withBase } from "@/config/base-path";
+import { defaultLanguage } from "@/lib/i18n";
 import { search, toWords, type SearchItem } from "@/lib/search/match";
 
-let request: Promise<SearchItem[]> | undefined;
+const requests = new Map<string, Promise<SearchItem[]>>();
 
-/** 글 목록은 처음 열 때 한 번만 받는다. 실패하면 다음에 다시 받는다 */
-function loadItems() {
-  request ??= fetch("/search.json")
+/** 글 목록은 언어마다 처음 열 때 한 번만 받는다. 실패하면 다음에 다시 받는다 */
+function loadItems(language: string) {
+  const saved = requests.get(language);
+  if (saved) return saved;
+  const request = fetch(withBase(language === defaultLanguage ? "/search.json" : `/${language}/search.json`))
     .then((response) => {
       if (!response.ok) throw new Error(`search.json ${response.status}`);
       return response.json() as Promise<SearchItem[]>;
     })
     .catch((error) => {
-      request = undefined;
+      requests.delete(language);
       throw error;
     });
+  requests.set(language, request);
   return request;
 }
 
 export function useSearch(query: string) {
+  const { language } = useTranslation().i18n;
   const [items, setItems] = useState<SearchItem[]>();
   const [failed, setFailed] = useState(false);
-  const load = () => {
-    loadItems().then(
+  const load = useCallback(() => {
+    loadItems(language).then(
       (loaded) => {
         setItems(loaded);
         setFailed(false);
       },
       () => setFailed(true),
     );
-  };
-  useEffect(load, []);
+  }, [language]);
+  useEffect(load, [load]);
   const results = useMemo(() => (items ? search(items, query) : []), [items, query]);
   const idle = toWords(query).length === 0;
   const status = idle ? "idle" : items ? "ready" : failed ? "failed" : "loading";

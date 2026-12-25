@@ -1,4 +1,6 @@
 import { admin } from "@/config/admin";
+import { storageName } from "@/config/base-path";
+import { t } from "@/lib/i18n";
 import { isDemo } from "./demo";
 
 export type Session = {
@@ -16,8 +18,8 @@ export class ConnectionError extends Error {}
 
 type Pending = { state: string; verifier: string; keep: boolean; /** 돌아와서 이어 볼 화면 */ hash: string };
 
-const PENDING = "admin-login";
-const SESSION = "admin-session";
+const PENDING = storageName("admin-login");
+const SESSION = storageName("admin-session");
 /** 쓰는 도중에 끝나지 않게 이만큼 남으면 미리 새로 받는다 */
 const RENEW_BEFORE = 10 * 60 * 1000;
 
@@ -110,7 +112,7 @@ export async function finishLogin({ code, verifier, keep }: { code: string; veri
 /** 로컬에서는 로그인하지 않고 둘러본다. 창을 닫으면 끝난다 */
 export function startDemo() {
   if (!isDemo) return;
-  const session: Session = { login: "체험 계정", token: "demo", expiresAt: Number.MAX_SAFE_INTEGER };
+  const session: Session = { login: t("체험 계정"), token: "demo", expiresAt: Number.MAX_SAFE_INTEGER };
   storageFor(false).setItem(SESSION, JSON.stringify(session));
 }
 

@@ -1,8 +1,10 @@
-import Link from "next/link";
 import type { CSSProperties } from "react";
 import { Icon } from "@/components/icons";
+import { Name } from "@/components/post/name";
+import { PostLink, PostText } from "@/components/post/translated";
+import { T } from "@/components/ui/t";
 import { buildGraph, type Branch } from "@/lib/archive/graph";
-import type { Post } from "@/lib/posts";
+import { toTexts, type Post } from "@/lib/posts";
 import { categoryColor } from "@/lib/posts/categories";
 import { formatDate, toKstIso } from "@/lib/posts/date";
 
@@ -17,19 +19,20 @@ export function CommitGraph({ posts }: { posts: Post[] }) {
     rows.map((row, index) => ({ ...row, year: row.type === "year" ? row.year : row.post.year, index })),
     ({ year }) => year,
   );
+  // PC 의 60px 은 갈래가 적어도 제목 줄의 «그래프»가 한 줄에 들어가는 너비
   return (
     <div
       style={{ "--lanes": lanes } as CSSProperties}
-      className="[--graph:calc(var(--lanes)*var(--lane)+8px)] [--lane:13px] [--row:52px] lg:[--graph:calc(var(--lanes)*var(--lane)+14px)] lg:[--lane:16px] lg:[--row:30px]"
+      className="[--graph:calc(var(--lanes)*var(--lane)+8px)] [--lane:13px] [--row:52px] lg:[--graph:max(calc(var(--lanes)*var(--lane)+14px),60px)] lg:[--lane:16px] lg:[--row:30px]"
     >
       <div
         aria-hidden="true"
         className="hidden h-7 items-center gap-2.5 border-b bg-shell pr-2.5 text-xs font-bold lg:flex"
       >
-        <span className="w-[calc(var(--graph)-10px)] pl-2.5">그래프</span>
-        <span className="flex-1">제목</span>
-        <span className="w-[130px]">카테고리</span>
-        <span className="w-[74px] text-right">날짜</span>
+        <span className="w-[calc(var(--graph)-10px)] shrink-0 pl-2.5 whitespace-nowrap"><T k="그래프" /></span>
+        <span className="flex-1"><T k="제목" /></span>
+        <span className="w-[130px]"><T k="카테고리" /></span>
+        <span className="w-[74px] text-right"><T k="날짜" /></span>
       </div>
       <div className="relative">
         <Lines branches={branches} lanes={lanes} rows={rows.length} />
@@ -41,7 +44,9 @@ export function CommitGraph({ posts }: { posts: Post[] }) {
                 <Icon name="tag" size={12} />
                 {year}
               </span>
-              <span className="text-xs font-normal text-text-dim">글 {items.length - 1}</span>
+              <span className="text-xs font-normal text-text-dim">
+                <T k="글 {{count}}" values={{ count: items.length - 1 }} />
+              </span>
             </h2>
             <ol>
               {items.map((row) =>
@@ -60,26 +65,27 @@ export function CommitGraph({ posts }: { posts: Post[] }) {
 }
 
 function Commit({ post, lane, isTip }: { post: Post; lane: number; isTip: boolean }) {
-  const { title, url, date, categories } = post;
+  const { date, categories } = post;
+  const texts = toTexts(post);
   const color = categoryColor(categories[0]);
   const day = formatDate(date);
   const label = isTip && <BranchLabel name={categories[0]} color={color} />;
   return (
-    <Link href={url} prefetch={false} className={`${ROW} relative transition-colors hover:bg-hover active:bg-selected lg:pr-2.5`}>
+    <PostLink post={texts} prefetch={false} className={`${ROW} relative transition-colors hover:bg-hover active:bg-selected lg:pr-2.5`}>
       <Dot lane={lane} color={color} />
       <span className="flex min-w-0 flex-1 flex-col lg:flex-row lg:items-center lg:gap-2.5">
         {label && <span className="hidden shrink-0 lg:flex">{label}</span>}
-        <span className="truncate text-[15px] leading-[1.35] text-link lg:text-sm">{title}</span>
+        <span className="truncate text-[15px] leading-[1.35] text-link lg:text-sm"><PostText post={texts} /></span>
         <span className="mt-0.5 flex items-center gap-2 text-xs leading-[18px] text-text-dim lg:hidden">
           <time dateTime={toKstIso(date)}>{day.slice(5)}</time>
-          {label || <span className="truncate">{categories.at(-1)}</span>}
+          {label || <span className="truncate"><Name of={categories.at(-1)!} /></span>}
         </span>
       </span>
-      <span className="hidden w-[130px] shrink-0 truncate text-xs text-text-dim lg:block">{categories.at(-1)}</span>
+      <span className="hidden w-[130px] shrink-0 truncate text-xs text-text-dim lg:block"><Name of={categories.at(-1)!} /></span>
       <time dateTime={toKstIso(date)} className="hidden w-[74px] shrink-0 text-right text-xs text-text-dim lg:block">
         {day}
       </time>
-    </Link>
+    </PostLink>
   );
 }
 
@@ -90,7 +96,7 @@ function BranchLabel({ name, color }: { name: string; color: string }) {
       className="flex h-[18px] items-center gap-1 rounded border px-[7px] text-[11px] leading-none text-text-strong"
     >
       <Icon name="branch" size={10} style={{ color }} />
-      {name}
+      <Name of={name} />
     </span>
   );
 }

@@ -7,7 +7,7 @@ import { readShortcut } from "@/lib/admin/shortcuts";
 
 type Options = { id: string; /** 창이 열려 있어 누른 것을 흘려보낸다 */ isBlocked?: boolean; isChanged: boolean; hasFailed: boolean; onRetry: () => void };
 
-/** 어느 칸을 쓰는 중에도 되는 저장과 발행 준비. 저장을 누른 횟수를 돌려준다. 누를 때마다 알림을 새로 띄운다 */
+/** 어느 칸을 쓰는 중에도 되는 저장과 올릴 준비. 저장을 누른 횟수를 돌려준다. 누를 때마다 알림을 새로 띄운다 */
 export function useSaveShortcuts({ id, isBlocked = false, isChanged, hasFailed, onRetry }: Options) {
   const isMac = useIsMac();
   const [saves, setSaves] = useState(0);

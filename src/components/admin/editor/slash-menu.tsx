@@ -1,8 +1,9 @@
 "use client";
 
 import { Fragment, useEffect, useLayoutEffect, useRef, type RefObject } from "react";
+import { useTranslation } from "react-i18next";
 import { Icon } from "@/components/icons";
-import type { Syntax } from "@/lib/admin/syntax";
+import { shortOf, type Syntax } from "@/lib/admin/syntax";
 import { cn } from "@/lib/utils";
 
 const GAP = 2;
@@ -20,6 +21,7 @@ type SlashMenuProps = {
 
 /** PC 는 쓰는 줄 바로 아래(자리가 없으면 위), 휴대폰은 도구 바로 위에 연다 */
 export function SlashMenu({ query, items, active, line, field, onChoose }: SlashMenuProps) {
+  const { t } = useTranslation();
   const menu = useRef<HTMLDivElement>(null);
 
   useLayoutEffect(() => {
@@ -52,23 +54,23 @@ export function SlashMenu({ query, items, active, line, field, onChoose }: Slash
     >
       <div className="flex h-11 shrink-0 items-center gap-[9px] border-b px-3.5 text-[15px] text-text-dim lg:h-9 lg:text-sm">
         <Icon name="search" size={15} />
-        <span className={cn("min-w-0 flex-1 truncate", query && "text-text-strong")}>{query || "이어서 입력해 찾기. 예: 표, 사진"}</span>
-        {query && items.length > 0 && <span className="text-xs">{items.length}개</span>}
+        <span className={cn("min-w-0 flex-1 truncate", query && "text-text-strong")}>{query || t("이어서 입력해 찾기. 예: 표, 사진")}</span>
+        {query && items.length > 0 && <span className="text-xs">{t("{{count}}개", { count: items.length })}</span>}
       </div>
       {items.length === 0 && (
         <p role="status" className="px-3 py-[18px] text-center text-sm leading-relaxed text-text-dim">
-          찾는 문법이 없습니다.
+          {t("찾는 문법이 없습니다.")}
           <br />
-          지우고 다시 입력해 보세요.
+          {t("지우고 다시 입력해 보세요.")}
         </p>
       )}
       {items.length > 0 && (
-        <div id="slash-menu" role="listbox" aria-label="문법 넣기" className="thin-scroll min-h-0 overflow-y-auto p-[5px]">
+        <div id="slash-menu" role="listbox" aria-label={t("문법 넣기")} className="min-h-0 overflow-y-auto p-[5px]">
           {items.map((item, index) => (
             <Fragment key={item.name}>
               {items[index - 1]?.group !== item.group && (
                 <div role="presentation" className="px-2.5 pt-[7px] pb-1 text-xs text-text-dim">
-                  {item.group}
+                  {t(item.group)}
                 </div>
               )}
               <button
@@ -80,8 +82,8 @@ export function SlashMenu({ query, items, active, line, field, onChoose }: Slash
                 onClick={() => onChoose(item)}
                 className="flex h-11 w-full items-center gap-3 rounded px-2.5 text-left text-[15px] transition-colors hover:bg-hover aria-selected:bg-selected aria-selected:text-text-strong lg:h-8 lg:text-sm"
               >
-                <span className="shrink-0">{item.name}</span>
-                <span className="min-w-0 flex-1 truncate text-right font-mono text-xs text-text-dim">{item.short}</span>
+                <span className="shrink-0">{t(item.name, { context: "syntax" })}</span>
+                <span className="min-w-0 flex-1 truncate text-right font-mono text-xs text-text-dim">{shortOf(item)}</span>
               </button>
             </Fragment>
           ))}

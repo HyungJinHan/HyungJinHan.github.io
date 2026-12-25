@@ -2,10 +2,11 @@ import { notFound } from "next/navigation";
 import { TermPage } from "@/components/section/term-page";
 import { getCategories } from "@/lib/posts";
 import { pageMetadata } from "@/lib/seo/metadata";
+import { staticParams } from "@/lib/static-params";
 
 export const dynamicParams = false;
 
-export const generateStaticParams = () => getCategories().map(({ slug }) => ({ slug }));
+export const generateStaticParams = () => staticParams("slug", getCategories().map(({ slug }) => slug));
 
 async function findCategory({ params }: PageProps<"/categories/[slug]">) {
   const slug = decodeURIComponent((await params).slug);

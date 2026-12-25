@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslation } from "react-i18next";
 import { Icon, MarkdownIcon } from "@/components/icons";
 import { useSaveFailed } from "@/hooks/use-drafts";
 import { usePostDocument } from "@/hooks/use-post-document";
@@ -29,6 +30,7 @@ type EditScreenProps = {
 
 /** 글 하나를 쓴다 */
 export function EditScreen({ target, openPart, posts, drafts, token, account, changeCount, onNew, onExpire }: EditScreenProps) {
+  const { t } = useTranslation();
   const { document, update, changed, failure, retry } = usePostDocument({ target, token, onExpire });
   const saveFailed = useSaveFailed();
   const isPrivate = document ? !document.published : target.post?.status === "private";
@@ -42,14 +44,13 @@ export function EditScreen({ target, openPart, posts, drafts, token, account, ch
       icon={<MarkdownIcon size={11} />}
       badge={
         isPrivate && (
-          <span role="img" aria-label="비공개" title="비공개" className="text-text-dim">
+          <span role="img" aria-label={t("비공개")} title={t("비공개")} className="text-text-dim">
             <Icon name="lock" size={13} />
           </span>
         )
       }
       sidebar={<PostSidebar target={target} posts={posts} drafts={drafts} onNew={onNew} />}
       body={document?.body}
-      what="글을"
       failure={failure}
       onRetry={retry}
       isChanged={changed}
@@ -68,7 +69,7 @@ export function EditScreen({ target, openPart, posts, drafts, token, account, ch
           onRetry={() => update({})}
           onExpire={onExpire}
           token={token}
-          infoLabel="글 정보"
+          infoLabel={t("글 정보")}
           info={({ focusOn, pickCover }) => (
             <InfoPane document={document} focusOn={focusOn} isAddressFixed={target.post?.status === "published"} onChange={update} onCover={pickCover} />
           )}

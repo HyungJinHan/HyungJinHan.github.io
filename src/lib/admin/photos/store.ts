@@ -1,3 +1,5 @@
+import { storageName } from "@/config/base-path";
+
 /** 아직 GitHub 에 올리지 않은 사진. 글과 달리 커서 IndexedDB 에 둔다 */
 export type StoredPhoto = {
   /** 올렸을 때의 주소. /assets/img/… */
@@ -10,7 +12,7 @@ export type StoredPhoto = {
 };
 export type LocalPhoto = StoredPhoto & { url: string };
 
-const NAME = "admin-photos";
+const NAME = storageName("admin-photos");
 const DAY = 24 * 60 * 60 * 1000;
 
 const NONE: ReadonlyMap<string, LocalPhoto> = new Map();

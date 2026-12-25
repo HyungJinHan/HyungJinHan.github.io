@@ -7,7 +7,8 @@ import { PLAIN, type ImageStyle } from "@/lib/admin/photos/image-text";
 import { fileName, listPhotos, nextNumber, photoPrefix } from "@/lib/admin/photos/library";
 import { PhotoError, preparePhoto } from "@/lib/admin/photos/prepare";
 import { photoStore } from "@/lib/admin/photos/store";
-import { toImageUrl } from "@/lib/admin/preview";
+import { toPhotoSrc } from "@/lib/admin/preview";
+import { t } from "@/lib/i18n";
 
 export type PhotoProblem = { id: string; name: string; message: string };
 
@@ -31,7 +32,7 @@ export function usePickedPhotos({ request, id, slug, token, onExpire }: Options)
   const add = (photo: PickedPhoto) =>
     setPhotos((list) => (isCover ? [photo] : list.some(({ path }) => path === photo.path) ? list : [...list, photo]));
 
-  /** 저장소에 이미 있는 이름. 읽지 못하면 이 브라우저에 있는 것만 피한다. 발행할 때 다시 확인한다 */
+  /** 저장소에 이미 있는 이름. 읽지 못하면 이 브라우저에 있는 것만 피한다. 올릴 때 다시 확인한다 */
   const findTaken = async () => {
     if (!taken.current) {
       const paths = await listPhotos(token).catch((error) => {
@@ -54,7 +55,7 @@ export function usePickedPhotos({ request, id, slug, token, onExpire }: Options)
       urls.current.push(src);
       add({ path, name: fileName(path), src, detail: prepared.detail, style: PLAIN, prepared });
     } catch (error) {
-      const message = error instanceof PhotoError ? error.message : "사진을 준비하지 못했습니다. 다시 골라 주세요.";
+      const message = error instanceof PhotoError ? error.message : t("사진을 준비하지 못했습니다. 다시 골라 주세요.");
       setProblems((list) => [...list, { id: crypto.randomUUID(), name: file.name, message }]);
     } finally {
       setWaiting((count) => count - 1);
@@ -69,7 +70,7 @@ export function usePickedPhotos({ request, id, slug, token, onExpire }: Options)
   const addPaths = (paths: string[]) => {
     for (const path of paths) {
       const local = photoStore.all().get(path);
-      add({ path, name: fileName(path), src: local?.url ?? toImageUrl(path), detail: local?.detail ?? "이미 올린 사진", style: PLAIN });
+      add({ path, name: fileName(path), src: local?.url ?? toPhotoSrc(path), detail: local?.detail ?? t("이미 올린 사진"), style: PLAIN });
     }
   };
 

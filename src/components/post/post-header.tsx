@@ -1,65 +1,99 @@
 import Link from "next/link";
 import { Icon } from "@/components/icons";
-import { site } from "@/config/site";
-import { getImageSize, getImageSources } from "@/lib/markdown/image";
+import { T } from "@/components/ui/t";
+import { withBase } from "@/config/base-path";
+import { features, site } from "@/config/site";
+import { t } from "@/lib/i18n";
+import { getImageSize, getImageSources, getStill } from "@/lib/markdown/image";
 import type { Post } from "@/lib/posts";
 import { formatDate, toKstIso } from "@/lib/posts/date";
 import { categoryPath } from "@/lib/posts/paths";
 import { slugify } from "@/lib/posts/slug";
-import { fullTitle } from "./post-title";
+import { PARTS, type PartName } from "@/lib/posts/example";
+import { originalPath } from "@/lib/posts/translation";
+import { cn } from "@/lib/utils";
+import { Name } from "./name";
 
-/** 조회 수는 예전 주소로 쌓여 있다. 도메인이 바뀌어도 그대로 써야 숫자가 이어진다 */
-const viewBadge = (post: Post) =>
-  `https://myhits.vercel.app/api/hit/${slugify("https://hyungjinhan.github.io")}${encodeURIComponent(slugify(decodeURI(post.url)))}?color=blue&label=${encodeURIComponent("\u00a0VIEW\u00a0")}&size=medium`;
+/** 조회 수는 블로그 주소와 글 주소로 쌓인다. 번역은 원본과 함께 센다. 둘 중 하나가 바뀌면 처음부터 다시 세므로, 예전 주소를 적어 두면 그 주소로 이어서 센다 */
+const viewBadge = (post: Pick<Post, "url">) =>
+  `https://myhits.vercel.app/api/hit/${slugify(features.viewCounterUrl || site.url)}${encodeURIComponent(slugify(decodeURI(originalPath(post.url))))}?color=blue&label=${encodeURIComponent("\u00a0VIEW\u00a0")}&size=medium`;
 
-export function PostHeader({ post, minutes }: { post: Post; minutes: number }) {
+type PostHeaderProps = {
+  post: Pick<Post, "url" | "title" | "description" | "categories" | "date" | "updatedAt" | "author" | "image">;
+  minutes: number;
+  /** 설명 글에 넣는 예시. 없는 글이라 누를 수 없고, 자리마다 번호가 붙는다 */
+  isExample?: boolean;
+};
+
+const CATEGORY = "inline-flex items-center gap-2 text-[17px] text-link lg:text-lg";
+
+export function PostHeader({ post, minutes, isExample }: PostHeaderProps) {
+  const Title = isExample ? "p" : "h1";
+  const part = (name: PartName) => (isExample ? { "data-part": PARTS[name] } : undefined);
+  const category = (
+    <>
+      <Icon name="folder" size={20} />
+      <Name of={post.categories} />
+    </>
+  );
+  const still = post.image && getStill(post.image.path);
   const published = formatDate(post.date);
   const updated = post.updatedAt && formatDate(post.updatedAt);
   return (
     <header className="pb-1">
-      <h1 className="mb-3.5 text-2xl leading-[1.3] font-bold text-heading lg:mb-5 lg:text-[32px]">{fullTitle(post)}</h1>
-      <Link
-        href={categoryPath(post.categories.at(-1)!)}
-        className="inline-flex items-center gap-2 text-[17px] text-link hover:underline lg:text-lg"
-      >
-        <Icon name="folder" size={20} />
-        {post.categories.join(" / ")}
-      </Link>
-      <p className="mt-2 mb-3 text-[17px] text-heading">{post.description}</p>
-      <div className="mb-4 flex flex-wrap items-center gap-x-1.5 gap-y-2 text-sm text-text-dim">
+      <Title {...part("title")} className="mb-3.5 text-2xl leading-[1.3] font-bold text-heading lg:mb-5 lg:text-[32px]">
+        [<Name of={post.categories[1] ?? post.categories[0]} />] {post.title}
+      </Title>
+      {isExample ? (
+        <span {...part("categories")} className={CATEGORY}>
+          {category}
+        </span>
+      ) : (
+        <Link href={categoryPath(post.categories.at(-1)!)} className={cn(CATEGORY, "hover:underline")}>
+          {category}
+        </Link>
+      )}
+      <p {...part("description")} className="mt-2 mb-3 text-[17px] text-heading">{post.description}</p>
+      <div {...part("date")} className="mb-4 flex flex-wrap items-center gap-x-1.5 gap-y-2 text-sm text-text-dim">
         <span>
-          게시 <time dateTime={toKstIso(post.date)} className="font-bold">{published}</time>
+          <T k="게시 <time>{{date}}</time>" values={{ date: published }} parts={{ time: { as: "time", dateTime: toKstIso(post.date), className: "font-bold" } }} />
         </span>
         {post.updatedAt && updated !== published && (
           <span>
-            · 업데이트 <time dateTime={toKstIso(post.updatedAt)} className="font-bold">{updated}</time>
+            · <T k="업데이트 <time>{{date}}</time>" values={{ date: updated! }} parts={{ time: { as: "time", dateTime: toKstIso(post.updatedAt), className: "font-bold" } }} />
           </span>
         )}
-        <img src={viewBadge(post)} alt="조회 수" height={20} className="ml-auto h-5" />
+        {features.viewCounter && !isExample && <img src={viewBadge(post)} alt={t("조회 수")} height={20} className="ml-auto h-5" />}
       </div>
       {post.image && (
-        <img
-          src={post.image.path}
-          alt={post.image.alt}
-          {...getImageSize(post.image.path)}
-          {...getImageSources(post.image.path)}
-          fetchPriority="high"
-          className="h-[200px] w-full rounded-md bg-white object-contain lg:h-[340px]"
-        />
+        <div {...part("image")}>
+          <picture>
+            {still && <source media="(prefers-reduced-motion: reduce)" srcSet={still} />}
+            <img
+              src={withBase(post.image.path)}
+              alt={post.image.alt}
+              {...getImageSize(post.image.path)}
+              {...getImageSources(post.image.path)}
+              fetchPriority={isExample ? undefined : "high"}
+              loading={isExample ? "lazy" : undefined}
+              className="mx-auto h-auto max-h-[200px] w-auto max-w-full rounded-md bg-white lg:max-h-[340px]"
+            />
+          </picture>
+        </div>
       )}
       <div className="mt-4 flex justify-between text-sm text-text-dim">
         <span>
           By{" "}
-          {site.authorUrl ? (
+          {site.authorUrl && !post.author && !isExample ? (
             <a href={site.authorUrl} target="_blank" rel="noopener noreferrer" className="font-bold text-text hover:underline">
               {site.author}
             </a>
           ) : (
-            <b className="text-text">{site.author}</b>
+            <b className="text-text">{post.author ?? site.author}</b>
           )}
         </span>
         <span>
-          약 <b>{minutes}분</b> 소요
+          <T k="약 <b>{{count}}분</b> 소요" values={{ count: minutes }} parts={{ b: { as: "b" } }} />
         </span>
       </div>
     </header>

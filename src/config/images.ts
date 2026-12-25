@@ -6,5 +6,10 @@ export const copyWidths = (original: number) => [
   ...(original <= WIDTHS.at(-1)! ? [original] : []),
 ];
 
+export const isGif = (src: string) => /\.gif$/i.test(src);
+
+/** 목록에 두는 GIF 의 멈춘 그림은 하나면 된다 */
+export const stillWidth = (original: number) => Math.min(WIDTHS[0], original);
+
 /** /assets/img/a.png → /images/img/a.png-480.webp */
 export const copyPath = (src: string, width: number) => `${src.replace(/^\/assets\//, "/images/")}-${width}.webp`;

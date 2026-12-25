@@ -3,6 +3,7 @@
 import { Tabs } from "radix-ui";
 import { useRef, useState, type ReactNode } from "react";
 import { flushSync } from "react-dom";
+import { useTranslation } from "react-i18next";
 import { TabTrigger } from "@/components/ui/tab-trigger";
 import { useIsDesktop } from "@/hooks/use-media";
 import { useInserts } from "@/hooks/use-inserts";
@@ -13,10 +14,12 @@ import type { PostDocument } from "@/lib/admin/document";
 import { insertSnippet, placeAfter, type Snippet } from "@/lib/admin/insert";
 import { findImages } from "@/lib/admin/photos/image-text";
 import type { EditPart } from "@/lib/admin/route";
+import { ABOUT_ID } from "@/lib/admin/drafts";
 import { ABOUT_SYNTAX, SYNTAX, type Syntax } from "@/lib/admin/syntax";
 import { writeSkills } from "@/lib/skills";
 import { EditorTools } from "./editor-tools";
 import { GuidePane } from "./guide-pane";
+import { LinkDialog } from "./link-dialog";
 import { PhotoDialog } from "./photo/photo-dialog";
 import type { Written } from "./photo/types";
 import { PreviewPane } from "./preview-pane";
@@ -53,6 +56,7 @@ type WriterProps = {
 
 /** 본문을 쓰는 곳. PC 는 왼쪽에 쓰고 오른쪽에서 확인한다. 휴대폰은 탭으로 한 번에 하나씩 본다 */
 export function Writer({ id, document, startTab, openPart, isChanged, hasFailed, onBody, onCover, onRetry, onExpire, token, infoLabel, info, head, foot, calendar }: WriterProps) {
+  const { t } = useTranslation();
   const { body, isAbout } = document;
   const syntax = isAbout ? ABOUT_SYNTAX : SYNTAX;
   const field = useRef<HTMLTextAreaElement>(null);
@@ -65,8 +69,9 @@ export function Writer({ id, document, startTab, openPart, isChanged, hasFailed,
   const shown = isDesktop ? (tab === "write" ? "preview" : tab) : tab === "shortcuts" ? "write" : tab;
   const history = useTextHistory(field, body, onBody);
   const inserts = useInserts({ field, body, isAbout });
-  const { request, skills, pickPhoto, pickSkills } = inserts;
-  const saves = useSaveShortcuts({ id, isBlocked: request !== null || skills !== null, isChanged, hasFailed, onRetry });
+  const { request, skills, link, pickPhoto } = inserts;
+  const pickers = { skills: inserts.pickSkills, link: inserts.pickLink };
+  const saves = useSaveShortcuts({ id, isBlocked: request !== null || skills !== null || link !== null, isChanged, hasFailed, onRetry });
 
   const insert = (snippet: Snippet) => {
     if (field.current) insertSnippet(field.current, snippet);
@@ -74,7 +79,7 @@ export function Writer({ id, document, startTab, openPart, isChanged, hasFailed,
   /** 문법 탭에서 고른 예시. 본문에 골라 둔 글자를 덮지 않는다. 휴대폰은 쓰기 탭으로 옮긴 다음 넣는다 */
   const insertExample = (item: Syntax) => {
     if (!isDesktop) flushSync(() => setTab("write"));
-    if (item.dialog) pickSkills();
+    if (item.dialog) pickers[item.dialog]();
     else if (field.current) insertSnippet(field.current, item, placeAfter(field.current.value, field.current.selectionEnd, item));
   };
 
@@ -88,13 +93,13 @@ export function Writer({ id, document, startTab, openPart, isChanged, hasFailed,
         }}
         className="grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)] grid-rows-[auto_minmax(0,1fr)_auto] [grid-template-areas:'tabs'_'pane'_'tools'] lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:grid-rows-[40px_minmax(0,1fr)] lg:[grid-template-areas:'tools_tabs'_'text_pane']"
       >
-        <Tabs.List aria-label={isAbout ? "정보 쓰기" : "글 쓰기"} className="flex border-b bg-shell [grid-area:tabs] lg:gap-6 lg:bg-transparent lg:px-[26px]">
-          {!isDesktop && <PaneTab value="write" label="쓰기" />}
-          <PaneTab value="preview" label="미리보기" />
+        <Tabs.List aria-label={isAbout ? t("정보 쓰기") : t("글 쓰기")} className="flex border-b bg-shell [grid-area:tabs] lg:gap-6 lg:bg-transparent lg:px-[26px]">
+          {!isDesktop && <PaneTab value="write" label={t("쓰기")} />}
+          <PaneTab value="preview" label={t("미리보기")} />
           <PaneTab value="info" label={infoLabel} />
-          <PaneTab value="guide" label="문법" />
+          <PaneTab value="guide" label={t("문법")} />
           {/* 키보드가 있는 PC 에만 보인다 */}
-          {isDesktop && <PaneTab value="shortcuts" label="단축키" />}
+          {isDesktop && <PaneTab value="shortcuts" label={t("단축키")} />}
         </Tabs.List>
         <div hidden={!isDesktop && shown !== "write"} className="min-h-0 [grid-area:pane] lg:border-r lg:[grid-area:text]">
           <TextEditor
@@ -107,7 +112,7 @@ export function Writer({ id, document, startTab, openPart, isChanged, hasFailed,
               if (isPressed) setPointed({ line });
             }}
             onFiles={(files) => pickPhoto({ for: "body", files })}
-            onSkills={pickSkills}
+            onDialog={(dialog) => pickers[dialog]()}
           />
         </div>
         <div hidden={!isDesktop && shown !== "write"} className="min-w-0 border-t bg-shell [grid-area:tools] lg:border-t-0 lg:border-r lg:border-b lg:bg-transparent">
@@ -118,7 +123,8 @@ export function Writer({ id, document, startTab, openPart, isChanged, hasFailed,
             onInsert={insert}
             onCancel={() => field.current?.focus()}
             onPhoto={() => pickPhoto({ for: "body" })}
-            onSkills={isAbout ? pickSkills : undefined}
+            onLink={pickers.link}
+            onSkills={isAbout ? pickers.skills : undefined}
           />
         </div>
         <Tabs.Content value="preview" className={PANE}>
@@ -146,7 +152,7 @@ export function Writer({ id, document, startTab, openPart, isChanged, hasFailed,
           <ShortcutPane />
         </Tabs.Content>
       </Tabs.Root>
-      {saves > 0 && <SavedNotice key={saves} hasFailed={hasFailed} isChanged={isChanged} />}
+      {saves > 0 && <SavedNotice key={saves} hasFailed={hasFailed} isChanged={isChanged} isSetting={id === ABOUT_ID} />}
       <PhotoDialog
         request={request}
         id={id}
@@ -161,6 +167,7 @@ export function Writer({ id, document, startTab, openPart, isChanged, hasFailed,
         onClosed={inserts.handleClosed}
         onExpire={onExpire}
       />
+      <LinkDialog request={link} onSubmit={inserts.putLink} onClose={inserts.close} onClosed={inserts.handleClosed} />
       <SkillDialog request={skills} onSubmit={(ids) => inserts.put(writeSkills(ids, skills?.image?.raw), skills?.image)} onClose={inserts.close} onClosed={inserts.handleClosed} />
     </>
   );

@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import type { renderDiagram } from "./diagram";
 import { highlight } from "./highlight";
 import { attributes, escapeHtml, renderKramdown, type CodeBlock } from "./kramdown/render";
@@ -13,7 +14,7 @@ export type RenderOptions = {
   lines?: boolean;
 };
 
-const COPY_BUTTON = '<button type="button" class="code-copy" data-copy aria-label="코드 복사"></button>';
+const COPY_BUTTON = `<button type="button" class="code-copy" data-copy aria-label="${t("코드 복사")}"></button>`;
 
 function renderCode({ code, lang, attrs: { file, class: names, ...attrs } }: CodeBlock, drawDiagram: RenderOptions["diagram"]) {
   const diagram = lang === "mermaid" && drawDiagram?.(code);

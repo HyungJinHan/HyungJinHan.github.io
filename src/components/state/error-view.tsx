@@ -13,7 +13,7 @@ export function ErrorView({ error }: { error: unknown }) {
   const { folders } = useShell();
   const { kind, icon, title, crumbs } = describePage(pathname, folders);
   return (
-    <EditorPage title={title} icon={<PageIcon name={icon} />} crumbs={crumbs} homeTab={kind === "post"} centered hasProblem>
+    <EditorPage title={title} isHome={kind === "home"} icon={<PageIcon name={icon} />} crumbs={crumbs} homeTab={kind === "post"} centered hasProblem>
       <ErrorMessage error={error} />
     </EditorPage>
   );

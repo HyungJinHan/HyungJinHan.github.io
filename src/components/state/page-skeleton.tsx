@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslation } from "react-i18next";
 import { EditorPage } from "@/components/editor/editor-page";
 import { useShell } from "@/components/editor/shell-context";
 import { FolderIcon, Icon, MarkdownIcon } from "@/components/icons";
@@ -24,12 +25,13 @@ const ROWS = [62, 48, 56, 44, 50, 22, 24, 30, 34];
 
 /** 이미 아는 것(탭 · 위치 · 제목)은 바로 보이고 받아야 하는 것만 뼈대로 둔다 */
 export function PageSkeleton({ path }: { path: string }) {
+  const { t } = useTranslation();
   const { folders } = useShell();
   const { kind, icon, title, crumbs } = describePage(path, folders);
   const aside = { home: <PopularTags />, section: <PopularTags />, detail: <FactsSkeleton />, post: <OutlineSkeleton /> }[kind];
   return (
-    <EditorPage title={title} icon={<PageIcon name={icon} />} crumbs={crumbs} homeTab={kind === "post"} aside={aside} isLoading>
-      <div role="status" aria-label="불러오는 중">
+    <EditorPage title={title} isHome={kind === "home"} icon={<PageIcon name={icon} />} crumbs={crumbs} homeTab={kind === "post"} aside={aside} isLoading>
+      <div role="status" aria-label={t("불러오는 중")}>
         {kind === "home" && <HomeSkeleton isFirst={samePath(path, "/")} />}
         {kind === "post" && <PostSkeleton />}
         {kind === "detail" && <DetailSkeleton title={title} icon={icon} />}
@@ -50,7 +52,7 @@ const HomeSkeleton = ({ isFirst }: { isFirst: boolean }) => {
     <>
       {isFirst && <HomeCode lens={<div className="skeleton h-3 w-[220px]" />} />}
       <CodeLine number={start}>
-        <Declare name={isFirst ? "recentPosts" : "posts"} open="[" />
+        <Declare name={isFirst ? "recentPosts" : "posts"} type={isFirst ? "Recent" : "Post"} open="[" />
       </CodeLine>
       {ROWS_AT_HOME.map(([title, text], index) => (
         <div key={title} className="flex items-center gap-3 py-2 pr-2 sm:gap-6 sm:py-[7px] sm:pr-3">
@@ -92,18 +94,21 @@ const DetailSkeleton = ({ title, icon }: { title: string; icon: Parameters<typeo
   </>
 );
 
-const FactsSkeleton = () => (
-  <DetailSection title="정보">
-    <div className="space-y-[18px] pt-1">
-      {[44, 78, 78, 104].map((width, index) => (
-        <div key={index} className="flex justify-between">
-          <Bone className="h-2.5 w-12" />
-          <div className="skeleton h-2.5" style={{ width }} />
-        </div>
-      ))}
-    </div>
-  </DetailSection>
-);
+const FactsSkeleton = () => {
+  const { t } = useTranslation();
+  return (
+    <DetailSection title={t("정보", { context: "facts" })}>
+      <div className="space-y-[18px] pt-1">
+        {[44, 78, 78, 104].map((width, index) => (
+          <div key={index} className="flex justify-between">
+            <Bone className="h-2.5 w-12" />
+            <div className="skeleton h-2.5" style={{ width }} />
+          </div>
+        ))}
+      </div>
+    </DetailSection>
+  );
+};
 
 const RowsSkeleton = () => (
   <div className="-mt-2 divide-y border-b">

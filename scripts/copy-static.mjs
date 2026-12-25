@@ -1,20 +1,21 @@
-// 저장소 맨 위의 이미지와 확인 파일을 Next.js 가 내보내는 public/ 으로 옮긴다.
+// 이미지와 src/static 의 파일을 Next.js 가 내보내는 public/ 으로 옮긴다. 검색 엔진 확인 파일은 src/static 에 넣는다.
 // 원본은 그대로 두므로 글은 지금처럼 assets/img 를 쓴다.
-import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 
-const files = [
-  "assets/img",
-  "ads.txt",
-  "THIRD_PARTY_NOTICES.md",
-  "google761ce7e3bcb1a1d4.html",
-  "naver0fc121f9cdb0a3ec7525193ceef43a8c.html",
-  "naver2eb4783208d6d785eb17e43ba1a55782.html",
-];
+const files = ["assets/img", "THIRD_PARTY_NOTICES.md"];
 
 rmSync("public", { recursive: true, force: true });
 mkdirSync("public/assets", { recursive: true });
 cpSync("src/static", "public", { recursive: true });
 for (const file of files) cpSync(file, `public/${file}`, { recursive: true });
+
+// 애드센스 번호를 적었으면 ads.txt 를 만든다. src/static 에 직접 넣은 것이 있으면 빠진 줄만 더한다
+const { adsenseClient } = JSON.parse(readFileSync("blog.config.json", "utf8")).features;
+if (adsenseClient) {
+  const publisher = adsenseClient.replace("ca-", "");
+  const written = existsSync("public/ads.txt") ? readFileSync("public/ads.txt", "utf8").trimEnd() : "";
+  if (!written.includes(publisher)) writeFileSync("public/ads.txt", `${written && `${written}\n`}google.com, ${publisher}, DIRECT, f08c47fec0942fa0\n`);
+}
 
 // 수식 모양과 글꼴. 수식이 있는 글에서만 불러온다
 const katex = "node_modules/katex/dist";

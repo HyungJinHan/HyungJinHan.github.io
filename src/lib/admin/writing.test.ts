@@ -43,7 +43,7 @@ test("코드 안의 # 은 제목이 아니다", () => {
 });
 
 test("글의 위치에 한글과 괄호가 있어도 주소로 오간다", () => {
-  const id = "_posts/notion-post/2025-11-12-실기-(1)?.md";
+  const id = "_posts/other/2025-11-12-실기-(1)?.md";
   expect(readRoute(editPath(id))).toEqual({ screen: "edit", id });
   expect(readRoute(editPath(id, "tags"))).toEqual({ screen: "edit", id, part: "tags" });
   expect(readRoute(changesPath(id))).toEqual({ screen: "changes", id });

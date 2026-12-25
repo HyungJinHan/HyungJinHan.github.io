@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { useTranslation } from "react-i18next";
 import { useScrollValue } from "@/hooks/use-scroll";
 import type { TocItem } from "@/lib/markdown/toc";
 import { cn } from "@/lib/utils";
@@ -23,6 +24,7 @@ function useReadingId(items: TocItem[]) {
 type TocProps = { items: TocItem[]; onNavigate?: () => void };
 
 export function Toc({ items, onNavigate }: TocProps) {
+  const { t } = useTranslation();
   const reading = useReadingId(items);
   const list = useRef<HTMLOListElement>(null);
 
@@ -35,8 +37,8 @@ export function Toc({ items, onNavigate }: TocProps) {
   }, [reading]);
 
   return (
-    <nav aria-label="바로가기">
-      <h2 className="mb-2 text-[13px] font-bold text-heading max-lg:hidden">바로가기</h2>
+    <nav aria-label={t("바로가기")}>
+      <h2 className="mb-2 text-[13px] font-bold text-heading max-lg:hidden">{t("바로가기")}</h2>
       <ol ref={list} className="border-l border-guide">
         {items.map(({ id, text, depth }) => {
           const current = id === reading;

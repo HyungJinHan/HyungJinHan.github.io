@@ -1,4 +1,5 @@
 import { dump } from "js-yaml";
+import { t } from "@/lib/i18n";
 import { splitSource } from "@/lib/posts/front-matter";
 import { isSame, toDocument, type PostDocument } from "./document";
 
@@ -58,11 +59,13 @@ export function writeSource(original: string | null, document: PostDocument, dat
   const isBodySame = before && before.body.trimEnd() === document.body.trimEnd();
   const body = isBodySame ? parts!.body : (parts ? /^\n*/.exec(parts.body)![0] : "\n") + document.body;
   const source = `---\n${header}\n---\n${body}`;
+  // 카테고리가 없으면 읽을 수 없다. 올리기 전에 적어 달라고 알린다 (check.ts)
+  if (!document.categories.length) return source;
   // 쓴 것을 다시 읽어 확인한다. 잘못 옮긴 머리말을 올리면 블로그를 만들지 못한다
   const written = toDocument(source, document.slug);
   const target = { ...document, imagePath: written.imagePath };
   if (!isSame({ ...written, body: written.body.trimEnd() }, { ...target, body: target.body.trimEnd() })) {
-    throw new Error("글 정보를 파일로 옮기지 못했습니다. 제목이나 설명에 특별한 기호가 있는지 확인해 주세요.");
+    throw new Error(t("글 정보를 파일로 옮기지 못했습니다. 제목이나 설명에 특별한 기호가 있는지 확인해 주세요."));
   }
   return source;
 }

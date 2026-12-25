@@ -3,6 +3,7 @@
 import { usePathname } from "next/navigation";
 import { useOffline } from "next/offline";
 import { useEffect, useState, useSyncExternalStore } from "react";
+import { withoutBase } from "@/config/base-path";
 import { samePath } from "@/lib/posts/find";
 
 /** 금방 열리는 화면에서는 스켈레톤이 번쩍이지 않게 이만큼 기다린다 */
@@ -13,7 +14,7 @@ let target: string | null = null;
 const listeners = new Set<() => void>();
 
 export function startNavigation(url: string) {
-  target = new URL(url, location.href).pathname;
+  target = withoutBase(new URL(url, location.href).pathname);
   listeners.forEach((notify) => notify());
 }
 
@@ -36,7 +37,7 @@ let missingPath: string | null | undefined;
 
 function hideMissing(pathname: string) {
   if (typeof document === "undefined") return pathname;
-  if (missingPath === undefined) missingPath = document.querySelector("[data-not-found]") ? location.pathname : null;
+  if (missingPath === undefined) missingPath = document.querySelector("[data-not-found]") ? withoutBase(location.pathname) : null;
   return missingPath !== null && samePath(missingPath, pathname) ? MISSING : pathname;
 }
 

@@ -50,7 +50,7 @@ export function readPost({ path: file, sha }: RepoFile, source: string): Managed
 
 const byDate = (a: ManagedPost, b: ManagedPost) => b.date.localeCompare(a.date);
 
-/** 발행한 글을 목록에 바로 넣거나 뺀다 */
+/** 올린 글을 목록에 바로 넣거나 뺀다 */
 export const replacePost = (posts: ManagedPost[], file: string, next: ManagedPost | null) =>
   [...(next ? [next] : []), ...posts.filter((post) => post.file !== file && post.file !== next?.file)].sort(byDate);
 

@@ -1,32 +1,77 @@
 "use client";
 
 import { RadioGroup } from "radix-ui";
-import { useId } from "react";
+import { useId, type ReactNode } from "react";
+import { useTranslation } from "react-i18next";
 import { Icon } from "@/components/icons";
+import { CountBadge } from "@/components/ui/count-badge";
 import { Menu } from "@/components/ui/menu";
+import { site } from "@/config/site";
+import { template } from "@/config/template";
 import { useSetting } from "@/hooks/use-root-data";
 import type { RootData } from "@/lib/preferences";
 import { cn } from "@/lib/utils";
+import { LanguageMenu } from "./language-menu";
 
 export const THEMES: Record<RootData["themeChoice"], string> = { auto: "자동", light: "밝게", dark: "어둡게" };
 export const COLORS: Record<RootData["color"], string> = { one: "One", github: "GitHub", dracula: "Dracula", catppuccin: "Catppuccin" };
 const SYSTEMS: Record<RootData["osChoice"], string> = { auto: "자동", mac: "맥", windows: "윈도우", linux: "리눅스" };
 
+type SettingsMenuProps = {
+  className: string;
+  /** 새 버전이 있으면 톱니에 1 을 붙인다 */
+  hasNews?: boolean;
+  /** 쓰고 있는 템플릿 버전 */
+  version: string;
+  /** 메뉴 아래쪽의 템플릿 항목 */
+  children?: ReactNode;
+};
+
 /** 왼쪽 메뉴 맨 아래의 톱니. 블로그와 글 관리가 함께 쓴다 */
-export const SettingsMenu = ({ className }: { className: string }) => (
-  <Menu
-    label="설정"
-    side="right"
-    className={cn(className, "data-[state=open]:text-text-strong")}
-    icon={<Icon name="settings" size={22} />}
-    width="w-[330px]"
-  >
-    <div className="divide-y px-2.5">
-      <Choice name="themeChoice" initial="auto" label="밝기" options={THEMES} />
-      <Choice name="color" initial="one" label="색 테마" options={COLORS} />
-      <Choice name="osChoice" initial="auto" label="화면 모양" options={SYSTEMS} />
-    </div>
-  </Menu>
+export const SettingsMenu = ({ className, hasNews, version, children }: SettingsMenuProps) => {
+  const { t } = useTranslation();
+  return (
+    <Menu
+      label={hasNews ? t("설정, 새 버전 있음") : t("설정")}
+      tip={t("설정")}
+      side="right"
+      className={cn(className, "relative data-[state=open]:text-text-strong")}
+      icon={
+        <>
+          <Icon name="settings" size={22} />
+          {hasNews && <CountBadge count={1} />}
+        </>
+      }
+      width="w-[330px]"
+    >
+      <div className="divide-y px-2.5">
+        <Choice name="themeChoice" initial="auto" label={t("밝기")} options={THEMES} />
+        <Choice name="color" initial="one" label={t("색 테마")} options={COLORS} />
+        <Choice name="osChoice" initial="auto" label={t("화면 모양")} options={SYSTEMS} />
+      </div>
+      {site.languages.length > 1 && (
+        <>
+          <div className="mx-2.5 border-t" />
+          <LanguageMenu />
+        </>
+      )}
+      {children && (
+        <>
+          <div className="mx-2.5 border-t" />
+          <TemplateTitle version={version} />
+          {children}
+        </>
+      )}
+    </Menu>
+  );
+};
+
+/** 템플릿 항목의 제목과 쓰고 있는 버전 */
+export const TemplateTitle = ({ version }: { version: string }) => (
+  <div className="flex items-baseline justify-between px-2.5 pt-2.5 pb-1 text-[13px] text-text-dim lg:text-xs">
+    {template.name}
+    <span className="font-mono">v{version}</span>
+  </div>
 );
 
 type ChoiceName = "themeChoice" | "color" | "osChoice";
@@ -38,6 +83,7 @@ type ChoiceProps<K extends ChoiceName> = {
 };
 
 function Choice<K extends ChoiceName>({ name, initial, label, options }: ChoiceProps<K>) {
+  const { t } = useTranslation();
   const labelId = useId();
   const [value, setValue] = useSetting(name, initial);
   return (
@@ -58,7 +104,7 @@ function Choice<K extends ChoiceName>({ name, initial, label, options }: ChoiceP
             value={option}
             className="h-[26px] flex-auto rounded text-[13px] text-text-dim transition-colors hover:text-text-strong data-[state=checked]:bg-selected data-[state=checked]:text-text-strong"
           >
-            {text}
+            {t(text)}
           </RadioGroup.Item>
         ))}
       </RadioGroup.Root>

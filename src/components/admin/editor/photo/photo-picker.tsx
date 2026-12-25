@@ -2,6 +2,7 @@
 
 import { Tabs } from "radix-ui";
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Icon } from "@/components/icons";
 import { buttonStyle } from "@/components/ui/button";
 import { TabTrigger } from "@/components/ui/tab-trigger";
@@ -34,6 +35,7 @@ type PhotoPickerProps = {
 
 /** 고르기 → 설명과 크기 정하기 → 넣기 */
 export function PhotoPicker({ request, id, document, token, onInsert, onCover, onClose, onExpire }: PhotoPickerProps) {
+  const { t } = useTranslation();
   const isBody = request.for === "body";
   const { photos, problems, isPreparing, addFiles, addPaths, change, remove, dismiss } = usePickedPhotos({ request, id, slug: document.slug ?? "", token, onExpire });
   const [step, setStep] = useState<"pick" | "set">(request.for === "edit" || request.files ? "set" : "pick");
@@ -61,7 +63,7 @@ export function PhotoPicker({ request, id, document, token, onInsert, onCover, o
     try {
       if (added.length) await photoStore.save(added);
     } catch {
-      return setFailure("사진을 저장하지 못했습니다. 브라우저의 저장 공간을 확인하세요.");
+      return setFailure(t("사진을 저장하지 못했습니다. 브라우저의 저장 공간을 확인하세요."));
     }
     const [first] = photos;
     if (isBody) onInsert(photos.map(({ path, style }) => createImage(path, style)).join("\n\n"));
@@ -88,7 +90,7 @@ export function PhotoPicker({ request, id, document, token, onInsert, onCover, o
           </p>
         )}
         <Footer
-          label={request.for === "edit" ? "적용" : isBody ? `${count}장 넣기` : "대표 이미지로 쓰기"}
+          label={request.for === "edit" ? t("적용") : isBody ? t("{{count}}장 넣기", { count }) : t("대표 이미지로 쓰기")}
           disabled={!count || isPreparing}
           onSubmit={submit}
           onClose={onClose}
@@ -107,12 +109,13 @@ export function PhotoPicker({ request, id, document, token, onInsert, onCover, o
 
   return (
     <Tabs.Root value={tab} onValueChange={setTab} className="flex min-h-0 flex-1 flex-col">
-      <Tabs.List aria-label="사진을 가져올 곳" className="flex shrink-0 border-b max-lg:bg-shell max-lg:px-safe lg:gap-6 lg:px-5">
-        <SourceTab value="upload">새로 올리기</SourceTab>
+      <Tabs.List aria-label={t("사진을 가져올 곳")} className="flex shrink-0 border-b max-lg:bg-shell max-lg:px-safe lg:gap-6 lg:px-5">
+        <SourceTab value="upload">{t("새로 올리기")}</SourceTab>
         <SourceTab value="library">
-          올린 사진<span className="max-lg:hidden">에서 고르기</span>
+          <span className="lg:hidden">{t("올린 사진")}</span>
+          <span className="max-lg:hidden">{t("올린 사진에서 고르기")}</span>
         </SourceTab>
-        {isBody && <SourceTab value="youtube">유튜브</SourceTab>}
+        {isBody && <SourceTab value="youtube">{t("유튜브")}</SourceTab>}
       </Tabs.List>
       <Tabs.Content value="upload" className={PANE}>
         <UploadPane multiple={isBody} onFiles={receive} />
@@ -120,7 +123,7 @@ export function PhotoPicker({ request, id, document, token, onInsert, onCover, o
       <Tabs.Content value="library" className={PANE}>
         <LibraryPane document={document} token={token} chosen={chosen} onChoose={choose} onExpire={onExpire} />
         <Footer
-          label="다음"
+          label={t("다음")}
           disabled={!chosen.length}
           onClose={onClose}
           onSubmit={() => {
@@ -131,7 +134,7 @@ export function PhotoPicker({ request, id, document, token, onInsert, onCover, o
       </Tabs.Content>
       <Tabs.Content value="youtube" className={PANE}>
         <YoutubePane address={address} id={video} onChange={setAddress} />
-        <Footer label="영상 넣기" disabled={!video} onClose={onClose} onSubmit={() => video && onInsert(createVideo(video))} />
+        <Footer label={t("영상 넣기")} disabled={!video} onClose={onClose} onSubmit={() => video && onInsert(createVideo(video))} />
       </Tabs.Content>
     </Tabs.Root>
   );
@@ -145,18 +148,21 @@ const SourceTab = ({ value, children }: { value: string; children: React.ReactNo
 
 type FooterProps = { label: string; disabled: boolean; onSubmit: () => void; onClose: () => void; onMore?: () => void };
 
-const Footer = ({ label, disabled, onSubmit, onClose, onMore }: FooterProps) => (
-  <div className="flex shrink-0 items-center gap-2 border-t px-4 pt-2.5 pb-[calc(14px+env(safe-area-inset-bottom))] max-lg:bg-shell lg:px-5 lg:py-3">
-    {onMore && (
-      <button type="button" onClick={onMore} className={cn(buttonStyle("outline"), "shrink-0 px-3.5")}>
-        <Icon name="plus" size={14} />더 고르기
+const Footer = ({ label, disabled, onSubmit, onClose, onMore }: FooterProps) => {
+  const { t } = useTranslation();
+  return (
+    <div className="flex shrink-0 items-center gap-2 border-t px-4 pt-2.5 pb-[calc(14px+env(safe-area-inset-bottom))] max-lg:bg-shell lg:px-5 lg:py-3">
+      {onMore && (
+        <button type="button" onClick={onMore} className={cn(buttonStyle("outline"), "shrink-0 px-3.5")}>
+          <Icon name="plus" size={14} />{t("더 고르기")}
+        </button>
+      )}
+      <button type="button" onClick={onClose} className={cn(buttonStyle("outline"), "ml-auto max-lg:hidden")}>
+        {t("취소")}
       </button>
-    )}
-    <button type="button" onClick={onClose} className={cn(buttonStyle("outline"), "ml-auto max-lg:hidden")}>
-      취소
-    </button>
-    <button type="button" disabled={disabled} onClick={onSubmit} className={cn(buttonStyle(), "max-lg:flex-1")}>
-      {label}
-    </button>
-  </div>
-);
+      <button type="button" disabled={disabled} onClick={onSubmit} className={cn(buttonStyle(), "max-lg:flex-1")}>
+        {label}
+      </button>
+    </div>
+  );
+};

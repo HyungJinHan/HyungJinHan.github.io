@@ -1,3 +1,5 @@
+import { t } from "@/lib/i18n";
+
 /** 글 날짜는 모두 한국 시간이다. 빌드하는 컴퓨터의 시간대에 기대지 않는다. */
 const KST = 9 * 60 * 60 * 1000;
 
@@ -5,7 +7,7 @@ const KST = 9 * 60 * 60 * 1000;
 export function parseKst(text: string) {
   const match = /^(\d{4}-\d{2}-\d{2})(?:[ T](\d{2}:\d{2}(?::\d{2})?))?$/.exec(text.trim());
   const date = match ? new Date(`${match[1]}T${match[2] ?? "00:00"}+09:00`) : new Date(text);
-  if (Number.isNaN(date.getTime())) throw new Error(`날짜를 읽을 수 없습니다: ${text}`);
+  if (Number.isNaN(date.getTime())) throw new Error(t("날짜를 읽을 수 없습니다: {{text}}", { text }));
   return date;
 }
 
