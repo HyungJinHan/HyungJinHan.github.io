@@ -228,49 +228,57 @@
     "18f77bd719b9a282bc70e1aaf26c93e39cf28394"
   ],
   "assets/img/posts/around-the-screen/cover.gif": [
-    "4294231d90a87c131998f7343b43aa728f3366e3"
+    "4294231d90a87c131998f7343b43aa728f3366e3",
+    "bbe34d4095ced8bb07ba061e13356d3f9c1d1ecf"
   ],
   "assets/img/posts/around-the-screen/cover.png": [
     "9fd2c8a2b56b6d309f546998028c58e1caab30b8"
   ],
   "assets/img/posts/code-math-diagram/cover.gif": [
-    "a67dccc2ac6ef25b9440990ea641309978de9db2"
+    "a67dccc2ac6ef25b9440990ea641309978de9db2",
+    "bd4dc7a6c7724509872bf9d975f66e8d24f53969"
   ],
   "assets/img/posts/code-math-diagram/cover.png": [
     "ebc223f9b9c02dcb2899d38d7c228434d97250aa"
   ],
   "assets/img/posts/connecting-admin/cover.gif": [
-    "cb832b0b5a0e3880d78646f8268f215a2a6f5ee2"
+    "cb832b0b5a0e3880d78646f8268f215a2a6f5ee2",
+    "619129a9e64fb1de40d38d3892f0313dc4d6e529"
   ],
   "assets/img/posts/connecting-admin/cover.png": [
     "3dfaf0c5c8f0a94fb9849aa1fbce419adb34e6e7"
   ],
   "assets/img/posts/domain-and-features/cover.gif": [
-    "3172e5f28aada5c73d0be14f5146b17b9360657b"
+    "3172e5f28aada5c73d0be14f5146b17b9360657b",
+    "92931aef47b8f63fef96da0a12801213f8a74c5e"
   ],
   "assets/img/posts/domain-and-features/cover.png": [
     "77e3f829d20a59730be5108c8dc31c26d5c6ed7b"
   ],
   "assets/img/posts/getting-started/cover.gif": [
-    "27504e858fe371427818f373c8d658cf131cf411"
+    "27504e858fe371427818f373c8d658cf131cf411",
+    "ff4496c28db9078fb12e54877e2470ecc9a3a522"
   ],
   "assets/img/posts/getting-started/cover.png": [
     "430db0ea255657f1c0be4d3ef488e6988ff37297"
   ],
   "assets/img/posts/photos-and-videos/cover.gif": [
-    "66f3dadb2bbddb2fd41fff1b39ae31d89fa6eddb"
+    "66f3dadb2bbddb2fd41fff1b39ae31d89fa6eddb",
+    "9b6cac704d9c21e7b4ad315bf66938d665647c4d"
   ],
   "assets/img/posts/photos-and-videos/cover.png": [
     "2f0623d755b72cd8c0cbebdfede1d09d224b697d"
   ],
   "assets/img/posts/profile-and-images/cover.gif": [
-    "462e9dbcaa999923e49d4b06490fcf397e68db90"
+    "462e9dbcaa999923e49d4b06490fcf397e68db90",
+    "da7aabf61401fea58f71895bbb8391dd3e36abc5"
   ],
   "assets/img/posts/profile-and-images/cover.png": [
     "274d9cec9f5fd6cde4abbac0c53027cfe3146791"
   ],
   "assets/img/posts/updating/cover.gif": [
-    "e96f2522b159d74a833342ea70dceab0f227157d"
+    "e96f2522b159d74a833342ea70dceab0f227157d",
+    "997c2f36d5841a8fae2588c05b22dff088642c03"
   ],
   "assets/img/posts/updating/cover.png": [
     "c47c47e64af02f210eec6c43f745cd635d46fe29"
@@ -294,7 +302,8 @@
     "f83d1c3c89fcb83d442816476c20be8b6528204b"
   ],
   "assets/img/posts/what-you-can-do/cover.gif": [
-    "44c005fd4864158c7550539b7603106d30718b5f"
+    "44c005fd4864158c7550539b7603106d30718b5f",
+    "420797739e3eb4a0d9f53e1991ada4865281e617"
   ],
   "assets/img/posts/what-you-can-do/themes-en.png": [
     "aa95dca3baf3d3070204746240d67844019fdf58"
@@ -324,13 +333,15 @@
     "49d49f5dcefb382c46b7c1a1fb82b84b2ff43107"
   ],
   "assets/img/posts/writing-in-admin/cover.gif": [
-    "66aa995c81e68a6fd15feb46f95d9a7aac12bbb3"
+    "66aa995c81e68a6fd15feb46f95d9a7aac12bbb3",
+    "3e6524ae7ba570f6e11affd9c26c891d8295d3a4"
   ],
   "assets/img/posts/writing-in-admin/cover.png": [
     "a9a6d6f47be6e030c2d46c7f8deadf78665c7907"
   ],
   "assets/img/posts/writing-posts/cover.gif": [
-    "b3f50779972423f4ccadea83aef88a5f0c3e4f2d"
+    "b3f50779972423f4ccadea83aef88a5f0c3e4f2d",
+    "1bfb9752dbc43cd0da6f6a22276660cf628b2ceb"
   ],
   "assets/img/posts/writing-posts/cover.png": [
     "b559a7e58ac5a3e177efb8afc4be3fdaa60c5197"
