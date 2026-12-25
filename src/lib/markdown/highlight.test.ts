@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { highlight } from "./highlight";
 
 const plain = (html: string) =>
@@ -11,6 +11,14 @@ describe("highlight", () => {
     expect(html).toContain('<span class="tok-class">Node </span>');
     expect(html).toContain('<span class="tok-function">main</span>');
     expect(html).toContain('<span class="tok-number">1</span>');
+  });
+
+  it("느린 기기에서도 끝까지 칠한다", () => {
+    let now = 0;
+    const clock = vi.spyOn(Date, "now").mockImplementation(() => (now += 1000));
+    const html = highlight("let first = 1; let second = 2;", "ts");
+    clock.mockRestore();
+    expect(html).toContain('<span class="tok-number">2</span>');
   });
 
   it("복사했을 때 원래 코드와 같다", () => {

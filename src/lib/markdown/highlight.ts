@@ -70,7 +70,8 @@ const known = new Set(highlighter.getLoadedLanguages());
 /** 코드를 색 이름이 붙은 HTML 로 바꾼다. 모르는 언어는 색 없이 둔다 */
 export function highlight(code: string, lang = "") {
   if (!known.has(lang)) return escapeHtml(code);
-  const lines = highlighter.codeToTokensBase(code, { lang, theme: "names" });
+  // Shiki 는 한 줄에 0.5초를 넘기면 남은 글자의 색을 포기한다. 느린 기기에서도 끝까지 칠한다
+  const lines = highlighter.codeToTokensBase(code, { lang, theme: "names", tokenizeTimeLimit: 0 });
   return lines
     .map((tokens) => {
       const parts: { name: string; text: string }[] = [];

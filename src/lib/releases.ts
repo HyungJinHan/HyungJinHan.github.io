@@ -29,6 +29,12 @@ export const SECTION_TITLE: Record<SectionKind, string> = {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.5.2",
+    date: "2026-12-25",
+    title: "느린 기기의 코드 색",
+    sections: [{ kind: "fix", items: [{ text: "느린 기기에서 글쓰기 미리보기의 코드 색이 일부 빠지던 문제" }] }],
+  },
+  {
     version: "1.5.1",
     date: "2026-12-25",
     title: "휴대폰에서 업데이트 내용 보기",
