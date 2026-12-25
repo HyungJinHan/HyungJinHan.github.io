@@ -80,19 +80,24 @@ test("업데이트한 날부터 7일째 되는 날까지만 되돌린다", () =>
 test("업데이트한 뒤에 고친 것은 되돌려도 남는다", async () => {
   vi.useFakeTimers();
   const remote = createSample(undefined, "1.0.0");
+  const commit = async (...change: Parameters<typeof remote.commit>) => {
+    const saved = remote.commit(...change);
+    await vi.runAllTimersAsync();
+    return saved;
+  };
   const planOf = async (base: string, theirs: string) => {
     const [a, b, mine] = await Promise.all([remote.files("mine", base), remote.files("mine", theirs), remote.files("mine")]);
     return makePlan({ base: a, theirs: b, mine }, (_, sha) => remote.read("mine", sha));
   };
   const before = await remote.files("mine");
-  await remote.commit(markUpdate("m", "1.0.0", "1.1.0"), async () => [{ path: "a.css", content: "새 파일" }, { path: "src/app/globals.css", content: "바뀜" }]);
+  await commit(markUpdate("m", "1.0.0", "1.1.0"), async () => [{ path: "a.css", content: "새 파일" }, { path: "src/app/globals.css", content: "바뀜" }]);
   const applied = (await remote.applied())!;
   expect(applied).toMatchObject({ from: "1.0.0", to: "1.1.0" });
-  await remote.commit("글", async () => [{ path: "_posts/new.md", content: "글" }]);
+  await commit("글", async () => [{ path: "_posts/new.md", content: "글" }]);
   const files = await planOf(applied.commit, applied.parent);
   expect(files.map(({ path, kind }) => `${path} ${kind}`)).toEqual(["a.css take", "src/app/globals.css take"]);
   const read: ReadBlob = (_, sha) => remote.read("mine", sha);
-  await remote.commit("되돌리기", async () => Promise.all(files.map(async (file) => ({ path: file.path, content: (await resolve(file, {}, read)) ?? null }))));
+  await commit("되돌리기", async () => Promise.all(files.map(async (file) => ({ path: file.path, content: (await resolve(file, {}, read)) ?? null }))));
   const after = await remote.files("mine");
   expect(after.filter(({ path }) => path !== "_posts/new.md")).toEqual(before);
   vi.useRealTimers();

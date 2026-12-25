@@ -8,6 +8,7 @@ const CASES = ["pick", "permission", "fail"] as const;
 type Case = (typeof CASES)[number];
 
 type Tree = Record<string, string>;
+const SAVE_TIME = 1500;
 const BUILD_TIME = 2500;
 
 const css = (accent: string, isNew: boolean) =>
@@ -64,6 +65,7 @@ export function createSample(name: string | undefined, installed: string): Remot
     // 허용하고 돌아온 것처럼, 다시 물으면 된다고 답한다
     permission: async () => (asked++ ? { isAllowed: true } : { isAllowed: false, allowUrl: "https://github.com/settings/apps", approveUrl: "https://github.com/settings/installations" }),
     commit: async (message, prepare) => {
+      await new Promise((resolve) => setTimeout(resolve, SAVE_TIME));
       const tree = { ...commits.get(head)! };
       for (const { path, content } of (await prepare(store(tree))) as FileChange[]) {
         if (content === null) delete tree[path];
