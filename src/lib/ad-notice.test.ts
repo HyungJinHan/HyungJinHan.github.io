@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
-import { findBlocked, firstStep, isResting } from "./ad-notice";
+import { findBlocked, firstStep, isOwner, isResting } from "./ad-notice";
 
 const DAY = 24 * 60 * 60_000;
 const NOW = 100 * DAY;
@@ -20,6 +20,18 @@ test("닫으면 일주일 동안 쉰다", () => {
   // 시계를 앞으로 돌려 두었다가 되돌린 컴퓨터
   expect(isResting({ restedAt: NOW + DAY }, NOW)).toBe(false);
   expect(isResting({ restedAt: NOW, isHelping: true }, NOW)).toBe(false);
+});
+
+test("글 관리에 로그인한 브라우저는 주인의 것으로 본다", () => {
+  const storage = (saved: string | null) => ({ getItem: () => saved });
+  vi.stubGlobal("sessionStorage", storage(null));
+  vi.stubGlobal("localStorage", storage(null));
+  expect(isOwner()).toBe(false);
+  vi.stubGlobal("localStorage", storage('{"login":"me"}'));
+  expect(isOwner()).toBe(true);
+  // 저장소를 막아 두어 읽을 수 없을 때
+  vi.unstubAllGlobals();
+  expect(isOwner()).toBe(false);
 });
 
 describe("막혔는지 알아보기", () => {

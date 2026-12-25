@@ -1,5 +1,6 @@
 {
-  "광고 차단 여부를 더 정확하게 확인하기": "More accurate ad blocker detection",
+  "주인에게는 광고 차단 안내 빼기": "No ad blocker notice for the owner",
+  "글 관리에 로그인한 블로그 주인에게도 광고 차단 안내가 뜨던 문제": "The ad blocker notice also appeared for the blog's owner while signed in to the post manager",
   "광고 코드를 한 번 부르지 못했다고 광고 차단으로 보던 문제": "One failed request to the ad code was enough to count as ad blocking",
   "템플릿 정보와 조회수 이어 세기": "Template credits and kept view counts",
   "프로필 메뉴와 터미널의 credits 명령에서 이 블로그를 만든 템플릿과 GitHub 링크를 볼 수 있어요.": "The profile menu and the credits command in the terminal show the template behind this blog and its GitHub link.",

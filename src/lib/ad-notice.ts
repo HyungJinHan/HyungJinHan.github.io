@@ -1,4 +1,5 @@
 import { storageName } from "@/config/base-path";
+import { currentSession } from "@/lib/admin/auth";
 
 /** 광고를 막아 둔 방문자에게 하는 부탁이 어디까지 왔는지 */
 export type Step = "ask" | "how" | "later" | "thanks";
@@ -29,6 +30,16 @@ export function remember(memory: Memory) {
     localStorage.setItem(KEY, JSON.stringify(memory));
   } catch {
     // 저장할 수 없는 브라우저에서는 다음에 다시 부탁한다
+  }
+}
+
+/** 글 관리에는 블로그 주인만 로그인한다. 자기 블로그의 광고를 켜 달라고 부탁하지 않는다 */
+export function isOwner() {
+  try {
+    return currentSession() !== null;
+  } catch {
+    // 저장소를 막아 둔 브라우저에는 로그인도 남지 않는다
+    return false;
   }
 }
 

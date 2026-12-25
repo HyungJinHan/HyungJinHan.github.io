@@ -31,8 +31,16 @@ export const RELEASES: Release[] = [
   {
     version: "1.4.1",
     date: "2026-12-25",
-    title: "광고 차단 여부를 더 정확하게 확인하기",
-    sections: [{ kind: "fix", items: [{ text: "광고 코드를 한 번 부르지 못했다고 광고 차단으로 보던 문제" }] }],
+    title: "주인에게는 광고 차단 안내 빼기",
+    sections: [
+      {
+        kind: "fix",
+        items: [
+          { text: "글 관리에 로그인한 블로그 주인에게도 광고 차단 안내가 뜨던 문제" },
+          { text: "광고 코드를 한 번 부르지 못했다고 광고 차단으로 보던 문제" },
+        ],
+      },
+    ],
   },
   {
     version: "1.4.0",
