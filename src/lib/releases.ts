@@ -29,6 +29,22 @@ export const SECTION_TITLE: Record<SectionKind, string> = {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.5.0",
+    date: "2026-12-25",
+    title: "변경 사항에서 커밋 기록 보기",
+    sections: [
+      { kind: "new", items: [{ title: "커밋 기록", text: "글 관리의 «변경 사항» 맨 아래에서 블로그에 최근 올라간 커밋 15개를 볼 수 있어요. 누르면 GitHub에서 바뀐 내용이 열려요." }] },
+      { kind: "ui", items: [{ text: "«변경 사항»의 칸 제목을 굵게 해서 칸이 어디서 나뉘는지 바로 보여요." }] },
+      {
+        kind: "fix",
+        items: [
+          { text: "글 관리에 로그인한 블로그 주인에게도 광고 차단 안내가 뜨던 문제" },
+          { text: "광고 코드를 한 번 부르지 못했다고 광고 차단으로 보던 문제" },
+        ],
+      },
+    ],
+  },
+  {
     version: "1.4.0",
     date: "2026-12-25",
     title: "템플릿 정보와 조회수 이어 세기",

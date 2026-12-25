@@ -110,11 +110,15 @@ export const listDeploys = async (token: string): Promise<DeployRun[]> =>
 export const listJobs = async (token: string, run: number): Promise<{ name: string; status: string }[]> =>
   (await read(token, `/actions/runs/${run}/jobs`)).jobs;
 
-export type LastCommit = { sha: string; commit: { message: string; committer: { date: string } }; parents: { sha: string }[] };
+export type Commit = { sha: string; /** 체험할 때 올린 것에는 없다 */ html_url?: string; commit: { message: string; committer: { date: string } }; parents: { sha: string }[] };
 
 /** main 에서 그 파일을 마지막으로 바꾼 커밋 */
-export const lastCommit = async (token: string, path: string): Promise<LastCommit | undefined> =>
+export const lastCommit = async (token: string, path: string): Promise<Commit | undefined> =>
   (await read(token, `/commits?sha=${admin.branch}&path=${encodeURIComponent(path)}&per_page=1`))[0];
+
+const COMMIT_LIMIT = 15;
+/** main 의 최근 커밋, 최신순 */
+export const listCommits = (token: string): Promise<Commit[]> => read(token, `/commits?sha=${admin.branch}&per_page=${COMMIT_LIMIT}`);
 
 export type Installation = { app_slug: string; html_url: string; account: { login: string }; permissions: Record<string, string> };
 
