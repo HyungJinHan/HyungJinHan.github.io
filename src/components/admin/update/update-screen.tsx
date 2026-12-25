@@ -3,6 +3,8 @@
 import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Icon } from "@/components/icons";
+import { BottomPanel } from "@/components/ui/bottom-panel";
+import { useIsDesktop } from "@/hooks/use-media";
 import type { Progress, useTemplateUpdate } from "@/hooks/use-template-update";
 import { isDemo } from "@/lib/admin/demo";
 import { t } from "@/lib/i18n";
@@ -35,12 +37,17 @@ export function UpdateScreen({ updater, account, changeCount, editPath, postCoun
   const { plan, progress, picks, isLatest, failure, pick, revert, reload } = updater;
   const [selected, setSelected] = useState<string>();
   const [confirm, setConfirm] = useState<Confirm | null>(null);
+  /** 휴대폰에서 창으로 보고 있는 파일 */
+  const [opened, setOpened] = useState<string>();
+  const [isViewing, setIsViewing] = useState(false);
+  const isWide = useIsDesktop();
   const detail = useRef<HTMLElement>(null);
   const files = plan?.files ?? [];
   const file =
     files.find(({ path }) => path === selected) ?? files.find((item) => clashKeys(item).length) ?? files.find(({ kind }) => kind === "merge") ?? files[0];
   /** 휴대폰에서는 골라야 할 것을 맨 위에 둔다 */
   const isChoosing = !progress && file !== undefined && clashKeys(file).length > 0;
+  const viewed = files.find(({ path }) => path === opened);
   const versions = progress ?? plan;
   const isLoading = !versions && !isLatest && !failure;
 
@@ -91,12 +98,17 @@ export function UpdateScreen({ updater, account, changeCount, editPath, postCoun
               <UpdateFiles
                 files={files}
                 picks={picks}
-                current={file?.path}
+                current={isWide || isChoosing ? file?.path : isViewing ? opened : undefined}
                 isRevert={plan.kind === "revert"}
                 needsPermission={!plan.permission.isAllowed}
                 onSelect={(path) => {
+                  const target = files.find((item) => item.path === path)!;
+                  if (!isWide && !clashKeys(target).length) {
+                    setOpened(path);
+                    return setIsViewing(true);
+                  }
                   setSelected(path);
-                  // 휴대폰에서는 내용이 목록 아래에 있다
+                  // 휴대폰에서 골라야 할 것은 맨 위에 있다
                   requestAnimationFrame(() => detail.current?.scrollIntoView({ block: "nearest" }));
                 }}
               />
@@ -116,7 +128,7 @@ export function UpdateScreen({ updater, account, changeCount, editPath, postCoun
           <section
             ref={detail}
             aria-label={t("달라진 부분")}
-            className="flex min-h-0 flex-1 scroll-mt-24 scroll-mb-nav flex-col py-3.5 max-lg:mt-2 lg:overflow-y-auto"
+            className={cn("flex min-h-0 flex-1 scroll-mt-24 scroll-mb-nav flex-col py-3.5 max-lg:mt-2 lg:overflow-y-auto", plan && !isChoosing && !failure && "max-lg:hidden")}
           >
             {failure ? (
               <LoadFailed title={t("업데이트를 준비하지 못했습니다")} message={failure} onRetry={reload} />
@@ -136,6 +148,25 @@ export function UpdateScreen({ updater, account, changeCount, editPath, postCoun
           )}
         </div>
       </main>
+      {plan && viewed && (
+        <BottomPanel
+          title={fileName(viewed.path)}
+          height={440}
+          closeBelow={160}
+          open={isViewing && !isWide}
+          onOpenChange={setIsViewing}
+          tabs={[
+            {
+              label: fileName(viewed.path),
+              content: (
+                <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain py-3.5">
+                  <UpdateFileView file={viewed} read={plan.read} isRevert={plan.kind === "revert"} picks={picks} isLocked={progress !== null} onPick={pick} />
+                </div>
+              ),
+            },
+          ]}
+        />
+      )}
       <MobileNav screen="changes" changeCount={changeCount} />
       <ConfirmDialog confirm={confirm} onClose={() => setConfirm(null)} />
     </AdminShell>
@@ -165,6 +196,13 @@ function Result({ updater: { plan, progress } }: Pick<UpdateScreenProps, "update
             {t("GitHub에서 까닭 보기")}
           </a>
         )}
+      </Note>
+    );
+  }
+  if (step === "save") {
+    return (
+      <Note>
+        <b className="text-syntax-number">{t("저장이 끝날 때까지 닫지 마세요.")}</b> {t("그 뒤에는 닫아도 이어집니다.")}
       </Note>
     );
   }

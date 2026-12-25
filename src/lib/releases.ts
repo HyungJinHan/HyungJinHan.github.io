@@ -29,6 +29,21 @@ export const SECTION_TITLE: Record<SectionKind, string> = {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.5.1",
+    date: "2026-12-25",
+    title: "휴대폰에서 업데이트 내용 보기",
+    sections: [
+      {
+        kind: "ui",
+        items: [
+          { text: "휴대폰의 업데이트 화면에서 파일을 누르면 바뀐 내용이 아래에서 올라와요." },
+          { text: "«변경 사항»의 업데이트 버튼을 «업데이트 내용 보기»로 바꿨어요. 누르면 바뀔 내용을 먼저 보고, 다음 화면에서 업데이트해요." },
+          { text: "업데이트를 저장하는 동안에는 닫지 말라고 알려 줘요." },
+        ],
+      },
+    ],
+  },
+  {
     version: "1.5.0",
     date: "2026-12-25",
     title: "변경 사항에서 커밋 기록 보기",

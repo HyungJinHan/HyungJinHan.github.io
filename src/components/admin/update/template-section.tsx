@@ -60,7 +60,7 @@ function Status({ updater: { status, progress, isRunning }, installed, onRevert 
       <>
         <p className="text-text-strong">{t("{{version}} 버전이 릴리스되었습니다.", { version: latest })}</p>
         <a href={UPDATE_PATH} className={cn(buttonStyle(), BOX_BUTTON, "my-2")}>
-          {t("업데이트")}
+          {t("업데이트 내용 보기")}
         </a>
         <p className="text-[13px] text-text-dim lg:text-xs">{t("쓰고 있는 버전은 {{version}}입니다.", { version: current })}</p>
       </>

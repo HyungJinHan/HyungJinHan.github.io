@@ -1,4 +1,11 @@
 {
+  "휴대폰에서 업데이트 내용 보기": "See update changes on a phone",
+  "휴대폰의 업데이트 화면에서 파일을 누르면 바뀐 내용이 아래에서 올라와요.": "On a phone, select a file on the update screen and its changes slide up from the bottom.",
+  "«변경 사항»의 업데이트 버튼을 «업데이트 내용 보기»로 바꿨어요. 누르면 바뀔 내용을 먼저 보고, 다음 화면에서 업데이트해요.": "The update button in Changes is now “View update”. It shows what will change first, and you update on the next screen.",
+  "업데이트를 저장하는 동안에는 닫지 말라고 알려 줘요.": "While an update is being saved, a note asks you to keep the page open.",
+  "업데이트 내용 보기": "View update",
+  "저장이 끝날 때까지 닫지 마세요.": "Keep this page open until it is saved.",
+  "그 뒤에는 닫아도 이어집니다.": "After that, it continues even if you close the page.",
   "변경 사항에서 커밋 기록 보기": "Commit history in Changes",
   "글 관리의 «변경 사항» 맨 아래에서 블로그에 최근 올라간 커밋 15개를 볼 수 있어요. 누르면 GitHub에서 바뀐 내용이 열려요.": "See the blog's 15 most recent commits at the bottom of Changes in post management. Select one to open what changed on GitHub.",
   "«변경 사항»의 칸 제목을 굵게 해서 칸이 어디서 나뉘는지 바로 보여요.": "Section titles in Changes are now bold, so you can see where each section starts.",
