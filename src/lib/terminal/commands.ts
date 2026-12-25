@@ -1,8 +1,11 @@
+import { site } from "@/config/site";
+import { template, templateLinks } from "@/config/template";
+import { nameOf, t } from "@/lib/i18n";
 import type { ExplorerFolder, ExplorerPost } from "@/lib/posts/explorer-tree";
 import type { RootData } from "@/lib/preferences";
 
-export type Tone = "text" | "dim" | "string" | "folder" | "link" | "error" | "mark";
-export type Span = { text: string; tone: Tone; href?: string; /** 뒤의 글을 나란히 맞춘다 */ isWide?: boolean; /** 누르면 대신 친다. 빈칸으로 끝나면 나머지를 기다린다 */ command?: string };
+export type Tone = "text" | "dim" | "string" | "folder" | "link" | "error" | "mark" | "here" | "rule";
+export type Span = { text: string; tone: Tone; /** https:// 로 시작하면 새 창으로 연다 */ href?: string; /** 뒤의 글을 나란히 맞춘다 */ isWide?: boolean; /** 누르면 대신 친다. 빈칸으로 끝나면 나머지를 기다린다 */ command?: string };
 export type Line = Span[];
 export type Owner = { name: string; job: string; tagline: string };
 export type System = RootData["os"];
@@ -37,6 +40,7 @@ const MAIN: Command[] = [
 ];
 const OTHERS: Command[] = [
   { name: "whoami", about: "소개" },
+  { name: "credits", about: "템플릿 정보" },
   { name: "clear", windows: "clear, cls", about: "화면 지우기" },
 ];
 const COMMANDS: Command[] = [...MAIN, ...OTHERS, { name: "help", target: "명령", about: "쓰는 법 보기" }];
@@ -48,14 +52,31 @@ const GAMES = [
 ] as const;
 
 export const SHELL_NAME: Record<System, string> = { mac: "zsh", windows: "PowerShell", linux: "bash" };
-const HELP: Span = { ...span("help", "string"), command: "help" };
-const HELP_HINT: Line = [HELP, span("를 치거나 누르면 쓸 수 있는 명령이 나옵니다.", "dim")];
-export const WELCOME = HELP_HINT;
+/** 문장 안의 «명령» 자리를 누를 수 있는 글자로 바꾼다. 언어마다 명령이 놓이는 자리가 다르다 */
+const sentence = (text: string): Line =>
+  text
+    .split(/«(.+?)»/)
+    .map((part, index) => (index % 2 ? { ...span(part, "string"), command: part } : span(part, "dim")))
+    .filter((part) => part.text);
+export const welcome = () => sentence(t("«help»를 치거나 누르면 쓸 수 있는 명령이 나옵니다."));
 
-export function prompt(os: System, cwd: string[]): Line {
-  if (os === "windows") return [span(`PS C:\\${["devlog.hhj", ...cwd].join("\\")}> `)];
-  if (os === "linux") return [span("guest@devlog.hhj", "string"), span(":"), span(["~", ...cwd].join("/"), "link"), span("$ ")];
-  return [span(["devlog.hhj", ...cwd].join("/"), "string"), span(" % ", "dim")];
+/** 블로그 이름이 컴퓨터 이름처럼 나온다. 빈칸이 있으면 이어 붙인다 */
+const HOST = site.title.trim().replace(/\s+/g, "-");
+
+export function prompt(os: System, folders: string[]): Line {
+  const cwd = folders.map((name) => nameOf(name));
+  if (os === "windows") return [span(`PS C:\\${[HOST, ...cwd].join("\\")}> `)];
+  return [span("❯ ", "string")];
+}
+
+/** 명령을 치는 줄 위에 지금 폴더와 글의 수를 적는다. PowerShell 은 한 줄에 함께 적는다 */
+export function promptHeading(os: System, { folders, cwd }: Place): Line[] {
+  if (os === "windows") return [];
+  const path = [HOST, ...cwd.map((name) => nameOf(name))];
+  const parents = ["~", ...path.slice(0, -1)];
+  const inside = here({ folders, cwd });
+  const count = allPosts(inside.folders).length + inside.posts.length;
+  return [[span(`${parents.join("/")}/`, "link"), span(path.at(-1)!, "here"), span(" main", "string"), span("", "rule"), span(t("글 {{count}}개", { count }), "dim")]];
 }
 
 /** 폴더 안에 바로 있는 것. 맨 위에는 글이 없다 */
@@ -95,7 +116,7 @@ export function run(input: string, context: Context): Result {
     case "ls":
     case "dir": {
       const { folders, posts } = here(context);
-      return { lines: [...folders.map((folder) => [span(`${folder.name}/`, "folder")]), ...posts.map((post) => [postLink(post)])] };
+      return { lines: [...folders.map((folder) => [span(`${nameOf(folder.name)}/`, "folder")]), ...posts.map((post) => [postLink(post)])] };
     }
     case "cd":
       return changeFolder(target, context);
@@ -105,9 +126,11 @@ export function run(input: string, context: Context): Result {
       return grep(target, context);
     case "whoami": {
       const { name: owner, job, tagline } = context.owner;
-      const hint = [HELP, span("로 명령 보기, ", "dim"), { ...span("game", "string"), command: "game" }, span("으로 게임 고르기", "dim")];
+      const hint = sentence(t("«help»로 명령 보기, «game»으로 게임 고르기"));
       return { lines: [[span(owner, "string"), span(` · ${job}`)], [span(tagline)], hint] };
     }
+    case "credits":
+      return { lines: credits(context.owner) };
     case "theme":
     case "race":
     case "swim":
@@ -118,41 +141,49 @@ export function run(input: string, context: Context): Result {
     case "cls":
       return { lines: [], effect: { type: "clear" } };
     default:
-      return { lines: [[span(`${name} 명령은 없습니다.`, "error")], HELP_HINT] };
+      return { lines: [[span(t("{{name}} 명령은 없습니다.", { name }), "error")], welcome()] };
   }
 }
 
 const wide = (text: string, tone: Tone): Span => ({ ...span(text, tone), isWide: true });
 
-const usageOf = ({ name, target }: Command) => (target ? `${name} ${target}` : name);
+/** 블로그와 그것을 만든 템플릿 */
+const credits = ({ name }: Owner): Line[] => [
+  [wide(site.title, "string"), span(name)],
+  [wide(t("템플릿"), "dim"), span(template.name)],
+  [wide(t("만든 사람"), "dim"), span(template.repo.split("/")[0])],
+  [wide("GitHub", "dim"), { ...span(templateLinks.repo.replace("https://", ""), "link"), href: templateLinks.repo }],
+];
+
+const usageOf = ({ name, target }: Command) => (target ? `${name} ${t(target, { context: "argument" })}` : name);
 /** 누르면 치는 명령. 뒤에 더 적어야 하면 거기까지만 친다 */
 const button = (command: Command): Span => ({ ...span(usageOf(command), "string"), command: command.target ? `${command.name} ` : command.name });
 
 function help(target: string, os: System): Result {
   if (!target) {
-    const others = OTHERS.flatMap((command, index) => [span(index ? " · " : "그 밖에: ", "dim"), button(command), span(` ${command.about}`, "dim")]);
+    const others = OTHERS.flatMap((command, index) => [span(index ? " · " : `${t("그 밖에")}: `, "dim"), button(command), span(` ${t(command.about)}`, "dim")]);
     return {
       lines: [
-        ...MAIN.map((command) => [{ ...button(command), isWide: true }, span(command.about)]),
+        ...MAIN.map((command) => [{ ...button(command), isWide: true }, span(t(command.about))]),
         others,
-        [span("명령은 직접 치거나 눌러서 실행합니다.", "dim")],
+        [span(t("명령은 직접 치거나 눌러서 실행합니다."), "dim")],
       ],
     };
   }
   const command = COMMANDS.find(({ name, windows = name }) => windows.split(", ").includes(lower(target)));
-  if (!command) return fail(`${target} 명령은 없습니다.`);
+  if (!command) return fail(t("{{target}} 명령은 없습니다.", { target }));
   if (command.name === "game") return play("");
   const { windows, about, more } = command;
-  return { lines: [[wide((os === "windows" && windows) || usageOf(command), "string"), span(more ? `${about} ${more}` : about)]] };
+  return { lines: [[wide((os === "windows" && windows) || usageOf(command), "string"), span(more ? `${t(about)} ${t(more)}` : t(about))]] };
 }
 
 function play(target: string): Result {
   if (!target) {
-    const games = GAMES.map(({ name, about }) => [{ ...wide(name, "string"), command: `game ${name}` }, span(about)]);
-    return { lines: [...games, [span("game swim처럼 치거나 이름을 누르면 시작합니다.", "dim")]] };
+    const games = GAMES.map(({ name, about }) => [{ ...wide(name, "string"), command: `game ${name}` }, span(t(about))]);
+    return { lines: [...games, [span(t("game swim처럼 치거나 이름을 누르면 시작합니다."), "dim")]] };
   }
   const game = pick([...GAMES], ({ name }) => name, target);
-  return game ? { lines: [], effect: { type: game.name } } : fail(`그런 게임이 없습니다: ${target}`);
+  return game ? { lines: [], effect: { type: game.name } } : fail(t("그런 게임이 없습니다: {{target}}", { target }));
 }
 
 function changeFolder(target: string, { folders, cwd }: Place): Result {
@@ -163,31 +194,33 @@ function changeFolder(target: string, { folders, cwd }: Place): Result {
       next = next.slice(0, -1);
       continue;
     }
-    const folder = pick(here({ folders, cwd: next }).folders, ({ name }) => name, part);
-    if (!folder) return fail(`그런 폴더가 없습니다: ${target}`);
+    const inside = here({ folders, cwd: next }).folders;
+    // 다른 언어로 보고 있어도 원래 이름으로 들어갈 수 있다
+    const folder = pick(inside, ({ name }) => nameOf(name), part) ?? pick(inside, ({ name }) => name, part);
+    if (!folder) return fail(t("그런 폴더가 없습니다: {{target}}", { target }));
     next = [...next, folder.name];
   }
   return { lines: [], cwd: next };
 }
 
 function open(target: string, context: Context): Result {
-  if (!target) return fail("열 글의 제목을 함께 적어 주세요. 예: open 트리");
+  if (!target) return fail(t("열 글의 제목을 함께 적어 주세요. 예: open 트리"));
   const title = (post: ExplorerPost) => post.title;
   const post = pick(here(context).posts, title, target) ?? pick(allPosts(context.folders).map((found) => found.post), title, target);
-  if (!post) return fail(`그런 글이 없습니다: ${target}`);
-  return { lines: [[span("글을 엽니다: "), postLink(post)]], effect: { type: "open", url: post.url } };
+  if (!post) return fail(t("그런 글이 없습니다: {{target}}", { target }));
+  return { lines: [[span(`${t("글을 엽니다")}: `), postLink(post)]], effect: { type: "open", url: post.url } };
 }
 
 function grep(target: string, { folders }: Context): Result {
-  if (!target) return fail("찾을 낱말을 함께 적어 주세요. 예: grep 트리");
+  if (!target) return fail(t("찾을 낱말을 함께 적어 주세요. 예: grep 트리"));
   const found = allPosts(folders).filter(({ post }) => lower(post.title).includes(lower(target)));
   const lines = found.map(({ post, path }) => {
     const at = lower(post.title).indexOf(lower(target));
     const part = (from: number, to: number | undefined, tone: Tone): Span => ({ ...span(post.title.slice(from, to), tone), href: post.url });
     const end = at + target.length;
-    return [span(`${path.join("/")}/`, "dim"), part(0, at, "link"), part(at, end, "mark"), part(end, undefined, "link")];
+    return [span(`${path.map((name) => nameOf(name)).join("/")}/`, "dim"), part(0, at, "link"), part(at, end, "mark"), part(end, undefined, "link")];
   });
-  return { lines: [...lines, [span(found.length ? `글 ${found.length}개를 찾았습니다.` : "찾은 글이 없습니다.", "dim")]] };
+  return { lines: [...lines, [span(found.length ? t("글 {{count}}개를 찾았습니다.", { count: found.length }) : t("찾은 글이 없습니다."), "dim")]] };
 }
 
 /** Tab 을 눌렀을 때. 하나로 정해지지 않으면 고를 수 있는 것을 보여 준다 */
@@ -195,7 +228,7 @@ export function complete(input: string, place: Place): { input: string; choices:
   const [, command, typed] = /^(\S+\s+)?(.*)$/.exec(input)!;
   const query = lower(typed);
   const inside = here(place);
-  const folders = inside.folders.map(({ name }) => span(`${name}/`, "folder"));
+  const folders = inside.folders.map(({ name }) => span(`${nameOf(name)}/`, "folder"));
   const posts = inside.posts.map(({ title }) => span(title, "link"));
   const names = COMMANDS.map(({ name }) => span(name, "string"));
   const games = GAMES.map(({ name }) => span(name, "string"));

@@ -46,6 +46,7 @@ SOFTWARE.
 ## 글꼴
 
 - [Pretendard](https://github.com/orioncactus/pretendard): Copyright (c) 2021, Kil Hyung-jin. [SIL Open Font License 1.1](https://github.com/orioncactus/pretendard/blob/main/LICENSE)
+- [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono): Copyright 2020 The JetBrains Mono Project Authors. [SIL Open Font License 1.1](https://github.com/JetBrains/JetBrainsMono/blob/master/OFL.txt)
 - [KaTeX](https://github.com/KaTeX/KaTeX)의 수식 글꼴: Copyright (c) 2013-2020 Khan Academy and other contributors. [MIT](https://github.com/KaTeX/KaTeX/blob/main/LICENSE)
 
 ## 그림

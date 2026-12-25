@@ -35,4 +35,11 @@ describe("findUpdate", () => {
     expect(findUpdate([post("a", "2")], known(["a"], post("a"), dismissedKeys(edited)))).toBeNull();
     expect(findUpdate([post("a", "3")], known(["a"], post("a"), dismissedKeys(edited)))).not.toBeNull();
   });
+
+  it("번역을 더한 것은 새 글이 아니고, 보고 있는 번역을 고치면 알린다", () => {
+    const translated = { url: "/en/posts/a/", title: "A", version: "2" };
+    const latest = [{ ...post("a"), translations: [translated] }];
+    expect(findUpdate(latest, known(["a"], post("a")))).toBeNull();
+    expect(findUpdate(latest, known(["a"], { ...translated, version: "1" }))).toMatchObject({ detail: "A", path: "/en/posts/a/" });
+  });
 });

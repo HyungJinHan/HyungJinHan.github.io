@@ -1,14 +1,17 @@
 "use client";
 
 import { useOffline } from "next/offline";
+import { useTranslation } from "react-i18next";
 import { Icon } from "@/components/icons";
 import { isCurrent } from "@/config/navigation";
 import { useCurrentPath, useLoading } from "@/hooks/use-navigation";
 import { useScrollPercent } from "@/hooks/use-scroll";
 import { toggleTerminal, useHasOpenedTerminal, useTerminalHeight } from "@/hooks/use-terminal";
+import { isPostPath } from "@/lib/posts/translation";
 import { cn } from "@/lib/utils";
 
 export function StatusBar({ postCount }: { postCount: number }) {
+  const { t } = useTranslation();
   const pathname = useCurrentPath();
   const percent = useScrollPercent();
   const offline = useOffline();
@@ -30,22 +33,22 @@ export function StatusBar({ postCount }: { postCount: number }) {
       <button
         type="button"
         aria-expanded={isTerminalOpen}
-        title="터미널 (Ctrl+`)"
+        title={t("터미널 (Ctrl+`)")}
         onClick={toggleTerminal}
         className={cn("-mx-1.5 flex h-full items-center gap-[5px] px-1.5 transition-colors hover:bg-hover hover:text-text-strong", isTerminalOpen && "text-text-strong", !hasOpenedTerminal && "terminal-hint")}
       >
         <Icon name="terminal" size={13} />
-        터미널
+        {t("터미널")}
       </button>
-      {offline && <span className="text-hash">연결 끊김</span>}
+      {offline && <span className="text-hash">{t("연결 끊김")}</span>}
       {path && (
         <span className="flex items-center gap-1.5">
           <Icon name="sync" size={12} className="animate-spin" />
-          {path.startsWith("/posts/") ? "글을" : "글 목록을"} 불러오는 중
+          {isPostPath(path) ? t("글을 불러오는 중") : t("글 목록을 불러오는 중")}
         </span>
       )}
       <span className="ml-auto tabular-nums">{percent}%</span>
-      <span>글 {postCount}개</span>
+      <span>{t("글 {{count}}개", { count: postCount })}</span>
       <span>UTF-8</span>
       <span>{isCurrent("/", pathname) ? "TypeScript" : "Markdown"}</span>
     </footer>

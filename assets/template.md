@@ -1,38 +1,20 @@
 ---
-title: Title
-description: Description
-categories: [Category 1, Category 2]
-tags: [tags-1, tags-2, ...] # TAG names should always be lowercase
-pin: false
-math: true
-mermaid: true
-published: true
-done: false # 커스텀해서 만든 것
-image-path: /assets/img # 이미지 공통 경로 변수
-image:
-  path: /assets/img/image.png
-  lqip: data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=
-  alt: Image's Title
+title: "글 제목"
+description: "목록과 검색 결과에 보이는 설명"
+date: 2026-01-01 10:00:00 +0900
+categories: [큰 카테고리, 작은 카테고리]
+tags: [태그1, 태그2]
+# 아래는 필요할 때만 씁니다
+# image:
+#   path: /assets/img/대표-이미지.png
+#   alt: 이미지 설명
+# math: true        수식
+# mermaid: true     그래프
+# pin: true         홈 맨 위에 고정
+# done: false       글은 열리지만 홈 목록에서 빠짐
+# published: false  블로그에 만들지 않음
 ---
 
-## Head 1
+## 첫 번째 제목
 
-### Head 2
-
-#### Head 3
-
-## 참고 사이트
-
-> [IT's time to study - [JavaScript] JavaScript란?][ref_site_1]
-
-<!-- 이미지 -->
-
-[image_1]: {{page.image-path}}/image_1.png
-
-<!-- 블로그 게시글 -->
-
-[post-title]: {{site.url}}/posts/heap
-
-<!-- 참고 사이트 -->
-
-[ref_site_1]: https://velog.io/@hyungjin_han/JavaScript-JavaScript%EB%9E%80
+본문을 씁니다.

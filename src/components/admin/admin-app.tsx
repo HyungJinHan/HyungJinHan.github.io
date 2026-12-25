@@ -6,6 +6,7 @@ import { useRoute } from "@/hooks/use-route";
 import { isDemo } from "@/lib/admin/demo";
 import type { DeployedPost } from "@/lib/admin/posts";
 import type { Calendar } from "@/lib/archive/calendar";
+import type { VersionInfo } from "@/lib/template/versions";
 import { AdminHome } from "./admin-home";
 import { AdminShell } from "./admin-shell";
 import { ConnectScreen } from "./connect-screen";
@@ -14,11 +15,24 @@ import { DemoScreen } from "./demo-screen";
 import { ExpiredDialog } from "./expired-dialog";
 import { ListScreen } from "./list-screen";
 import { CheckingScreen, DeniedScreen, LoginScreen } from "./login-screens";
+import { TemplateNews } from "./news/template-news";
 import { PostListSkeleton } from "./post-list-skeleton";
 
-export function AdminApp({ deployed, calendar }: { deployed: DeployedPost[]; calendar: Calendar }) {
-  const { state, login, demo, retry, logout, dismissExpired, ...repository } = useAdmin(deployed);
+type AdminAppProps = { deployed: DeployedPost[]; calendar: Calendar; /** 쓰고 있는 템플릿 버전 */ installed: VersionInfo };
+
+export function AdminApp({ deployed, calendar, installed }: AdminAppProps) {
+  const admin = useAdmin(deployed);
   const { screen } = useRoute();
+  return (
+    <TemplateNews installed={installed} token={admin.state.name === "ready" ? admin.state.session.token : undefined} canNotify={admin.state.name === "ready" && screen === "list"}>
+      <AdminScreen {...admin} screen={screen} calendar={calendar} />
+    </TemplateNews>
+  );
+}
+
+type AdminScreenProps = ReturnType<typeof useAdmin> & { screen: ReturnType<typeof useRoute>["screen"]; calendar: Calendar };
+
+function AdminScreen({ screen, calendar, state, login, demo, retry, logout, dismissExpired, ...repository }: AdminScreenProps) {
   if (!isConnected && screen === "connect") return <ConnectScreen />;
   switch (state.name) {
     case "starting":

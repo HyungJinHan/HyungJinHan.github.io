@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, type ReactNode } from "react";
+import { useTranslation } from "react-i18next";
 import { Icon } from "@/components/icons";
 import { LinkButtons } from "@/components/section/profile";
 import { buttonStyle } from "@/components/ui/button";
@@ -15,6 +16,7 @@ type LinksFieldProps = { links: SiteLink[]; onChange: (links: SiteLink[]) => voi
 
 /** 이름과 주소를 한 줄씩 적는 링크 목록 */
 export function LinksField({ links, onChange }: LinksFieldProps) {
+  const { t } = useTranslation();
   const list = useRef<HTMLUListElement>(null);
   /** 줄을 더하거나 옮긴 다음 초점을 둘 곳. 앞의 것이 없으면 다음 것 */
   const focusNext = useRef<string[]>([]);
@@ -45,7 +47,7 @@ export function LinksField({ links, onChange }: LinksFieldProps) {
       <ul ref={list}>
         {links.map(({ name, url }, index) => {
           const site = findSite(url);
-          const label = `${index + 1}번째 링크`;
+          const label = t("{{number}}번째 링크", { number: index + 1 });
           return (
             <li
               key={index}
@@ -56,8 +58,8 @@ export function LinksField({ links, onChange }: LinksFieldProps) {
               </span>
               <input
                 type="text"
-                aria-label={`${label} 이름`}
-                placeholder={site?.name ?? "사이트 이름"}
+                aria-label={t("{{label}} 이름", { label })}
+                placeholder={site?.name ?? t("사이트 이름")}
                 value={name}
                 onChange={(event) => set(index, { name: event.target.value })}
                 className={cn(FIELD, FIELD_HEIGHT)}
@@ -67,20 +69,20 @@ export function LinksField({ links, onChange }: LinksFieldProps) {
                 inputMode="url"
                 autoCapitalize="off"
                 spellCheck={false}
-                aria-label={`${label} 주소`}
+                aria-label={t("{{label}} 주소", { label })}
                 placeholder="https://"
                 value={url}
                 onChange={(event) => set(index, { url: event.target.value })}
                 className={cn(FIELD, FIELD_HEIGHT, "max-lg:order-last max-lg:col-span-full")}
               />
               <span className="flex">
-                <RowButton label={`${label} 위로`} data-step={-1} disabled={index === 0} onClick={() => move(index, -1)}>
+                <RowButton label={t("{{label}} 위로", { label })} data-step={-1} disabled={index === 0} onClick={() => move(index, -1)}>
                   <Icon name="chevron" size={15} className="-rotate-90" />
                 </RowButton>
-                <RowButton label={`${label} 아래로`} data-step={1} disabled={index === links.length - 1} onClick={() => move(index, 1)}>
+                <RowButton label={t("{{label}} 아래로", { label })} data-step={1} disabled={index === links.length - 1} onClick={() => move(index, 1)}>
                   <Icon name="chevron" size={15} className="rotate-90" />
                 </RowButton>
-                <RowButton label={`${label} 빼기`} data-remove onClick={() => remove(index)}>
+                <RowButton label={t("{{label}} 빼기", { label })} data-remove onClick={() => remove(index)}>
                   <Icon name="close" size={15} />
                 </RowButton>
               </span>
@@ -90,16 +92,16 @@ export function LinksField({ links, onChange }: LinksFieldProps) {
       </ul>
       <button type="button" data-add onClick={add} className={cn(buttonStyle("outline"), FIELD_HEIGHT, "px-3.5 text-base font-normal text-text lg:text-sm")}>
         <Icon name="plus" size={14} />
-        링크 더하기
+        {t("링크 더하기")}
       </button>
       <div className="mt-[18px] rounded-md border border-dashed border-field-line p-3.5">
-        <p className="mb-[9px] text-[13px] text-text-dim">블로그에 나오는 모습</p>
+        <p className="mb-[9px] text-[13px] text-text-dim">{t("블로그에 나오는 모습")}</p>
         {shown.length ? (
           <div className="flex flex-wrap gap-2">
             <LinkButtons links={shown} />
           </div>
         ) : (
-          <p className="text-sm text-text-dim">주소를 적은 링크가 없어 버튼이 나오지 않습니다.</p>
+          <p className="text-sm text-text-dim">{t("주소를 적은 링크가 없어 버튼이 나오지 않습니다.")}</p>
         )}
       </div>
     </div>

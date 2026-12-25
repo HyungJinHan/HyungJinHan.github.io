@@ -57,7 +57,7 @@ function Folder<T>({ folder, parent, depth, ...tree }: FolderProps<T>) {
       >
         <Icon name="chevron" size={12} className={cn("shrink-0 text-text-dim transition-transform", open && "rotate-90")} />
         <FolderIcon />
-        <span className="flex-1 truncate">{folder.name}</span>
+        <span className="flex-1 truncate">{folder.label ?? folder.name}</span>
         <span className="text-sm text-text-dim lg:text-xs">{folder.count}</span>
       </button>
       <Collapse open={open}>

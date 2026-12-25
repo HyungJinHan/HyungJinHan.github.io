@@ -13,6 +13,18 @@ describe("parseFrontMatter", () => {
 
   it("머리말이 없으면 글로 보지 않는다", () => expect(parseFrontMatter("# 레퍼런스", "README.md")).toBeNull());
 
+  it("글쓴이를 읽고, 이름이 아니면 건너뛴다", () => {
+    const read = (line: string) => parseFrontMatter(`---\n${head}\n${line}\n---\n`, "a.md")?.data.author;
+    expect(read("author: Kim")).toBe("Kim");
+    expect(read("author: [a, b]")).toBeUndefined();
+  });
+
+  it("카테고리는 공개할 때만 있어야 한다", () => {
+    const empty = head.replace("[Other]", "[]");
+    expect(parseFrontMatter(`---\n${empty}\npublished: false\n---\n`, "a.md")?.data.categories).toEqual([]);
+    expect(() => parseFrontMatter(`---\n${empty}\n---\n`, "a.md")).toThrow("categories");
+  });
+
   it("빠진 값이 있으면 어느 글인지 알려 준다", () =>
     expect(() => parseFrontMatter("---\ntitle: 제목\n---\n", "a.md")).toThrow("a.md"));
 });

@@ -1,3 +1,5 @@
+import { t } from "@/lib/i18n";
+
 /** 토끼와 거북이. 거북이는 코드를 치는 만큼 가고, 토끼는 앞서 달리다 낮잠을 잔다 */
 export const CODE = ["const turtle = { speed: 1 };", "while (!finish) turtle.walk();", "if (rabbit.nap) keepGoing();"];
 const TEXT = CODE.join("");
@@ -51,4 +53,4 @@ export function press(race: Race, key: string, now: number): Race {
 const shorten = ({ elapsed, nap }: Race) => Math.min(nap, Math.max(0, nap - WAKE_EARLIER, elapsed - FIRST_RUN));
 
 export const accuracy = ({ typed, mistakes }: Race) => (typed + mistakes ? Math.round((100 * typed) / (typed + mistakes)) : 100);
-export const seconds = (time: number) => `${(time / 1000).toFixed(1)}초`;
+export const seconds = (time: number) => t("{{value}}초", { value: (time / 1000).toFixed(1) });

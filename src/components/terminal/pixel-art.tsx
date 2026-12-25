@@ -1,13 +1,11 @@
 import { pixelsOf, type Sprite } from "@/lib/terminal/sprites";
 
-const PIXEL = 2;
-
-export const PixelArt = ({ sprite, className }: { sprite: Sprite; className?: string }) => (
+export const PixelArt = ({ sprite, pixel = 2, className }: { sprite: Sprite; /** 한 칸의 크기 */ pixel?: number; className?: string }) => (
   <svg
     aria-hidden="true"
     viewBox={`0 0 ${sprite[0].length} ${sprite.length}`}
-    width={sprite[0].length * PIXEL}
-    height={sprite.length * PIXEL}
+    width={sprite[0].length * pixel}
+    height={sprite.length * pixel}
     shapeRendering="crispEdges"
     className={className}
   >

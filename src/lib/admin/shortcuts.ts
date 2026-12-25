@@ -11,7 +11,7 @@ export const SHORTCUTS: { group: string; items: Shortcut[] }[] = [
       { id: "save", label: "저장", keys: ["Mod", "S"] },
       { id: "undo", label: "실행 취소", keys: ["Mod", "Z"] },
       { id: "redo", label: "다시 실행", keys: ["Mod", "Shift", "Z"] },
-      { id: "publish", label: "발행 준비로 가기", keys: ["Mod", "Enter"] },
+      { id: "publish", label: "업로드 준비로 가기", keys: ["Mod", "Enter"] },
     ],
   },
   {

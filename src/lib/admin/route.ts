@@ -1,13 +1,22 @@
 const EDIT = "#/edit/";
 const CHANGES = "#/changes/";
 export const ABOUT_PATH = "#/about";
+export const BLOG_PATH = "#/blog";
 export const CONNECT_PATH = "#/connect";
+/** 템플릿을 만든 사람에게 묻는 화면과 올라온 문의 목록 */
+export const CONTACT_PATH = "#/contact";
+export const CONTACT_LIST_PATH = "#/contact/list";
+/** 템플릿의 새 버전을 가져오는 화면 */
+export const UPDATE_PATH = "#/update";
 
 /** 글 쓰기 화면을 열면서 바로 갈 곳 */
 const PARTS = ["cover", "tags", "photo"] as const;
 export type EditPart = (typeof PARTS)[number];
 
-export type Route = { screen: "list" } | { screen: "about" } | { screen: "connect" } | { screen: "edit"; id: string; part?: EditPart } | { screen: "changes"; id: string };
+export type Route =
+  | { screen: "update"; /** 체험할 때 볼 경우 */ sample?: string }
+  | { screen: "contact"; isList: boolean }
+  | { screen: "list" } | { screen: "about" } | { screen: "blog" } | { screen: "connect" } | { screen: "edit"; id: string; part?: EditPart } | { screen: "changes"; id: string };
 
 /** 화면은 주소의 # 뒤로 정한다. 정적 사이트라 글마다 주소를 따로 만들 수 없다 */
 export const LIST_PATH = "#/";
@@ -17,7 +26,10 @@ export const changesPath = (id = "") => CHANGES + encodeURIComponent(id);
 
 export function readRoute(hash: string): Route {
   if (hash === ABOUT_PATH) return { screen: "about" };
+  if (hash === BLOG_PATH) return { screen: "blog" };
   if (hash === CONNECT_PATH) return { screen: "connect" };
+  if (hash === CONTACT_PATH || hash === CONTACT_LIST_PATH) return { screen: "contact", isList: hash === CONTACT_LIST_PATH };
+  if (hash === UPDATE_PATH || hash.startsWith(`${UPDATE_PATH}/`)) return { screen: "update", sample: hash.slice(UPDATE_PATH.length + 1) || undefined };
   try {
     if (hash.startsWith(EDIT)) {
       const [id, part] = hash.slice(EDIT.length).split("/");

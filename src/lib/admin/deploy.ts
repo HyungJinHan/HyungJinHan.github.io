@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import { TokenRejectedError, listDeploys, listJobs } from "./github";
 
 export type DeployStep = "build" | "site";
@@ -33,7 +34,7 @@ export async function followDeploy(token: () => string, commit: string, onStep: 
   for (;;) {
     await wait(INTERVAL, signal);
     const elapsed = Date.now() - started;
-    if (elapsed > (found ? LIMIT : START_LIMIT)) throw new DeployError(found ? "시간이 너무 오래 걸립니다." : "블로그 만들기가 시작되지 않았습니다.");
+    if (elapsed > (found ? LIMIT : START_LIMIT)) throw new DeployError(found ? t("시간이 너무 오래 걸립니다.") : t("블로그 만들기가 시작되지 않았습니다."));
     try {
       const runs = await listDeploys(token());
       found ||= runs.some(({ head_sha }) => head_sha === commit);
@@ -41,7 +42,7 @@ export async function followDeploy(token: () => string, commit: string, onStep: 
       const [run] = runs;
       if (run.status === "completed") {
         if (run.conclusion === "success") return;
-        throw new DeployError(run.conclusion === "cancelled" ? "블로그 만들기가 취소됐습니다." : "블로그를 만들지 못했습니다.", run.html_url);
+        throw new DeployError(run.conclusion === "cancelled" ? t("블로그 만들기가 취소됐습니다.") : t("블로그를 만들지 못했습니다."), run.html_url);
       }
       const deploy = (await listJobs(token(), run.id)).find(({ name }) => name === "deploy");
       onStep(deploy && ["in_progress", "completed"].includes(deploy.status) ? "site" : "build");

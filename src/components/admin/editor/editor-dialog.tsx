@@ -2,6 +2,7 @@
 
 import { Dialog } from "radix-ui";
 import type { ReactNode } from "react";
+import { useTranslation } from "react-i18next";
 import { Icon } from "@/components/icons";
 import { useIsDesktop } from "@/hooks/use-media";
 import { useVisibleArea } from "@/hooks/use-visible-area";
@@ -19,6 +20,7 @@ type EditorDialogProps = {
 
 /** 본문에 넣을 것을 고르는 창. PC 는 가운데 창, 휴대폰은 화면 전체 */
 export function EditorDialog({ open, title, className, onClose, onClosed, children }: EditorDialogProps) {
+  const { t } = useTranslation();
   const area = useVisibleArea(!useIsDesktop());
   return (
     <Dialog.Root open={open} onOpenChange={(next) => !next && onClose()}>
@@ -47,7 +49,7 @@ export function EditorDialog({ open, title, className, onClose, onClosed, childr
               <span className="w-12 lg:hidden" />
               <Dialog.Title className="flex-1 font-medium text-text-strong max-lg:text-center lg:text-base lg:font-bold">{title}</Dialog.Title>
               <Dialog.Close
-                aria-label="닫기"
+                aria-label={t("닫기")}
                 className="flex size-12 items-center justify-center text-text-dim transition-colors hover:text-text-strong max-lg:order-first"
               >
                 <Icon name="close" size={16} />

@@ -1,7 +1,9 @@
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { ConnectionError } from "./auth";
+import { applyContent, planAll } from "./batch";
 import { findBlanks } from "./blanks";
-import { defaultMessage, isPrivate, toChanges, toAboutChange } from "./changes";
+import { defaultMessage, isPrivate, removedFiles, toChanges, toAboutChange } from "./changes";
+import { findLinking } from "./check";
 import { followDeploy } from "./deploy";
 import { diffLines } from "./diff";
 import { BLANK, toDocument, type PostDocument } from "./document";
@@ -12,7 +14,10 @@ import type { LocalPhoto } from "./photos/store";
 import { assertFresh, ConflictError, makePlan } from "./plan";
 import { replacePost, type ManagedPost } from "./posts";
 import { writeSource } from "./source";
-import { ABOUT_FILE, PROFILE_FILE, writeProfile, type Profile } from "@/lib/profile";
+import { ABOUT_FILE, CONFIG_FILE } from "@/config/schema";
+import { SAMPLE_SOURCE } from "@/config/sample";
+import { parseProfile } from "@/lib/profile";
+import { configSha } from "./config-sha";
 import type { AboutDocument } from "./about";
 
 const SOURCE = `---
@@ -83,7 +88,7 @@ test("지우기로 한 글과 그 사이 바뀐 글을 알아본다", () => {
   const drafts = [draft(FILE, read(), "older"), draft("b", read(), "old"), draft("new-1", { ...BLANK, title: "n", published: true }), draft("gone", BLANK, "old")];
   const changes = toChanges(posts, drafts, [{ id: "b", sha: "old", savedAt: 1 }, { id: "없는 글", sha: "x", savedAt: 1 }]);
   expect(changes.map(({ kind, id, isStale }) => [kind, id, isStale])).toEqual([["edit", FILE, true], ["new", "new-1", false], ["new", "gone", false], ["delete", "b", false]]);
-  expect(changes.map(defaultMessage)).toEqual(["트리 (Tree) 수정", "n 발행", "제목 없는 글 저장", "b 삭제"]);
+  expect(changes.map((change) => defaultMessage(change))).toEqual(["docs: 트리 (Tree) 글 수정", "docs: n 글 추가", "docs: 제목 없는 글 글 추가", "docs: b 글 삭제"]);
   expect(changes.map(isPrivate)).toEqual([false, false, true, false]);
 });
 
@@ -210,7 +215,7 @@ test("뒤이은 배포가 있으면 그것을 따라가고, 실패하면 기록 
   expect(await follow([[run(1, "me", "completed", "failure")]])).toEqual(["블로그를 만들지 못했습니다.", "/run/1"]);
 });
 
-test("발행한 글을 목록의 제자리에 넣는다", () => {
+test("올린 글을 목록의 제자리에 넣는다", () => {
   const list = [post({ file: "b", date: "2025.01.01" }), post({ file: "a", date: "2024.01.01" })];
   expect(replacePost(list, "new-1", post({ file: "c", date: "2024.06.01" })).map(({ file }) => file)).toEqual(["b", "c", "a"]);
   expect(replacePost(list, "a", post({ file: "a2", date: "2026.01.01" })).map(({ file }) => file)).toEqual(["a2", "b"]);
@@ -221,20 +226,14 @@ test("다른 글로 가는 링크를 찾는다", () => {
   expect(findPostLinks("[a]({{site.url}}/posts/graph) [b]: https://x.io/posts/%ED%8A%B8%EB%A6%AC/#a ![](/assets/img/posts/tree/1.png)")).toEqual(["graph", "트리"]);
 });
 
-const PROFILE: Profile = {
-  avatar: "/assets/img/profile.png",
-  name: "이름",
-  job: "직업",
-  tagline: "한 줄",
-  links: [{ name: "블로그", url: "https://example.com" }],
-  email: "",
-  contactTitle: "연락처",
-};
+const PROFILE = parseProfile(SAMPLE_SOURCE);
+const ABOUT_SHA = `${await configSha("about", SAMPLE_SOURCE, "old")} text`;
+const ABOUT_FILES = [{ path: CONFIG_FILE, sha: "old" }, { path: ABOUT_FILE, sha: "text" }];
 const ABOUT = { ...PROFILE, body: "## 소개\n\n글\n" };
 const planAbout = (document: AboutDocument, files: RepoFile[] = [], ...photos: LocalPhoto[]) => {
-  vi.stubGlobal("fetch", async (url: string) => new Response(url.endsWith("/old") ? writeProfile(PROFILE) : ABOUT.body));
-  const [change] = toAboutChange({ id: "about", sha: "old text", savedAt: 1, document }, "old text");
-  return makePlan(change, { files, posts: [], photos: makePhotos(...photos) }, "t").then((plan) => ({ change, plan }));
+  vi.stubGlobal("fetch", async (url: string) => new Response(url.endsWith("/old") ? SAMPLE_SOURCE : ABOUT.body));
+  const [change] = toAboutChange({ id: "about", sha: ABOUT_SHA, savedAt: 1, document }, ABOUT_SHA);
+  return makePlan(change, { files: [...ABOUT_FILES, ...files], posts: [], photos: makePhotos(...photos) }, "t").then((plan) => ({ change, plan }));
 };
 
 test("정보 화면은 고친 파일과 쓰는 사진만 올라간다", async () => {
@@ -242,12 +241,11 @@ test("정보 화면은 고친 파일과 쓰는 사진만 올라간다", async ()
   const { change, plan } = await planAbout({ ...ABOUT, avatar, name: " 새 이름 ", links: [...ABOUT.links, { name: " ", url: "" }], body: `${ABOUT.body}\n\n` }, [], photo(avatar, "1"), photo(unused, "2"));
   const [{ before, after }] = plan.texts;
   expect(after).toBe(before.replace("이름", "새 이름").replace("/assets/img/profile.png", avatar));
-  expect(plan.files.map(({ path }) => path)).toEqual([PROFILE_FILE, avatar.slice(1)]);
-  expect(defaultMessage(change)).toBe("정보 화면 수정");
-  const files = [{ path: PROFILE_FILE, sha: "old" }, { path: ABOUT_FILE, sha: "text" }];
-  expect(() => assertFresh(change, plan, files)).not.toThrow();
+  expect(plan.files.map(({ path }) => path)).toEqual([CONFIG_FILE, avatar.slice(1)]);
+  expect(defaultMessage(change)).toBe("docs: 정보 화면 수정");
+  expect(() => assertFresh(change, plan, ABOUT_FILES)).not.toThrow();
   // 고치지 않은 파일이 바뀌었어도 다시 확인한다
-  expect(() => assertFresh(change, plan, [files[0], { path: ABOUT_FILE, sha: "new" }])).toThrow(ConflictError);
+  expect(() => assertFresh(change, { ...plan, current: ABOUT_SHA.replace("text", "new") }, ABOUT_FILES)).toThrow(ConflictError);
 });
 
 test("정보 화면의 사진 이름이 저장소에 이미 있으면 다른 이름으로 올린다", async () => {
@@ -258,9 +256,11 @@ test("정보 화면의 사진 이름이 저장소에 이미 있으면 다른 이
 });
 
 test("그 사이 저장소의 정보가 바뀌었으면 알아본다", () => {
-  const draft = { id: "about", sha: "old text", savedAt: 1, document: ABOUT };
-  expect(toAboutChange(draft, "old new")[0].isStale).toBe(true);
-  expect(toAboutChange(undefined, "old new")).toEqual([]);
+  const draft = { id: "about", sha: "old:me text", savedAt: 1, document: ABOUT };
+  expect(toAboutChange(draft, "old:me new")[0].isStale).toBe(true);
+  // 설정 파일이 바뀌었어도 정보에 드는 것이 그대로면 바뀐 것이 아니다
+  expect(toAboutChange(draft, "new:me text")[0].isStale).toBe(false);
+  expect(toAboutChange(undefined, "old:me new")).toEqual([]);
 });
 
 test("비워도 되는 항목은 공개하는 글에서만 알려 준다", () => {
@@ -268,4 +268,79 @@ test("비워도 되는 항목은 공개하는 글에서만 알려 준다", () =>
   expect(findBlanks(document).map(({ name }) => name)).toEqual(["대표 이미지", "태그", "사진 설명 1장"]);
   expect(findBlanks({ ...document, published: false })).toEqual([]);
   expect(findBlanks({ ...document, tags: ["tree"], image: { path: "/a.png", alt: "" }, body: "본문" })).toEqual([]);
+});
+
+test("글을 지우거나 주소를 바꾸면 번역도 따라간다", async () => {
+  const contents: Record<string, string> = { old: SOURCE, en: "---\ntitle: Tree\n---\n" };
+  vi.stubGlobal("fetch", async (url: string) => new Response(contents[String(url).split("/").at(-1)!]));
+  const translation = FILE.replace(".md", ".en.md");
+  const files = [{ path: FILE, sha: "old" }, { path: translation, sha: "en" }, { path: "_posts/cs/2024-07-22-tree-2.en.md", sha: "x" }];
+  const repository = { files, posts: [post()], photos: new Map() };
+
+  const [removal] = toChanges([post()], [], [{ id: FILE, sha: "old", savedAt: 1 }]);
+  const removed = await makePlan(removal, repository, "t");
+  expect(removed.files).toEqual([{ path: FILE, content: null }, { path: translation, content: null }]);
+  expect(() => assertFresh(removal, removed, files)).not.toThrow();
+  expect(() => assertFresh(removal, removed, [files[0], { path: translation, sha: "new" }])).toThrow(ConflictError);
+
+  const [edit] = toChanges([post()], [draft(FILE, { ...read(), slug: "tree-3" }, "old")], []);
+  const moved = await makePlan(edit, repository, "t");
+  expect(moved.files.map(({ path, content }) => [path, content === null])).toEqual([
+    [FILE, true], [translation, true], ["_posts/cs/2024-07-22-tree-3.md", false], ["_posts/cs/2024-07-22-tree-3.en.md", false],
+  ]);
+  expect(moved.files[3].content).toBe(contents.en);
+  expect(() => assertFresh(edit, moved, files)).not.toThrow();
+
+  const [same] = toChanges([post()], [draft(FILE, { ...read(), title: "새 제목" }, "old")], []);
+  expect((await makePlan(same, repository, "t")).files.map(({ path }) => path)).toEqual([FILE]);
+});
+
+test("예시 글은 하나로 묶어 번역까지 함께 지운다", async () => {
+  vi.stubGlobal("fetch", async () => new Response("글"));
+  const other = "_posts/cs/2024-07-23-graph.md";
+  const translation = FILE.replace(".md", ".en.md");
+  const files = [{ path: FILE, sha: "old" }, { path: translation, sha: "en" }, { path: other, sha: "g" }];
+  const posts = [post(), post({ file: other, sha: "g" }), post({ file: "_posts/mine.md", links: ["graph"] })];
+  const removals = [{ id: FILE, sha: "old", savedAt: 1, isSample: true }, { id: other, sha: "g", savedAt: 2, isSample: true }, { id: "_posts/gone.md", sha: "x", savedAt: 3, isSample: true }];
+  const changes = toChanges(posts, [], removals);
+  expect(changes).toMatchObject([{ kind: "samples", title: "예시 글 2개", isStale: false }]);
+  expect(defaultMessage(changes[0])).toBe("docs: 예시 글 2개 삭제");
+  expect(removedFiles(changes[0])).toEqual([FILE, other]);
+  expect(findLinking([FILE, other], posts)).toEqual([posts[2]]);
+
+  const plan = await makePlan(changes[0], { files, posts, photos: new Map() }, "t");
+  expect(plan.files).toEqual([FILE, translation, other].map((path) => ({ path, content: null })));
+  expect(() => assertFresh(changes[0], plan, files)).not.toThrow();
+  expect(() => assertFresh(changes[0], plan, files.map((file) => ({ ...file, sha: `${file.sha}2` })))).toThrow(ConflictError);
+  expect(toChanges([{ ...posts[0], sha: "new" }], [], removals)[0].isStale).toBe(true);
+});
+
+test("예시 글은 한꺼번에 비공개로 두었다가 처음 그대로 되돌린다", async () => {
+  const other = "_posts/cs/2024-07-23-graph.md";
+  // 템플릿의 예시 글에는 published 가 없다
+  const originals = [SOURCE.replace("published: true\n", ""), "---\ntitle: 그래프\ndescription: 정리\ncategories: [CS]\ntags: []\n---\n\n본문\n"];
+  const contents: Record<string, string> = { old: originals[0], g: originals[1] };
+  vi.stubGlobal("fetch", async (url: string) => new Response(contents[url.split("/").at(-1)!]));
+  const files = [{ path: FILE, sha: "old" }, { path: other, sha: "g" }];
+  const posts = [post(), post({ file: other, sha: "g" })];
+  const items = [{ id: FILE, sha: "old", savedAt: 1, published: false }, { id: other, sha: "g", savedAt: 2, published: false }, { id: "_posts/gone.md", sha: "x", savedAt: 3, published: false }];
+  const [hide] = toChanges(posts, [], [], items);
+  expect(hide).toMatchObject({ kind: "visibility", title: "예시 글 2개", isStale: false });
+  expect(defaultMessage(hide)).toBe("docs: 예시 글 2개 비공개로 바꾸기");
+  expect(removedFiles(hide)).toEqual([]);
+  // 이미 비공개인 글과, 그 뒤에 고치거나 지우기로 한 글은 뺀다
+  expect(toChanges(posts.map((item) => ({ ...item, status: "private" })), [], [], items)).toEqual([]);
+  expect(toChanges(posts, [draft(FILE, read(), "old")], [{ id: other, sha: "g", savedAt: 4 }], items).map(({ kind }) => kind)).toEqual(["edit", "delete"]);
+
+  const { planned, files: next, posts: hidden } = await planAll([hide], { files, posts, photos: new Map() }, "t", { isFinal: true });
+  expect(planned[0].plan.texts.map(({ after }) => read(after).published)).toEqual([false, false]);
+  expect(hidden.map(({ file, status }) => [file, status])).toEqual([[FILE, "private"], [other, "private"]]);
+  const content = applyContent({ posts, samples: files }, planned);
+  expect(content.samples).toEqual(next);
+  expect(hidden.map(({ file, sha }) => ({ path: file, sha }))).toEqual(next);
+
+  planned[0].plan.texts.forEach(({ after }, index) => (contents[next[index].sha] = after));
+  const [show] = toChanges(hidden, [], [], hidden.map(({ file, sha }) => ({ id: file, sha, savedAt: 1, published: true })));
+  const plan = await makePlan(show, { files: next, posts: hidden, photos: new Map() }, "t");
+  expect(plan.texts.map(({ after }) => after)).toEqual(originals);
 });

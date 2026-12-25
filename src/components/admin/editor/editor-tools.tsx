@@ -3,9 +3,10 @@
 import { DropdownMenu } from "radix-ui";
 import { useRef } from "react";
 import type { ReactNode } from "react";
+import { useTranslation } from "react-i18next";
 import { Icon } from "@/components/icons";
 import { useIsMac } from "@/hooks/use-is-mac";
-import { BOLD, LINK, type Snippet } from "@/lib/admin/insert";
+import { BOLD, type Snippet } from "@/lib/admin/insert";
 import { shortcutText } from "@/lib/admin/shortcuts";
 import { cn } from "@/lib/utils";
 
@@ -13,11 +14,12 @@ const TOOL =
   "flex h-11 min-w-11 shrink-0 items-center justify-center gap-1.5 rounded px-1.5 text-[15px] transition-colors hover:bg-hover active:bg-selected lg:h-[30px] lg:min-w-8 lg:text-sm";
 const LABELED = cn(TOOL, "px-2 text-sm lg:text-[13px]");
 
-const TEXT_TOOLS: { label: string; mark: ReactNode; snippet: Snippet }[] = [
+const TEXT_TOOLS: { label: string; mark: ReactNode; snippet?: Snippet }[] = [
   { label: "소제목 넣기", mark: <b>H2</b>, snippet: { before: "## ", text: "제목", after: "", block: true } },
   { label: "굵게", mark: <b>B</b>, snippet: BOLD },
   { label: "코드 글씨", mark: <Icon name="code" size={17} />, snippet: { before: "`", text: "코드", after: "`" } },
-  { label: "링크", mark: <Icon name="share" size={16} />, snippet: LINK },
+  // 창을 열어 정한다
+  { label: "링크", mark: <Icon name="share" size={16} /> },
   { label: "목록", mark: <Icon name="list" size={17} />, snippet: { before: "- ", text: "항목", after: "", block: true } },
 ];
 
@@ -32,25 +34,26 @@ const toPrompt = (type: string): Snippet => ({ before: "> ", text: "내용", aft
 const CODE: Snippet = { before: "```ts\n", text: "코드를 입력하세요", after: '\n```\n{: file="파일이름.ts"}', block: true };
 
 type PromptMenuProps = { onInsert: (snippet: Snippet) => void; onCancel: () => void };
-type EditorToolsProps = PromptMenuProps & { can: { undo: boolean; redo: boolean }; onUndo: () => void; onRedo: () => void; onPhoto: () => void; /** 정보 화면에만 있다 */ onSkills?: () => void };
+type EditorToolsProps = PromptMenuProps & { can: { undo: boolean; redo: boolean }; onUndo: () => void; onRedo: () => void; onPhoto: () => void; onLink: () => void; /** 정보 화면에만 있다 */ onSkills?: () => void };
 
-export function EditorTools({ can, onUndo, onRedo, onInsert, onCancel, onPhoto, onSkills }: EditorToolsProps) {
+export function EditorTools({ can, onUndo, onRedo, onInsert, onCancel, onPhoto, onLink, onSkills }: EditorToolsProps) {
+  const { t } = useTranslation();
   const isMac = useIsMac();
   return (
     // 누르는 동안 입력칸이 초점을 잃지 않아야 휴대폰의 키보드가 내려가지 않는다
     <div
       role="toolbar"
-      aria-label="문법 넣기"
+      aria-label={t("문법 넣기")}
       onMouseDown={(event) => event.preventDefault()}
       className="flex items-center p-1 lg:h-10 lg:px-2.5 lg:py-0"
     >
-      <HistoryButton icon="undo" label="실행 취소" keys={shortcutText("undo", isMac)} isEnabled={can.undo} onClick={onUndo} />
-      <HistoryButton icon="redo" label="다시 실행" keys={shortcutText("redo", isMac)} isEnabled={can.redo} onClick={onRedo} />
+      <HistoryButton icon="undo" label={t("실행 취소")} keys={shortcutText("undo", isMac)} isEnabled={can.undo} onClick={onUndo} />
+      <HistoryButton icon="redo" label={t("다시 실행")} keys={shortcutText("redo", isMac)} isEnabled={can.redo} onClick={onRedo} />
       <Divider />
       <div className="flex min-w-0 flex-1 items-center overflow-x-auto [scrollbar-width:none] lg:gap-0.5">
         <div className="flex shrink-0 items-center max-lg:order-3 lg:gap-0.5">
           {TEXT_TOOLS.map(({ label, mark, snippet }) => (
-            <button key={label} type="button" aria-label={label} title={label} onClick={() => onInsert(snippet)} className={TOOL}>
+            <button key={label} type="button" aria-label={t(label)} title={t(label)} aria-haspopup={snippet ? undefined : "dialog"} onClick={() => (snippet ? onInsert(snippet) : onLink())} className={TOOL}>
               {mark}
             </button>
           ))}
@@ -60,16 +63,16 @@ export function EditorTools({ can, onUndo, onRedo, onInsert, onCancel, onPhoto, 
           <PromptMenu onInsert={onInsert} onCancel={onCancel} />
           <button type="button" onClick={() => onInsert(CODE)} className={LABELED}>
             <Icon name="code" size={16} className="hidden lg:block" />
-            코드 상자
+            {t("코드 상자")}
           </button>
-          <button type="button" aria-label="이미지" aria-haspopup="dialog" onClick={onPhoto} className={LABELED}>
+          <button type="button" aria-label={t("이미지")} aria-haspopup="dialog" onClick={onPhoto} className={LABELED}>
             <Icon name="image" size={16} />
-            <span className="hidden lg:inline">이미지</span>
+            <span className="hidden lg:inline">{t("이미지")}</span>
           </button>
           {onSkills && (
             <button type="button" aria-haspopup="dialog" onClick={onSkills} className={LABELED}>
               <Icon name="plus" size={15} className="hidden lg:block" />
-              기술 아이콘
+              {t("기술 아이콘")}
             </button>
           )}
         </div>
@@ -92,12 +95,13 @@ const HistoryButton = ({ icon, label, keys, isEnabled, onClick }: HistoryButtonP
 );
 
 function PromptMenu({ onInsert, onCancel }: PromptMenuProps) {
+  const { t } = useTranslation();
   const chosen = useRef<Snippet | null>(null);
   return (
     <DropdownMenu.Root modal={false}>
       <DropdownMenu.Trigger className={LABELED}>
         <Icon name="info" size={16} />
-        안내 상자
+        {t("안내 상자")}
       </DropdownMenu.Trigger>
       <DropdownMenu.Portal>
         <DropdownMenu.Content
@@ -122,7 +126,7 @@ function PromptMenu({ onInsert, onCancel }: PromptMenuProps) {
               className="flex h-11 cursor-pointer items-center gap-2.5 rounded px-2.5 text-[15px] outline-none data-highlighted:bg-hover lg:h-8 lg:text-[13px]"
             >
               <span aria-hidden="true" className={cn("size-2.5 rounded-full", color)} />
-              {label}
+              {t(label, { context: "box" })}
             </DropdownMenu.Item>
           ))}
         </DropdownMenu.Content>

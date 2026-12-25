@@ -19,6 +19,7 @@
       }
     ],
     "paths": {
+      "@/locales/default": ["./src/locales/ko.json"],
       "@/*": ["./src/*"]
     }
   },
@@ -30,5 +31,5 @@
     ".next/dev/types/**/*.ts",
     "**/*.mts"
   ],
-  "exclude": ["node_modules", "_posts", "login-worker"]
+  "exclude": ["node_modules", "_posts", "login-worker", "contact-worker"]
 }

@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslation } from "react-i18next";
 import { Icon } from "@/components/icons";
 import { PostCalendar } from "@/components/section/post-calendar";
 import { ProfileContact, ProfileHeader } from "@/components/section/profile";
@@ -30,6 +31,7 @@ type AboutScreenProps = {
 
 /** 정보 화면을 글처럼 쓴다. 이름과 링크처럼 다른 화면에도 나오는 것만 칸으로 나누어 적는다 */
 export function AboutScreen({ sha, draft, postCount, calendar, token, account, changeCount, editPath, onExpire }: AboutScreenProps) {
+  const { t } = useTranslation();
   const { document, update, changed, failure, retry } = useAboutDocument({ sha, draft, token, onExpire });
   const saveFailed = useSaveFailed(aboutStore);
   const photos = usePhotos();
@@ -40,10 +42,10 @@ export function AboutScreen({ sha, draft, postCount, calendar, token, account, c
       screen="about"
       changeCount={changeCount}
       editPath={editPath}
-      title="정보"
+      title={t("정보")}
       icon={<Icon name="info" size={14} />}
       body={document?.body}
-      what="정보를"
+      failureTitle={t("정보를 불러오지 못했습니다")}
       failure={failure}
       onRetry={retry}
       isChanged={changed}
@@ -60,9 +62,9 @@ export function AboutScreen({ sha, draft, postCount, calendar, token, account, c
           onRetry={() => update({})}
           onExpire={onExpire}
           token={token}
-          infoLabel="프로필"
+          infoLabel={t("프로필")}
           info={({ writeBody }) => <ProfilePane document={document} token={token} onChange={update} onBody={writeBody} onExpire={onExpire} />}
-          head={<ProfileHeader profile={document} avatar={photos.get(document.avatar)?.url ?? toImageUrl(document.avatar)} postCount={postCount} />}
+          head={<ProfileHeader profile={document} avatar={document.avatar && (photos.get(document.avatar)?.url ?? toImageUrl(document.avatar))} postCount={postCount} />}
           foot={
             <div className="mt-9">
               <ProfileContact {...document} />

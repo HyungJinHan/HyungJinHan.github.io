@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { ABOUT_FILE } from "@/lib/profile";
+import { ABOUT_FILE } from "@/config/schema";
 import { expandLiquid, splitCalendar } from "@/lib/markdown/liquid";
 import { renderMarkdown } from "@/lib/markdown/render";
 import { hasCalendar, switchCalendar } from "./calendar-text";

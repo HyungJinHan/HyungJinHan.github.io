@@ -2,15 +2,19 @@
 import { globSync, readFileSync, statSync } from "node:fs";
 import { parse } from "parse5";
 
+// 블로그 주소 뒤에 폴더가 있으면 그 폴더 안의 주소만 out 에 있다
+const { basePath } = JSON.parse(readFileSync(".next/routes-manifest.json", "utf8"));
+
 const isFile = (path) => statSync(path, { throwIfNoEntry: false })?.isFile() ?? false;
 
 /** 주소가 가리키는 파일이 있는지. 사이트 안 주소가 아니면 null */
 function exists(address, page) {
-  const base = `http://site/${page.slice("out/".length).split("/").map(encodeURIComponent).join("/")}`;
+  const base = `http://site${basePath}/${page.slice("out/".length).split("/").map(encodeURIComponent).join("/")}`;
   const url = URL.parse(address, base);
   if (!url) return false;
   if (url.origin !== "http://site") return null;
-  const path = `out${decodeURIComponent(url.pathname)}`;
+  if (!`${url.pathname}/`.startsWith(`${basePath}/`)) return false;
+  const path = `out${decodeURIComponent(url.pathname.slice(basePath.length))}`;
   return isFile(path) || isFile(`${path.replace(/\/$/, "")}/index.html`);
 }
 

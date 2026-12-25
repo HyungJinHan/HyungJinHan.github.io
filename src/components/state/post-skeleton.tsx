@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { Icon } from "@/components/icons";
 import { Bone } from "./bone";
 
@@ -89,15 +90,18 @@ const CodeSkeleton = () => (
   </div>
 );
 
-export const OutlineSkeleton = () => (
-  <>
-    <div className="mb-2 text-[13px] font-bold text-heading">바로가기</div>
-    <div className="border-l border-guide">
-      {OUTLINE.map(([depth, width], index) => (
-        <div key={index} style={{ paddingLeft: 14 + 14 * depth }} className="flex h-[26px] items-center">
-          <div className="skeleton h-2.5" style={{ width }} />
-        </div>
-      ))}
-    </div>
-  </>
-);
+export const OutlineSkeleton = () => {
+  const { t } = useTranslation();
+  return (
+    <>
+      <div className="mb-2 text-[13px] font-bold text-heading">{t("바로가기")}</div>
+      <div className="border-l border-guide">
+        {OUTLINE.map(([depth, width], index) => (
+          <div key={index} style={{ paddingLeft: 14 + 14 * depth }} className="flex h-[26px] items-center">
+            <div className="skeleton h-2.5" style={{ width }} />
+          </div>
+        ))}
+      </div>
+    </>
+  );
+};

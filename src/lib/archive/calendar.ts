@@ -1,6 +1,8 @@
+import type { Translated } from "@/lib/posts/translation";
+
 const DAY = 24 * 60 * 60 * 1000;
 
-export type CalendarDay = { date: string; titles: string[]; color: string };
+export type CalendarDay = { date: string; titles: Translated<{ title: string }>[]; color: string };
 /** 글 기록을 그리는 데 필요한 것 전부 */
 export type Calendar = { years: CalendarYear[]; legend: { name: string; color: string }[] };
 export type CalendarYear = { year: string; count: number; days: CalendarDay[] };

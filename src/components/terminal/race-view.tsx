@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useState, type KeyboardEvent, type ReactNode } from "react";
+import { useTranslation } from "react-i18next";
+import { t } from "@/lib/i18n";
 import { accuracy, CODE, isNapping, press, rabbitAt, READY, seconds, tick, turtleAt, type Race } from "@/lib/terminal/race";
 import { readRecord, saveRecord } from "@/lib/terminal/record";
 import { FLAG, RABBIT, TURTLE, type Sprite } from "@/lib/terminal/sprites";
@@ -13,6 +15,7 @@ const HANGUL = /[ㄱ-힣]/;
 const STEP_TIME = 200;
 
 export function RaceView({ onQuit }: { onQuit: () => void }) {
+  const { t } = useTranslation();
   const [race, setRace] = useState(READY);
   const [isHangul, setIsHangul] = useState(false);
   const isRunning = race.startedAt !== null && !race.winner;
@@ -45,19 +48,19 @@ export function RaceView({ onQuit }: { onQuit: () => void }) {
   };
 
   const isOddStep = Math.floor(race.elapsed / STEP_TIME) % 2 === 1;
-  const { text, isAlert, isWin } = isHangul ? HANGUL_MESSAGE : describe(race, napping);
+  const { text, isAlert, isWin } = isHangul ? askEnglish() : describe(race, napping);
   return (
     <div className="relative">
       <div className="flex items-baseline gap-4">
-        <span className="font-bold text-text-strong">토끼와 거북이</span>
+        <span className="font-bold text-text-strong">{t("토끼와 거북이")}</span>
         <span className="text-text-dim tabular-nums">{seconds(race.elapsed)}</span>
-        <span className="ml-auto text-xs text-text-dim">{race.winner ? "Enter 다시 하기 · Esc 나가기" : "Esc 그만하기"}</span>
+        <span className="ml-auto text-xs text-text-dim">{race.winner ? t("Enter 다시 하기 · Esc 나가기") : t("Esc 그만하기")}</span>
       </div>
       <div className="mt-1 mb-3">
-        <Lane at={rabbitAt(race)} label="토끼" color="border-hash" isHopping={isRunning && !napping} sprite={isRunning && !napping && isOddStep ? RABBIT.run : RABBIT.still}>
+        <Lane at={rabbitAt(race)} label={t("토끼")} color="border-hash" isHopping={isRunning && !napping} sprite={isRunning && !napping && isOddStep ? RABBIT.run : RABBIT.still}>
           {napping && <span className="text-xs text-text-dim">z z z</span>}
         </Lane>
-        <Lane at={turtleAt(race)} label="거북이" color="border-syntax-string" sprite={race.typed % 2 ? TURTLE.stroke : TURTLE.still} />
+        <Lane at={turtleAt(race)} label={t("거북이")} color="border-syntax-string" sprite={race.typed % 2 ? TURTLE.stroke : TURTLE.still} />
       </div>
       <div role="status" className={cn("mb-2.5", isAlert && "text-hash", isWin && "text-syntax-string")}>
         {text}
@@ -65,7 +68,7 @@ export function RaceView({ onQuit }: { onQuit: () => void }) {
       {CODE.map((line, index) => (
         <CodeLine key={line} number={index + 1} line={line} typed={race.typed - CODE.slice(0, index).join("").length} race={race} />
       ))}
-      <KeyInput label="코드 치기" onKeyDown={onKeyDown} />
+      <KeyInput label={t("코드 치기")} onKeyDown={onKeyDown} />
     </div>
   );
 }
@@ -105,16 +108,16 @@ function CodeLine({ number, line, typed, race }: { number: number; line: string;
 }
 
 type Message = { text: string; isAlert?: boolean; isWin?: boolean };
-const HANGUL_MESSAGE: Message = { text: "한/영 키를 눌러 영문으로 바꿔 주세요.", isAlert: true };
+const askEnglish = (): Message => ({ text: t("한/영 키를 눌러 영문으로 바꿔 주세요."), isAlert: true });
 
 function describe(race: Race, napping: boolean): Message {
   if (race.winner === "turtle") {
-    const best = `최고 기록 ${seconds(readRecord("race") ?? race.elapsed)}`;
-    return { text: `거북이가 이겼습니다! ${seconds(race.elapsed)} · 정확도 ${accuracy(race)}% · ${best}`, isWin: true };
+    const best = t("최고 기록 {{time}}", { time: seconds(readRecord("race") ?? race.elapsed) });
+    return { text: t("거북이가 이겼습니다! {{time}} · 정확도 {{accuracy}}% · {{best}}", { time: seconds(race.elapsed), accuracy: accuracy(race), best }), isWin: true };
   }
-  if (race.winner) return { text: "토끼가 먼저 도착했습니다. 틀리지 않으면 토끼가 더 오래 잡니다.", isAlert: true };
-  if (race.startedAt === null) return { text: "아래 코드를 그대로 치면 거북이가 나아갑니다. 첫 글자를 치면 출발합니다." };
-  if (napping) return { text: "토끼가 낮잠을 잡니다. 틀리면 일찍 깹니다." };
-  if (rabbitAt(race) < 60) return { text: "토끼가 앞서갑니다. 서두르지 마세요." };
-  return { text: "토끼가 깼습니다!", isAlert: true };
+  if (race.winner) return { text: t("토끼가 먼저 도착했습니다. 틀리지 않으면 토끼가 더 오래 잡니다."), isAlert: true };
+  if (race.startedAt === null) return { text: t("아래 코드를 그대로 치면 거북이가 나아갑니다. 첫 글자를 치면 출발합니다.") };
+  if (napping) return { text: t("토끼가 낮잠을 잡니다. 틀리면 일찍 깹니다.") };
+  if (rabbitAt(race) < 60) return { text: t("토끼가 앞서갑니다. 서두르지 마세요.") };
+  return { text: t("토끼가 깼습니다!"), isAlert: true };
 }

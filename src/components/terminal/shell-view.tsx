@@ -2,9 +2,11 @@
 
 import Link from "next/link";
 import { useEffect, useRef, type KeyboardEvent } from "react";
+import { useTranslation } from "react-i18next";
+import { Icon } from "@/components/icons";
 import { useRootData } from "@/hooks/use-root-data";
 import { runInTerminal } from "@/hooks/use-terminal";
-import { prompt, type Line, type Span, type Tone } from "@/lib/terminal/commands";
+import { prompt, promptHeading, type Line, type Span, type Tone } from "@/lib/terminal/commands";
 import { cn } from "@/lib/utils";
 import type { ShellSession } from "./use-shell-session";
 import { useTypedCommand } from "./use-typed-command";
@@ -17,11 +19,14 @@ const TONE: Record<Tone, string> = {
   link: "text-link",
   error: "text-hash",
   mark: "bg-selected text-text-strong",
+  here: "font-bold text-link",
+  rule: "mx-2.5 flex-1 border-t border-text-dim/60",
 };
 
 export function ShellView({ session }: { session: ShellSession }) {
+  const { t } = useTranslation();
   const os = useRootData("os", "mac");
-  const { lines, input, cwd, setInput, submit, fill, recall, clear } = session;
+  const { lines, input, cwd, folders, setInput, submit, fill, recall, clear } = session;
   const field = useRef<HTMLInputElement>(null);
   const request = useTypedCommand(session);
 
@@ -48,9 +53,10 @@ export function ShellView({ session }: { session: ShellSession }) {
     <>
       <div role="log">
         {lines.map((line, index) => (
-          <div key={index} className="wrap-anywhere whitespace-pre-wrap">
-            <Spans line={line} onFill={setInput} />
-          </div>
+          <Row key={index} line={line} onFill={setInput} />
+        ))}
+        {promptHeading(os, { folders, cwd }).map((line, index) => (
+          <Row key={`heading ${index}`} line={line} />
         ))}
       </div>
       <div className="flex">
@@ -60,7 +66,7 @@ export function ShellView({ session }: { session: ShellSession }) {
         <input
           ref={field}
           autoFocus
-          aria-label="터미널 명령"
+          aria-label={t("터미널 명령")}
           autoComplete="off"
           autoCapitalize="off"
           spellCheck={false}
@@ -74,12 +80,21 @@ export function ShellView({ session }: { session: ShellSession }) {
   );
 }
 
+const isHeading = (line: Line) => line.some(({ tone }) => tone === "rule");
+
+/** 지금 폴더를 적는 줄은 오른쪽 끝까지 선을 긋는다 */
+const Row = ({ line, onFill }: { line: Line } & OnFill) => (
+  <div className={isHeading(line) ? "flex items-center pt-1 whitespace-pre first:pt-0" : "wrap-anywhere whitespace-pre-wrap"}>
+    <Spans line={line} onFill={onFill} />
+  </div>
+);
+
 type OnFill = { onFill?: (command: string) => void };
 
 const Spans = ({ line, onFill }: { line: Line } & OnFill) => line.map((span, index) => <Text key={index} {...span} onFill={onFill} />);
 
 function Text({ text, tone, href, isWide, command, onFill }: Span & OnFill) {
-  const className = cn(TONE[tone], isWide && "inline-block min-w-[110px]");
+  const className = cn(TONE[tone], isWide && "inline-block min-w-[110px] pr-3");
   if (command) {
     return (
       <button type="button" onClick={() => (command.endsWith(" ") ? onFill?.(command) : runInTerminal(command))} className={cn(className, "text-left hover:underline")}>
@@ -88,6 +103,14 @@ function Text({ text, tone, href, isWide, command, onFill }: Span & OnFill) {
     );
   }
   if (!href) return <span className={className}>{text}</span>;
+  if (href.startsWith("https://")) {
+    return (
+      <a href={href} target="_blank" rel="noopener noreferrer" className={cn(className, "hover:underline")}>
+        {text}
+        <Icon name="external" size={13} className="ml-1.5 inline align-[-1px]" />
+      </a>
+    );
+  }
   return (
     <Link href={href} prefetch={false} className={cn(className, "hover:underline")}>
       {text}

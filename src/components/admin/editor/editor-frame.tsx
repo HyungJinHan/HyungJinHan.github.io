@@ -1,6 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
+import { useTranslation } from "react-i18next";
 import { Icon } from "@/components/icons";
 import { buttonStyle } from "@/components/ui/button";
 import { useIsDesktop } from "@/hooks/use-media";
@@ -29,7 +30,8 @@ type EditorFrameProps = {
   /** 쓰는 본문. 불러오는 중에는 없다 */
   body?: string;
   /** 불러오는 것의 이름 */
-  what: string;
+  /** 불러오지 못했을 때의 제목 */
+  failureTitle?: string;
   failure: string | null;
   onRetry: () => void;
   isChanged: boolean;
@@ -38,11 +40,12 @@ type EditorFrameProps = {
 };
 
 /** 글과 정보 화면을 쓰는 화면의 틀. 휴대폰은 화면 전체를 쓴다 */
-export function EditorFrame({ id, account, screen, changeCount, editPath, title, icon, badge, sidebar, body, what, failure, onRetry, isChanged, hasFailed, children }: EditorFrameProps) {
+export function EditorFrame({ id, account, screen, changeCount, editPath, title, icon, badge, sidebar, body, failureTitle, failure, onRetry, isChanged, hasFailed, children }: EditorFrameProps) {
+  const { t } = useTranslation();
   const area = useVisibleArea(!useIsDesktop());
   const isReady = body !== undefined;
   const saved = savedText(hasFailed, isChanged);
-  const count = `${body?.replace(/\s/g, "").length ?? 0}자`;
+  const count = t("{{count}}자", { count: body?.replace(/\s/g, "").length ?? 0 });
   return (
     <AdminShell
       account={account}
@@ -73,13 +76,13 @@ export function EditorFrame({ id, account, screen, changeCount, editPath, title,
         <div className="flex min-w-0 flex-1 flex-col">
           <div className="border-b bg-shell pt-[env(safe-area-inset-top)] lg:hidden">
             <div className="flex h-12 items-center">
-              <a href={LIST_PATH} aria-label="글 목록으로" className="flex size-12 items-center justify-center text-text-dim">
+              <a href={LIST_PATH} aria-label={t("글 목록으로")} className="flex size-12 items-center justify-center text-text-dim">
                 <Icon name="back" size={20} />
               </a>
               <span className="flex-1 truncate text-center font-medium text-text-strong">{title}</span>
               {isChanged ? (
                 <a href={changesPath(id)} className="flex h-12 items-center px-3.5 text-[15px] text-link">
-                  발행
+                  {screen === "about" ? t("적용") : t("업로드")}
                 </a>
               ) : (
                 <span className="w-12" />
@@ -97,12 +100,12 @@ export function EditorFrame({ id, account, screen, changeCount, editPath, title,
             {isChanged && (
               <a href={changesPath(id)} className={cn(buttonStyle(), "my-1 mr-2.5 ml-auto lg:h-7 lg:px-3.5 lg:text-[13px]")}>
                 <Icon name="upload" size={14} />
-                발행 준비
+                {screen === "about" ? t("적용 준비") : t("업로드 준비")}
               </a>
             )}
           </div>
           {!isReady && !failure && <div aria-hidden="true" className="progress" />}
-          {!isReady && failure && <LoadFailed what={what} message={failure} onRetry={onRetry} />}
+          {!isReady && failure && <LoadFailed title={failureTitle} message={failure} onRetry={onRetry} />}
           {isReady && children}
           {isReady && (
             <div className="flex justify-between border-t bg-shell px-4 pt-1.5 pb-[calc(8px+env(safe-area-inset-bottom))] text-xs text-text-dim lg:hidden">

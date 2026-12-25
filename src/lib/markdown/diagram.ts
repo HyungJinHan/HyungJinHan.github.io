@@ -1,4 +1,5 @@
 import mermaid from "mermaid";
+import { t } from "@/lib/i18n";
 
 const WIDTH = 720;
 
@@ -26,6 +27,6 @@ export function renderDiagram(source: string) {
     );
     return { svg: colored, width: Number(/ width="([\d.]+)"/.exec(svg)?.[1] ?? WIDTH) };
   } catch (error) {
-    console.warn(`그래프를 그리지 못해 원문을 보입니다: ${error instanceof Error ? error.message : error}`);
+    console.warn(`${t("그래프를 그리지 못해 원문을 보입니다")}: ${error instanceof Error ? error.message : error}`);
   }
 }

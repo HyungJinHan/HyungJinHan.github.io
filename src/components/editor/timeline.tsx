@@ -2,12 +2,14 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Icon } from "@/components/icons";
 import { Collapse } from "@/components/ui/collapse";
 import type { ExplorerPost } from "@/lib/posts/explorer-tree";
+import { localize, type Translated } from "@/lib/posts/translation";
 import { cn } from "@/lib/utils";
 
-export type RecentUpdate = { title: string; url: string; date: string };
+export type RecentUpdate = Translated<{ title: string; url: string }> & { date: string };
 
 type TimelineProps = {
   /** 보고 있는 글. 없으면 최근 업데이트를 보인다 */
@@ -18,13 +20,14 @@ type TimelineProps = {
 };
 
 export function Timeline({ post, recent, defaultOpen, onNavigate }: TimelineProps) {
+  const { t, i18n } = useTranslation();
   const [open, setOpen] = useState(defaultOpen);
   const history = post && [
-    ...(post.updated && post.updated !== post.date ? [{ label: "수정", date: post.updated }] : []),
-    { label: "게시", date: post.date },
+    ...(post.updated && post.updated !== post.date ? [{ label: t("수정"), date: post.updated }] : []),
+    { label: t("게시"), date: post.date },
   ];
   const latest = history?.[0];
-  const summary = !latest ? "최근 업데이트" : defaultOpen ? "이 글" : `${latest.label} ${latest.date}`;
+  const summary = !latest ? t("최근 업데이트") : defaultOpen ? t("이 글") : `${latest.label} ${latest.date}`;
   return (
     <section className="shrink-0 border-t">
       <button
@@ -34,7 +37,7 @@ export function Timeline({ post, recent, defaultOpen, onNavigate }: TimelineProp
         className="flex h-[52px] w-full items-center gap-2 px-4 text-left text-[15px] font-bold transition-colors hover:bg-hover lg:h-[30px] lg:gap-1.5 lg:px-3 lg:text-[13px]"
       >
         <Icon name="chevron" size={12} className={cn("shrink-0 text-text-dim transition-transform", open && "rotate-90")} />
-        타임라인
+        {t("타임라인")}
         <span className="ml-auto text-[13px] font-normal text-text-dim lg:text-xs">{summary}</span>
       </button>
       <Collapse open={open}>
@@ -47,7 +50,7 @@ export function Timeline({ post, recent, defaultOpen, onNavigate }: TimelineProp
                   <time className="text-xs text-text-dim">{date}</time>
                 </li>
               ))
-            : recent.map(({ title, url, date }, index) => (
+            : recent.map((item) => localize(item, i18n.language)).map(({ title, url, date }, index) => (
                 <li key={url}>
                   <Link
                     href={url}

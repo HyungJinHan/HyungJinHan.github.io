@@ -1,8 +1,9 @@
 import { copyPath } from "@/config/images";
+import { t } from "@/lib/i18n";
 import { ABOUT_ID } from "../drafts";
 import { listFiles } from "../github";
 
-/** assets/img 바로 아래의 파일과 favicons 폴더는 블로그의 로고와 아이콘이다 */
+/** assets/img 바로 아래의 파일과 favicons 폴더는 블로그의 기본 그림과 아이콘이다 */
 const PHOTO = /^assets\/img\/(?!favicons)[^/]+\/.+\.(png|jpe?g|webp|gif|svg)$/i;
 
 /** 저장소에 있는 사진의 주소 전부 */
@@ -18,6 +19,10 @@ const clean = (slug: string) => slug.normalize("NFC").replace(/[^\p{L}\p{N}_]+/g
 
 /** 정보 화면에 넣는 사진 */
 export const ABOUT_PREFIX = "/assets/img/about/about-";
+
+/** 블로그 설정에서 올리는 그림 */
+export const SHARE_PREFIX = "/assets/img/blog/share-";
+export const ICON_PREFIX = "/assets/img/blog/icon-";
 
 /** 새 사진이 들어갈 자리의 앞부분. 주소를 아직 정하지 않은 글은 글마다 다른 이름을 쓴다 */
 export function photoPrefix(slug: string, id: string) {
@@ -41,7 +46,7 @@ export function groupPhotos(paths: string[], used: string, query: string): Photo
   const mine = found.filter((path) => used.includes(path));
   const own = new Set(mine);
   return [
-    { label: "이 글의 사진", paths: mine },
-    { label: "다른 글의 사진", paths: found.filter((path) => !own.has(path)) },
+    { label: t("이 글의 사진"), paths: mine },
+    { label: t("다른 글의 사진"), paths: found.filter((path) => !own.has(path)) },
   ].filter((group) => group.paths.length > 0);
 }

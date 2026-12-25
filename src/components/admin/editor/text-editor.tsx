@@ -1,11 +1,12 @@
 "use client";
 
 import { memo, useEffect, useRef, useState, type KeyboardEvent, type RefObject } from "react";
+import { useTranslation } from "react-i18next";
 import { Icon } from "@/components/icons";
 import { useIsMac } from "@/hooks/use-is-mac";
 import type { useTextHistory } from "@/hooks/use-text-history";
 import { indent, moveLines, outdent, removeBold, toggleComment, type Edit } from "@/lib/admin/edit-lines";
-import { BOLD, insertSnippet, LINK, replaceText } from "@/lib/admin/insert";
+import { BOLD, insertSnippet, replaceText } from "@/lib/admin/insert";
 import { readLines, type LineKind } from "@/lib/admin/lines";
 import { readShortcut, type ShortcutId } from "@/lib/admin/shortcuts";
 import { findSlash, searchSyntax, type Syntax } from "@/lib/admin/syntax";
@@ -34,7 +35,6 @@ const unbold = applyEdit(removeBold);
 /** 본문의 글자를 바꾸는 단축키 */
 const EDITS: Partial<Record<ShortcutId, (field: HTMLTextAreaElement) => void>> = {
   bold: (field) => unbold(field) || insertSnippet(field, BOLD),
-  link: (field) => insertSnippet(field, LINK),
   indent: applyEdit(indent),
   outdent: applyEdit(outdent),
   moveUp: applyEdit((source, selected) => moveLines(source, selected, "up")),
@@ -51,12 +51,14 @@ type TextEditorProps = {
   /** 커서가 있는 줄. 1부터 센다. 눌러서 옮겼으면 isPressed 가 true */
   onCaret: (line: number, isPressed: boolean) => void;
   onFiles: (files: File[]) => void;
-  onSkills: () => void;
+  /** 창을 열어 정하는 문법 */
+  onDialog: (dialog: NonNullable<Syntax["dialog"]>) => void;
 };
 type Slash = { from: number; query: string; line: number };
 
 /** 글자색은 아래에 깔린 줄들이 보이고, 그 위에 투명한 입력칸을 똑같은 크기로 겹친다 */
-export function TextEditor({ field, value, syntax, history, onCaret, onFiles, onSkills }: TextEditorProps) {
+export function TextEditor({ field, value, syntax, history, onCaret, onFiles, onDialog }: TextEditorProps) {
+  const { t } = useTranslation();
   const [slash, setSlash] = useState<Slash | null>(null);
   const [active, setActive] = useState(0);
   /** Esc 로 닫은 자리에서는 다시 열지 않는다 */
@@ -82,7 +84,7 @@ export function TextEditor({ field, value, syntax, history, onCaret, onFiles, on
     setSlash(null);
     if (!item.dialog) return insertSnippet(element, item, typed);
     replaceText(element, typed, "", { from: slash.from, to: slash.from });
-    onSkills();
+    onDialog(item.dialog);
   };
 
   /** 한글 한 글자를 만드는 동안의 두 번째 입력부터 true */
@@ -107,7 +109,7 @@ export function TextEditor({ field, value, syntax, history, onCaret, onFiles, on
   const runShortcut = (event: KeyboardEvent<HTMLTextAreaElement>) => {
     const element = event.currentTarget;
     const id = readShortcut(event.nativeEvent, isMac);
-    const run = id && EDITS[id];
+    const run = id === "link" ? () => onDialog("link") : id && EDITS[id];
     const isTab = event.key === "Tab";
     if ((!run && id !== "undo" && id !== "redo") || (isTab && (canChoose || isLeaving.current))) {
       if (event.key !== "Shift") isLeaving.current = event.key === "Escape" && !slash;
@@ -143,7 +145,7 @@ export function TextEditor({ field, value, syntax, history, onCaret, onFiles, on
     <FileDrop onFiles={onFiles} className="relative h-full">
       {(count) => (
         <>
-          <div className="thin-scroll h-full overflow-x-hidden overflow-y-auto overscroll-contain">
+          <div className="h-full overflow-x-hidden overflow-y-auto overscroll-contain">
             <div className="relative min-h-full pt-3 pb-24">
               <div aria-hidden="true">
                 {readLines(value).map(({ text, kind }, index) => (
@@ -152,10 +154,10 @@ export function TextEditor({ field, value, syntax, history, onCaret, onFiles, on
               </div>
               <textarea
                 ref={field}
-                aria-label="본문"
+                aria-label={t("본문")}
                 aria-controls={canChoose ? "slash-menu" : undefined}
                 aria-activedescendant={canChoose ? `slash-${active}` : undefined}
-                placeholder="내용을 쓰거나 / 를 눌러 문법을 넣으세요"
+                placeholder={t("내용을 쓰거나 / 를 눌러 문법을 넣으세요")}
                 spellCheck={false}
                 autoCapitalize="off"
                 autoCorrect="off"
@@ -201,13 +203,16 @@ export function TextEditor({ field, value, syntax, history, onCaret, onFiles, on
   );
 }
 
-const DropNotice = ({ count }: { count: number }) => (
-  <div className="pointer-events-none absolute inset-0 z-10 flex animate-fade-in flex-col items-center justify-center gap-2.5 rounded-lg border-2 border-dashed border-accent bg-[color-mix(in_srgb,var(--editor)_88%,var(--accent))] text-text-strong">
-    <Icon name="image" size={36} className="text-accent" />
-    <span className="font-medium">여기에 놓으면 커서 자리에 넣습니다</span>
-    <span className="text-[13px] text-text-dim">사진 {count}장</span>
-  </div>
-);
+const DropNotice = ({ count }: { count: number }) => {
+  const { t } = useTranslation();
+  return (
+    <div className="pointer-events-none absolute inset-0 z-10 flex animate-fade-in flex-col items-center justify-center gap-2.5 rounded-lg border-2 border-dashed border-accent bg-[color-mix(in_srgb,var(--editor)_88%,var(--accent))] text-text-strong">
+      <Icon name="image" size={36} className="text-accent" />
+      <span className="font-medium">{t("여기에 놓으면 커서 자리에 넣습니다")}</span>
+      <span className="text-[13px] text-text-dim">{t("사진 {{count}}장", { count })}</span>
+    </div>
+  );
+};
 
 const Line = memo(function Line({ number, text, kind }: { number: number; text: string; kind: LineKind }) {
   return (

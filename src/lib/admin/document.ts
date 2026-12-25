@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n";
 import { parseFrontMatter, type FrontMatter } from "@/lib/posts/front-matter";
 
 /** 글 쓰기 화면에서 고치는 것 전부 */
@@ -26,12 +27,12 @@ export const BLANK: PostDocument = {
   body: "",
 };
 
-export const titleOf = ({ title }: Pick<PostDocument, "title">) => title.trim() || "제목 없는 글";
+export const titleOf = ({ title }: Pick<PostDocument, "title">) => title.trim() || t("제목 없는 글");
 
 /** 머리말을 읽을 수 없으면 오류를 낸다. 머리말을 모른 채 고치면 원래 있던 것이 사라진다 */
 export function toDocument(source: string, slug: string): PostDocument {
   const parsed = parseFrontMatter(source, slug);
-  if (!parsed) throw new Error(`${slug}: 머리말이 없습니다`);
+  if (!parsed) throw new Error(t("{{slug}}: 머리말이 없습니다", { slug }));
   const { title, description, categories, tags, pin, math, mermaid, published, done, image } = parsed.data;
   return {
     title,

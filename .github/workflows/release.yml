@@ -1,12 +1,14 @@
 # main 의 package.json 버전에 태그가 아직 없으면 → 태그 + GitHub 릴리스를 만든다.
 # 본문은 src/lib/releases.ts 에서 npm run release:notes 로 만든다.
 # 릴리스하려면: 노트 추가 → package.json 버전 올림 → 릴리스 PR 병합. 글만 바뀐 커밋에서는 돌지 않는다.
+# 첫 릴리스만은 저절로 내지 않는다. 배포한 사이트를 확인한 뒤 Actions 에서 main 을 골라 직접 실행한다.
 name: Release
 
 on:
   push:
     branches: [main]
     paths: [package.json]
+  workflow_dispatch: # 버전을 올리지 않고 직접 만들 때 (첫 릴리스)
 
 permissions:
   contents: write
@@ -17,6 +19,8 @@ concurrency:
 
 jobs:
   release:
+    # 템플릿 저장소의 main 에서만 돈다. 내 블로그의 릴리스도 만들려면 앞의 저장소 확인을 지운다
+    if: github.repository == 'HyungJinHan/looks-like-code' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -28,6 +32,9 @@ jobs:
           echo "version=$V" >> "$GITHUB_OUTPUT"
           if [ -z "$V" ] || git ls-remote --exit-code --tags origin "refs/tags/v$V" > /dev/null; then
             echo "새 버전이 없어 건너뜁니다."
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          elif [ "$GITHUB_EVENT_NAME" = push ] && ! git ls-remote --exit-code --tags origin "refs/tags/v*" > /dev/null; then
+            echo "첫 릴리스는 Actions 에서 직접 실행합니다."
             echo "skip=true" >> "$GITHUB_OUTPUT"
           else
             echo "skip=false" >> "$GITHUB_OUTPUT"

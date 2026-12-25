@@ -4,7 +4,8 @@ import { usePathname } from "next/navigation";
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 import type { ExplorerFolder } from "@/lib/posts/explorer-tree";
 import { samePath } from "@/lib/posts/find";
-import { dismissedKeys, findUpdate, type LatestPost, type Update } from "@/lib/updates";
+import { originalPath } from "@/lib/posts/translation";
+import { dismissedKeys, findUpdate, type LatestPost, type LatestVersion, type Update } from "@/lib/updates";
 
 /** 탭을 자주 오가도 이보다 자주 묻지 않는다 */
 const SHORTEST = 60_000;
@@ -12,10 +13,10 @@ const SHORTEST = 60_000;
 const INTERVAL = 10 * 60_000;
 
 const listUrls = (folders: ExplorerFolder[]): string[] =>
-  folders.flatMap(({ posts, folders: inner }) => [...posts.map(({ url }) => url), ...listUrls(inner)]);
+  folders.flatMap(({ posts, folders: inner }) => [...posts.map(({ url }) => originalPath(url)), ...listUrls(inner)]);
 
 /** 글 화면의 article 에 적어 둔 것을 읽는다 */
-function readViewing(): LatestPost | null {
+function readViewing(): LatestVersion | null {
   const { url, version } = document.querySelector<HTMLElement>("article[data-version]")?.dataset ?? {};
   return url && version ? { url, version, title: "" } : null;
 }

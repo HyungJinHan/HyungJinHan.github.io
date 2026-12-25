@@ -48,7 +48,7 @@
   --prompt-tip: #98c379;
   --prompt-warning: #e5c07b;
   --prompt-danger: #e06c75;
-  --marker-cursor: url("/assets/img/cursor_dark.png");
+  --marker-cursor: url("../../assets/img/cursor_dark.png");
 }
 
 [data-theme="light"] {
@@ -99,7 +99,7 @@
   --prompt-tip: #3c8a3a;
   --prompt-warning: #b07800;
   --prompt-danger: #c93c30;
-  --marker-cursor: url("/assets/img/cursor_light.png");
+  --marker-cursor: url("../../assets/img/cursor_light.png");
 }
 
 /* 아래는 설정에서 고르는 색 테마. 원래 색에서 글자가 흐린 것만 4.5:1 까지 진하거나 밝게 했다 */
