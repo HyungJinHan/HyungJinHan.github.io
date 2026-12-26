@@ -1,7 +1,7 @@
 "use client";
 
 import { Tabs } from "radix-ui";
-import { useRef, useState, type ReactNode } from "react";
+import { useMemo, useRef, useState, type ReactNode } from "react";
 import { flushSync } from "react-dom";
 import { useTranslation } from "react-i18next";
 import { TabTrigger } from "@/components/ui/tab-trigger";
@@ -13,6 +13,7 @@ import { lacksAlt } from "@/lib/admin/blanks";
 import type { PostDocument } from "@/lib/admin/document";
 import { insertSnippet, placeAfter, type Snippet } from "@/lib/admin/insert";
 import { findImages } from "@/lib/admin/photos/image-text";
+import type { ManagedPost } from "@/lib/admin/posts";
 import type { EditPart } from "@/lib/admin/route";
 import { ABOUT_ID } from "@/lib/admin/drafts";
 import { ABOUT_SYNTAX, SYNTAX, type Syntax } from "@/lib/admin/syntax";
@@ -31,6 +32,8 @@ import { TextEditor } from "./text-editor";
 const PANE = "min-h-0 outline-none [grid-area:pane] data-[state=inactive]:hidden";
 
 type WriterProps = {
+  /** 링크로 이을 글을 고를 때 쓴다 */
+  posts: ManagedPost[];
   id: string;
   document: Written;
   startTab: "write" | "info";
@@ -55,7 +58,7 @@ type WriterProps = {
 };
 
 /** 본문을 쓰는 곳. PC 는 왼쪽에 쓰고 오른쪽에서 확인한다. 휴대폰은 탭으로 한 번에 하나씩 본다 */
-export function Writer({ id, document, startTab, openPart, isChanged, hasFailed, onBody, onCover, onRetry, onExpire, token, infoLabel, info, head, foot, calendar }: WriterProps) {
+export function Writer({ posts, id, document, startTab, openPart, isChanged, hasFailed, onBody, onCover, onRetry, onExpire, token, infoLabel, info, head, foot, calendar }: WriterProps) {
   const { t } = useTranslation();
   const { body, isAbout } = document;
   const syntax = isAbout ? ABOUT_SYNTAX : SYNTAX;
@@ -70,7 +73,8 @@ export function Writer({ id, document, startTab, openPart, isChanged, hasFailed,
   const history = useTextHistory(field, body, onBody);
   const inserts = useInserts({ field, body, isAbout });
   const { request, skills, link, pickPhoto } = inserts;
-  const pickers = { skills: inserts.pickSkills, link: inserts.pickLink };
+  const pickers = { skills: inserts.pickSkills, link: () => inserts.pickLink(), post: () => inserts.pickLink(true) };
+  const linkable = useMemo(() => posts.filter(({ status, file }) => status === "published" && file !== id), [posts, id]);
   const saves = useSaveShortcuts({ id, isBlocked: request !== null || skills !== null || link !== null, isChanged, hasFailed, onRetry });
 
   const insert = (snippet: Snippet) => {
@@ -167,7 +171,7 @@ export function Writer({ id, document, startTab, openPart, isChanged, hasFailed,
         onClosed={inserts.handleClosed}
         onExpire={onExpire}
       />
-      <LinkDialog request={link} onSubmit={inserts.putLink} onClose={inserts.close} onClosed={inserts.handleClosed} />
+      <LinkDialog posts={linkable} request={link} onSubmit={inserts.putLink} onClose={inserts.close} onClosed={inserts.handleClosed} />
       <SkillDialog request={skills} onSubmit={(ids) => inserts.put(writeSkills(ids, skills?.image?.raw), skills?.image)} onClose={inserts.close} onClosed={inserts.handleClosed} />
     </>
   );

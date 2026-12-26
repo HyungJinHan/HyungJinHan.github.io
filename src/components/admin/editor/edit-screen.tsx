@@ -1,5 +1,6 @@
 "use client";
 
+import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { Icon, MarkdownIcon } from "@/components/icons";
 import { useSaveFailed } from "@/hooks/use-drafts";
@@ -8,7 +9,7 @@ import { titleOf } from "@/lib/admin/document";
 import type { Draft } from "@/lib/admin/drafts";
 import type { ManagedPost } from "@/lib/admin/posts";
 import type { EditPart } from "@/lib/admin/route";
-import type { Target } from "@/lib/admin/rows";
+import { toRows, type Target } from "@/lib/admin/rows";
 import type { Account } from "../account-menu";
 import { EditorFrame } from "./editor-frame";
 import { InfoPane } from "./info-pane";
@@ -33,6 +34,8 @@ export function EditScreen({ target, openPart, posts, drafts, token, account, ch
   const { t } = useTranslation();
   const { document, update, changed, failure, retry } = usePostDocument({ target, token, onExpire });
   const saveFailed = useSaveFailed();
+  // 지금 쓰는 글은 저장소에 있는 것만 센다. 고치는 중인 이름이 이미 있는 것처럼 나오지 않는다
+  const used = useMemo(() => toRows(posts, drafts.filter(({ id }) => id !== target.id)).map(({ categories }) => categories), [posts, drafts, target.id]);
   const isPrivate = document ? !document.published : target.post?.status === "private";
   return (
     <EditorFrame
@@ -58,6 +61,7 @@ export function EditScreen({ target, openPart, posts, drafts, token, account, ch
     >
       {document && (
         <Writer
+          posts={posts}
           id={target.id}
           document={document}
           startTab={target.post || target.draft ? "write" : "info"}
@@ -71,7 +75,14 @@ export function EditScreen({ target, openPart, posts, drafts, token, account, ch
           token={token}
           infoLabel={t("글 정보")}
           info={({ focusOn, pickCover }) => (
-            <InfoPane document={document} focusOn={focusOn} isAddressFixed={target.post?.status === "published"} onChange={update} onCover={pickCover} />
+            <InfoPane
+              document={document}
+              used={used}
+              focusOn={focusOn}
+              isAddressFixed={target.post?.status === "published"}
+              onChange={update}
+              onCover={pickCover}
+            />
           )}
           head={
             <>

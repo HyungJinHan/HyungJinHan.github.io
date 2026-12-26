@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next";
 import { Icon } from "@/components/icons";
 import { useIsMac } from "@/hooks/use-is-mac";
 import type { useTextHistory } from "@/hooks/use-text-history";
+import { continueLine } from "@/lib/admin/continue-line";
 import { indent, moveLines, outdent, removeBold, toggleComment, type Edit } from "@/lib/admin/edit-lines";
 import { BOLD, insertSnippet, replaceText } from "@/lib/admin/insert";
 import { readLines, type LineKind } from "@/lib/admin/lines";
@@ -29,8 +30,12 @@ const applyEdit = (edit: (source: string, selected: { from: number; to: number }
   if (result) replaceText(field, result.range, result.text, result.select);
   return result !== null;
 };
+/** 커서 자리에서 줄 하나만 바꿨다. 붙여 넣거나 되돌린 것은 아니다 */
+const isNewLine = (before: string, { value, selectionStart: caret }: HTMLTextAreaElement) =>
+  value[caret - 1] === "\n" && value.length === before.length + 1 && value.slice(0, caret - 1) + value.slice(caret) === before;
 const caretLine = ({ value, selectionStart }: HTMLTextAreaElement) => value.slice(0, selectionStart).split("\n").length;
 const unbold = applyEdit(removeBold);
+const continueList = applyEdit((source, { from }) => continueLine(source, from));
 
 /** 본문의 글자를 바꾸는 단축키 */
 const EDITS: Partial<Record<ShortcutId, (field: HTMLTextAreaElement) => void>> = {
@@ -92,6 +97,8 @@ export function TextEditor({ field, value, syntax, history, onCaret, onFiles, on
   /** Esc 다음의 Tab 은 들여쓰지 않고 다음 칸으로 넘어간다. 그러지 않으면 키보드로 본문을 벗어날 수 없다 */
   const isLeaving = useRef(false);
   const isMac = useIsMac();
+  /** Shift 와 함께 누른 Enter 는 줄만 내린다 */
+  const isPlainEnter = useRef(false);
 
   // 메뉴나 휴대폰을 흔들어 되돌릴 때도 같은 기록을 쓴다
   useEffect(() => {
@@ -105,6 +112,14 @@ export function TextEditor({ field, value, syntax, history, onCaret, onFiles, on
     element?.addEventListener("beforeinput", handle);
     return () => element?.removeEventListener("beforeinput", handle);
   }, [field, history]);
+
+  /** 휴대폰 키보드는 Enter 를 누른 것을 알려 주지 않기도 해서, 줄이 바뀐 다음에 잇는다. 되돌릴 때는 바뀐 줄과 함께 되돌린다 */
+  const continueAfter = (element: HTMLTextAreaElement) =>
+    queueMicrotask(() => {
+      isSameLetter.current = true;
+      continueList(element);
+      isSameLetter.current = false;
+    });
 
   const runShortcut = (event: KeyboardEvent<HTMLTextAreaElement>) => {
     const element = event.currentTarget;
@@ -128,6 +143,7 @@ export function TextEditor({ field, value, syntax, history, onCaret, onFiles, on
   };
 
   const handleKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>) => {
+    isPlainEnter.current = event.key === "Enter" && event.shiftKey;
     if (runShortcut(event)) return;
     // 한글을 조합하는 중의 Enter 는 글자를 마치는 키다
     if (!slash || event.nativeEvent.isComposing || (!canChoose && event.key !== "Escape")) return;
@@ -164,9 +180,11 @@ export function TextEditor({ field, value, syntax, history, onCaret, onFiles, on
                 autoComplete="off"
                 value={value}
                 onChange={(event) => {
+                  const isEnter = isNewLine(value, event.target) && !isPlainEnter.current;
                   history.write(event.target.value, isSameLetter.current);
                   isSameLetter.current = (event.nativeEvent as InputEvent).isComposing;
                   follow(event.target);
+                  if (isEnter) continueAfter(event.target);
                 }}
                 onSelect={(event) => {
                   follow(event.currentTarget);

@@ -2,9 +2,11 @@
 
 import { useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
+import { countNames } from "@/lib/admin/category-names";
 import type { PostDocument } from "@/lib/admin/document";
 import type { EditPart } from "@/lib/admin/route";
 import { postPath } from "@/lib/posts/paths";
+import { CategoryField } from "./category-field";
 import { CoverField } from "./cover-field";
 import { SwitchRow } from "./switch-row";
 import { TagField } from "./tag-field";
@@ -18,6 +20,8 @@ const SWITCHES = [
 
 type InfoPaneProps = {
   document: PostDocument;
+  /** 다른 글들이 쓰는 카테고리 */
+  used: string[][];
   /** 열면서 바로 채울 항목 */
   focusOn?: EditPart;
   /** 블로그에 나온 글은 주소를 바꾸지 않는다 */
@@ -26,7 +30,7 @@ type InfoPaneProps = {
   onCover: (files?: File[]) => void;
 };
 
-export function InfoPane({ document, focusOn, isAddressFixed, onChange, onCover }: InfoPaneProps) {
+export function InfoPane({ document, used, focusOn, isAddressFixed, onChange, onCover }: InfoPaneProps) {
   const { t } = useTranslation();
   const { title, description, slug, categories, tags, image } = document;
   const [main = "", sub = "", ...rest] = categories;
@@ -64,8 +68,28 @@ export function InfoPane({ document, focusOn, isAddressFixed, onChange, onCover 
         />
       )}
       <div className="flex gap-3">
-        <TextField label={t("큰 카테고리")} placeholder="Computer Science" value={main} onValue={(value) => setCategories(value, sub, ...rest)} />
-        <TextField label={t("작은 카테고리")} placeholder="Data Structure" value={sub} onValue={(value) => setCategories(main, value, ...rest)} />
+        <CategoryField
+          label={t("큰 카테고리")}
+          placeholder={t("고르거나 입력")}
+          value={main}
+          options={countNames(used)}
+          onType={(value) => setCategories(value, sub, ...rest)}
+          onChoose={(name, before) => {
+            // 전에 고른 작은 카테고리가 새로 고른 것 안에 없으면 비운다
+            const canStay = !before || name === before || countNames(used, name).some((option) => option.name === sub);
+            setCategories(name, ...(canStay ? [sub, ...rest] : []));
+          }}
+        />
+        <CategoryField
+          label={t("작은 카테고리")}
+          placeholder={t("없어도 됩니다")}
+          emptyText={main ? t("«{{name}}» 안에는 아직 없습니다. 이름을 입력하면 새로 만듭니다.", { name: main }) : t("큰 카테고리를 먼저 골라 주세요.")}
+          canClear
+          value={sub}
+          options={countNames(used, main)}
+          onType={(value) => setCategories(main, value, ...rest)}
+          onChoose={(name) => setCategories(main, name, ...rest)}
+        />
       </div>
       <TagField tags={tags} onChange={(next) => onChange({ tags: next })} />
       <CoverField image={image} onPick={onCover} onRemove={() => onChange({ image: undefined })} />

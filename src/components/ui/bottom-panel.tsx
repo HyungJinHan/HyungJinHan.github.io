@@ -6,11 +6,15 @@ import { useTranslation } from "react-i18next";
 import { keepForPanelButtons } from "@/components/editor/shell-context";
 import { Icon } from "@/components/icons";
 import { site } from "@/config/site";
+import { useVisibleArea } from "@/hooks/use-visible-area";
+import { cn } from "@/lib/utils";
 import { TabTrigger } from "./tab-trigger";
 
 const HEAD_HEIGHT = 45;
 /** 이만큼 움직이기 전에는 끄는 것이 아니라 탭이나 닫기를 누르는 것으로 본다 */
 const DRAG_START = 5;
+/** 창을 끝까지 키워도 뒤의 화면이 보이는 높이 */
+const PEEK = 49;
 
 type BottomPanelProps = {
   open: boolean;
@@ -23,12 +27,15 @@ type BottomPanelProps = {
   /** fixed 는 끌어 내려 닫기만 하고, locked 는 끌 수 없다 */
   resize?: "free" | "fixed" | "locked";
   tabs: { label: string; content: ReactNode }[];
+  /** 아래 메뉴가 없는 글쓰기 화면. 맨 아래에 붙고, 키보드가 올라오면 그 위로 옮긴다 */
+  isEditor?: boolean;
   /** 탭 위에 늘 보이는 것 */
   head?: ReactNode;
 };
 
 /** 휴대폰에서 아래 메뉴 위로 올라오는 창. PC 의 터미널처럼 윗줄을 끌어 크기를 바꾼다. 바꾼 크기는 닫았다 열어도 남는다 */
-export function BottomPanel({ open, onOpenChange, title, height, ...body }: BottomPanelProps) {
+export function BottomPanel({ open, onOpenChange, title, height, isEditor = false, ...body }: BottomPanelProps) {
+  const area = useVisibleArea(isEditor && open);
   const [size, setSize] = useState(height);
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
@@ -38,10 +45,14 @@ export function BottomPanel({ open, onOpenChange, title, height, ...body }: Bott
         <Dialog.Content
           aria-describedby={undefined}
           onInteractOutside={keepForPanelButtons}
-          className="fixed inset-x-0 bottom-nav z-40 border-t border-field-line bg-shell px-safe text-text shadow-[0_-6px_18px_rgb(0_0_0/0.18)] outline-none data-[state=closed]:animate-slide-out-bottom data-[state=open]:animate-slide-in-bottom"
+          style={area && { bottom: Math.max(0, innerHeight - area.top - area.height) }}
+          className={cn(
+            "fixed inset-x-0 z-40 border-t border-field-line bg-shell px-safe text-text shadow-[0_-6px_18px_rgb(0_0_0/0.18)] outline-none data-[state=closed]:animate-slide-out-bottom data-[state=open]:animate-slide-in-bottom",
+            isEditor ? "bottom-0" : "bottom-nav",
+          )}
         >
           <Dialog.Title className="sr-only">{title}</Dialog.Title>
-          <PanelBody {...body} size={body.resize === "fixed" ? height : size} onResize={setSize} onClose={() => onOpenChange(false)} />
+          <PanelBody {...body} size={body.resize === "fixed" ? height : size} maxHeight={area && area.height - PEEK} onResize={setSize} onClose={() => onOpenChange(false)} />
         </Dialog.Content>
       </Dialog.Portal>
     </Dialog.Root>
@@ -50,11 +61,12 @@ export function BottomPanel({ open, onOpenChange, title, height, ...body }: Bott
 
 type PanelBodyProps = Pick<BottomPanelProps, "closeBelow" | "resize" | "tabs" | "head"> & {
   size: number;
+  maxHeight?: number;
   onResize: (size: number) => void;
   onClose: () => void;
 };
 
-function PanelBody({ size, onResize, onClose, closeBelow, resize = "free", tabs, head }: PanelBodyProps) {
+function PanelBody({ size, maxHeight, onResize, onClose, closeBelow, resize = "free", tabs, head }: PanelBodyProps) {
   const { t } = useTranslation();
   const box = useRef<HTMLDivElement>(null);
   const start = useRef<{ y: number; height: number } | null>(null);
@@ -84,7 +96,7 @@ function PanelBody({ size, onResize, onClose, closeBelow, resize = "free", tabs,
     <Tabs.Root
       ref={box}
       defaultValue="0"
-      style={{ height: dragged ?? size }}
+      style={{ height: dragged ?? size, maxHeight }}
       className="flex max-h-[calc(100dvh-var(--spacing-nav)-env(safe-area-inset-top)-49px)] flex-col short:max-h-[calc(100dvh-var(--spacing-nav)-env(safe-area-inset-top)-1px)]"
     >
       <div

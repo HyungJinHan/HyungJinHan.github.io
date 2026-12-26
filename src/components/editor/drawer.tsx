@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useTranslation } from "react-i18next";
-import { Icon } from "@/components/icons";
+import { Icon, type IconName } from "@/components/icons";
 import { Sheet } from "@/components/ui/sheet";
 import { isCurrent, navigation, templateMenu } from "@/config/navigation";
 import { useCurrentPath } from "@/hooks/use-navigation";
@@ -34,21 +34,9 @@ export function Drawer({ recent, version }: { recent: RecentUpdate[]; version: s
           {t("탐색기")}
         </div>
         <nav aria-label={t("메뉴")}>
-          {navigation.map(({ icon, label, href }) => {
-            const current = isCurrent(href, pathname);
-            return (
-              <Link
-                key={href}
-                href={href}
-                onClick={close}
-                aria-current={current ? "page" : undefined}
-                className={cn("flex h-11 items-center gap-2 px-4 text-[15px]", current ? "bg-selected text-text-strong" : "active:bg-selected")}
-              >
-                <Icon name={icon} className="shrink-0 text-text-dim" />
-                {t(label)}
-              </Link>
-            );
-          })}
+          {navigation.map((item) => (
+            <MenuRow key={item.href} {...item} pathname={pathname} onClick={close} />
+          ))}
         </nav>
         <div className="sticky top-0 z-10 mt-2 flex h-11 items-center border-t bg-shell pl-4 text-[15px] font-bold">
           <span className="flex-1">posts</span>
@@ -71,22 +59,29 @@ export function Drawer({ recent, version }: { recent: RecentUpdate[]; version: s
           <div className="px-1.5">
             <TemplateTitle version={version} />
           </div>
-          <div className="flex divide-x">
-            {templateMenu.map(({ icon, label, href }) => (
-              <Link
-                key={href}
-                href={href}
-                onClick={close}
-                aria-current={isCurrent(href, pathname) ? "page" : undefined}
-                className="flex h-[50px] flex-1 items-center justify-center gap-2 text-[15px] active:bg-selected aria-[current]:text-text-strong"
-              >
-                <Icon name={icon} className="shrink-0 text-text-dim" />
-                {t(label)}
-              </Link>
-            ))}
-          </div>
+          {templateMenu.map((item) => (
+            <MenuRow key={item.href} {...item} pathname={pathname} onClick={close} />
+          ))}
         </nav>
       )}
     </Sheet>
+  );
+}
+
+type MenuRowProps = { icon: IconName; label: string; href: string; pathname: string; onClick: () => void };
+
+function MenuRow({ icon, label, href, pathname, onClick }: MenuRowProps) {
+  const { t } = useTranslation();
+  const current = isCurrent(href, pathname);
+  return (
+    <Link
+      href={href}
+      onClick={onClick}
+      aria-current={current ? "page" : undefined}
+      className={cn("flex h-11 items-center gap-2 px-4 text-[15px]", current ? "bg-selected text-text-strong" : "active:bg-selected")}
+    >
+      <Icon name={icon} className="shrink-0 text-text-dim" />
+      {t(label)}
+    </Link>
   );
 }

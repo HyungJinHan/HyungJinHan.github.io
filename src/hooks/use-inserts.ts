@@ -42,12 +42,12 @@ export function useInserts({ field, body, isAbout }: Options) {
       setSkills({ ids: [], isNew: true });
     },
     /** 커서가 링크 안에 있으면 그 링크를 고친다 */
-    pickLink: () => {
+    pickLink: (isPicking = false) => {
       if (!field.current) return;
       const { value, selectionStart: from, selectionEnd: to } = field.current;
       const found = findLink(value, { from, to });
       afterClose.current = () => field.current?.focus();
-      setLink(found ? { ...found, found, place: found } : { ...toLink(value.slice(from, to)), place: { from, to } });
+      setLink({ ...(found ? { ...found, found, place: found } : { ...toLink(value.slice(from, to)), place: { from, to } }), isPicking });
     },
     putLink: (written: Link) => {
       if (!link) return;

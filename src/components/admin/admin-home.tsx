@@ -120,6 +120,7 @@ export function AdminHome({ session, content: { posts: saved, aboutSha, blogSha,
           draft={aboutDraft}
           calendar={calendar}
           postCount={saved.filter(({ status }) => status === "published").length}
+          posts={posts}
           token={session.token}
           account={account}
           changeCount={changes.length}

@@ -29,6 +29,22 @@ export const SECTION_TITLE: Record<SectionKind, string> = {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.6.0",
+    date: "2026-12-26",
+    title: "글쓰기가 편해졌어요",
+    sections: [
+      {
+        kind: "new",
+        items: [
+          { text: "카테고리를 이미 쓴 것에서 고르거나 새로 만들 수 있어요. 큰 카테고리를 고르면 그 안의 작은 카테고리만 보여요." },
+          { text: "인용문과 목록에서 Enter를 누르면 다음 줄에도 이어져요. 빈 줄에서 한 번 더 누르면 끝나요." },
+          { text: "링크를 넣을 때 공개한 글을 목록에서 골라 이을 수 있어요." },
+        ],
+      },
+      { kind: "fix", items: [{ text: "휴대폰에서 링크 창 같은 화면의 제목이 오른쪽으로 치우쳐 보이던 문제" }] },
+    ],
+  },
+  {
     version: "1.5.5",
     date: "2026-12-26",
     title: "휴대폰의 창 모양 통일",

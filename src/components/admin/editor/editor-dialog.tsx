@@ -46,7 +46,7 @@ export function EditorDialog({ open, title, className, onClose, onClosed, childr
             )}
           >
             <div className="flex shrink-0 items-center px-safe max-lg:border-b max-lg:bg-shell max-lg:pt-[env(safe-area-inset-top)] lg:pr-1 lg:pl-5">
-              <span className="w-12 lg:hidden" />
+              <span className="order-last w-12 lg:hidden" />
               <Dialog.Title className="flex-1 font-medium text-text-strong max-lg:text-center lg:text-base lg:font-bold">{title}</Dialog.Title>
               <Dialog.Close
                 aria-label={t("닫기")}

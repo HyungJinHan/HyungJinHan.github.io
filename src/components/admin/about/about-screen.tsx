@@ -9,6 +9,7 @@ import { useSaveFailed } from "@/hooks/use-drafts";
 import { usePhotos } from "@/hooks/use-photos";
 import { toSource } from "@/lib/admin/about";
 import { ABOUT_ID, aboutStore, type AboutDraft } from "@/lib/admin/drafts";
+import type { ManagedPost } from "@/lib/admin/posts";
 import { toImageUrl } from "@/lib/admin/preview";
 import type { Calendar } from "@/lib/archive/calendar";
 import type { Account } from "../account-menu";
@@ -21,6 +22,7 @@ type AboutScreenProps = {
   sha?: string;
   draft?: AboutDraft;
   postCount: number;
+  posts: ManagedPost[];
   calendar: Calendar;
   token: string;
   account: Account;
@@ -30,7 +32,7 @@ type AboutScreenProps = {
 };
 
 /** 정보 화면을 글처럼 쓴다. 이름과 링크처럼 다른 화면에도 나오는 것만 칸으로 나누어 적는다 */
-export function AboutScreen({ sha, draft, postCount, calendar, token, account, changeCount, editPath, onExpire }: AboutScreenProps) {
+export function AboutScreen({ sha, draft, postCount, posts, calendar, token, account, changeCount, editPath, onExpire }: AboutScreenProps) {
   const { t } = useTranslation();
   const { document, update, changed, failure, retry } = useAboutDocument({ sha, draft, token, onExpire });
   const saveFailed = useSaveFailed(aboutStore);
@@ -53,6 +55,7 @@ export function AboutScreen({ sha, draft, postCount, calendar, token, account, c
     >
       {document && (
         <Writer
+          posts={posts}
           id={ABOUT_ID}
           document={toSource(document)}
           startTab="write"
