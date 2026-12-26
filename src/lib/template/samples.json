@@ -233,14 +233,15 @@
   "assets/img/posts/around-the-screen/cover.gif": [
     "4294231d90a87c131998f7343b43aa728f3366e3",
     "bbe34d4095ced8bb07ba061e13356d3f9c1d1ecf",
-    "5babfa6dfcc39bd4c00878f069dba6a5e5b208ff"
+    "c5017edb3257975103e682d987ba9a40d88c102f"
   ],
   "assets/img/posts/around-the-screen/cover.png": [
     "9fd2c8a2b56b6d309f546998028c58e1caab30b8"
   ],
   "assets/img/posts/code-math-diagram/cover.gif": [
     "a67dccc2ac6ef25b9440990ea641309978de9db2",
-    "bd4dc7a6c7724509872bf9d975f66e8d24f53969"
+    "bd4dc7a6c7724509872bf9d975f66e8d24f53969",
+    "65fe81a2190d764899efad65f29801071b2b5393"
   ],
   "assets/img/posts/code-math-diagram/cover.png": [
     "ebc223f9b9c02dcb2899d38d7c228434d97250aa"
@@ -276,7 +277,8 @@
   ],
   "assets/img/posts/profile-and-images/cover.gif": [
     "462e9dbcaa999923e49d4b06490fcf397e68db90",
-    "da7aabf61401fea58f71895bbb8391dd3e36abc5"
+    "da7aabf61401fea58f71895bbb8391dd3e36abc5",
+    "13c48f72c6f22f37b58dbd505ea950aabfcad382"
   ],
   "assets/img/posts/profile-and-images/cover.png": [
     "274d9cec9f5fd6cde4abbac0c53027cfe3146791"
@@ -308,7 +310,8 @@
   ],
   "assets/img/posts/what-you-can-do/cover.gif": [
     "44c005fd4864158c7550539b7603106d30718b5f",
-    "420797739e3eb4a0d9f53e1991ada4865281e617"
+    "420797739e3eb4a0d9f53e1991ada4865281e617",
+    "f9f7b87018cbe3a9de12315e90eae172c759493b"
   ],
   "assets/img/posts/what-you-can-do/themes-en.png": [
     "aa95dca3baf3d3070204746240d67844019fdf58"
@@ -339,7 +342,8 @@
   ],
   "assets/img/posts/writing-in-admin/cover.gif": [
     "66aa995c81e68a6fd15feb46f95d9a7aac12bbb3",
-    "3e6524ae7ba570f6e11affd9c26c891d8295d3a4"
+    "3e6524ae7ba570f6e11affd9c26c891d8295d3a4",
+    "550d62ae0f85ecd63b1a1b55883e16ba3a24d263"
   ],
   "assets/img/posts/writing-in-admin/cover.png": [
     "a9a6d6f47be6e030c2d46c7f8deadf78665c7907"
