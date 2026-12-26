@@ -7,7 +7,7 @@ pin: false
 math: true
 mermaid: true
 published: true
-done: false
+done: true
 date: '2026-12-27 00:02:57'
 image:
   path: /assets/img/posts/getting-started/cover.gif
