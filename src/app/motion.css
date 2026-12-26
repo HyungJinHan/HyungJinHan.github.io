@@ -1,10 +1,11 @@
+/* 닫히는 움직임은 여는 것과 이름이 달라야 한다. 같으면 radix-ui 가 움직임이 없는 것으로 보고 창을 바로 지운다 */
 @theme {
   --animate-fade-in: fade-in 0.2s ease;
-  --animate-fade-out: fade-in 0.2s ease reverse forwards;
+  --animate-fade-out: fade-out 0.2s ease forwards;
   --animate-slide-in-left: slide-left 0.24s ease;
-  --animate-slide-out-left: slide-left 0.2s ease reverse forwards;
+  --animate-slide-out-left: slide-out-left 0.2s ease forwards;
   --animate-slide-in-bottom: slide-bottom 0.24s ease;
-  --animate-slide-out-bottom: slide-bottom 0.2s ease reverse forwards;
+  --animate-slide-out-bottom: slide-out-bottom 0.2s ease forwards;
   --animate-late-in: fade-in 0.2s ease 0.2s backwards;
   --animate-toast: toast 0.24s ease both;
   --animate-draw: draw 0.7s ease 0.2s both;
@@ -17,10 +18,16 @@
   --animate-leap: leap 0.5s steps(1) infinite;
   --animate-dash: dash 0.5s steps(1) infinite;
   --animate-pop-in: pop 0.15s ease;
-  --animate-pop-out: pop 0.12s ease reverse forwards;
+  --animate-pop-out: pop-out 0.12s ease forwards;
 
   @keyframes fade-in {
     from {
+      opacity: 0;
+    }
+  }
+
+  @keyframes fade-out {
+    to {
       opacity: 0;
     }
   }
@@ -31,8 +38,20 @@
     }
   }
 
+  @keyframes slide-out-left {
+    to {
+      transform: translateX(-100%);
+    }
+  }
+
   @keyframes slide-bottom {
     from {
+      transform: translateY(100%);
+    }
+  }
+
+  @keyframes slide-out-bottom {
+    to {
       transform: translateY(100%);
     }
   }
@@ -94,6 +113,13 @@
 
   @keyframes pop {
     from {
+      opacity: 0;
+      transform: translateY(6px) scale(0.98);
+    }
+  }
+
+  @keyframes pop-out {
+    to {
       opacity: 0;
       transform: translateY(6px) scale(0.98);
     }

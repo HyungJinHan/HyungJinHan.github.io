@@ -16,6 +16,7 @@ type BottomPanelProps = {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   title: string;
+  /** 열 때의 높이. fixed 는 내용이 늘어 이 값이 바뀌면 바로 따라간다 */
   height: number;
   /** 이보다 작게 끌어 내리면 닫는다 */
   closeBelow: number;
@@ -40,7 +41,7 @@ export function BottomPanel({ open, onOpenChange, title, height, ...body }: Bott
           className="fixed inset-x-0 bottom-nav z-40 border-t border-field-line bg-shell px-safe text-text shadow-[0_-6px_18px_rgb(0_0_0/0.18)] outline-none data-[state=closed]:animate-slide-out-bottom data-[state=open]:animate-slide-in-bottom"
         >
           <Dialog.Title className="sr-only">{title}</Dialog.Title>
-          <PanelBody {...body} size={size} onResize={setSize} onClose={() => onOpenChange(false)} />
+          <PanelBody {...body} size={body.resize === "fixed" ? height : size} onResize={setSize} onClose={() => onOpenChange(false)} />
         </Dialog.Content>
       </Dialog.Portal>
     </Dialog.Root>

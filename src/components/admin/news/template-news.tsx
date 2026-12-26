@@ -38,7 +38,8 @@ type TemplateNewsProps = {
 export function TemplateNews({ installed, token, canNotify, children }: TemplateNewsProps) {
   const [memory, setMemory] = useState<Memory>(readMemory);
   const [toast, setToast] = useState<Notice | null>(null);
-  const [dialog, setDialog] = useState<News | null>(null);
+  /** 닫을 때 내려가는 동안에도 내용이 남아 있도록, 닫아도 지우지 않는다. 열 때마다 id 가 달라 새로 그린다 */
+  const [dialog, setDialog] = useState<{ id: number; news: News; isOpen: boolean } | null>(null);
   /** 메뉴에서 직접 연 것은 어느 화면에서나 보인다 */
   const [isAsked, setIsAsked] = useState(false);
   const newer = findNewer(installed.version, memory);
@@ -48,18 +49,19 @@ export function TemplateNews({ installed, token, canNotify, children }: Template
     remember(changes);
     setMemory(readMemory());
   };
+  const show = (news: News) => setDialog((last) => ({ id: (last?.id ?? 0) + 1, news, isOpen: true }));
   const ask = (news: News) => {
     setIsAsked(true);
-    setDialog(news);
+    show(news);
   };
   const close = () => {
     setIsAsked(false);
-    setDialog(null);
+    setDialog((last) => last && { ...last, isOpen: false });
   };
   const announce = () => {
     const notice = findNotice(installed, readMemory());
     save({ seen: installed.version, ...(notice?.kind === "available" && { notified: notice.to.version }) });
-    if (notice) (notice.shape === "dialog" ? setDialog : setToast)(notice);
+    if (notice) (notice.shape === "dialog" ? show : setToast)(notice);
     return notice !== null;
   };
   const check = useEffectEvent(async () => {
@@ -92,17 +94,19 @@ export function TemplateNews({ installed, token, canNotify, children }: Template
           notice={toast}
           onDetail={() => {
             setToast(null);
-            setDialog(toast);
+            show(toast);
           }}
           onClose={() => setToast(null)}
         />
       )}
-      {dialog && (isAsked || canNotify) && (
+      {dialog && (
         <NewsDialog
-          news={dialog}
+          key={dialog.id}
+          news={dialog.news}
+          open={dialog.isOpen && (isAsked || canNotify)}
           token={token}
           onMute={() => {
-            save({ muted: dialog.to.version });
+            save({ muted: dialog.news.to.version });
             close();
           }}
           onClose={close}

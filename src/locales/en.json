@@ -1,4 +1,7 @@
 {
+  "휴대폰의 창 모양 통일": "Matching panels on phones",
+  "휴대폰의 새 버전, 새 소식, 도움말 창도 목차나 설정처럼 터미널 모양으로 열려요. 새 버전이 있으면 도움말 맨 위에 보여요.": "On phones, the new version, What's new, and Help panels now open in the terminal style, like the outline and settings. When there is a new version, it appears at the top of Help.",
+  "휴대폰에서 창을 닫을 때 내려가지 않고 바로 사라지던 문제": "Panels on phones vanished at once instead of sliding down when closed",
   "코드처럼 보이는 페이지 번호": "Page numbers that look like code",
   "글 목록 아래의 페이지 번호가 코드처럼 보여요. 지금 페이지는 [3]처럼 대괄호로 표시하고, 숫자 색은 테마를 따라 바뀌어요.": "The page numbers under the post list now look like code. The current page is shown in brackets, like [3], and the numbers follow your theme's colors.",
   "일부 휴대폰에서 스크롤바가 두 개로 보이던 문제": "Two scroll bars showing on some phones",

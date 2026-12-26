@@ -29,6 +29,15 @@ export const SECTION_TITLE: Record<SectionKind, string> = {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.5.5",
+    date: "2026-12-26",
+    title: "휴대폰의 창 모양 통일",
+    sections: [
+      { kind: "ui", items: [{ text: "휴대폰의 새 버전, 새 소식, 도움말 창도 목차나 설정처럼 터미널 모양으로 열려요. 새 버전이 있으면 도움말 맨 위에 보여요." }] },
+      { kind: "fix", items: [{ text: "휴대폰에서 창을 닫을 때 내려가지 않고 바로 사라지던 문제" }] },
+    ],
+  },
+  {
     version: "1.5.4",
     date: "2026-12-26",
     title: "코드처럼 보이는 페이지 번호",
