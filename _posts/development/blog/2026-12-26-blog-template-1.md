@@ -6,9 +6,9 @@ tags: [blog, template, github, claude-code]
 pin: false
 math: true
 mermaid: true
-published: false
+published: true
 done: false
-date: '2026-12-26 15:54:46'
+date: '2026-12-27 00:02:57'
 image:
   path: /assets/img/posts/getting-started/cover.gif
   alt: 블로그 제작 gif
@@ -58,9 +58,9 @@ image:
 
 ### 블로그의 첫 화면
 
-![PC 왼쪽 메뉴 말풍선](/assets/img/posts/blog-template-1/blog-template-1-1.png){: width="80%" .left}
+![PC 왼쪽 메뉴 말풍선](/assets/img/posts/blog-template-1/blog-template-1-1.png){: width="80%" .align-left}
 
-![PC 새 글 안내](/assets/img/posts/blog-template-1/blog-template-1-2.png){: width="80%" .left}
+![PC 새 글 안내](/assets/img/posts/blog-template-1/blog-template-1-2.png){: width="80%" .align-left}
 
 우선 블로그 첫 화면과 게시글 내용 화면을 실제 코드 편집기와 유사한 형태로 목업을 생성했다.
 
@@ -72,23 +72,23 @@ image:
 
 또한 각 게시글의 카테고리와 태그 화면의 경우 고민 끝에 VS Code 확장 프로그램 탭 구조를 따와서 목업을 세웠다.
 
-![확장형 PC 카테고리](/assets/img/posts/blog-template-1/blog-template-1-3.png){: width="80%" .left}
+![확장형 PC 카테고리](/assets/img/posts/blog-template-1/blog-template-1-3.png){: width="80%" .align-left}
 
-![확장형 PC 카테고리 하나](/assets/img/posts/blog-template-1/blog-template-1-4.png){: width="80%" .left}
+![확장형 PC 카테고리 하나](/assets/img/posts/blog-template-1/blog-template-1-4.png){: width="80%" .align-left}
 
 위와 같이 확장 프로그램의 각각의 상세 정보 화면과 같은 식으로 UI를  구성했고,
 
-![ PC 태그](/assets/img/posts/blog-template-1/blog-template-1-5.png){: width="80%" .left}
+![ PC 태그](/assets/img/posts/blog-template-1/blog-template-1-5.png){: width="80%" .align-left}
 
-![확장형 PC 태그 하나](/assets/img/posts/blog-template-1/blog-template-1-6.png){: width="80%" .left}
+![확장형 PC 태그 하나](/assets/img/posts/blog-template-1/blog-template-1-6.png){: width="80%" .align-left}
 
 위 화면처럼 태그 또한 마찬가지고 각 태그에 해당하는 게시글을 나열하는 식으로 목업을 구성했다.
 
 ### 기타 화면들 구성
 
-![PC 검색](/assets/img/posts/blog-template-1/blog-template-1-7.png){: width="80%" .left}
+![PC 검색](/assets/img/posts/blog-template-1/blog-template-1-7.png){: width="80%" .align-left}
 
-![아카이브 1안 Git Graph](/assets/img/posts/blog-template-1/blog-template-1-8.png){: width="80%" .left}
+![아카이브 1안 Git Graph](/assets/img/posts/blog-template-1/blog-template-1-8.png){: width="80%" .align-left}
 
 편집기의 검색 기능을 게시글 찾는 검색 기능으로 구성했으며, 가장 고민을 많이 했던 화면은 아카이브 화면이다.
 
@@ -98,7 +98,7 @@ image:
 
 이제 서서히 코드 작업을 시작해야 했다.
 
-어떤 환경으로 마이그레이션을 하고, 그에 따른 게시글을 어떻게 옮길지... 생각보다 고민할 거리가 많았고 일단 Jekyll에서는 벗어나야겠다는 마음가짐으로 코드 작업을 기획하기 시작했다.
+어떤 환경으로 마이그레이션을 하고, 그에 따른 게시글을 어떻게 옮길지 등, 생각보다 고민할 거리가 많았고 일단 Jekyll에서는 벗어나야겠다는 마음가짐으로 코드 작업을 기획하기 시작했다.
 
 그렇게 본격적인 블로그 리뉴얼 작업이 시작되는데...
 
