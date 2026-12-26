@@ -1,6 +1,6 @@
 ---
-title: looks-like-code 블로그 템플릿 제작기 1
-description: looks-like-code 블로그 템플릿 제작과 배포의 과정을 담은 과정 1
+title: looks-like-code 템플릿 제작기 - 프로젝트 시작
+description: looks-like-code 블로그 템플릿 제작과 배포 프로젝트의 시작
 categories: [Development, Blog]
 tags: [blog, template, github, claude-code]
 pin: false
