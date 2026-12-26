@@ -13,6 +13,7 @@ import { findPostLinks } from "./links";
 import type { LocalPhoto } from "./photos/store";
 import { assertFresh, ConflictError, makePlan } from "./plan";
 import { replacePost, type ManagedPost } from "./posts";
+import { toPublic } from "./settle";
 import { writeSource } from "./source";
 import { ABOUT_FILE, CONFIG_FILE } from "@/config/schema";
 import { SAMPLE_SOURCE } from "@/config/sample";
@@ -129,6 +130,14 @@ test("비공개로 쓰던 글은 처음 공개할 때 게시일이 정해지고,
   expect(first.texts[0].after).toContain("date: '2026-12-23");
   expect(first.files.map(({ path, content }) => [path, content === null])).toEqual([[FILE, true], ["_posts/cs/2024-07-22-tree-2.md", false]]);
   expect((await plan(hidden.replace("done: false", "done: true"))).texts[0].after).not.toContain("date:");
+});
+
+test("비공개로 쓰던 글을 공개로 올리면 홈 목록에도 나온다. 이미 공개된 글의 done 은 그대로 둔다", () => {
+  const writing = read(SOURCE.replace("published: true", "published: false").replace("done: true", "done: false"));
+  expect(read(writeSource(SOURCE, toPublic(writing, writing)))).toMatchObject({ published: true, done: true });
+  expect(toPublic({ ...BLANK, title: "새 글" })).toMatchObject({ published: true, done: true });
+  const unlisted = { ...writing, published: true };
+  expect(toPublic(writing, unlisted)).toEqual(unlisted);
 });
 
 test("올리기 직전에 글이 바뀌었거나 주소가 겹치면 멈춘다", async () => {

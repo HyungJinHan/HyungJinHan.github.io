@@ -29,6 +29,12 @@ export const SECTION_TITLE: Record<SectionKind, string> = {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.8.3",
+    date: "2026-12-27",
+    title: "공개한 글이 홈에 나오게",
+    sections: [{ kind: "fix", items: [{ text: "업로드하기 직전에 공개로 바꾼 글이 홈의 글 목록에 나오지 않던 문제" }] }],
+  },
+  {
     version: "1.8.2",
     date: "2026-12-26",
     title: "사진의 자리",
