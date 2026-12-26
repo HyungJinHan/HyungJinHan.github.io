@@ -7,7 +7,7 @@ import { readYoutubeId } from "./youtube";
 const bytes = (text: string) => Uint8Array.from(text, (letter) => letter.charCodeAt(0));
 
 test("고른 모양을 블로그 문법으로 적고 다시 읽는다", () => {
-  const style = { alt: "배열 [1]", width: 45, place: "left", shadow: true, caption: "안 보임" } as const;
+  const style = { alt: "배열 [1]", width: 45, place: "left", wraps: true, shadow: true, caption: "안 보임" } as const;
   const text = createImage("/a.png", style);
   expect(text).toBe('![배열 \\[1\\]](/a.png){: width="45%" .left .shadow}');
   expect(findImages(text)[0].style).toEqual({ ...style, caption: "" });
@@ -18,12 +18,24 @@ test("고른 모양을 블로그 문법으로 적고 다시 읽는다", () => {
 test("고치지 않은 부분은 쓴 그대로 남긴다", () => {
   const source = "  ![그림][image_1]{: .light .w-75 .normal }\n  _설명_\n다음";
   const [image] = findImages(source);
-  expect(image.style).toEqual({ alt: "그림", width: 75, place: "center", shadow: false, caption: "설명" });
+  expect(image.style).toEqual({ alt: "그림", width: 75, place: "center", wraps: false, shadow: false, caption: "설명" });
   expect(rewriteImage(image, image.style)).toBe(source.slice(image.from, image.to));
-  expect(rewriteImage(image, { ...image.style, place: "right", width: 50 })).toBe('![그림][image_1]{: width="50%" .light .right}');
+  expect(rewriteImage(image, { ...image.style, place: "right", wraps: true, width: 50 })).toBe('![그림][image_1]{: width="50%" .light .right}');
   expect(rewriteImage(image, { ...image.style, caption: "새 설명" })).toBe("![그림][image_1]{: .light .w-75 .normal }\n  _새 설명_");
   const [sized] = findImages('![a](/b.png){: width="972" height="589" .w-50 .left}');
   expect(rewriteImage(sized, { ...sized.style, width: null, place: "center" })).toBe("![a](/b.png)");
+});
+
+test("왼쪽 · 오른쪽은 자리만 옮기고, 글을 옆으로 흘리는 것은 따로 고른다", () => {
+  const text = createImage("/a.png", { ...PLAIN, width: 50, place: "left", caption: "설명" });
+  expect(text).toBe('![](/a.png){: width="50%" .align-left}\n_설명_');
+  const [image] = findImages(text);
+  expect(image.style).toMatchObject({ place: "left", wraps: false, caption: "설명" });
+  expect(rewriteImage(image, { ...image.style, wraps: true })).toBe('![](/a.png){: width="50%" .left}');
+  const [old] = findImages('![](/a.png){: width="50%" .right}');
+  expect(old.style).toMatchObject({ place: "right", wraps: true });
+  expect(rewriteImage(old, { ...old.style, wraps: false })).toBe('![](/a.png){: width="50%" .align-right}');
+  expect(rewriteImage(old, { ...old.style, place: "center" })).toBe('![](/a.png){: width="50%"}');
 });
 
 test("코드 상자 안의 사진 문법은 건너뛴다", () => {

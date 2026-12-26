@@ -7,12 +7,14 @@ export type ImageStyle = {
   /** 글 너비의 몇 %. null 이면 원래 크기 */
   width: number | null;
   place: Place;
+  /** 왼쪽이나 오른쪽에 둔 사진 옆으로 글이 흐르는지. 아니면 글은 사진 아래에서 시작한다 */
+  wraps: boolean;
   shadow: boolean;
-  /** 사진 아래 글. 가운데에 둔 사진에만 붙는다 */
+  /** 사진 아래 글. 옆으로 글이 흐르는 사진에는 붙지 않는다 */
   caption: string;
 };
 
-export const PLAIN: ImageStyle = { alt: "", width: null, place: "center", shadow: false, caption: "" };
+export const PLAIN: ImageStyle = { alt: "", width: null, place: "center", wraps: false, shadow: false, caption: "" };
 export const MIN_WIDTH = 10;
 
 /** 본문에 적힌 사진 하나와 그 자리 */
@@ -28,15 +30,19 @@ const CAPTION = /^[ \t]*\n[ \t]*_(\S(?:.*\S)?)_[ \t]*(?=\n|$)/;
 const ATTRIBUTE = /[.#][\w-]+|[\w:-]+=(?:"[^"]*"|'[^']*')|[^\s{}:]+/g;
 
 const isSize = (attr: string) => /^(width|height)=|^\.w-\d+$/.test(attr);
-const isSide = (attr: string) => attr === ".left" || attr === ".right";
+const isPlace = (attr: string) => /^\.(align-)?(left|right)$/.test(attr);
+/** 블로그 문법의 .left · .right 는 글이 옆으로 흐르는 것이라, 자리만 옮기는 것은 이름을 따로 둔다 */
+const toPlaceAttribute = ({ place, wraps }: ImageStyle) => (place === "center" ? null : `.${wraps ? "" : "align-"}${place}`);
 const split = (attrs: string): string[] => attrs.replace(/^\{:|\}$/g, "").match(ATTRIBUTE) ?? [];
 
 function readStyle(alt: string, attrs: string[], caption: string): ImageStyle {
+  const place = attrs.find(isPlace);
   const width = attrs.map((attr) => /^width=["'](\d+)%["']$/.exec(attr) ?? /^\.w-(\d+)$/.exec(attr)).find(Boolean);
   return {
     alt: alt.replace(/\\([\\[\]])/g, "$1"),
     width: width ? Number(width[1]) : null,
-    place: attrs.includes(".left") ? "left" : attrs.includes(".right") ? "right" : "center",
+    place: !place ? "center" : place.endsWith("left") ? "left" : "right",
+    wraps: place === ".left" || place === ".right",
     shadow: attrs.includes(".shadow"),
     caption,
   };
@@ -74,10 +80,11 @@ function writeAttributes(attrs: string, before: ImageStyle, after: ImageStyle) {
     list = list.filter((attr) => !isSize(attr));
     if (after.width) list.unshift(`width="${Math.min(100, Math.max(MIN_WIDTH, after.width))}%"`);
   }
-  if (after.place !== before.place) {
-    // .normal 은 사진을 글자처럼 놓는 것이라 옆에 두는 것과 함께 쓸 수 없다
-    list = list.filter((attr) => !isSide(attr) && attr !== ".normal");
-    if (after.place !== "center") list.push(`.${after.place}`);
+  const place = toPlaceAttribute(after);
+  if (place !== toPlaceAttribute(before)) {
+    // .normal 은 사진을 글자처럼 놓는 것이라 자리를 옮기는 것과 함께 쓸 수 없다
+    list = list.filter((attr) => !isPlace(attr) && attr !== ".normal");
+    if (place) list.push(place);
   }
   if (after.shadow !== before.shadow) {
     list = list.filter((attr) => attr !== ".shadow");
@@ -93,7 +100,7 @@ const NOTHING: FoundImage["raw"] = { alt: "", target: "", attrs: "", caption: ""
 function write(raw: FoundImage["raw"], before: ImageStyle, after: ImageStyle) {
   const alt = after.alt === before.alt ? raw.alt : after.alt.replace(/[\\[\]]/g, "\\$&");
   const text = after.caption.trim();
-  const caption = after.place !== "center" || !text ? "" : text === before.caption ? raw.caption : `\n${raw.indent}_${text}_`;
+  const caption = (after.place !== "center" && after.wraps) || !text ? "" : text === before.caption ? raw.caption : `\n${raw.indent}_${text}_`;
   return `![${alt}]${raw.target}${writeAttributes(raw.attrs, before, after)}${caption}`;
 }
 

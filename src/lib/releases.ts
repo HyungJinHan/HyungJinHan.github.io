@@ -29,6 +29,15 @@ export const SECTION_TITLE: Record<SectionKind, string> = {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.8.2",
+    date: "2026-12-26",
+    title: "사진의 자리",
+    sections: [
+      { kind: "new", items: [{ text: "왼쪽이나 오른쪽에 둔 사진은 글을 아래로 이을지, 옆으로 흐르게 할지 고를 수 있어요. 아래로 이으면 사진 아래 글도 넣을 수 있어요." }] },
+      { kind: "fix", items: [{ text: "사진을 왼쪽이나 오른쪽에 두면 글이 사진 옆에 붙던 문제" }] },
+    ],
+  },
+  {
     version: "1.8.1",
     date: "2026-12-26",
     title: "네이버 검색 확인",

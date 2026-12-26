@@ -9,7 +9,7 @@ import { WidthField } from "./width-field";
 
 type StyleFieldsProps = { style: ImageStyle; isCover: boolean; onChange: (change: Partial<ImageStyle>) => void };
 
-/** 이보다 넓으면 옆에 글이 들어갈 자리가 없다 */
+/** 이보다 넓으면 왼쪽 · 오른쪽이 달라 보이지 않는다 */
 const WIDEST_SIDE = 80;
 
 /** 사진 한 장의 설명과 모양 */
@@ -17,6 +17,7 @@ export function StyleFields({ style, isCover, onChange }: StyleFieldsProps) {
   const { t } = useTranslation();
   const setPlace = (place: ImageStyle["place"]) =>
     onChange(place !== "center" && (style.width ?? 100) > WIDEST_SIDE ? { place, width: 50 } : { place });
+  const isAside = style.place !== "center";
   return (
     <>
       <TextField label={t("설명")} placeholder={t("무엇이 보이는 사진인지. 예: 트리의 순회 순서")} value={style.alt} onChange={(alt) => onChange({ alt })} />
@@ -44,10 +45,21 @@ export function StyleFields({ style, isCover, onChange }: StyleFieldsProps) {
               onChange={(shadow) => onChange({ shadow })}
             />
           </div>
-          {style.place === "center" ? (
-            <TextField label={t("사진 아래 글 (선택)")} placeholder={t("사진 밑에 작게 보일 글")} value={style.caption} onChange={(caption) => onChange({ caption })} />
+          {isAside && (
+            <Choice
+              label={t("이어지는 글")}
+              value={style.wraps}
+              options={[
+                { value: false, label: t("사진 아래로") },
+                { value: true, label: t("사진 옆으로") },
+              ]}
+              onChange={(wraps) => onChange({ wraps })}
+            />
+          )}
+          {isAside && style.wraps ? (
+            <p className="text-xs leading-normal text-text-dim">{t("글이 사진 옆으로 흐릅니다. 사진 아래 글은 함께 넣을 수 없습니다.")}</p>
           ) : (
-            <p className="text-xs leading-normal text-text-dim">{t("글이 사진 옆으로 흐릅니다. 사진 아래 글은 가운데일 때만 넣습니다.")}</p>
+            <TextField label={t("사진 아래 글 (선택)")} placeholder={t("사진 밑에 작게 보일 글")} value={style.caption} onChange={(caption) => onChange({ caption })} />
           )}
         </>
       )}
