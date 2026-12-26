@@ -77,7 +77,13 @@ function Status({ updater: { status, progress, isRunning }, installed, onRevert 
   const date = new Intl.DateTimeFormat(i18n.language, { month: "long", day: "numeric" }).format(revertUntil(applied.date));
   return (
     <>
-      <Versions {...applied} date={formatDate(new Date(applied.date))} />
+      <p className="flex items-center gap-2 font-semibold text-text-strong">
+        <Icon name="check" size={15} className="shrink-0 text-code" />
+        {t("{{version}}{{particle}} 업데이트했습니다", { version: applied.to, particle: particleOf(applied.to, "로") })}
+      </p>
+      <p className="mt-0.5 pl-[23px] text-[13px] text-text-dim lg:text-xs">
+        {formatDate(new Date(applied.date))} · {t("이전 버전 {{version}}", { version: applied.from })}
+      </p>
       <button type="button" onClick={onRevert} className={cn(buttonStyle("outline"), BOX_BUTTON, "mt-2.5")}>
         {t("{{version}}{{particle}} 되돌리기", { version: applied.from, particle: particleOf(applied.from, "로") })}
       </button>
@@ -88,11 +94,10 @@ function Status({ updater: { status, progress, isRunning }, installed, onRevert 
   );
 }
 
-const Versions = ({ from, to, date }: { from: string; to: string; date?: string }) => (
+const Versions = ({ from, to }: { from: string; to: string }) => (
   <p className="flex items-center gap-2 font-mono text-text-dim">
     {from}
     <Icon name="arrow" size={13} />
     <b className="text-syntax-number">{to}</b>
-    {date && <span className="ml-auto text-[13px] lg:text-xs">{date}</span>}
   </p>
 );

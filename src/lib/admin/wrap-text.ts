@@ -14,6 +14,9 @@ const PAIRS: Record<string, [open: string, close: string]> = {
   "'": ["'", "'"],
 };
 
+/** 강조하는 글자. _ 는 뒤에 조사가 붙으면 기울어지지 않아 * 로 바꾼다. ~ 는 하나로는 뜻이 없어 처음부터 둘을 붙인다 */
+const MARKS: Record<string, string> = { "*": "*", _: "*", "~": "~~" };
+
 /** 제목, 목록, 인용의 머리 */
 const HEAD = /^\s*(?:(?:#{1,6}|>|[-*+]|\d{1,3}[.)])[ \t]+(?:\[[ xX]\][ \t]+)?)*/;
 const ADDRESS = /^https?:\/\/\S+$/i;
@@ -36,8 +39,41 @@ function pickText(source: string, { from, to }: Range): Range | null {
   return { from: start, to: start + text.length };
 }
 
+/**
+ * 고른 글자를 강조한다. 강조는 줄이나 항목을 넘어가지 못해 줄마다 따로 붙인다.
+ * * 는 한 번 더 누르면 굵은 글씨가 되고, ~ 는 두 번 눌러도 한 번 누른 것과 같다.
+ */
+function markSelected(source: string, { from, to }: Range, mark: string): Edit | null {
+  const kinds = readLines(source).map(({ kind }) => kind);
+  const first = source.slice(0, from).split("\n").length - 1;
+  let start = from;
+  const ranges = source.slice(from, to).split("\n").flatMap((line, index) => {
+    const range = ["text", "heading", "quote"].includes(kinds[first + index]) ? pickText(source, { from: start, to: start + line.length }) : null;
+    start += line.length + 1;
+    return range ?? [];
+  });
+  if (!ranges.length) return null;
+  const range = { from: ranges[0].from, to: ranges.at(-1)!.to };
+  let end = range.from;
+  const text = ranges
+    .map((part) => {
+      const inner = source.slice(part.from, part.to);
+      const isMarked =
+        mark === "~~" &&
+        ((inner.length > 4 && inner.startsWith(mark) && inner.endsWith(mark)) || (source.slice(0, part.from).endsWith(mark) && source.startsWith(mark, part.to)));
+      const before = source.slice(end, part.from);
+      end = part.to;
+      return before + (isMarked ? inner : `${mark}${inner}${mark}`);
+    })
+    .join("");
+  // 여러 줄이면 붙인 것까지 골라 두어야 다시 눌렀을 때 줄마다 붙는다
+  const inset = ranges.length === 1 && text.length > range.to - range.from ? mark.length : 0;
+  return { range, text, select: { from: range.from + inset, to: range.from + text.length - inset } };
+}
+
 /** 고른 글자의 양쪽에 짝을 붙이고, 이어서 더 감쌀 수 있게 그대로 골라 둔다 */
 export function wrapSelected(source: string, selected: Range, typed: string): Edit | null {
+  if (Object.hasOwn(MARKS, typed)) return markSelected(source, selected, MARKS[typed]);
   const pair = Object.hasOwn(PAIRS, typed) ? PAIRS[typed] : undefined;
   const range = pair && pickText(source, selected);
   if (!range) return null;

@@ -9,6 +9,7 @@ import { isOutside, type FoundLink, type Link } from "@/lib/admin/link-text";
 import { findPostLinks } from "@/lib/admin/links";
 import type { ManagedPost } from "@/lib/admin/posts";
 import { cn } from "@/lib/utils";
+import { PAGE } from "../post-list-style";
 import { EditorDialog } from "./editor-dialog";
 import { FIELD } from "./field";
 import { SwitchRow } from "./switch-row";
@@ -92,8 +93,6 @@ function LinkForm({ posts, request, onSubmit, onClose }: LinkFormProps) {
   );
 }
 
-/** 한 번에 그리는 줄 수. 글이 많아도 창이 늦게 열리지 않는다 */
-const PAGE = 50;
 /** 끝까지 이만큼 남으면 다음 글을 이어 보인다 */
 const NEAR_END = 600;
 

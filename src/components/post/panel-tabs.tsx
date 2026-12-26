@@ -48,7 +48,7 @@ function PanelTab({ value, label, count }: { value: string; label: string; count
   return (
     <TabTrigger value={value} className="lg:h-9 lg:text-[13px]">
       {label}
-      {count !== undefined && (
+      {!!count && (
         <span className="min-w-[18px] rounded-full bg-selected px-[5px] text-[11px] leading-[18px] text-text group-data-[state=active]:bg-remote group-data-[state=active]:text-white">
           {count}
         </span>

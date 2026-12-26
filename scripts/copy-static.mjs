@@ -26,6 +26,10 @@ cpSync(`${katex}/fonts`, "public/katex/fonts", { recursive: true, filter: (path)
 const palettes = readFileSync("src/app/theme.css", "utf8").matchAll(/^(?:\[data-color="(\w+)"\])?\[data-theme="(\w+)"\] (\{.+?^\})/gms);
 const comments = readFileSync("src/app/comments.css", "utf8");
 mkdirSync("public/comments", { recursive: true });
+for (const weight of [400, 700]) {
+  const font = `jetbrains-mono-latin-${weight}-normal.woff2`;
+  cpSync(`node_modules/@fontsource/jetbrains-mono/files/${font}`, `public/comments/${font}`);
+}
 for (const [, color = "one", theme, values] of palettes) {
   const base = `@import url("https://giscus.app/themes/${theme}.css");\n`;
   writeFileSync(`public/comments/${color}-${theme}.css`, `${base}main ${values}\n${comments}`);

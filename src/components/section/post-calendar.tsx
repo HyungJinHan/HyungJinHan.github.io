@@ -26,10 +26,10 @@ export const PostCalendar = (calendar: Calendar) => {
   return calendar.years.length ? <Years {...calendar} /> : <p className="text-text-dim">{t("아직 쓴 글이 없습니다.")}</p>;
 };
 
-function Years({ years, legend }: Calendar) {
+function Years({ years }: Calendar) {
   const { t } = useTranslation();
   const [selected, setSelected] = useState((years.find(({ count }) => count >= ENOUGH_POSTS) ?? years[0]).year);
-  const { year, count, days } = years.find((item) => item.year === selected)!;
+  const { year, count, days, legend } = years.find((item) => item.year === selected)!;
   return (
     <>
       <div className="mb-3 flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5">

@@ -20,6 +20,8 @@ export const SHORTCUTS: { group: string; items: Shortcut[] }[] = [
       { id: "bold", label: "굵게", keys: ["Mod", "B"] },
       { id: "link", label: "링크", keys: ["Mod", "K"] },
       { label: "고른 글자에 주소를 붙여 링크로", keys: ["Mod", "V"] },
+      { label: "고른 글자를 기울임으로 (두 번 누르면 굵게)", keys: ["*"] },
+      { label: "고른 글자에 취소선 긋기", keys: ["~"] },
       { label: "고른 글자를 코드로 감싸기", keys: ["`"] },
       { label: "고른 글자를 괄호로 감싸기", keys: ["("] },
       { label: "문법 넣기", keys: ["/"] },

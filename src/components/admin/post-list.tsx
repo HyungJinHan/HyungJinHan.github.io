@@ -1,8 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Icon } from "@/components/icons";
+import { useNearScreen } from "@/hooks/use-near-screen";
 import type { SamplesChange, VisibilityChange } from "@/lib/admin/changes";
 import { toDeletion } from "@/lib/admin/discard";
 import { editPath } from "@/lib/admin/route";
@@ -12,7 +13,7 @@ import { cn } from "@/lib/utils";
 import { buttonStyle } from "@/components/ui/button";
 import { ChangedDot } from "./changed-dot";
 import { ConfirmDialog, type Confirm } from "./confirm-dialog";
-import { LIST, ROW, TOOLS } from "./post-list-style";
+import { LIST, PAGE, ROW, TOOLS } from "./post-list-style";
 import { Samples } from "./samples";
 
 const FILTERS: { label: string; status?: PostStatus }[] = [
@@ -27,6 +28,7 @@ export function PostList({ rows, samples, removedSamples, visibility, onNew }: P
   const { t } = useTranslation();
   const [query, setQuery] = useState("");
   const [status, setStatus] = useState<PostStatus>();
+  const [count, setCount] = useState(PAGE);
   const [deleting, setDeleting] = useState<Confirm | null>(null);
   const word = query.trim().toLowerCase();
   const found = rows.filter(
@@ -42,7 +44,10 @@ export function PostList({ rows, samples, removedSamples, visibility, onNew }: P
               key={filter.label}
               type="button"
               aria-pressed={status === filter.status}
-              onClick={() => setStatus(filter.status)}
+              onClick={() => {
+                setStatus(filter.status);
+                setCount(PAGE);
+              }}
               className="h-10 shrink-0 rounded border border-field-line px-3 text-sm transition-colors hover:bg-hover aria-pressed:bg-selected aria-pressed:text-text-strong lg:h-8"
             >
               {t(filter.label)}{" "}
@@ -57,17 +62,21 @@ export function PostList({ rows, samples, removedSamples, visibility, onNew }: P
           aria-label={t("글 찾기")}
           placeholder={t("제목이나 카테고리로 찾기")}
           value={query}
-          onChange={(event) => setQuery(event.target.value)}
+          onChange={(event) => {
+            setQuery(event.target.value);
+            setCount(PAGE);
+          }}
           className="h-11 w-full rounded border border-field-line bg-field px-3 text-base outline-none placeholder:text-text-dim focus:border-accent lg:h-8 lg:w-[300px] lg:text-sm"
         />
       </div>
       <Samples rows={rows} samples={samples} removed={removedSamples} visibility={visibility} isPrivateList={status === "private"} onAsk={setDeleting} />
       {rows.length > 0 && <PostListColumns />}
       <ul>
-        {found.map((row) => (
+        {found.slice(0, count).map((row) => (
           <PostRow key={row.id} row={row} onDelete={() => setDeleting(toDeletion(row))} />
         ))}
       </ul>
+      {count < found.length && <More key={count} onNear={() => setCount(count + PAGE)} />}
       {rows.length === 0 && (
         <div className="flex flex-col items-center gap-4 border-t px-4 py-16 text-[15px] text-text-dim lg:py-22">
           {t("아직 쓴 글이 없습니다.")}
@@ -80,6 +89,17 @@ export function PostList({ rows, samples, removedSamples, visibility, onNew }: P
       <ConfirmDialog confirm={deleting} onClose={() => setDeleting(null)} />
     </div>
   );
+}
+
+/** 목록의 끝에 가까워지면 다음 글을 이어 그린다 */
+function More({ onNear }: { onNear: () => void }) {
+  const end = useRef<HTMLDivElement>(null);
+  const near = useNearScreen(end);
+  const show = useEffectEvent(onNear);
+  useEffect(() => {
+    if (near) show();
+  }, [near]);
+  return <div ref={end} aria-hidden="true" className="h-px" />;
 }
 
 const ACTION = "relative flex items-center justify-center text-text-dim transition-colors hover:text-text-strong";

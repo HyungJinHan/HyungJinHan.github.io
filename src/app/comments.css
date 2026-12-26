@@ -5,7 +5,23 @@
   color-scheme: light dark;
 }
 
+@font-face {
+  font-family: "JetBrains Mono";
+  font-weight: 400;
+  font-display: swap;
+  src: url("jetbrains-mono-latin-400-normal.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "JetBrains Mono";
+  font-weight: 700;
+  font-display: swap;
+  src: url("jetbrains-mono-latin-700-normal.woff2") format("woff2");
+}
+
 main {
+  --mono: "JetBrains Mono", "Pretendard Variable", Pretendard, monospace;
+  --rule: color-mix(in srgb, var(--text-dim) 60%, transparent);
   --color-fg-default: var(--text);
   --color-fg-muted: var(--text-dim);
   --color-fg-subtle: var(--text-dim);
@@ -50,30 +66,238 @@ main textarea {
   font-family: "Pretendard Variable", Pretendard, system-ui, sans-serif;
 }
 
-/* 편집기의 버튼 · 입력 칸처럼 모서리를 거의 각지게 한다 */
-main :is(.btn, .BtnGroup-item, .gsc-comment-box, .gsc-comment-box-write, .gsc-comment-box-textarea) {
+main .btn {
   border-radius: 3px;
 }
 
-main .gsc-reactions-button,
-main .gsc-social-reaction-summary-item {
-  border-radius: 3px;
+/* 블로그의 터미널과 같은 모양. 이름 · 날짜 · 쓰는 칸만 고정폭 글꼴로 쓰고, 댓글 본문은 읽기 쉬운 글꼴을 쓴다.
+   giscus 가 #__next 로 정해 둔 값은 !important 로만 바꿀 수 있다 */
+main .gsc-main {
+  gap: 0.75rem;
 }
 
-/* 댓글은 상자 대신 왼쪽 선 하나로 구분한다 */
+main .gsc-comments {
+  gap: 1rem;
+}
+
+main .gsc-timeline {
+  gap: 1.25rem;
+}
+
+main
+  :is(
+    .gsc-header,
+    .gsc-comment-header,
+    .gsc-reply-header,
+    .gsc-comment-footer,
+    .gsc-reply-footer,
+    .gsc-reactions,
+    .gsc-reply-box,
+    .gsc-pagination-button,
+    .gsc-comment-box-tabs,
+    .gsc-comment-box-textarea,
+    .btn
+  ) {
+  font-family: var(--mono);
+}
+
+main :is(.gsc-header, .gsc-comment-header, .gsc-reply-header) a {
+  text-decoration: none;
+}
+
+/* 맨 윗줄: ~/comments 댓글 2개 · 답글 1개 ──── 오래된 순 */
+main .gsc-header {
+  flex-wrap: wrap;
+}
+
+main .gsc-left-header {
+  flex: 1 0 auto;
+  flex-wrap: nowrap;
+  font-size: 14px;
+}
+
+main .gsc-left-header::before {
+  content: "~/comments";
+  color: var(--link);
+  font-weight: 700;
+}
+
+main .gsc-left-header::after {
+  content: "";
+  flex: 1;
+  border-top: 1px solid var(--rule);
+}
+
+main .gsc-left-header :is(h4, h4 a) {
+  color: var(--text-dim);
+  font-weight: 400;
+  text-decoration: none !important;
+  white-space: nowrap;
+}
+
+main .gsc-right-header {
+  flex: none;
+  margin-left: auto;
+}
+
+main .gsc-right-header .BtnGroup-item {
+  border: 0;
+  background: none;
+}
+
+main .gsc-right-header .btn {
+  padding: 0 0 0 12px;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--text-dim);
+  font-size: 13px;
+  font-weight: 400;
+}
+
+main .gsc-right-header .BtnGroup-item--selected .btn {
+  color: var(--syntax-string);
+}
+
+/* 댓글 하나: 이름 날짜 ──── , 그 아래 ❯ 본문 */
 main .gsc-comment > div {
-  /* giscus 가 테두리를 #__next 로 정해 두어 !important 가 필요하다 */
-  border-width: 0 0 0 2px !important;
-  border-color: var(--accent);
-  border-radius: 0 !important;
+  border: 0 !important;
+  background: none;
 }
 
-main .gsc-comment-box-textarea {
-  background: var(--field);
+main .gsc-comment-header {
+  padding: 0;
+}
+
+main .gsc-reply-header {
+  margin: 0;
+  padding: 0;
+}
+
+main :is(.gsc-comment-author, .gsc-reply-author)::after {
+  content: "";
+  flex: 1;
+  border-top: 1px solid var(--rule);
+}
+
+main :is(.gsc-comment-author, .gsc-reply-author) .link-primary {
+  color: var(--link);
+  font-weight: 700;
+}
+
+main .gsc-comment-author-avatar img {
+  width: 18px;
+  height: 18px;
+}
+
+main :is(.gsc-comment-content, .gsc-reply-content, .gsc-comment-content.minimized) {
+  position: relative;
+  margin: 0;
+  padding: 6px 0 6px 22px;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font-size: 15px;
+  line-height: 1.7;
+}
+
+main :is(.gsc-comment-content, .gsc-reply-content)::before {
+  content: "❯";
+  position: absolute;
+  left: 0;
+  color: var(--syntax-string);
+  font-family: var(--mono);
+}
+
+main .gsc-comment-footer {
+  margin-bottom: 0;
+  padding-left: 22px;
+}
+
+main .gsc-reply-footer {
+  padding-left: 22px;
+}
+
+main .gsc-comment-replies-count {
+  margin: 0;
+}
+
+/* 소유자 표시. giscus 는 휴대폰에서 감추지만 누가 답했는지 알 수 있게 늘 보인다 */
+main :is(.gsc-comment-author, .gsc-reply-author) > div:has(.color-box-border-info) {
+  display: inline-flex !important;
+}
+
+main :is(.gsc-comment-author, .gsc-reply-author) .color-box-border-info {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  color: var(--syntax-string);
+  font-weight: 400;
+}
+
+main :is(.gsc-comment-author, .gsc-reply-author):has(.color-box-border-info) .link-primary {
+  color: var(--syntax-string);
+}
+
+/* 답글은 한 칸 들여 쓴다 */
+main .gsc-replies {
+  margin: 8px 0 0 7px;
+  padding: 0 0 0 14px;
+  border: 0 !important;
+  border-left: 1px solid var(--guide) !important;
+  border-radius: 0;
+  background: none;
+}
+
+main .gsc-reply {
+  padding: 4px 0;
+}
+
+main .gsc-reply > div > .w-full {
+  margin-left: 0;
+}
+
+main :is(.gsc-tl-line, .gsc-reply-author-avatar) {
+  display: none;
+}
+
+/* 답글 쓰기: 누르면 쓰는 칸이 열린다 */
+main .gsc-reply-box {
+  padding: 4px 0 0 22px;
+  border: 0;
+  background: none;
+}
+
+main .gsc-reply-box > button {
+  position: relative;
+  height: 34px;
+  padding: 0 12px 0 32px !important;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: none;
+  color: var(--text-dim);
+  font-family: inherit;
+  font-size: 13px;
+}
+
+main .gsc-reply-box > button::before {
+  content: "❯";
+  position: absolute;
+  left: 12px;
+  line-height: inherit;
+}
+
+main .gsc-reply-box > button:hover {
+  border-color: var(--field-line);
+  background: var(--hover);
   color: var(--text);
 }
 
-/* 반응 수는 버튼에 이미 나오므로 제목은 감추고 왼쪽에 붙인다 */
+main .gsc-reply-box > button:hover::before {
+  color: var(--syntax-string);
+}
+
+/* 반응. 수는 버튼에 이미 나오므로 제목은 감추고 왼쪽에 붙인다 */
 main .gsc-reactions {
   align-items: flex-start;
 }
@@ -82,6 +306,235 @@ main .gsc-reactions-count {
   display: none;
 }
 
-main .gsc-main {
-  gap: 1.25rem;
+main .gsc-reactions > div {
+  margin-top: 0;
+}
+
+main :is(.gsc-comment-reactions, .gsc-reply-reactions) {
+  margin-left: -6px;
+}
+
+main .gsc-comment-reactions {
+  margin-block: 0;
+}
+
+main .gsc-direct-reaction-buttons {
+  display: inline-flex;
+  align-items: center;
+}
+
+main :is(.gsc-social-reaction-summary-item, .gsc-reactions-button) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: auto;
+  min-width: 28px;
+  height: 28px;
+  margin: 0 2px 0 0;
+  padding: 0 6px;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+}
+
+main :is(.gsc-social-reaction-summary-item, .gsc-reactions-button):hover {
+  background: var(--hover);
+  color: var(--link);
+}
+
+/* 틀의 왼쪽 끝에 있어 밖으로 내면 이모지 창이 잘린다 */
+main .gsc-reactions .gsc-reactions-popover.left {
+  inset-inline-start: 0;
+}
+
+main .gsc-reactions .gsc-reactions-button {
+  justify-content: flex-start;
+  padding-left: 0;
+  background: none;
+}
+
+main .gsc-social-reaction-summary-item-count {
+  color: var(--text-dim);
+}
+
+main .gsc-social-reaction-summary-item.has-reacted {
+  background: var(--selected) !important;
+  color: var(--link);
+}
+
+main .gsc-social-reaction-summary-item.has-reacted .gsc-social-reaction-summary-item-count {
+  color: var(--link);
+  font-weight: 700;
+}
+
+/* 댓글이 많을 때 가운데에 나오는 «더 보기» */
+main .gsc-pagination {
+  margin: 0;
+  padding: 0;
+  background: none;
+}
+
+main .gsc-pagination-button {
+  flex-direction: row;
+  gap: 8px;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+/* 쓰는 칸: 탭 · 쓰는 곳 · 버튼을 터미널 창 하나로 묶는다 */
+main .gsc-comment-box,
+main .gsc-comment-box:not(.gsc-comment-box-is-reply) {
+  margin-top: 8px;
+  overflow: hidden;
+  border: 1px solid var(--field-line);
+  border-radius: 4px;
+  background: var(--field);
+}
+
+main .gsc-comment-box:focus-within {
+  border-color: var(--accent);
+}
+
+main .gsc-comment-box-tabs {
+  padding: 0 6px 0 12px;
+  border: 0;
+  border-bottom: 1px solid var(--line) !important;
+  background: var(--shell);
+}
+
+main .gsc-comment-box-tabs > div:first-child {
+  display: flex;
+  gap: 18px;
+  margin: 0 !important;
+}
+
+main .gsc-comment-box-tabs > div:first-child button {
+  height: 36px;
+  margin: 0 0 -1px !important;
+  padding: 2px 0 0 !important;
+  border-width: 0 0 2px !important;
+  border-color: transparent !important;
+  border-radius: 0 !important;
+  background: none !important;
+  color: var(--text-dim) !important;
+  font-family: inherit;
+  font-size: 13px;
+}
+
+main .gsc-comment-box-tabs > div:first-child button.color-text-primary {
+  border-color: var(--accent) !important;
+  color: var(--text-strong) !important;
+}
+
+main .gsc-comment-box-md-toolbar {
+  margin: 0;
+}
+
+main .gsc-comment-box-main {
+  margin: 0;
+  padding: 12px 12px 4px;
+}
+
+main .gsc-comment-box-write {
+  position: relative;
+  border: 0;
+}
+
+main .gsc-comment-box-write:focus-within {
+  box-shadow: none;
+}
+
+main .gsc-comment-box-write::before {
+  content: "❯";
+  position: absolute;
+  top: 0;
+  left: 0;
+  color: var(--syntax-string);
+  font: 15px/24px var(--mono);
+}
+
+main .gsc-comment-box-textarea {
+  min-height: 76px;
+  padding: 0 0 0 22px;
+  border: 0 !important;
+  background: none !important;
+  box-shadow: none !important;
+  color: var(--text);
+  font-size: 14px;
+  line-height: 24px;
+  caret-color: var(--syntax-string);
+}
+
+main .gsc-comment-box-textarea-extras {
+  display: none;
+}
+
+main .gsc-comment-box-preview {
+  min-height: 76px;
+  padding: 0 0 0 22px;
+  border: 0;
+}
+
+main .gsc-comment-box-bottom {
+  margin: 0;
+  padding: 8px;
+  border-top: 1px solid var(--line);
+}
+
+main .btn-primary {
+  font-size: 13px;
+}
+
+/* 손가락으로 누르기 좋은 크기 */
+@media (pointer: coarse) {
+  main .gsc-main {
+    gap: 4px;
+  }
+
+  main .gsc-comments {
+    gap: 10px;
+  }
+
+  main :is(.gsc-comment-content, .gsc-reply-content) {
+    padding-bottom: 2px;
+  }
+
+  main :is(.gsc-social-reaction-summary-item, .gsc-reactions-button) {
+    min-width: 40px;
+    height: 36px;
+  }
+
+  main .gsc-right-header .btn {
+    min-height: 40px;
+  }
+
+  main .gsc-comment-box-tabs > div:first-child button {
+    height: 44px;
+  }
+
+  main .gsc-reply-box > button {
+    height: 44px;
+  }
+
+  main .gsc-comment-box-bottom .btn {
+    min-height: 44px;
+  }
+}
+
+/* 좁은 화면에서는 ~/comments 를 빼고 댓글과 답글의 개수를 남긴다. 그래도 모자라면 정렬이 다음 줄로 내려간다 */
+@media (width < 480px) {
+  main .gsc-left-header::before {
+    display: none;
+  }
+
+  main .gsc-comment-box-buttons {
+    flex: 1;
+  }
+
+  main .gsc-comment-box-buttons .btn-primary {
+    flex: 1;
+    justify-content: center;
+    margin: 0;
+  }
 }

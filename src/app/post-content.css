@@ -124,6 +124,10 @@
     }
   }
 
+  /* 채워 넣을 자리. 괄호 안에 넣어 자리를 비워 둔다 */
+  .blank { padding-inline: 2rem; }
+  .half-blank { padding-inline: 1rem; }
+
   /* ---- 목록 */
   ul { list-style: disc; }
   ol { list-style: decimal; }

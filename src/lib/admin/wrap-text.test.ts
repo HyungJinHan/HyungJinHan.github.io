@@ -31,6 +31,28 @@ test("앞뒤 빈칸과 줄의 머리는 감싸지 않는다", () => {
   expect(wrap("```\n«- a»\n```", "(")).toBe("```\n(«- a»)\n```");
 });
 
+test("* 는 기울임, 한 번 더 누르면 굵게, ~ 는 취소선이 된다", () => {
+  expect(wrap("이 «노드»는", "*")).toBe("이 *«노드»*는");
+  expect(wrap("이 *«노드»*는", "*")).toBe("이 **«노드»**는");
+  expect(wrap("이 «노드»는", "_")).toBe("이 *«노드»*는");
+  expect(wrap("이 «노드»는", "~")).toBe("이 ~~«노드»~~는");
+  expect(wrap("이 ~~«노드»~~는", "~")).toBe("이 ~~«노드»~~는");
+  expect(wrap("**«노드»**", "~")).toBe("**~~«노드»~~**");
+  expect(wrap("«* 항목»", "*")).toBe("* *«항목»*");
+});
+
+test("여러 줄을 고르면 줄마다 강조한다", () => {
+  expect(wrap("«- 하나\n\n- 둘»", "*")).toBe("- «*하나*\n\n- *둘*»");
+  expect(wrap("- «*하나*\n\n- *둘*»", "*")).toBe("- «**하나**\n\n- **둘**»");
+  expect(wrap("«하나\n둘»", "~")).toBe("«~~하나~~\n~~둘~~»");
+  expect(wrap("«~~하나~~\n~~둘~~»", "~")).toBe("«~~하나~~\n~~둘~~»");
+  expect(wrap("«하나\n![그림](/a.png)\n둘»", "*")).toBe("«*하나*\n![그림](/a.png)\n*둘*»");
+});
+
+test("코드 상자 안에서는 강조하지 않는다", () => {
+  for (const typed of ["*", "_", "~"]) expect(wrap("```\n«a»\n```", typed)).toBeNull();
+});
+
 test("고른 글자가 없거나 짝이 없는 글자는 그대로 쓴다", () => {
   expect(wrap("a«»b")).toBeNull();
   expect(wrap("a« »b")).toBeNull();
