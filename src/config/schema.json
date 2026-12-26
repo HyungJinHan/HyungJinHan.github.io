@@ -185,6 +185,10 @@
         "googleVerification": {
           "type": "string",
           "description": "구글 서치 콘솔의 확인 값(content 부분)"
+        },
+        "naverVerification": {
+          "description": "네이버 서치어드바이저의 확인 값(content 부분)",
+          "type": "string"
         }
       },
       "required": [

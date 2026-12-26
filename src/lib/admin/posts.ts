@@ -15,6 +15,7 @@ export type ManagedPost = {
   sha: string;
   title: string;
   categories: string[];
+  tags: string[];
   date: string;
   url: string;
   status: PostStatus;
@@ -29,15 +30,16 @@ export type DeployedPost = Omit<ManagedPost, "status">;
 
 export function readPost({ path: file, sha }: RepoFile, source: string): ManagedPost {
   const name = parseFileName(file)!;
-  const post = { file, sha, url: name.url, done: true, title: name.slug, categories: [], date: formatDate(parseKst(name.date)), links: findPostLinks(source) };
+  const post = { file, sha, url: name.url, done: true, title: name.slug, categories: [], tags: [], date: formatDate(parseKst(name.date)), links: findPostLinks(source) };
   try {
     const parsed = parseFrontMatter(source, file);
     if (!parsed) return { ...post, status: "private" };
-    const { title, categories, date, published, done } = parsed.data;
+    const { title, categories, tags, date, published, done } = parsed.data;
     return {
       ...post,
       title,
       categories,
+      tags,
       date: date ? formatDate(parseKst(date)) : post.date,
       done,
       status: published ? "published" : "private",

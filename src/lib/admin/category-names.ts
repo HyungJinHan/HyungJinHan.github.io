@@ -16,6 +16,13 @@ const plain = (name: string) => name.toLowerCase().replace(/[\s_-]+/g, "");
 export const findSame = (options: NameCount[], text: string) =>
   options.find(({ name }) => name === text.trim()) ?? options.find(({ name }) => plain(name) === plain(text));
 
+/** 입력하는 동안 Enter 로 고를 줄. 이름이 같은 것이 있으면 그것을, 없으면 맨 위의 것을 고른다 */
+export function firstChoice(options: NameCount[], word: string) {
+  if (!word.trim()) return -1;
+  const same = findSame(options, word)?.name;
+  return Math.max(0, toChoices({ options, value: "", word, canClear: false }).findIndex(({ name }) => name === same));
+}
+
 export type Choice = NameCount & { kind: "used" | "new" | "none" };
 
 /** 펼친 목록에 나올 것. word 는 찾거나 새로 만들려고 입력한 글자 */

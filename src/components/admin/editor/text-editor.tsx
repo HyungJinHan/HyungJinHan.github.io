@@ -7,10 +7,11 @@ import { useIsMac } from "@/hooks/use-is-mac";
 import type { useTextHistory } from "@/hooks/use-text-history";
 import { continueLine } from "@/lib/admin/continue-line";
 import { indent, moveLines, outdent, removeBold, toggleComment, type Edit } from "@/lib/admin/edit-lines";
-import { BOLD, insertSnippet, replaceText } from "@/lib/admin/insert";
+import { BOLD, insertSnippet, replaceText, type Range } from "@/lib/admin/insert";
 import { readLines, type LineKind } from "@/lib/admin/lines";
 import { readShortcut, type ShortcutId } from "@/lib/admin/shortcuts";
 import { findSlash, searchSyntax, type Syntax } from "@/lib/admin/syntax";
+import { linkSelected, wrapSelected } from "@/lib/admin/wrap-text";
 import { cn } from "@/lib/utils";
 import { FileDrop } from "./file-drop";
 import { SlashMenu } from "./slash-menu";
@@ -25,8 +26,8 @@ const COLORS: Record<LineKind, string | undefined> = {
   image: "text-link",
 };
 
-const applyEdit = (edit: (source: string, selected: { from: number; to: number }) => Edit | null) => (field: HTMLTextAreaElement) => {
-  const result = edit(field.value, { from: field.selectionStart, to: field.selectionEnd });
+const applyEdit = <T extends unknown[]>(edit: (source: string, selected: Range, ...rest: T) => Edit | null) => (field: HTMLTextAreaElement, ...rest: T) => {
+  const result = edit(field.value, { from: field.selectionStart, to: field.selectionEnd }, ...rest);
   if (result) replaceText(field, result.range, result.text, result.select);
   return result !== null;
 };
@@ -35,6 +36,8 @@ const isNewLine = (before: string, { value, selectionStart: caret }: HTMLTextAre
   value[caret - 1] === "\n" && value.length === before.length + 1 && value.slice(0, caret - 1) + value.slice(caret) === before;
 const caretLine = ({ value, selectionStart }: HTMLTextAreaElement) => value.slice(0, selectionStart).split("\n").length;
 const unbold = applyEdit(removeBold);
+const wrap = applyEdit(wrapSelected);
+const pasteLink = applyEdit(linkSelected);
 const continueList = applyEdit((source, { from }) => continueLine(source, from));
 
 /** 본문의 글자를 바꾸는 단축키 */
@@ -100,10 +103,11 @@ export function TextEditor({ field, value, syntax, history, onCaret, onFiles, on
   /** Shift 와 함께 누른 Enter 는 줄만 내린다 */
   const isPlainEnter = useRef(false);
 
-  // 메뉴나 휴대폰을 흔들어 되돌릴 때도 같은 기록을 쓴다
+  // 메뉴나 휴대폰을 흔들어 되돌릴 때도 같은 기록을 쓴다. 휴대폰 키보드는 누른 키를 알려 주지 않기도 해서, 감싸는 글자도 여기서 읽는다
   useEffect(() => {
     const element = field.current;
     const handle = (event: InputEvent) => {
+      if (element && event.inputType === "insertText" && event.cancelable && event.data && wrap(element, event.data)) return event.preventDefault();
       if (event.inputType !== "historyUndo" && event.inputType !== "historyRedo") return;
       event.preventDefault();
       if (event.inputType === "historyUndo") history.undo();
@@ -199,6 +203,7 @@ export function TextEditor({ field, value, syntax, history, onCaret, onFiles, on
                   isSameLetter.current = false;
                 }}
                 onPaste={(event) => {
+                  if (pasteLink(event.currentTarget, event.clipboardData.getData("text/plain"))) return event.preventDefault();
                   const files = [...event.clipboardData.files];
                   // 워드나 웹에서 복사한 글에는 그림도 함께 들어 있다. 그때는 글을 붙인다
                   if (!files.length || event.clipboardData.types.includes("text/plain")) return;

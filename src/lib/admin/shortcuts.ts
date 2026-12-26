@@ -19,6 +19,9 @@ export const SHORTCUTS: { group: string; items: Shortcut[] }[] = [
     items: [
       { id: "bold", label: "굵게", keys: ["Mod", "B"] },
       { id: "link", label: "링크", keys: ["Mod", "K"] },
+      { label: "고른 글자에 주소를 붙여 링크로", keys: ["Mod", "V"] },
+      { label: "고른 글자를 코드로 감싸기", keys: ["`"] },
+      { label: "고른 글자를 괄호로 감싸기", keys: ["("] },
       { label: "문법 넣기", keys: ["/"] },
     ],
   },

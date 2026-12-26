@@ -9,12 +9,13 @@ import type { DeployedPost } from "./posts";
 
 /** 비공개 글은 넣지 않는다. 이 목록은 로그인하지 않은 사람의 브라우저에도 간다 */
 export const getDeployedPosts = (): DeployedPost[] =>
-  getPosts().map(({ file, title, categories, date, url, listed }) => {
+  getPosts().map(({ file, title, categories, tags, date, url, listed }) => {
     const content = readFileSync(file);
     return {
       file,
       title,
       categories,
+      tags,
       date: formatDate(date),
       url,
       done: listed,

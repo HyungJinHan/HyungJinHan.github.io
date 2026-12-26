@@ -16,9 +16,9 @@ import { findRevertible, join, type Upload } from "./uploads";
 const SOURCE = "---\ntitle: 트리\ndescription: 정리\ncategories: [CS]\ntags: [tree]\npublished: true\n---\n\n본문\n";
 const FILE = "_posts/cs/2024-07-22-tree.md";
 const SETTINGS: BlogSettings = {
-  title: "블로그", description: "소개", shareImage: "", icon: "", languages: ["ko"], comments: null, viewCounter: false, adsenseClient: "", adBlockNotice: false, googleVerification: "",
+  title: "블로그", description: "소개", shareImage: "", icon: "", languages: ["ko"], comments: null, viewCounter: false, adsenseClient: "", adBlockNotice: false, googleVerification: "", naverVerification: "",
 };
-const post: ManagedPost = { file: FILE, sha: "old", title: "트리", categories: ["CS"], date: "2024.07.22", url: "/posts/tree/", status: "published", done: true, links: [] };
+const post: ManagedPost = { file: FILE, sha: "old", title: "트리", categories: ["CS"], tags: [], date: "2024.07.22", url: "/posts/tree/", status: "published", done: true, links: [] };
 const files = [{ path: FILE, sha: "old" }, { path: CONFIG_FILE, sha: "set" }];
 const repository = { files, posts: [post], photos: new Map() };
 const written = (id: string, slug: string, body = "본문\n") => ({ id, savedAt: 1, document: { ...BLANK, title: slug, slug, description: "d", categories: ["CS"], published: true, body } });

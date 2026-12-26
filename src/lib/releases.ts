@@ -29,6 +29,37 @@ export const SECTION_TITLE: Record<SectionKind, string> = {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.8.1",
+    date: "2026-12-26",
+    title: "네이버 검색 확인",
+    sections: [{ kind: "new", items: [{ text: "네이버에서 받은 확인 태그를 블로그 설정에 붙여넣을 수 있어요. 이제 확인 파일을 따로 올리지 않아도 돼요." }] }],
+  },
+  {
+    version: "1.8.0",
+    date: "2026-12-26",
+    title: "글자를 고르고 바로 꾸미기",
+    sections: [
+      {
+        kind: "new",
+        items: [
+          { text: "글자를 고르고 주소를 붙여넣으면 바로 링크가 돼요." },
+          { text: "글자를 고르고 괄호나 따옴표, 코드 기호를 누르면 지워지지 않고 양쪽에 붙어요." },
+        ],
+      },
+    ],
+  },
+  {
+    version: "1.7.0",
+    date: "2026-12-26",
+    title: "태그 고르기",
+    sections: [
+      {
+        kind: "new",
+        items: [{ text: "글 정보의 태그를 이미 쓴 것에서 고르거나 새로 만들 수 있어요. 여러 개를 이어서 고를 수 있고, 같은 카테고리의 글에서 쓴 태그가 맨 위에 나와요." }],
+      },
+    ],
+  },
+  {
     version: "1.6.0",
     date: "2026-12-26",
     title: "글쓰기가 편해졌어요",

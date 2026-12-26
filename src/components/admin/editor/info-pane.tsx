@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { countNames } from "@/lib/admin/category-names";
+import { countTags, type Used } from "@/lib/admin/tag-names";
 import type { PostDocument } from "@/lib/admin/document";
 import type { EditPart } from "@/lib/admin/route";
 import { postPath } from "@/lib/posts/paths";
@@ -20,8 +21,8 @@ const SWITCHES = [
 
 type InfoPaneProps = {
   document: PostDocument;
-  /** 다른 글들이 쓰는 카테고리 */
-  used: string[][];
+  /** 이미 쓴 카테고리와 태그를 모을 글 */
+  used: Used[];
   /** 열면서 바로 채울 항목 */
   focusOn?: EditPart;
   /** 블로그에 나온 글은 주소를 바꾸지 않는다 */
@@ -34,6 +35,8 @@ export function InfoPane({ document, used, focusOn, isAddressFixed, onChange, on
   const { t } = useTranslation();
   const { title, description, slug, categories, tags, image } = document;
   const [main = "", sub = "", ...rest] = categories;
+  const usedCategories = useMemo(() => used.map((post) => post.categories), [used]);
+  const usedTags = useMemo(() => countTags(used, main, sub), [used, main, sub]);
   const box = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (focusOn) box.current?.querySelector<HTMLElement>(`[data-part="${focusOn}"] :is(button, input)`)?.focus();
@@ -72,11 +75,11 @@ export function InfoPane({ document, used, focusOn, isAddressFixed, onChange, on
           label={t("큰 카테고리")}
           placeholder={t("고르거나 입력")}
           value={main}
-          options={countNames(used)}
+          options={countNames(usedCategories)}
           onType={(value) => setCategories(value, sub, ...rest)}
           onChoose={(name, before) => {
             // 전에 고른 작은 카테고리가 새로 고른 것 안에 없으면 비운다
-            const canStay = !before || name === before || countNames(used, name).some((option) => option.name === sub);
+            const canStay = !before || name === before || countNames(usedCategories, name).some((option) => option.name === sub);
             setCategories(name, ...(canStay ? [sub, ...rest] : []));
           }}
         />
@@ -86,12 +89,12 @@ export function InfoPane({ document, used, focusOn, isAddressFixed, onChange, on
           emptyText={main ? t("«{{name}}» 안에는 아직 없습니다. 이름을 입력하면 새로 만듭니다.", { name: main }) : t("큰 카테고리를 먼저 골라 주세요.")}
           canClear
           value={sub}
-          options={countNames(used, main)}
+          options={countNames(usedCategories, main)}
           onType={(value) => setCategories(main, value, ...rest)}
           onChoose={(name) => setCategories(main, name, ...rest)}
         />
       </div>
-      <TagField tags={tags} onChange={(next) => onChange({ tags: next })} />
+      <TagField tags={tags} used={usedTags} onChange={(next) => onChange({ tags: next })} />
       <CoverField image={image} onPick={onCover} onRemove={() => onChange({ image: undefined })} />
       <SwitchRow
         label={t("공개")}

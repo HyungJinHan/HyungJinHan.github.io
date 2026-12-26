@@ -51,6 +51,8 @@ export const configSchema = z.strictObject({
       // 1.0.0 에는 없던 항목이라 적지 않은 블로그에서는 꺼진 것으로 본다
       adBlockNotice: z.boolean().optional().meta({ description: "광고를 막아 둔 방문자에게 글을 가리지 않고 한 번 부탁합니다. 닫으면 일주일 동안 나오지 않습니다. adsenseClient 를 적었을 때만 나옵니다" }),
       googleVerification: text("구글 서치 콘솔의 확인 값(content 부분)"),
+      // 1.8.0 까지는 없던 항목이라 적지 않아도 된다
+      naverVerification: z.string().optional().meta({ description: "네이버 서치어드바이저의 확인 값(content 부분)" }),
     })
     .meta({ description: "선택 사항" }),
   admin: z

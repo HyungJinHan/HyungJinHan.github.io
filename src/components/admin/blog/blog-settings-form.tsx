@@ -78,6 +78,16 @@ export function BlogSettingsForm({ form, mistakes, token, onExpire, onChange }: 
         problem={mistakes.googleVerification}
         onValue={(googleVerification) => onChange({ googleVerification })}
       />
+      <Field
+        label={t("네이버 검색 확인")}
+        help={t("서치어드바이저에서 «HTML 태그»로 받은 줄을 그대로 붙여넣으면 됩니다.")}
+        placeholder={'<meta name="naver-site-verification" … />'}
+        autoCapitalize="off"
+        spellCheck={false}
+        value={form.naverVerification}
+        problem={mistakes.naverVerification}
+        onValue={(naverVerification) => onChange({ naverVerification })}
+      />
 
       <p className="mt-6 border-t pt-3.5 text-sm leading-relaxed text-text-dim lg:text-[13px]">
         <Trans

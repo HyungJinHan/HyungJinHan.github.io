@@ -40,7 +40,7 @@ image:
 const FILE = "_posts/cs/2024-07-22-tree.md";
 const read = (source = SOURCE) => toDocument(source, "tree");
 const post = (change: Partial<ManagedPost> = {}): ManagedPost => ({
-  file: FILE, sha: "old", title: "트리", categories: ["CS"], date: "2024.07.22", url: "/posts/tree/", status: "published", done: true, links: [], ...change,
+  file: FILE, sha: "old", title: "트리", categories: ["CS"], tags: [], date: "2024.07.22", url: "/posts/tree/", status: "published", done: true, links: [], ...change,
 });
 const draft = (id: string, document: PostDocument, sha?: string): Draft => ({ id, sha, savedAt: 1, document });
 

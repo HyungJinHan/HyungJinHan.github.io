@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { countNames, findSame, toChoices } from "./category-names";
+import { countNames, findSame, firstChoice, toChoices } from "./category-names";
 
 const USED = [["CS", "Network"], ["CS", "Data Structure"], ["CS", "Network"], ["Design"], ["DevOps", "AWS"], []];
 
@@ -25,4 +25,12 @@ test("입력한 글자로 좁히고, 없는 이름이면 새로 만들기를 맨
   expect(names("data structure")).toEqual(["used:Data Structure"]);
   expect(names("", "Network")).toEqual(["none:", "used:Network", "used:Data Structure"]);
   expect(names("", "OS")).toEqual(["none:", "used:OS", "used:Network", "used:Data Structure"]);
+});
+
+test("Enter 는 이름이 같은 것을 먼저 고른다", () => {
+  const options = [{ name: "Web Server" }, { name: "WEB" }];
+  expect(firstChoice(options, "web")).toBe(1);
+  expect(firstChoice(options, "we")).toBe(0);
+  expect(firstChoice(options, "server room")).toBe(0);
+  expect(firstChoice(options, " ")).toBe(-1);
 });

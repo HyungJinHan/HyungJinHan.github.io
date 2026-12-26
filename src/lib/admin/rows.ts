@@ -6,6 +6,7 @@ export type Row = {
   id: string;
   title: string;
   categories: string[];
+  tags: string[];
   date: string;
   status: PostStatus;
   /** 비공개 글 가운데 아직 쓰고 있는 것 */
@@ -26,17 +27,19 @@ export function toRows(posts: ManagedPost[], drafts: Draft[]): Row[] {
       id,
       title: titleOf(document),
       categories: document.categories,
+      tags: document.tags,
       date: "",
       status: "private",
       writing: !document.done,
       changed: true,
     }));
-  const saved = posts.map(({ file, sha, title, categories, date, status, done }): Row => {
+  const saved = posts.map(({ file, sha, title, categories, tags, date, status, done }): Row => {
     const document = documents.get(file);
     return {
       id: file,
       title: document ? titleOf(document) : title,
       categories: document?.categories ?? categories,
+      tags: document?.tags ?? tags,
       date,
       status,
       writing: status === "private" && !(document?.done ?? done),

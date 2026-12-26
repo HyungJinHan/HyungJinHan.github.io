@@ -7,8 +7,8 @@ export type BlogSettings = Pick<BlogConfig["site"], "title" | "description" | "l
 export function parseSettings(source: string): BlogSettings {
   const { site, images, features } = parseConfig(source);
   const { title, description, languages } = site;
-  const { comments, viewCounter, adsenseClient, adBlockNotice = false, googleVerification } = features;
-  return { title, description, shareImage: images.share, icon: images.icon, languages, comments, viewCounter, adsenseClient, adBlockNotice, googleVerification };
+  const { comments, viewCounter, adsenseClient, adBlockNotice = false, googleVerification, naverVerification = "" } = features;
+  return { title, description, shareImage: images.share, icon: images.icon, languages, comments, viewCounter, adsenseClient, adBlockNotice, googleVerification, naverVerification };
 }
 
 /** 설정 파일에서 블로그 설정에 드는 것만 바꾼다 */

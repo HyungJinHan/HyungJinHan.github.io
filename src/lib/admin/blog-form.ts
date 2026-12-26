@@ -34,9 +34,9 @@ export function readComments(code: string): { comments: Comments } | { problem: 
 }
 
 /** 태그를 통째로 붙여넣어도, 그 안의 값만 적어도 된다. 알아볼 수 없으면 null */
-function readVerification(text: string) {
+function readVerification(text: string, site: "google" | "naver") {
   const tag = text.trim();
-  const value = tag.startsWith("<") ? (tag.includes("google-site-verification") ? readItem(tag, "content") : undefined) : tag;
+  const value = tag.startsWith("<") ? (tag.includes(`${site}-site-verification`) ? readItem(tag, "content") : undefined) : tag;
   return value !== undefined && /^[\w-]*$/.test(value) && (value || !tag) ? value : null;
 }
 
@@ -46,7 +46,7 @@ export const toForm = ({ comments, ...settings }: BlogSettings): BlogForm => ({ 
 export const hasAds = ({ adsenseClient }: Pick<BlogForm, "adsenseClient">) => adsenseClient.trim() !== "";
 
 /** 파일에 적을 값. 잘못 적은 것은 findMistakes 가 먼저 막는다 */
-export function toSettings({ hasOwnShare, shareImage, icon, hasComments, commentCode, title, description, languages, viewCounter, adsenseClient, adBlockNotice, googleVerification }: BlogForm): BlogSettings {
+export function toSettings({ hasOwnShare, shareImage, icon, hasComments, commentCode, title, description, languages, viewCounter, adsenseClient, adBlockNotice, googleVerification, naverVerification }: BlogForm): BlogSettings {
   const read = hasComments ? readComments(commentCode) : null;
   return {
     title: title.trim(),
@@ -58,11 +58,12 @@ export function toSettings({ hasOwnShare, shareImage, icon, hasComments, comment
     viewCounter,
     adsenseClient: adsenseClient.trim(),
     adBlockNotice: hasAds({ adsenseClient }) && Boolean(adBlockNotice),
-    googleVerification: readVerification(googleVerification) ?? "",
+    googleVerification: readVerification(googleVerification, "google") ?? "",
+    naverVerification: readVerification(naverVerification, "naver") ?? "",
   };
 }
 
-export type Field = "title" | "description" | "shareImage" | "commentCode" | "adsenseClient" | "googleVerification";
+export type Field = "title" | "description" | "shareImage" | "commentCode" | "adsenseClient" | "googleVerification" | "naverVerification";
 
 const ADSENSE = "ca-pub-";
 const ADSENSE_DIGITS = 16;
@@ -75,7 +76,7 @@ function checkAdsense(client: string) {
 }
 
 /** 고쳐야 적용할 수 있는 칸과 그 까닭 */
-export function findMistakes({ title, description, hasOwnShare, shareImage, hasComments, commentCode, adsenseClient, googleVerification }: BlogForm): Partial<Record<Field, string>> {
+export function findMistakes({ title, description, hasOwnShare, shareImage, hasComments, commentCode, adsenseClient, googleVerification, naverVerification }: BlogForm): Partial<Record<Field, string>> {
   const comments = hasComments ? readComments(commentCode) : null;
   const mistakes: Record<Field, string | undefined> = {
     title: title.trim() ? undefined : t("블로그 제목을 적어 주세요."),
@@ -83,7 +84,8 @@ export function findMistakes({ title, description, hasOwnShare, shareImage, hasC
     shareImage: hasOwnShare && !shareImage ? t("올릴 그림을 골라 주세요.") : undefined,
     commentCode: comments && "problem" in comments ? comments.problem : undefined,
     adsenseClient: checkAdsense(adsenseClient.trim()),
-    googleVerification: readVerification(googleVerification) === null ? t("구글에서 받은 태그가 아닙니다. <meta부터 />까지 그대로 붙여넣으세요.") : undefined,
+    googleVerification: readVerification(googleVerification, "google") === null ? t("구글에서 받은 태그가 아닙니다. <meta부터 />까지 그대로 붙여넣으세요.") : undefined,
+    naverVerification: readVerification(naverVerification, "naver") === null ? t("네이버에서 받은 태그가 아닙니다. <meta부터 />까지 그대로 붙여넣으세요.") : undefined,
   };
   return Object.fromEntries(Object.entries(mistakes).filter(([, problem]) => problem));
 }
@@ -99,7 +101,7 @@ export type SettingRow = { name: string; before: string; after: string };
 /** 달라진 설정만, 화면에서 부르는 말로 */
 export function compareSettings(before: BlogSettings, after: BlogSettings): SettingRow[] {
   const isMoved = before.comments !== null && after.comments !== null;
-  const describe = ({ title, description, shareImage, icon, languages, comments, viewCounter, adsenseClient, adBlockNotice, googleVerification }: BlogSettings) => {
+  const describe = ({ title, description, shareImage, icon, languages, comments, viewCounter, adsenseClient, adBlockNotice, googleVerification, naverVerification }: BlogSettings) => {
     const onOff = (isOn: boolean) => (isOn ? t("켜짐") : t("꺼짐"));
     return [
       [t("블로그 제목"), title],
@@ -113,6 +115,7 @@ export function compareSettings(before: BlogSettings, after: BlogSettings): Sett
       [t("구글 애드센스 번호"), adsenseClient || t("없음")],
       [t("광고 차단 안내"), onOff(adBlockNotice)],
       [t("구글 검색 확인"), googleVerification || t("없음")],
+      [t("네이버 검색 확인"), naverVerification || t("없음")],
     ];
   };
   const next = describe(after);
@@ -131,6 +134,7 @@ export function describeSettings(before: BlogSettings, after: BlogSettings) {
     [t("광고"), before.adsenseClient, after.adsenseClient],
     [t("광고 차단 안내"), before.adBlockNotice, after.adBlockNotice],
     [t("구글 검색 확인"), before.googleVerification, after.googleVerification],
+    [t("네이버 검색 확인"), before.naverVerification, after.naverVerification],
     // 켜고 끄는 것이 아니라 바꾸기만 하는 것
     [t("블로그 제목"), before.title, after.title],
     [t("블로그 소개"), before.description, after.description],

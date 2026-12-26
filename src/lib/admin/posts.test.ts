@@ -2,9 +2,9 @@ import { beforeEach, expect, test, vi } from "vitest";
 import { loadPosts, type DeployedPost } from "./posts";
 
 const deployed: DeployedPost[] = [
-  { file: "_posts/a/2025-01-02-same.md", sha: "1", done: true, title: "그대로", categories: ["A"], date: "2025.01.02", url: "/posts/same/", links: [] },
-  { file: "_posts/a/2025-01-01-changed.md", sha: "1", done: true, title: "옛 제목", categories: ["A"], date: "2025.01.01", url: "/posts/changed/", links: [] },
-  { file: "_posts/a/2024-01-01-gone.md", sha: "1", done: true, title: "지운 글", categories: ["A"], date: "2024.01.01", url: "/posts/gone/", links: [] },
+  { file: "_posts/a/2025-01-02-same.md", sha: "1", done: true, title: "그대로", categories: ["A"], tags: [], date: "2025.01.02", url: "/posts/same/", links: [] },
+  { file: "_posts/a/2025-01-01-changed.md", sha: "1", done: true, title: "옛 제목", categories: ["A"], tags: [], date: "2025.01.01", url: "/posts/changed/", links: [] },
+  { file: "_posts/a/2024-01-01-gone.md", sha: "1", done: true, title: "지운 글", categories: ["A"], tags: [], date: "2024.01.01", url: "/posts/gone/", links: [] },
 ];
 
 const matter = (title: string, extra = "") =>

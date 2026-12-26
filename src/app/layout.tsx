@@ -2,15 +2,18 @@ import type { Metadata, Viewport } from "next";
 import { withBase } from "@/config/base-path";
 import { HtmlDocument } from "./html-document";
 import { features, site } from "@/config/site";
+import { templateVerification } from "@/config/template";
 import "pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css";
 import "./globals.css";
+
+const naverVerification = features.naverVerification || templateVerification;
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
   applicationName: site.title,
   appleWebApp: { capable: true, title: site.title, statusBarStyle: "default" },
   authors: [{ name: site.author, url: site.authorUrl }],
-  verification: { google: features.googleVerification || undefined },
+  verification: { google: features.googleVerification || undefined, other: naverVerification ? { "naver-site-verification": naverVerification } : undefined },
   icons: {
     icon: [
       ...(site.hasOwnIcon ? [] : [{ url: withBase(`${site.favicons}/favicon.svg`), type: "image/svg+xml" }]),

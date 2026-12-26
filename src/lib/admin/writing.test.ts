@@ -52,7 +52,7 @@ test("글의 위치에 한글과 괄호가 있어도 주소로 오간다", () =>
 });
 
 test("새 글은 비공개로 맨 위에, 고치던 글은 제자리에 둔다", () => {
-  const post = (file: string, status: ManagedPost["status"]): ManagedPost => ({ file, sha: "1", done: file !== "c", title: file, categories: ["A"], date: "2025.01.01", url: "", links: [], status });
+  const post = (file: string, status: ManagedPost["status"]): ManagedPost => ({ file, sha: "1", done: file !== "c", title: file, categories: ["A"], tags: [], date: "2025.01.01", url: "", links: [], status });
   const draft = (id: string, title: string): Draft => ({ id, savedAt: 1, document: { ...BLANK, title } });
   const rows = toRows([post("a", "published"), post("b", "private"), post("c", "private")], [draft("a", "고친 제목"), draft("new-1", "")]);
   expect(rows.map(({ title, status, writing, changed, sha }) => [title, status, writing, changed, sha])).toEqual([

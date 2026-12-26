@@ -7,7 +7,7 @@ import { defaultMessage, toBlogChange } from "./changes";
 import { configSha } from "./config-sha";
 import { assertFresh, ConflictError, makePlan } from "./plan";
 
-const SETTINGS: BlogSettings = { title: "내 블로그", description: "소개", shareImage: "", icon: "", languages: ["ko"], comments: null, viewCounter: false, adsenseClient: "", adBlockNotice: false, googleVerification: "" };
+const SETTINGS: BlogSettings = { title: "내 블로그", description: "소개", shareImage: "", icon: "", languages: ["ko"], comments: null, viewCounter: false, adsenseClient: "", adBlockNotice: false, googleVerification: "", naverVerification: "" };
 const SOURCE = writeSettings(SAMPLE_SOURCE, SETTINGS);
 const COMMENTS = { repo: "my-id/my-id.github.io", repoId: "R_1", category: "Q&A", categoryId: "DIC_1" };
 const SHARE = "/assets/img/blog/share-1.jpg";
@@ -53,6 +53,10 @@ test("애드센스 번호와 검색 확인 태그를 확인한다", () => {
   for (const wrong of ['<meta name="naver-site-verification" content="a" />', '<meta name="google-site-verification" />', "두 단어 입니다"]) {
     expect(findMistakes({ ...form, googleVerification: wrong })).toHaveProperty("googleVerification");
   }
+  const readNaver = (naverVerification: string) => toSettings({ ...form, naverVerification }).naverVerification;
+  expect(readNaver('<meta name="naver-site-verification" content="f67122" />')).toBe("f67122");
+  expect(findMistakes({ ...form, naverVerification: '<meta name="google-site-verification" content="a" />' })).toHaveProperty("naverVerification");
+  expect(describeSettings(SETTINGS, { ...SETTINGS, naverVerification: "f67122" })).toBe("feat: 네이버 검색 확인 켜기");
   expect(Object.keys(findMistakes({ ...form, title: " ", description: "" }))).toEqual(["title", "description"]);
 });
 
@@ -63,8 +67,9 @@ test("광고 차단 안내는 애드센스 번호가 있을 때만 켜진다", (
   const ads = { ...on, adsenseClient: "ca-pub-1234567890123456" };
   expect(toSettings(ads).adBlockNotice).toBe(true);
   expect(describeSettings(SETTINGS, toSettings(ads))).toBe("feat: 광고, 광고 차단 안내 켜기");
-  // 이 항목이 없던 1.0.0 의 설정 파일
-  const old = SOURCE.replace(/^ *"adBlockNotice".*\n/m, "");
+  // 이 항목들이 없던 1.0.0 의 설정 파일
+  const old = SOURCE.replace(/^ *"adBlockNotice".*\n/m, "").replace(/,\n *"naverVerification".*(?=\n)/, "");
+  expect(old).not.toContain("naverVerification");
   expect(old).not.toBe(SOURCE);
   expect(parseSettings(old)).toEqual(SETTINGS);
 });

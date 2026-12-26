@@ -17,6 +17,9 @@ export const template = {
 /** 템플릿을 설명하는 사이트인지. 다른 저장소에서는 릴리스 노트와 문의하기 화면이 빠진다 */
 export const isTemplateSite = deployment.repo.toLowerCase() === template.repo.toLowerCase();
 
+/** 설명 사이트의 네이버 서치어드바이저 확인 값. 다른 블로그에는 나오지 않는다 */
+export const templateVerification = isTemplateSite ? "f6712217c984644d5a82b1a410dfb35789a084ce" : "";
+
 /** 설명 사이트로 가는 주소의 앞부분. 설명 사이트 자신은 자기 화면을 열어, 배포하기 전에 로컬에서도 확인할 수 있다 */
 export const templateBase = isTemplateSite ? basePath : template.site;
 

@@ -35,7 +35,7 @@ export function EditScreen({ target, openPart, posts, drafts, token, account, ch
   const { document, update, changed, failure, retry } = usePostDocument({ target, token, onExpire });
   const saveFailed = useSaveFailed();
   // 지금 쓰는 글은 저장소에 있는 것만 센다. 고치는 중인 이름이 이미 있는 것처럼 나오지 않는다
-  const used = useMemo(() => toRows(posts, drafts.filter(({ id }) => id !== target.id)).map(({ categories }) => categories), [posts, drafts, target.id]);
+  const used = useMemo(() => toRows(posts, drafts.filter(({ id }) => id !== target.id)), [posts, drafts, target.id]);
   const isPrivate = document ? !document.published : target.post?.status === "private";
   return (
     <EditorFrame

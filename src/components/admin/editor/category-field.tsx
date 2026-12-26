@@ -7,8 +7,9 @@ import { Icon } from "@/components/icons";
 import { BottomPanel } from "@/components/ui/bottom-panel";
 import { POPOVER } from "@/components/ui/menu";
 import { useIsDesktop } from "@/hooks/use-media";
-import { findSame, toChoices, type Choice, type NameCount } from "@/lib/admin/category-names";
+import { findSame, firstChoice, toChoices, type NameCount } from "@/lib/admin/category-names";
 import { cn } from "@/lib/utils";
+import { ChoiceRow, NoChoice } from "./choice-row";
 import { FIELD } from "./field";
 
 type CategoryFieldProps = {
@@ -90,7 +91,7 @@ function ComboBox({ label, placeholder, emptyText, value, options, canClear = fa
                 onType(event.target.value);
                 setIsTyping(true);
                 setIsOpen(true);
-                setActive(event.target.value.trim() ? 0 : -1);
+                setActive(firstChoice(options, event.target.value));
               }}
               onKeyDown={handleKeyDown}
               onBlur={() => choose(findSame(options, value)?.name ?? value.trim())}
@@ -127,7 +128,7 @@ function ComboBox({ label, placeholder, emptyText, value, options, canClear = fa
               ))}
             </div>
           ) : (
-            <Empty text={emptyText} />
+            <NoChoice text={emptyText} />
           )}
         </Popover.Content>
       </Popover.Portal>
@@ -201,7 +202,7 @@ function PanelField({ label, placeholder, emptyText, value, options, canClear = 
                       ))}
                     </div>
                   ) : (
-                    <Empty text={emptyText ?? t("아직 없습니다. 이름을 입력하면 새로 만듭니다.")} />
+                    <NoChoice text={emptyText ?? t("아직 없습니다. 이름을 입력하면 새로 만듭니다.")} />
                   )}
                 </div>
               </>
@@ -210,35 +211,5 @@ function PanelField({ label, placeholder, emptyText, value, options, canClear = 
         ]}
       />
     </div>
-  );
-}
-
-const Empty = ({ text }: { text?: string }) => <p className="px-2.5 py-2 text-sm leading-relaxed break-keep text-text-dim">{text}</p>;
-
-type ChoiceRowProps = { id?: string; choice: Choice; isChosen: boolean; isActive?: boolean; onChoose: (name: string) => void };
-
-function ChoiceRow({ id, choice: { name, count, kind }, isChosen, isActive = false, onChoose }: ChoiceRowProps) {
-  const { t } = useTranslation();
-  return (
-    <button
-      type="button"
-      role="option"
-      id={id}
-      // PC 는 입력칸에서 화살표로 고른다
-      tabIndex={id ? -1 : undefined}
-      aria-selected={isChosen}
-      data-active={isActive || undefined}
-      onClick={() => onChoose(name)}
-      className={cn(
-        "flex h-11 w-full items-center gap-2 rounded px-2.5 text-left text-[15px] transition-colors hover:bg-hover active:bg-selected aria-selected:text-text-strong data-active:bg-selected lg:h-8 lg:text-sm",
-        kind === "none" && "text-text-dim",
-        kind === "new" && "text-link",
-      )}
-    >
-      {kind === "new" && <Icon name="plus" size={14} className="shrink-0" />}
-      <span className="min-w-0 flex-1 truncate">{kind === "none" ? t("없음") : kind === "new" ? t("«{{name}}» 새로 만들기", { name }) : name}</span>
-      {isChosen && <Icon name="check" size={14} className="shrink-0 text-link" />}
-      {count !== undefined && <span className="shrink-0 font-mono text-xs text-text-dim">{count}</span>}
-    </button>
   );
 }
