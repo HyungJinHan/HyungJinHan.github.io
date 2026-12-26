@@ -6,7 +6,7 @@ tags: [computer-science, data-structure, linkedlist, doubly-linkedlist] # TAG na
 pin: false
 math: true
 mermaid: true
-published: true
+published: false
 done: false # 커스텀해서 만든 것
 image-path: /assets/img/computer-science/data-structure/linkedlist/linkedlist-3 # 이미지 공통 경로 변수
 image:
