@@ -5,7 +5,9 @@
     "description": "웹 개발자 한형진의 개발 블로그. CS, 디자인 패턴, 알고리즘, DevOps를 공부하고 정리합니다.",
     "url": "https://hyungjinhan.com",
     "languages": [
-      "ko"
+      "ko",
+      "en",
+      "ja"
     ],
     "postsPerPage": 10
   },
@@ -46,7 +48,8 @@
     "viewCounterUrl": "https://hyungjinhan.github.io",
     "adsenseClient": "ca-pub-7686311955969765",
     "adBlockNotice": true,
-    "googleVerification": "google-site-verification: google761ce7e3bcb1a1d4.html"
+    "googleVerification": "",
+    "naverVerification": ""
   },
   "admin": {
     "loginServer": "https://devlog-login.han1210-36.workers.dev",
