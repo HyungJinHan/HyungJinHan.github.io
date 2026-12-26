@@ -34,9 +34,12 @@ const LOAD: Record<Language, () => Promise<{ default: Record<string, string> }>>
 };
 
 /** 만들 때와 다른 언어의 문구는 고른 사람만 받는다 */
+export async function loadLanguage(language: Language) {
+  if (i18n.hasResourceBundle(language, "translation")) return;
+  i18n.addResourceBundle(language, "translation", (await LOAD[language]()).default);
+}
+
 export async function changeLanguage(language: Language) {
-  if (!i18n.hasResourceBundle(language, "translation")) {
-    i18n.addResourceBundle(language, "translation", (await LOAD[language]()).default);
-  }
+  await loadLanguage(language);
   await i18n.changeLanguage(language);
 }

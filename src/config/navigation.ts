@@ -11,9 +11,9 @@ export const navigation: NavigationItem[] = [
   { icon: "info", label: "정보", href: "/about/" },
 ];
 
-/** 홈은 2쪽부터 주소가 /page2/ 다 */
+/** 홈은 2쪽부터 주소가 /page2/ 이고, 다른 언어의 첫 화면은 /en/ 이다 */
 export const isCurrent = (href: string, pathname: string) =>
-  href === "/" ? /^\/(page\d+\/?)?$/.test(pathname) : pathname.startsWith(href);
+  href === "/" ? /^\/((page\d+|ko|en|ja)\/?)?$/.test(pathname) : pathname.startsWith(href);
 
 /** 블로그가 아니라 템플릿 이야기라서 설정 메뉴에 둔다. 템플릿을 설명하는 사이트에만 있다 */
 export const templateMenu: { icon: IconName; label: string; href: string }[] = isTemplateSite

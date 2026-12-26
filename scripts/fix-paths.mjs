@@ -15,8 +15,8 @@ for (const folder of folders.filter((path) => existsSync(path))) {
   }
 }
 
-// 모든 화면을 기본 언어로 만들기 때문에, 번역한 글에는 그 글의 언어를 적어 준다
-for (const path of globSync("out/{ko,en,ja}/posts/*/index.html")) {
+// 모든 화면을 기본 언어로 만들기 때문에, 번역한 글과 다른 언어의 첫 화면에는 그 언어를 적어 준다
+for (const path of globSync(["out/{ko,en,ja}/index.html", "out/{ko,en,ja}/posts/*/index.html"])) {
   const language = path.replaceAll("\\", "/").split("/")[1];
   writeFileSync(path, readFileSync(path, "utf8").replace(/<html lang="[^"]*"/, `<html lang="${language}"`));
 }

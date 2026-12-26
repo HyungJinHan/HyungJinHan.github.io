@@ -3,6 +3,7 @@ import { isTemplateSite } from "@/config/template";
 import { getPosts, getTranslatedPosts } from "@/lib/posts";
 import { toKstIso } from "@/lib/posts/date";
 import { xmlResponse } from "@/lib/seo/xml";
+import { homeLanguages } from "@/lib/template/home";
 
 export const dynamic = "force-static";
 
@@ -17,7 +18,7 @@ export function GET() {
   const now = new Date();
   const urls = [
     ...[...getPosts(), ...getTranslatedPosts()].map((post) => entry(post.url, post.updatedAt ?? post.date, "weekly", "0.8")),
-    entry("/", now, "monthly", "0.5"),
+    ...["/", ...homeLanguages.map((language) => `/${language}/`)].map((path) => entry(path, now, "monthly", "0.5")),
     entry("/about/", now, "monthly", "0.5"),
     ...(isTemplateSite ? ["/releases/", "/contact/", "/contact/list/"].map((path) => entry(path, now, "monthly", "0.5")) : []),
   ];

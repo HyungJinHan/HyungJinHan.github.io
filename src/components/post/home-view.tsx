@@ -6,17 +6,29 @@ import { RunButton } from "@/components/terminal/run-button";
 import { T } from "@/components/ui/t";
 import { site } from "@/config/site";
 import { isTemplateSite } from "@/config/template";
-import { getHomePages, getPosts, toTexts } from "@/lib/posts";
+import { defaultLanguage } from "@/lib/i18n";
+import type { Language } from "@/lib/languages";
+import { getHomePages, getPosts, toTexts, type Post } from "@/lib/posts";
 import { formatDate } from "@/lib/posts/date";
+import { homeUrls, type HomeIntro } from "@/lib/template/home";
+import { cn } from "@/lib/utils";
 import { CodeLine, HomeCode, POSTS_START, RegionEnd } from "./home-code";
+import { LanguageLinks } from "./language-links";
+import { LanguageSwitch } from "./language-switch";
 import { Pager } from "./pager";
 import { PopularTags } from "./popular-tags";
 import { PostList } from "./post-list";
 import { PostLink } from "./translated";
 
-export function HomeView({ page }: { page: number }) {
+type HomeViewProps = { page: number; language?: Language; intro?: HomeIntro };
+
+/** language 의 번역으로 바꿔 둔다. 검색 엔진이 받는 화면에 처음부터 그 언어의 제목이 들어간다 */
+const translate = (post: Post, language: Language) => post.translations?.[language] ?? post;
+
+export function HomeView({ page, language = defaultLanguage, intro }: HomeViewProps) {
   const pages = getHomePages();
-  const posts = pages[page - 1] ?? [];
+  const posts = (pages[page - 1] ?? []).map((post) => (language === defaultLanguage ? post : translate(post, language)));
+  const urls = page === 1 ? homeUrls : undefined;
   const pinned = posts.filter((post) => post.pinned);
   const others = posts.filter((post) => !post.pinned);
   const start = page === 1 ? POSTS_START : 1;
@@ -30,10 +42,11 @@ export function HomeView({ page }: { page: number }) {
     </>
   );
   return (
-    <EditorPage isHome title={<T k="홈" />} icon={<Icon name="home" size={14} />} crumbs={[{ label: <T k="홈" /> }]} aside={<PopularTags />}>
+    <EditorPage isHome title={<T k="홈" />} icon={<Icon name="home" size={14} />} crumbs={[{ label: <T k="홈" /> }]} beside={urls && <LanguageLinks current={language} urls={urls} />} aside={<PopularTags />}>
+      {urls && <LanguageSwitch current={language} urls={urls} />}
       {page === 1 ? (
         <>
-          <HomeCode lens={<Lens />} />
+          <HomeCode lens={<Lens />} intro={intro} />
           {lists}
           <RegionEnd number={others.length > 0 || pinned.length === 0 ? next + others.length * 2 + 2 : next - 1} />
         </>
@@ -56,15 +69,16 @@ const LENS = "py-3 transition-colors hover:text-link lg:py-0.5";
 function Lens() {
   const posts = getPosts();
   const latest = posts.find(({ listed }) => listed);
+  // 소개는 메뉴에도 있어, 아주 좁은 화면에서 한 줄에 다 놓이지 않으면 뺀다
   const links = [
     { label: <T k="글 {{count}}개" values={{ count: posts.length }} />, href: "/archives/" },
     ...(latest ? [{ label: <T k="최근 글 {{date}}" values={{ date: formatDate(latest.date) }} />, post: toTexts(latest) }] : []),
-    { label: <T k="소개" />, href: "/about/" },
+    { label: <T k="소개" />, href: "/about/", isExtra: true },
   ];
   return (
     <>
-      {links.map(({ label, ...to }, index) => (
-        <span key={index} className="flex items-center">
+      {links.map(({ label, isExtra, ...to }, index) => (
+        <span key={index} className={cn("flex items-center", isExtra && "max-[359px]:hidden")}>
           {index > 0 && <Divider />}
           {to.post ? (
             <PostLink post={to.post} className={LENS}>

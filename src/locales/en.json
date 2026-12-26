@@ -1,4 +1,10 @@
 {
+  "코드처럼 보이는 페이지 번호": "Page numbers that look like code",
+  "글 목록 아래의 페이지 번호가 코드처럼 보여요. 지금 페이지는 [3]처럼 대괄호로 표시하고, 숫자 색은 테마를 따라 바뀌어요.": "The page numbers under the post list now look like code. The current page is shown in brackets, like [3], and the numbers follow your theme's colors.",
+  "일부 휴대폰에서 스크롤바가 두 개로 보이던 문제": "Two scroll bars showing on some phones",
+  "하단바를 가리지 않는 스크롤바": "A scroll bar that stays off the bottom bar",
+  "휴대폰의 스크롤바가 제목 줄과 하단바 사이에서만 움직여요. 스크롤할 때 나타났다가 멈추면 사라져요.": "On phones, the scroll bar now moves only between the title bar and the bottom bar. It appears while you scroll and fades when you stop.",
+  "아주 좁은 휴대폰에서 영어와 일본어 첫 화면이 옆으로 조금 밀리던 문제": "On very narrow phones, the English and Japanese home screens slid a little sideways",
   "느린 기기의 코드 색": "Code colors on slow devices",
   "느린 기기에서 글쓰기 미리보기의 코드 색이 일부 빠지던 문제": "On slow devices, some code in the editor preview lost its colors",
   "휴대폰에서 업데이트 내용 보기": "See update changes on a phone",
@@ -1173,5 +1179,10 @@
   "글 파일에 author를 적으면 그 글만 다른 이름으로 나와요. 적지 않으면 지금처럼 내 이름이 나와요.": "Add author to a post file to show a different name on that post only. Without it, your name appears as before.",
   "첫 화면에서 블로그 소개와 글 목록 사이를 나눠서 어디부터 글인지 바로 보여요.": "The home page now separates the blog introduction from the post list, so you can see where the posts start.",
   "업데이트에서 안 쓰는 사진 빼기": "No unused photos in updates",
-  "안내 글을 지운 블로그에도 업데이트할 때 안내 글의 사진이 들어오던 문제": "Updates added the guide posts' photos even to blogs that had deleted those posts"
+  "안내 글을 지운 블로그에도 업데이트할 때 안내 글의 사진이 들어오던 문제": "Updates added the guide posts' photos even to blogs that had deleted those posts",
+  "{{name}} | VS Code를 닮은 Next.js 블로그 템플릿": "{{name}} | A Next.js blog template that looks like VS Code",
+  "코드처럼 보이지만, 블로그입니다": "Looks like code, reads like a blog",
+  "글쓴이": "Author",
+  "개발자": "Developer",
+  "코드 편집기를 닮은 Next.js 블로그 템플릿. 글은 마크다운으로 쓰고 GitHub Pages에 올립니다.": "A Next.js blog template that looks like a code editor. Write posts in Markdown and publish them on GitHub Pages."
 }

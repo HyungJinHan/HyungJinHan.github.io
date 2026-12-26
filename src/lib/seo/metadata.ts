@@ -8,6 +8,8 @@ import { getPostUrls, type Post } from "@/lib/posts";
 type PageMeta = {
   path: string;
   title?: string;
+  /** 창과 검색 결과에만 쓰는 제목. 공유 미리보기는 title 을 쓴다 */
+  windowTitle?: string;
   description?: string;
   image?: { path: string; alt: string };
   article?: { published: Date; modified: Date };
@@ -24,13 +26,13 @@ const toAlternates = (urls: Partial<Record<Language, string>>) => ({
   "x-default": absoluteUrl(urls[defaultLanguage]!),
 });
 
-export function pageMetadata({ path, title, description = site.description, image, article, previous, next, language = defaultLanguage, urls }: PageMeta): Metadata {
+export function pageMetadata({ path, title, windowTitle, description = site.description, image, article, previous, next, language = defaultLanguage, urls }: PageMeta): Metadata {
   const url = absoluteUrl(path);
   const { path: src, ...size } = image ?? { ...site.shareImage, alt: site.title };
   const images = [{ url: absoluteUrl(src), ...size }];
   const social = { title: title ?? site.title, description, images };
   return {
-    title: title ? `${title} | ${site.title}` : site.title,
+    title: windowTitle ?? (title ? `${title} | ${site.title}` : site.title),
     description,
     alternates: { canonical: url, languages: urls && toAlternates(urls) },
     pagination: { previous: previous && absoluteUrl(previous), next: next && absoluteUrl(next) },

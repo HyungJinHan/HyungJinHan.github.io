@@ -15,6 +15,8 @@ type EditorPageProps = {
   isHome?: boolean;
   icon: ReactNode;
   crumbs: Crumb[];
+  /** 위치 표시의 오른쪽 끝에 놓는 것 */
+  beside?: ReactNode;
   /** 홈 탭을 함께 연다 (글 화면) */
   homeTab?: boolean;
   /** 넓은 화면에서 오른쪽에 두는 것 (목차 · 인기 태그) */
@@ -34,7 +36,7 @@ type EditorPageProps = {
 const TAB = "flex h-tabs max-w-80 items-center gap-2 border-r border-t-2 px-3 text-[13px]";
 
 /** 편집기 한 칸: 탭, 위치 표시, 본문, 오른쪽 칸 */
-export function EditorPage({ title, isHome, icon, crumbs, homeTab, aside, stackAside, panel, centered, hasProblem, isLoading, children }: EditorPageProps) {
+export function EditorPage({ title, isHome, icon, crumbs, beside, homeTab, aside, stackAside, panel, centered, hasProblem, isLoading, children }: EditorPageProps) {
   const { t } = useTranslation();
   const home = <Icon name="home" size={14} />;
   return (
@@ -64,20 +66,23 @@ export function EditorPage({ title, isHome, icon, crumbs, homeTab, aside, stackA
           )}
         </div>
       </div>
-      <nav aria-label={t("현재 위치")} className="-mb-3 truncate px-4 py-3 text-sm text-text-dim lg:mb-0 lg:py-[5px] lg:text-[13px]">
-        {[{ label: site.title, href: "/" }, ...crumbs].map(({ label, href }, index) => (
-          <Fragment key={index}>
-            {index > 0 && <span className="px-1 lg:px-2">›</span>}
-            {href ? (
-              <Link href={href} className="py-3 transition-colors hover:text-text-strong">
-                {label}
-              </Link>
-            ) : (
-              <span aria-current="page">{label}</span>
-            )}
-          </Fragment>
-        ))}
-      </nav>
+      <div className="-mb-3 flex lg:mb-0">
+        <nav aria-label={t("현재 위치")} className="min-w-0 flex-1 truncate px-4 py-3 text-sm text-text-dim lg:py-[5px] lg:text-[13px]">
+          {[{ label: site.title, href: "/" }, ...crumbs].map(({ label, href }, index) => (
+            <Fragment key={index}>
+              {index > 0 && <span className="px-1 lg:px-2">›</span>}
+              {href ? (
+                <Link href={href} className="py-3 transition-colors hover:text-text-strong">
+                  {label}
+                </Link>
+              ) : (
+                <span aria-current="page">{label}</span>
+              )}
+            </Fragment>
+          ))}
+        </nav>
+        {beside}
+      </div>
       {isLoading && <div aria-hidden="true" className="progress max-lg:hidden" />}
       <div className={cn("@container", centered && "flex flex-1 items-center")}>
         <div className="mx-auto flex w-full max-w-[1240px] flex-col gap-x-13 gap-y-7 px-4 pt-[18px] pb-10 sm:px-6 lg:pt-7 lg:pr-8 lg:pl-9 @min-[860px]:flex-row">

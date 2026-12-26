@@ -16,7 +16,7 @@
   },
   "private": true,
   "name": "looks-like-code",
-  "version": "1.5.2",
+  "version": "1.5.4",
   "license": "MIT",
   "scripts": {
     "dev": "next dev -p 4871",
@@ -31,6 +31,7 @@
     "test": "vitest run",
     "config:schema": "tsx scripts/config-schema.ts",
     "samples": "tsx scripts/samples.ts",
+    "prerelease:notes": "tsx scripts/wait-deploy.ts",
     "release:notes": "tsx scripts/release-notes.ts"
   },
   "dependencies": {

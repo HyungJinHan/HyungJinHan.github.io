@@ -29,6 +29,24 @@ export const SECTION_TITLE: Record<SectionKind, string> = {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.5.4",
+    date: "2026-12-26",
+    title: "코드처럼 보이는 페이지 번호",
+    sections: [
+      { kind: "ui", items: [{ text: "글 목록 아래의 페이지 번호가 코드처럼 보여요. 지금 페이지는 [3]처럼 대괄호로 표시하고, 숫자 색은 테마를 따라 바뀌어요." }] },
+      { kind: "fix", items: [{ text: "일부 휴대폰에서 스크롤바가 두 개로 보이던 문제" }] },
+    ],
+  },
+  {
+    version: "1.5.3",
+    date: "2026-12-26",
+    title: "하단바를 가리지 않는 스크롤바",
+    sections: [
+      { kind: "ui", items: [{ text: "휴대폰의 스크롤바가 제목 줄과 하단바 사이에서만 움직여요. 스크롤할 때 나타났다가 멈추면 사라져요." }] },
+      { kind: "fix", items: [{ text: "아주 좁은 휴대폰에서 영어와 일본어 첫 화면이 옆으로 조금 밀리던 문제" }] },
+    ],
+  },
+  {
     version: "1.5.2",
     date: "2026-12-25",
     title: "느린 기기의 코드 색",

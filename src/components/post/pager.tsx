@@ -24,10 +24,14 @@ export function Pager({ current, total }: { current: number; total: number }) {
         <Icon name="chevron" size={14} className={className} />
       </Link>
     ) : (
-      <span className={ITEM} />
+      <span className={cn(ITEM, "sm:first:hidden")} />
     );
   return (
-    <nav aria-label={t("쪽 이동")} className="mt-6 flex items-center justify-center gap-1 sm:border-t sm:pt-6">
+    <nav
+      aria-label={t("쪽 이동")}
+      // 첫 글자가 위 코드의 첫 글자와 나란하도록, 줄 번호 칸(52px)에서 버튼 안쪽 여백만큼 뺀다
+      className={cn("mt-6 flex items-center justify-center gap-1 font-mono sm:mt-5 sm:justify-start", current === 1 ? "sm:pl-[47px]" : "sm:pl-[41px]")}
+    >
       {arrow(current - 1, t("이전 쪽"), "rotate-180")}
       {pageNumbers(current, total).map((page, index) =>
         page === null ? (
@@ -40,9 +44,11 @@ export function Pager({ current, total }: { current: number; total: number }) {
             href={homePath(page)}
             aria-label={t("{{page}}쪽", { page })}
             aria-current={page === current ? "page" : undefined}
-            className={cn(ITEM, page === current ? "bg-selected font-bold text-text-strong" : "text-text-dim hover:bg-hover")}
+            className={cn(ITEM, page === current ? "font-bold text-text-strong" : "text-syntax-number hover:bg-hover")}
           >
+            {page === current && <Bracket>[</Bracket>}
             {page}
+            {page === current && <Bracket>]</Bracket>}
           </Link>
         ),
       )}
@@ -50,3 +56,9 @@ export function Pager({ current, total }: { current: number; total: number }) {
     </nav>
   );
 }
+
+const Bracket = ({ children }: { children: string }) => (
+  <span aria-hidden="true" className="font-normal text-text-dim">
+    {children}
+  </span>
+);
