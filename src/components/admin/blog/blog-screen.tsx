@@ -1,9 +1,11 @@
 "use client";
 
+import type { CSSProperties } from "react";
 import { useTranslation } from "react-i18next";
 import { FileTab, TabBar } from "@/components/editor/tab-bar";
 import { BackLink, TopBar } from "@/components/editor/top-bar";
 import { Icon } from "@/components/icons";
+import { useHeight } from "@/hooks/use-height";
 import { useBlogForm } from "@/hooks/use-blog-form";
 import { useSaveFailed } from "@/hooks/use-drafts";
 import { useSaveShortcuts } from "@/hooks/use-save-shortcuts";
@@ -40,6 +42,7 @@ export function BlogScreen({ sha, draft, token, account, changeCount, postCount,
   const count = Object.keys(mistakes).length;
   const saves = useSaveShortcuts({ id: BLOG_ID, isChanged: changed && !count, hasFailed, onRetry: () => update({}) });
   const saved = savedText(hasFailed, changed);
+  const [topBarHeight, watchTopBar] = useHeight();
   const isLoading = !form && !failure;
   return (
     <AdminShell
@@ -59,6 +62,7 @@ export function BlogScreen({ sha, draft, token, account, changeCount, postCount,
       }
     >
       <TopBar
+        ref={watchTopBar}
         title={t("블로그 설정")}
         left={<BackLink href={LIST_PATH} label={t("글 목록으로")} />}
         right={
@@ -91,9 +95,9 @@ export function BlogScreen({ sha, draft, token, account, changeCount, postCount,
         {isLoading && <div aria-hidden="true" className="progress" />}
         {!form && failure && <LoadFailed title={t("설정을 불러오지 못했습니다")} message={failure} onRetry={retry} />}
         {form && (
-          <div className="min-h-0 flex-1 px-4 pt-5 pb-8 lg:overflow-y-auto lg:px-9 lg:pt-6.5">
-            <div className="max-w-[720px] break-keep">
-              <h1 className="mb-6 text-[28px] leading-tight font-medium text-heading max-lg:sr-only">{t("블로그 설정")}</h1>
+          <div className="min-h-0 flex-1 px-4 pt-3.5 pb-8 lg:overflow-y-auto lg:px-9 lg:pt-0">
+            <div style={{ "--top-bar": `${topBarHeight}px` } as CSSProperties} className="max-w-[720px] break-keep lg:pt-6.5">
+              <h1 className="mb-2 text-[28px] leading-tight font-medium text-heading max-lg:sr-only">{t("블로그 설정")}</h1>
               <BlogSettingsForm form={form} mistakes={mistakes} token={token} onExpire={onExpire} onChange={update} />
             </div>
           </div>

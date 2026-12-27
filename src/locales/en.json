@@ -631,6 +631,10 @@
   "상태로 거르기": "Filter by status",
   "제목이나 카테고리로 찾기": "Find by title or category",
   "조건에 맞는 글이 없습니다.": "No posts match.",
+  "설정 찾기": "Find settings",
+  "이름과 설명으로 찾기": "Search names and descriptions",
+  "설정 묶음": "Setting groups",
+  "조건에 맞는 설정이 없습니다.": "No settings match.",
   "· 작성 중": "· Draft",
   "{{title}} 수정": "Edit {{title}}",
   "{{title}} 삭제": "Delete {{title}}",
@@ -1440,5 +1444,9 @@
   "글과 설정 열기": "Opening posts and settings",
   "블로그 첫 화면에서 글 관리로 들어가면 글과 정보, 블로그 설정을 불러오지 못하던 문제": "Posts, About, and blog settings failed to load when you entered the post manager from the blog's home page",
   "연결 안내 글의 미리보기": "Preview of the setup guide",
-  "값을 붙여 넣는 칸이 글 관리의 미리보기에 보이지 않던 문제": "The boxes for pasting values did not appear in the post manager's preview"
+  "값을 붙여 넣는 칸이 글 관리의 미리보기에 보이지 않던 문제": "The boxes for pasting values did not appear in the post manager's preview",
+  "블로그 설정에서 바로 찾기": "Find your way around blog settings",
+  "블로그 설정에서 이름이나 설명으로 찾을 수 있어요. 맞는 칸만 남고, 찾은 말에 색이 들어가요": "Search blog settings by name or description. Only the matching settings stay, with the words you searched for highlighted",
+  "묶음으로 가기": "Jump to a group",
+  "위쪽 버튼을 누르면 기본, 공유 그림과 아이콘, 글 아래, 광고와 검색으로 바로 가요. 화면을 내려도 버튼은 위에 남아 있어요": "Use the buttons at the top to go straight to Basics, Share image and icon, On each post, or Ads and search. They stay at the top as you scroll"
 }

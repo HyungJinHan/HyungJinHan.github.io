@@ -10,11 +10,12 @@ function subscribe(notify: () => void) {
   };
   const observer = new ResizeObserver(schedule);
   observer.observe(document.body);
-  window.addEventListener("scroll", schedule, { passive: true });
+  // 화면 안에서 따로 내려가는 칸도 함께 본다
+  window.addEventListener("scroll", schedule, { passive: true, capture: true });
   return () => {
     cancelAnimationFrame(frame);
     observer.disconnect();
-    window.removeEventListener("scroll", schedule);
+    window.removeEventListener("scroll", schedule, { capture: true });
   };
 }
 

@@ -29,6 +29,20 @@ export const SECTION_TITLE: Record<SectionKind, string> = {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.14.0",
+    date: "2026-12-27",
+    title: "블로그 설정에서 바로 찾기",
+    sections: [
+      {
+        kind: "new",
+        items: [
+          { title: "설정 찾기", text: "블로그 설정에서 이름이나 설명으로 찾을 수 있어요. 맞는 칸만 남고, 찾은 말에 색이 들어가요" },
+          { title: "묶음으로 가기", text: "위쪽 버튼을 누르면 기본, 공유 그림과 아이콘, 글 아래, 광고와 검색으로 바로 가요. 화면을 내려도 버튼은 위에 남아 있어요" },
+        ],
+      },
+    ],
+  },
+  {
     version: "1.13.0",
     date: "2026-12-27",
     title: "끌어서 바꾸는 사이드바와 탭으로 보는 미리보기",

@@ -16,7 +16,7 @@ import type { PostStatus } from "@/lib/admin/posts";
 import type { Row } from "@/lib/admin/rows";
 import { FIELD } from "@/components/ui/field";
 import { cn } from "@/lib/utils";
-import { buttonStyle } from "@/components/ui/button";
+import { buttonStyle, filterStyle } from "@/components/ui/button";
 import { ChangedDot } from "./changed-dot";
 import { ConfirmDialog, type Confirm } from "./confirm-dialog";
 import { LIST, PAGE, ROW, TOOLS } from "./post-list-style";
@@ -57,7 +57,7 @@ export function PostList({ rows, samples, removedSamples, visibility, drafts, to
                 setStatus(filter.status);
                 setCount(PAGE);
               }}
-              className="h-11 shrink-0 rounded border border-field-line px-3 text-sm transition-colors hover:bg-hover aria-pressed:bg-selected aria-pressed:text-text-strong lg:h-8"
+              className={filterStyle}
             >
               {t(filter.label)}{" "}
               <span className="text-text-dim tabular-nums">

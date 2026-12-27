@@ -1,4 +1,4 @@
-import type { ElementType, ReactNode } from "react";
+import type { ElementType, ReactNode, Ref } from "react";
 import { Icon } from "@/components/icons";
 import { cn } from "@/lib/utils";
 
@@ -8,6 +8,7 @@ export const TOP_ITEM = "flex size-12 shrink-0 items-center justify-center text-
 export const TopSpace = () => <span className="w-12 shrink-0" />;
 
 type TopBarProps = {
+  ref?: Ref<HTMLDivElement>;
   title: ReactNode;
   /** 제목을 화면의 큰 제목으로 쓸 때 "h1" */
   as?: ElementType;
@@ -19,8 +20,8 @@ type TopBarProps = {
 };
 
 /** 휴대폰의 맨 윗줄. 내려도 위에 남는다 */
-export const TopBar = ({ title, as: Title = "span", left, right, className, children }: TopBarProps) => (
-  <div className={cn("sticky top-0 z-20 border-b bg-shell px-safe pt-[env(safe-area-inset-top)] lg:hidden", className)}>
+export const TopBar = ({ ref, title, as: Title = "span", left, right, className, children }: TopBarProps) => (
+  <div ref={ref} className={cn("sticky top-0 z-20 border-b bg-shell px-safe pt-[env(safe-area-inset-top)] lg:hidden", className)}>
     <div className="flex h-12 items-center">
       {left}
       <Title className="flex-1 truncate text-center font-medium text-text-strong">{title}</Title>

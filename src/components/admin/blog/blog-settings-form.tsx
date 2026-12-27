@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, type ComponentProps, type ReactNode } from "react";
+import { useId, useRef, useState, type ComponentProps, type ReactNode } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import { Icon } from "@/components/icons";
 import { Switch } from "@/components/ui/switch";
@@ -9,101 +9,155 @@ import { hasAds, readComments, type BlogForm, type Field as FieldName } from "@/
 import { LANGUAGES, type Language } from "@/lib/languages";
 import { FIELD } from "@/components/ui/field";
 import { cn } from "@/lib/utils";
+import { FindWord, Found } from "./found";
 import { Note } from "./note";
-import { PicturesField } from "./pictures-field";
+import { IconField, PicturesPreview, ShareImageField, shareHelp } from "./pictures-field";
+import { SettingsFinder } from "./settings-finder";
 
 type FormProps = { form: BlogForm; /** 잘못 적은 칸과 그 까닭 */ mistakes: Partial<Record<FieldName, string>>; token: string; onExpire: () => void; onChange: (change: Partial<BlogForm>) => void };
 
+type Names = { label: string; help: string };
+type Item = Names & { node: ReactNode };
+type Group = { name: string; items: Item[]; /** 찾을 때는 감추는 것 */ extra?: ReactNode };
+
+const toItem = (label: string, help: string, render: (names: Names) => ReactNode): Item => ({ label, help, node: render({ label, help }) });
+
 export function BlogSettingsForm({ form, mistakes, token, onExpire, onChange }: FormProps) {
   const { t } = useTranslation();
+  const [query, setQuery] = useState("");
+  const list = useRef<HTMLDivElement>(null);
+  const word = query.trim().toLowerCase();
+  const isFound = ({ label, help }: Names) => `${label}\n${help}`.toLowerCase().includes(word);
+
+  const picture = { form, token, onExpire, onChange };
+  const groups: Group[] = [
+    {
+      name: t("기본", { context: "settings" }),
+      items: [
+        toItem(t("블로그 제목"), "", (names) => <Field {...names} value={form.title} problem={mistakes.title} onValue={(title) => onChange({ title })} />),
+        toItem(t("블로그 소개"), t("검색 결과와 메신저에 함께 나옵니다."), (names) => (
+          <Field {...names} value={form.description} problem={mistakes.description} onValue={(description) => onChange({ description })} />
+        )),
+        toItem(
+          t("화면 언어"),
+          `${t("둘 이상 고르면 방문자가 언어를 바꿀 수 있습니다. 글은 번역 파일을 둔 것만 바뀝니다.")} ${t("처음에는 먼저 고른 {{language}}로 보입니다.", { language: LANGUAGES[form.languages[0]].name })}`,
+          (names) => <LanguagesField {...names} languages={form.languages} onChange={(languages) => onChange({ languages })} />,
+        ),
+      ],
+    },
+    {
+      name: t("공유 그림과 아이콘"),
+      items: [
+        toItem(t("공유 그림"), shareHelp(form), (names) => (
+          <div className="mb-4.5">
+            <ShareImageField {...names} {...picture} />
+          </div>
+        )),
+        toItem(t("아이콘 (파비콘)"), t("정사각형 그림 하나면 됩니다. 브라우저 탭, 검색 결과, 휴대폰 홈 화면에 맞는 크기로 모두 만듭니다."), (names) => (
+          <IconField {...names} {...picture} />
+        )),
+      ],
+      extra: <PicturesPreview form={form} />,
+    },
+    {
+      name: t("글 아래"),
+      items: [
+        toItem(t("댓글"), t("방문자가 GitHub 계정으로 씁니다. 댓글은 내 저장소에 쌓입니다."), (names) => (
+          <SwitchField {...names} checked={form.hasComments} onChange={(hasComments) => onChange({ hasComments })}>
+            {form.hasComments && <CommentsField code={form.commentCode} onChange={(commentCode) => onChange({ commentCode })} />}
+          </SwitchField>
+        )),
+        toItem(t("조회수"), t("글마다 몇 번 봤는지 보여 줍니다. myhits.vercel.app이 셉니다."), (names) => (
+          <SwitchField {...names} checked={form.viewCounter} onChange={(viewCounter) => onChange({ viewCounter })} />
+        )),
+      ],
+    },
+    {
+      name: t("광고와 검색"),
+      items: [
+        toItem(t("구글 애드센스 번호"), t("승인받은 뒤 적습니다. ads.txt 파일도 함께 만듭니다."), (names) => (
+          <Field
+            {...names}
+            placeholder="ca-pub-0000000000000000"
+            autoCapitalize="off"
+            spellCheck={false}
+            value={form.adsenseClient}
+            problem={mistakes.adsenseClient}
+            onValue={(adsenseClient) => onChange({ adsenseClient })}
+          />
+        )),
+        toItem(
+          t("광고 차단 안내"),
+          [t("광고를 막아 둔 방문자에게 글을 가리지 않고 한 번 부탁합니다. 닫으면 일주일 동안 나오지 않습니다."), !hasAds(form) && t("애드센스 번호를 적으면 켤 수 있습니다.")].filter(Boolean).join(" "),
+          (names) => (
+            <div className="mb-4 border-b">
+              <SwitchField {...names} checked={hasAds(form) && Boolean(form.adBlockNotice)} disabled={!hasAds(form)} onChange={(adBlockNotice) => onChange({ adBlockNotice })} />
+            </div>
+          ),
+        ),
+        toItem(t("구글 검색 확인"), t("서치 콘솔에서 «HTML 태그»로 받은 줄을 그대로 붙여넣으면 됩니다."), (names) => (
+          <Field
+            {...names}
+            placeholder={'<meta name="google-site-verification" … />'}
+            autoCapitalize="off"
+            spellCheck={false}
+            value={form.googleVerification}
+            problem={mistakes.googleVerification}
+            onValue={(googleVerification) => onChange({ googleVerification })}
+          />
+        )),
+        toItem(t("네이버 검색 확인"), t("서치어드바이저에서 «HTML 태그»로 받은 줄을 그대로 붙여넣으면 됩니다."), (names) => (
+          <Field
+            {...names}
+            placeholder={'<meta name="naver-site-verification" … />'}
+            autoCapitalize="off"
+            spellCheck={false}
+            value={form.naverVerification}
+            problem={mistakes.naverVerification}
+            onValue={(naverVerification) => onChange({ naverVerification })}
+          />
+        )),
+      ],
+    },
+  ];
+  const shown = groups.map(({ name, items }) => ({ name, isShown: items.some(isFound) }));
+  const first = shown.findIndex(({ isShown }) => isShown);
+
   return (
-    <>
-      <Heading isFirst>{t("기본", { context: "settings" })}</Heading>
-      <Field label={t("블로그 제목")} value={form.title} problem={mistakes.title} onValue={(title) => onChange({ title })} />
-      <Field
-        label={t("블로그 소개")}
-        help={t("검색 결과와 메신저에 함께 나옵니다.")}
-        value={form.description}
-        problem={mistakes.description}
-        onValue={(description) => onChange({ description })}
-      />
-      <LanguagesField languages={form.languages} onChange={(languages) => onChange({ languages })} />
-
-      <Heading>{t("공유 그림과 아이콘")}</Heading>
-      <PicturesField form={form} token={token} onExpire={onExpire} onChange={onChange} />
-
-      <Heading>{t("글 아래")}</Heading>
-      <SwitchField
-        label={t("댓글")}
-        help={t("방문자가 GitHub 계정으로 씁니다. 댓글은 내 저장소에 쌓입니다.")}
-        checked={form.hasComments}
-        onChange={(hasComments) => onChange({ hasComments })}
-      >
-        {form.hasComments && <CommentsField code={form.commentCode} onChange={(commentCode) => onChange({ commentCode })} />}
-      </SwitchField>
-      <SwitchField
-        label={t("조회수")}
-        help={t("글마다 몇 번 봤는지 보여 줍니다. myhits.vercel.app이 셉니다.")}
-        checked={form.viewCounter}
-        onChange={(viewCounter) => onChange({ viewCounter })}
-      />
-
-      <Heading>{t("광고와 검색")}</Heading>
-      <Field
-        label={t("구글 애드센스 번호")}
-        help={t("승인받은 뒤 적습니다. ads.txt 파일도 함께 만듭니다.")}
-        placeholder="ca-pub-0000000000000000"
-        autoCapitalize="off"
-        spellCheck={false}
-        value={form.adsenseClient}
-        problem={mistakes.adsenseClient}
-        onValue={(adsenseClient) => onChange({ adsenseClient })}
-      />
-      <div className="mb-4 border-b">
-        <SwitchField
-          label={t("광고 차단 안내")}
-          help={[t("광고를 막아 둔 방문자에게 글을 가리지 않고 한 번 부탁합니다. 닫으면 일주일 동안 나오지 않습니다."), !hasAds(form) && t("애드센스 번호를 적으면 켤 수 있습니다.")].filter(Boolean).join(" ")}
-          checked={hasAds(form) && Boolean(form.adBlockNotice)}
-          disabled={!hasAds(form)}
-          onChange={(adBlockNotice) => onChange({ adBlockNotice })}
-        />
+    <FindWord value={word}>
+      <SettingsFinder groups={shown} list={list} query={query} onQuery={setQuery} />
+      <div ref={list}>
+        {groups.map(({ name, items, extra }, index) => (
+          // 찾는 동안에도 적던 것과 올리던 그림이 남게 지우지 않고 감춘다
+          <section key={name} aria-label={name} hidden={!shown[index].isShown} className={cn(index !== first && "mt-7.5 lg:mt-7")}>
+            <h2 className="mb-3 text-lg font-bold text-text-strong lg:mb-2.5 lg:text-[17px]">{name}</h2>
+            {items.map((item) => (
+              <div key={item.label} hidden={!isFound(item)}>
+                {item.node}
+              </div>
+            ))}
+            {!word && extra}
+          </section>
+        ))}
       </div>
-      <Field
-        label={t("구글 검색 확인")}
-        help={t("서치 콘솔에서 «HTML 태그»로 받은 줄을 그대로 붙여넣으면 됩니다.")}
-        placeholder={'<meta name="google-site-verification" … />'}
-        autoCapitalize="off"
-        spellCheck={false}
-        value={form.googleVerification}
-        problem={mistakes.googleVerification}
-        onValue={(googleVerification) => onChange({ googleVerification })}
-      />
-      <Field
-        label={t("네이버 검색 확인")}
-        help={t("서치어드바이저에서 «HTML 태그»로 받은 줄을 그대로 붙여넣으면 됩니다.")}
-        placeholder={'<meta name="naver-site-verification" … />'}
-        autoCapitalize="off"
-        spellCheck={false}
-        value={form.naverVerification}
-        problem={mistakes.naverVerification}
-        onValue={(naverVerification) => onChange({ naverVerification })}
-      />
-
-      <p className="mt-6 border-t pt-3.5 text-sm leading-relaxed text-text-dim lg:text-[13px]">
-        <Trans
-          i18nKey="블로그 주소와 로그인 서버는 잘못 바꾸면 글 관리에 들어올 수 없어 <code>src/config</code> 폴더의 파일에서만 바꿉니다."
-          components={{ code: <code className="font-mono text-xs" /> }}
-        />
-      </p>
-    </>
+      {first === -1 && (
+        <p role="status" className="py-12 text-center text-[15px] text-text-dim">
+          {t("조건에 맞는 설정이 없습니다.")}
+        </p>
+      )}
+      {!word && (
+        <p className="mt-6 border-t pt-3.5 text-sm leading-relaxed text-text-dim lg:text-[13px]">
+          <Trans
+            i18nKey="블로그 주소와 로그인 서버는 잘못 바꾸면 글 관리에 들어올 수 없어 <code>src/config</code> 폴더의 파일에서만 바꿉니다."
+            components={{ code: <code className="font-mono text-xs" /> }}
+          />
+        </p>
+      )}
+    </FindWord>
   );
 }
 
-const Heading = ({ isFirst, children }: { isFirst?: boolean; children: ReactNode }) => (
-  <h2 className={cn("mb-3 text-lg font-bold text-text-strong lg:mb-2.5 lg:text-[17px]", !isFirst && "mt-7.5 lg:mt-7")}>{children}</h2>
-);
-
-type FieldProps = Omit<ComponentProps<"input">, "onChange"> & { label: string; help?: string; problem?: string; onValue: (value: string) => void };
+type FieldProps = Omit<ComponentProps<"input">, "onChange"> & Names & { problem?: string; onValue: (value: string) => void };
 
 /** 잘못 적으면 설명이 있던 자리에 까닭을 보인다 */
 function Field({ label, help, problem, onValue, ...props }: FieldProps) {
@@ -111,7 +165,7 @@ function Field({ label, help, problem, onValue, ...props }: FieldProps) {
   return (
     <div className="mb-4">
       <label htmlFor={id} className="mb-1.5 block text-[15px] lg:text-sm">
-        {label}
+        <Found>{label}</Found>
       </label>
       <input
         id={id}
@@ -123,20 +177,19 @@ function Field({ label, help, problem, onValue, ...props }: FieldProps) {
         className={cn(FIELD, "block", problem && "border-hash")}
       />
       <Note id={`${id}-note`} problem={problem}>
-        {help}
+        {help && <Found>{help}</Found>}
       </Note>
     </div>
   );
 }
 
 /** 맨 앞의 언어로 블로그를 만든다. 고른 차례를 지켜 처음 보일 언어를 바꿀 수 있게 한다 */
-function LanguagesField({ languages, onChange }: { languages: Language[]; onChange: (languages: Language[]) => void }) {
-  const { t } = useTranslation();
+function LanguagesField({ label, help, languages, onChange }: Names & { languages: Language[]; onChange: (languages: Language[]) => void }) {
   const id = useId();
   return (
     <div role="group" aria-labelledby={id} aria-describedby={`${id}-note`}>
       <p id={id} className="mb-1.5 text-[15px] lg:text-sm">
-        {t("화면 언어")}
+        <Found>{label}</Found>
       </p>
       <div className="flex flex-wrap gap-2">
         {(Object.keys(LANGUAGES) as Language[]).map((language) => {
@@ -157,14 +210,13 @@ function LanguagesField({ languages, onChange }: { languages: Language[]; onChan
         })}
       </div>
       <Note id={`${id}-note`}>
-        {t("둘 이상 고르면 방문자가 언어를 바꿀 수 있습니다. 글은 번역 파일을 둔 것만 바뀝니다.")}{" "}
-        {t("처음에는 먼저 고른 {{language}}로 보입니다.", { language: LANGUAGES[languages[0]].name })}
+        <Found>{help}</Found>
       </Note>
     </div>
   );
 }
 
-type SwitchFieldProps = { label: string; help: string; checked: boolean; disabled?: boolean; onChange: (checked: boolean) => void; children?: ReactNode };
+type SwitchFieldProps = Names & { checked: boolean; disabled?: boolean; onChange: (checked: boolean) => void; children?: ReactNode };
 
 function SwitchField({ label, help, checked, disabled, onChange, children }: SwitchFieldProps) {
   const id = useId();
@@ -173,10 +225,10 @@ function SwitchField({ label, help, checked, disabled, onChange, children }: Swi
       <div className="flex items-center gap-4 py-3">
         <div className="min-w-0 flex-1">
           <label htmlFor={id} className="block text-base font-medium text-text-strong lg:text-[15px]">
-            {label}
+            <Found>{label}</Found>
           </label>
           <p id={`${id}-help`} className="mt-0.5 text-sm leading-relaxed text-text-dim lg:text-[13px]">
-            {help}
+            <Found>{help}</Found>
           </p>
         </div>
         <Switch id={id} describedBy={`${id}-help`} checked={checked} disabled={disabled} onCheckedChange={onChange} />
