@@ -1,6 +1,6 @@
 "use client";
 
-import type { ElementType, ReactNode } from "react";
+import type { ReactNode } from "react";
 import { Icon, type IconName } from "@/components/icons";
 import { Tip, TipArea } from "@/components/ui/tip";
 import { cn } from "@/lib/utils";
@@ -17,8 +17,6 @@ export const SideMenu = ({ foot, children }: { foot: ReactNode; children: ReactN
 );
 
 type SideLinkProps = {
-  /** 화면을 새로 불러오지 않는 링크를 쓸 때 준다 */
-  as?: ElementType;
   icon: IconName;
   label: string;
   /** 화면을 읽어 주는 말. 없으면 label */
@@ -28,11 +26,22 @@ type SideLinkProps = {
   children?: ReactNode;
 };
 
-export const SideLink = ({ as: Anchor = "a", icon, label, description = label, href, isCurrent, children }: SideLinkProps) => (
+export const SideLink = ({ icon, label, description = label, href, isCurrent, children }: SideLinkProps) => (
   <Tip label={label}>
-    <Anchor href={href} aria-label={description} aria-current={isCurrent ? "page" : undefined} className={cn(SIDE_ITEM, "relative", isCurrent && CURRENT)}>
+    <a href={href} aria-label={description} aria-current={isCurrent ? "page" : undefined} className={cn(SIDE_ITEM, "relative", isCurrent && CURRENT)}>
       <Icon name={icon} size={22} />
       {children}
-    </Anchor>
+    </a>
+  </Tip>
+);
+
+type SideButtonProps = { icon: IconName; label: string; className?: string; isOpen: boolean; onClick: () => void };
+
+/** 왼쪽 칸에 보일 것을 고르는 버튼 */
+export const SideButton = ({ icon, label, className, isOpen, onClick }: SideButtonProps) => (
+  <Tip label={label}>
+    <button type="button" aria-label={label} aria-pressed={isOpen} onClick={onClick} className={cn(SIDE_ITEM, className)}>
+      <Icon name={icon} size={22} />
+    </button>
   </Tip>
 );

@@ -8,6 +8,8 @@ import { toTexts, type Post } from "@/lib/posts";
 import { categoryColor } from "@/lib/posts/categories";
 import { formatDate, toKstIso } from "@/lib/posts/date";
 
+const monthOf = ({ date }: Post) => formatDate(date).slice(0, 7).replace(".", "-");
+
 const ROW = "flex h-(--row) items-center gap-2.5 pl-(--graph)";
 
 /** VS Code 의 Git Graph 처럼 카테고리는 갈래, 글은 커밋으로 그린다 */
@@ -49,13 +51,18 @@ export function CommitGraph({ posts }: { posts: Post[] }) {
               </span>
             </h2>
             <ol>
-              {items.map((row) =>
-                row.type === "post" ? (
-                  <li key={row.post.slug}>
+              {items.map((row, order) => {
+                if (row.type !== "post") return null;
+                const above = items[order - 1];
+                const month = monthOf(row.post);
+                const isFirst = above.type === "year" || monthOf(above.post) !== month;
+                return (
+                  // 왼쪽 칸에서 달을 고르면 그 달의 첫 글로 온다. 그 해의 첫 글이면 해를 적은 줄부터 보인다
+                  <li key={row.post.slug} id={isFirst ? month : undefined} className={above.type === "year" ? "scroll-mt-(--row)" : undefined}>
                     <Commit post={row.post} lane={row.lane} isTip={row.isTip} />
                   </li>
-                ) : null,
-              )}
+                );
+              })}
             </ol>
           </section>
         ))}

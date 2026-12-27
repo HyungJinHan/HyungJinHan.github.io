@@ -2,16 +2,18 @@
 
 import { useTranslation } from "react-i18next";
 import { EditorPage } from "@/components/editor/editor-page";
+import { ShowOutline } from "@/components/editor/outline";
 import { useShell } from "@/components/editor/shell-context";
 import { FolderIcon, Icon, MarkdownIcon } from "@/components/icons";
 import { CodeLine, Declare, HomeCode, POSTS_START } from "@/components/post/home-code";
+import { MinimapStrip } from "@/components/post/minimap-strip";
 import { PopularTags } from "@/components/post/popular-tags";
 import { DetailSection } from "@/components/section/detail";
 import { SectionTitle } from "@/components/section/section-title";
 import { describePage, samePath } from "@/lib/posts/find";
 import { Bone } from "./bone";
 import { PageIcon } from "./page-icon";
-import { OutlineSkeleton, PostSkeleton } from "./post-skeleton";
+import { PostSkeleton } from "./post-skeleton";
 
 /** 제목과 설명의 길이 (%) */
 const ROWS_AT_HOME = [
@@ -28,12 +30,17 @@ export function PageSkeleton({ path }: { path: string }) {
   const { t } = useTranslation();
   const { folders } = useShell();
   const { kind, icon, title, crumbs } = describePage(path, folders);
-  const aside = { home: <PopularTags />, section: <PopularTags />, detail: <FactsSkeleton />, post: <OutlineSkeleton /> }[kind];
+  const aside = { home: <PopularTags />, section: <PopularTags />, detail: <FactsSkeleton />, post: undefined }[kind];
   return (
-    <EditorPage title={title} isHome={kind === "home"} icon={<PageIcon name={icon} />} crumbs={crumbs} homeTab={kind === "post"} aside={aside} isLoading>
+    <EditorPage title={title} isHome={kind === "home"} icon={<PageIcon name={icon} />} crumbs={crumbs} aside={aside} minimap={kind === "post" && <MinimapStrip />} isLoading>
       <div role="status" aria-label={t("불러오는 중")}>
         {kind === "home" && <HomeSkeleton isFirst={samePath(path, "/")} />}
-        {kind === "post" && <PostSkeleton />}
+        {kind === "post" && (
+          <>
+            <ShowOutline items="loading" />
+            <PostSkeleton />
+          </>
+        )}
         {kind === "detail" && <DetailSkeleton title={title} icon={icon} />}
         {kind === "section" && (
           <>

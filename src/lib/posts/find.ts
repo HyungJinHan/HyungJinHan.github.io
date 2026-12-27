@@ -1,6 +1,6 @@
 import { nameOf, t } from "@/lib/i18n";
 import type { IconName } from "@/components/icons";
-import { isCurrent, navigation } from "@/config/navigation";
+import { isCurrent, navigation, templatePages } from "@/config/navigation";
 import type { ExplorerFolder, ExplorerPost } from "./explorer-tree";
 import { categoryPath } from "./paths";
 import { slugify } from "./slug";
@@ -15,7 +15,8 @@ const decode = (path: string) => {
 };
 
 /** 한글 주소는 화면에 따라 %EA… 로도 온다 */
-export const samePath = (a: string, b: string) => trimSlash(decode(a)) === trimSlash(decode(b));
+export const pathKey = (path: string) => trimSlash(decode(path));
+export const samePath = (a: string, b: string) => pathKey(a) === pathKey(b);
 
 const trimSlash = (path: string) => path.replace(/\/$/, "");
 
@@ -52,6 +53,8 @@ export function describePage(pathname: string, folders: ExplorerFolder[]): PageI
       crumbs: [...categories.map((name) => ({ label: nameOf(name), href: categoryPath(name) })), { label: title }],
     };
   }
+  const other = templatePages.find(({ href }) => samePath(href, pathname));
+  if (other) return { kind: "section", icon: other.icon, title: t(other.label), crumbs: [{ label: t(other.label) }] };
   const section = navigation.find(({ href }) => isCurrent(href, pathname)) ?? navigation[0];
   const name = t(section.label);
   if (section.icon === "home") return { kind: "home", icon: "home", title: name, crumbs: [{ label: name }] };

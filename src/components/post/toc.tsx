@@ -21,15 +21,35 @@ function useReadingId(items: TocItem[]) {
   }, items[0].id);
 }
 
-type TocProps = { items: TocItem[]; onNavigate?: () => void };
+const LOOK = {
+  // 휴대폰의 아래 창
+  sheet: {
+    list: "border-l border-guide",
+    row: "-ml-px block truncate border-l-2 pr-2 text-[15px] leading-[44px]",
+    current: "border-accent bg-selected text-text-strong",
+    other: "border-transparent text-text-dim hover:text-text-strong",
+    indent: 14,
+  },
+  // PC 왼쪽 칸의 «개요»
+  side: {
+    list: "pb-1.5",
+    row: "block truncate pr-3.5 text-[13px] leading-[26px]",
+    current: "bg-selected text-text-strong",
+    other: "hover:bg-hover",
+    indent: 18,
+  },
+};
 
-export function Toc({ items, onNavigate }: TocProps) {
+type TocProps = { look: keyof typeof LOOK; items: TocItem[]; onNavigate?: () => void; className?: string };
+
+export function Toc({ look, items, onNavigate, className }: TocProps) {
   const { t } = useTranslation();
   const reading = useReadingId(items);
   const list = useRef<HTMLOListElement>(null);
+  const { list: listClass, row, current: currentClass, other, indent } = LOOK[look];
 
   useEffect(() => {
-    const box = list.current?.parentElement?.parentElement;
+    const box = list.current?.closest<HTMLElement>("[data-toc-box]");
     const link = list.current?.querySelector<HTMLElement>("[aria-current]");
     if (!box || !link || box.scrollHeight <= box.clientHeight) return;
     const offset = link.getBoundingClientRect().top - box.getBoundingClientRect().top;
@@ -37,9 +57,8 @@ export function Toc({ items, onNavigate }: TocProps) {
   }, [reading]);
 
   return (
-    <nav aria-label={t("바로가기")}>
-      <h2 className="mb-2 text-[13px] font-bold text-heading max-lg:hidden">{t("바로가기")}</h2>
-      <ol ref={list} className="border-l border-guide">
+    <nav aria-label={t("목차")} data-toc-box={look === "side" ? "" : undefined} className={className}>
+      <ol ref={list} className={listClass}>
         {items.map(({ id, text, depth }) => {
           const current = id === reading;
           return (
@@ -49,12 +68,14 @@ export function Toc({ items, onNavigate }: TocProps) {
                 title={text}
                 onClick={onNavigate}
                 aria-current={current ? "location" : undefined}
-                style={{ paddingLeft: 14 + 14 * depth }}
-                className={cn(
-                  "-ml-px block truncate border-l-2 pr-2 text-[13px] leading-[26px] transition-colors max-lg:text-[15px] max-lg:leading-[44px]",
-                  current ? "border-accent bg-selected text-text-strong" : "border-transparent text-text-dim hover:text-text-strong",
-                )}
+                style={{ paddingLeft: indent + 14 * depth }}
+                className={cn("transition-colors", row, current ? currentClass : other)}
               >
+                {look === "side" && (
+                  <span aria-hidden="true" className="mr-2 font-mono text-xs text-text-dim">
+                    #
+                  </span>
+                )}
                 {text}
               </a>
             </li>

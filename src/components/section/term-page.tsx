@@ -5,13 +5,16 @@ import { TagLink } from "@/components/post/tag-link";
 import { PostTitles } from "@/components/post/translated";
 import { T } from "@/components/ui/t";
 import { navigation } from "@/config/navigation";
-import { toTexts, type Term } from "@/lib/posts";
-import { formatDate } from "@/lib/posts/date";
+import { toTexts, toTitles, type Post, type Term } from "@/lib/posts";
+import { formatDate, toKstIso } from "@/lib/posts/date";
+import { categoryPath, tagPath } from "@/lib/posts/paths";
 import { getParentCategory, getTagsUsedWith } from "@/lib/posts/related";
 import { ChipList, DetailFacts, DetailHeader, DetailSection, type Fact } from "./detail";
 import { PostTable } from "./post-table";
 
 const SUMMARY_LIMIT = 3;
+
+const toRow = (post: Post) => ({ ...toTitles(post), date: formatDate(post.date), dateTime: toKstIso(post.date) });
 
 /** 카테고리 하나, 태그 하나의 글 목록 */
 export function TermPage({ kind, term }: { kind: "category" | "tag"; term: Term }) {
@@ -68,7 +71,7 @@ export function TermPage({ kind, term }: { kind: "category" | "tag"; term: Term 
           <T k="글 목록" />
         </h2>
       </div>
-      <PostTable posts={posts} />
+      <PostTable name={(isTag ? tagPath : categoryPath)(name)} posts={posts.map(toRow)} />
     </EditorPage>
   );
 }

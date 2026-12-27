@@ -1,5 +1,6 @@
 import { ConnectMemo, PostMemo } from "@/components/memo/memo-loader";
 import { EditorPage } from "@/components/editor/editor-page";
+import { ShowOutline } from "@/components/editor/outline";
 import { MarkdownIcon } from "@/components/icons";
 import { JsonLd } from "@/components/json-ld";
 import { withBase } from "@/config/base-path";
@@ -14,6 +15,7 @@ import { readingMinutes } from "@/lib/posts/reading-time";
 import { postVersion } from "@/lib/posts/version";
 import { postJsonLd } from "@/lib/seo/metadata";
 import { LanguageSwitch } from "./language-switch";
+import { Minimap } from "./minimap";
 import { Name } from "./name";
 import { OutlineSheet } from "./outline-sheet";
 import { PostContent } from "./post-content";
@@ -21,7 +23,6 @@ import { PostExample } from "./post-example";
 import { PostFooter } from "./post-footer";
 import { PostHeader } from "./post-header";
 import { PostPanel } from "./post-panel";
-import { Toc } from "./toc";
 
 /** 글 하나. 원본과 번역이 함께 쓴다 */
 export function PostView({ post }: { post: Post }) {
@@ -32,10 +33,9 @@ export function PostView({ post }: { post: Post }) {
   return (
     <EditorPage
       title={post.title}
-      homeTab
       icon={<MarkdownIcon size={11} />}
       crumbs={[...post.categories.map((name) => ({ label: <Name key={name} of={name} />, href: categoryPath(name) })), { label: post.title }]}
-      aside={toc.length > 0 && <Toc items={toc} />}
+      minimap={<Minimap key={post.url} />}
       panel={<PostPanel post={post} />}
     >
       {urls && <LanguageSwitch current={post.language} urls={urls} />}
@@ -54,6 +54,7 @@ export function PostView({ post }: { post: Post }) {
       {html.includes("data-memo=") && <ConnectMemo key={post.url} />}
       {html.includes("data-note=") && <PostMemo key={post.url} url={post.url} />}
       <PostFooter post={post} />
+      <ShowOutline items={toc} />
       <OutlineSheet items={toc} />
     </EditorPage>
   );

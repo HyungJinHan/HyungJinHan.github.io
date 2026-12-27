@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { excerptOfSource, search, toWords, type SearchItem } from "./match";
+import { excerptOfSource, linesOf, search, toWords, type SearchItem } from "./match";
 
 const item = (title: string, text = "", tags: string[] = []): SearchItem => ({
   title,
@@ -40,4 +40,12 @@ test("관리자의 미리보기는 문법을 빼고, 문법 안에서 찾았으�
   const source = '#### 공격\n- IP <span class="blud">스푸핑</span>';
   expect(excerptOfSource(source, "스푸핑")).toBe("공격 IP 스푸핑");
   expect(excerptOfSource(source, "blud")).toContain('class="blud"');
+});
+
+test("본문에서 찾은 자리마다 한 줄씩, 가까운 것은 한 줄로 보인다", () => {
+  expect(linesOf("트리와 트리", ["트리"])).toEqual(["트리와 트리"]);
+  const lines = linesOf(`트리 ${"가 ".repeat(60)}트리`, ["트리"]);
+  expect(lines).toHaveLength(2);
+  expect(lines[1]).toMatch(/^…(?:가 |가| )+트리$/);
+  expect(linesOf("없음", ["트리"])).toEqual([]);
 });

@@ -17,11 +17,12 @@ type FileTabProps = {
   className?: string;
   /** 이름 뒤에 붙는 것 */
   children?: ReactNode;
+  "data-active"?: string;
 };
 
 /** 열려 있는 탭 */
-export const FileTab = ({ as: Tab = "div", icon, title, hint, className, children }: FileTabProps) => (
-  <Tab title={hint} className={cn(TAB, "min-w-0 border-t-accent bg-editor text-text-strong", className)}>
+export const FileTab = ({ as: Tab = "div", icon, title, hint, className, children, ...props }: FileTabProps) => (
+  <Tab {...props} title={hint} className={cn(TAB, "min-w-0 border-t-accent bg-editor text-text-strong", className)}>
     {icon}
     <span className="truncate">{title}</span>
     {children}

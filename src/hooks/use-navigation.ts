@@ -5,6 +5,7 @@ import { useOffline } from "next/offline";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { withoutBase } from "@/config/base-path";
 import { samePath } from "@/lib/posts/find";
+import { rememberPosition } from "./use-tabs";
 
 /** 금방 열리는 화면에서는 스켈레톤이 번쩍이지 않게 이만큼 기다린다 */
 const SKELETON_DELAY = 200;
@@ -14,6 +15,7 @@ let target: string | null = null;
 const listeners = new Set<() => void>();
 
 export function startNavigation(url: string) {
+  rememberPosition();
   target = withoutBase(new URL(url, location.href).pathname);
   listeners.forEach((notify) => notify());
 }

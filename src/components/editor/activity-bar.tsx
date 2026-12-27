@@ -4,23 +4,21 @@ import Link from "next/link";
 import { Popover } from "radix-ui";
 import { useTranslation } from "react-i18next";
 import { Icon } from "@/components/icons";
-import { useCurrentPath } from "@/hooks/use-navigation";
-import { isCurrent, navigation, templateMenu } from "@/config/navigation";
-import { ExplorerToggle } from "./explorer-toggle";
+import { sideLists, templateMenu } from "@/config/navigation";
 import { MENU_ITEM, SIDE_ITEM } from "./nav-style";
 import { ProfileMenu } from "./profile-menu";
 import { SettingsMenu } from "./settings-menu";
-import { SideLink, SideMenu } from "./side-menu";
+import { SideMenu } from "./side-menu";
+import { SideToggle } from "./side-toggle";
 
 export function ActivityBar({ version }: { version: string }) {
   const { t } = useTranslation();
-  const pathname = useCurrentPath();
   return (
     <SideMenu
       foot={
         <>
           <ProfileMenu side="right" className={SIDE_ITEM} imageClass="size-[18px]" />
-          <SettingsMenu className={SIDE_ITEM} version={version}>
+          <SettingsMenu className={SIDE_ITEM} version={version} hasCredit>
             {templateMenu.length > 0 &&
               templateMenu.map(({ icon, label, href }) => (
                 <Popover.Close key={href} asChild>
@@ -34,12 +32,11 @@ export function ActivityBar({ version }: { version: string }) {
         </>
       }
     >
-      <ExplorerToggle openClass="text-text-strong" />
-      <nav aria-label={t("메뉴")}>
-        {navigation.map(({ icon, label, href }) => (
-          <SideLink key={href} as={Link} icon={icon} label={t(label)} href={href} isCurrent={isCurrent(href, pathname)} />
-        ))}
-      </nav>
+      <SideToggle side="files" icon="files" label={t("글 탐색기")} />
+      <SideToggle side="search" icon="search" label={t("검색")} />
+      {sideLists.map(({ icon, label }) => (
+        <SideToggle key={icon} side={icon} icon={icon} label={t(label)} />
+      ))}
     </SideMenu>
   );
 }

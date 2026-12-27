@@ -13,6 +13,7 @@ import type { Target } from "@/lib/admin/rows";
 import { buildExplorer } from "@/lib/posts/explorer-tree";
 import { cn } from "@/lib/utils";
 import { ChangedDot } from "../changed-dot";
+import { SIDEBAR, SidebarHead } from "./sidebar-head";
 
 const ROOT_INDENT = 16;
 
@@ -41,15 +42,11 @@ export function PostSidebar({ target, posts, drafts, isHidden, onNew }: PostSide
 
   return (
     <ExplorerFrame
-      className={cn("fixed top-title bottom-status left-12 z-10", isHidden && "opacity-0")}
+      className={cn(SIDEBAR, isHidden && "opacity-0")}
       inert={isHidden}
       tools={<ExplorerTool icon="plus" label={t("새 글 쓰기")} onClick={onNew} />}
       onCloseAll={closeAll}
-      head={
-        <div aria-hidden="true" className="px-4 pt-0.5 pb-1 text-[13px] font-bold">
-          posts
-        </div>
-      }
+      head={<SidebarHead />}
     >
       {/* 새 글은 카테고리를 정하기 전일 수 있어 폴더 위에 둔다 */}
       {created.map((item) => (

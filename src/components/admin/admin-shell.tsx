@@ -6,6 +6,7 @@ import { Icon } from "@/components/icons";
 import { ExplorerToggle } from "@/components/editor/explorer-toggle";
 import { SIDE_ITEM } from "@/components/editor/nav-style";
 import { SideLink, SideMenu } from "@/components/editor/side-menu";
+import { SidebarToggle } from "@/components/editor/sidebar-toggle";
 import { SidebarResizer } from "@/components/editor/sidebar-resizer";
 import { StatusFrame, StatusLoading } from "@/components/editor/status-frame";
 import { WindowButtons } from "@/components/editor/window-buttons";
@@ -49,11 +50,12 @@ export function AdminShell({ account, screen, changeCount = 0, status, progress,
     <>
       <header className="fixed inset-x-0 top-0 z-30 hidden h-title items-center justify-center border-b bg-shell text-[13px] text-text-dim lg:flex">
         <WindowButtons />
+        {!hasOwnSide && <SidebarToggle />}
         {t("{{title}} 글 관리", { title: site.title })}
         <span className="ml-2.5">
           <DemoBadge />
         </span>
-        <a {...BLOG} className="absolute right-[146px] flex h-[26px] items-center gap-1.5 rounded px-2.5 text-text transition-colors hover:bg-hover mac:right-2.5">
+        <a {...BLOG} className="absolute right-[184px] flex h-[26px] items-center gap-1.5 rounded px-2.5 text-text transition-colors hover:bg-hover mac:right-12">
           <Icon name="external" size={14} />
           {t("블로그 보기")}
         </a>
@@ -66,7 +68,7 @@ export function AdminShell({ account, screen, changeCount = 0, status, progress,
           </>
         }
       >
-        <ExplorerToggle openClass="text-text-strong" onLeave={hasOwnSide ? () => (location.hash = LIST_PATH) : undefined} />
+        <ExplorerToggle onLeave={hasOwnSide ? () => (location.hash = LIST_PATH) : undefined} />
         <nav aria-label={t("메뉴")}>
           <SideLink icon="list" label={t("글 목록")} href={LIST_PATH} isCurrent={screen === "list" || screen === "edit"} />
           <SideLink icon="branch" label={t("변경 사항")} description={changesLabel(changeCount)} href={changesPath()} isCurrent={hasOwnSide}>

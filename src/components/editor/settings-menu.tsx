@@ -6,8 +6,9 @@ import { useTranslation } from "react-i18next";
 import { Icon } from "@/components/icons";
 import { CountBadge } from "@/components/ui/count-badge";
 import { Menu } from "@/components/ui/menu";
+import { MenuLink } from "@/components/ui/menu-link";
 import { site } from "@/config/site";
-import { template } from "@/config/template";
+import { template, templateLinks } from "@/config/template";
 import { useSetting } from "@/hooks/use-root-data";
 import type { RootData } from "@/lib/preferences";
 import { cn } from "@/lib/utils";
@@ -23,12 +24,14 @@ type SettingsMenuProps = {
   hasNews?: boolean;
   /** 쓰고 있는 템플릿 버전 */
   version: string;
+  /** 맨 아래에 이 블로그를 만든 템플릿을 적는다 */
+  hasCredit?: boolean;
   /** 메뉴 아래쪽의 템플릿 항목 */
   children?: ReactNode;
 };
 
 /** 왼쪽 메뉴 맨 아래의 톱니. 블로그와 글 관리가 함께 쓴다 */
-export const SettingsMenu = ({ className, hasNews, version, children }: SettingsMenuProps) => {
+export const SettingsMenu = ({ className, hasNews, version, hasCredit, children }: SettingsMenuProps) => {
   const { t } = useTranslation();
   return (
     <Menu
@@ -60,6 +63,12 @@ export const SettingsMenu = ({ className, hasNews, version, children }: Settings
           <div className="mx-2.5 border-t" />
           <TemplateTitle version={version} />
           {children}
+        </>
+      )}
+      {hasCredit && (
+        <>
+          <div className="mx-2.5 my-1 border-t" />
+          <MenuLink icon={<Icon name="code" />} name={t("템플릿")} detail={template.name} href={templateLinks.repo} />
         </>
       )}
     </Menu>

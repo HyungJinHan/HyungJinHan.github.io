@@ -32,7 +32,7 @@ export function SidebarResizer({ isAlwaysOpen = false }: { /** 접지 않는 칸
         of="width"
         label={t("왼쪽 칸 너비")}
         value={isOpen ? width : 0}
-        // 접었을 때는 왼쪽 메뉴의 버튼으로 연다
+        // 접었을 때는 맨 윗줄이나 왼쪽 메뉴의 버튼으로 연다
         isFocusable={isOpen}
         onDrag={drag}
         onStep={(step) => resizeSidebar(width + step)}

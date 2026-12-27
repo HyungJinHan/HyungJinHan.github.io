@@ -105,19 +105,25 @@
   "_posts/guide/2026-12-23-around-the-screen.en.md": [
     "c8bfb316167bd2186ddc88134c5faeb306826c9c",
     "77a75a598562e97cdcb7b60919bf49ffc04f9d67",
-    "db2476b11f7eb446f19f6b33fb08694e0f6429f0"
+    "db2476b11f7eb446f19f6b33fb08694e0f6429f0",
+    "9fe2d18b7d07932cde8f16e128c4ed7d6892a45e",
+    "2514811d5d035e142f1fbc9d9851ddf86e139991"
   ],
   "_posts/guide/2026-12-23-around-the-screen.ja.md": [
     "05a55c29d8e787fe9b29a500fd7372172d2b48d9",
     "26bc059caee2aa0316a5c224365f62ec2f595712",
-    "3572d7186ccfd323450396f696a4b82c62607912"
+    "3572d7186ccfd323450396f696a4b82c62607912",
+    "3c95f106e57a5ab35787ebbf1b35cb602880d50c",
+    "07536fb88532e8a113f4b0ec208807abdbb8561c"
   ],
   "_posts/guide/2026-12-23-around-the-screen.md": [
     "8ca407a8b02c268f091683847919401e40b2545a",
     "eafdc5a6d51445c6c15fd4ffbca72e92d669febf",
     "0e7b73b6077e60639b9ada0ceb8dca5d3837963f",
     "cd42588e59a0a484e6413e23297cf97b44b206cf",
-    "7e67e37e15faf3fadbda7f44cbd0ce9afb4c6243"
+    "7e67e37e15faf3fadbda7f44cbd0ce9afb4c6243",
+    "d1b98b1f34b0d5117e2fdb21f730fa155982d1c7",
+    "6ab2de1367b7b54a094c0ac9704c563a8aede796"
   ],
   "_posts/guide/2026-12-23-connecting-admin.en.md": [
     "7f50de4630ac0a77cb255ee5b110b8dde6eb7af3",
@@ -350,34 +356,40 @@
   "assets/img/posts/what-you-can-do/admin-dark-en.png": [
     "7049b23c86883b790bedcc3c116ff28e41cec777",
     "b1b088faf289a45e817043e8a2c7f467cd2d14ea",
-    "3578bc7faea8e6c66f9c94b4360fea5034c20077"
+    "3578bc7faea8e6c66f9c94b4360fea5034c20077",
+    "43d30adc57f2a9e39d5040fe9258b14c2d439f15"
   ],
   "assets/img/posts/what-you-can-do/admin-dark-ja.png": [
     "10a4e8f95a7f4b3a769dbb9d5cdb73efdd2b9565",
     "2b3ca95fb7aabbb0bfbab498abeea494701e2fdd",
-    "3ba155a7f1307eae6c3d0135f5532ac1f5ef08c8"
+    "3ba155a7f1307eae6c3d0135f5532ac1f5ef08c8",
+    "02723c2b326a7a0855f4c6d5b08aab3f7c8f801e"
   ],
   "assets/img/posts/what-you-can-do/admin-dark.png": [
     "e65b866a8af35f919f8def9ad0c224423ef32e17",
     "99ec377c260bc683b46903639bc43f919d398092",
     "6eceab15daf387accac7a2c7f0726348ca5f9899",
-    "b1cb8c8c41d2616806456a32a57102c26fd6963a"
+    "b1cb8c8c41d2616806456a32a57102c26fd6963a",
+    "8828db6fe7d40e5bb00ea6a6f4711d6c239b691e"
   ],
   "assets/img/posts/what-you-can-do/admin-light-en.png": [
     "24e686cc557b1bf5306a04345f7727745e897949",
     "bbd3b597988d917530152471d2a77b977bc2448d",
-    "afa9d1be9fa979316c8230b3988f184b7916ed39"
+    "afa9d1be9fa979316c8230b3988f184b7916ed39",
+    "84cc948f9de9a735db1899fff7c15067f45a6736"
   ],
   "assets/img/posts/what-you-can-do/admin-light-ja.png": [
     "c2383744fdb267329c6ed258d6b66a40d31d49bc",
     "2f01c99e4c04d1422bc02d5d13e96f9ce65c3085",
-    "a991203555c621f0b09b3d40a186b8e6b33975c1"
+    "a991203555c621f0b09b3d40a186b8e6b33975c1",
+    "f3b865cce7ce605c91f437f22e5f4e8bbceecc10"
   ],
   "assets/img/posts/what-you-can-do/admin-light.png": [
     "f83d1c3c89fcb83d442816476c20be8b6528204b",
     "6126734c3d813be1591744e63c9aefa188d8e1f0",
     "45d4d1fd6a8cc997566bf8a70ec97e469651b009",
-    "cdedb7b36128f417e3b040804c5d002a904c8f4a"
+    "cdedb7b36128f417e3b040804c5d002a904c8f4a",
+    "633758f7ce7520ed972f0867eb3af5ef7413c108"
   ],
   "assets/img/posts/what-you-can-do/cover.gif": [
     "44c005fd4864158c7550539b7603106d30718b5f",
@@ -386,13 +398,16 @@
     "d83a6255bd42ff018854d6ea335f1764dc458356"
   ],
   "assets/img/posts/what-you-can-do/themes-en.png": [
-    "aa95dca3baf3d3070204746240d67844019fdf58"
+    "aa95dca3baf3d3070204746240d67844019fdf58",
+    "4163e7bb6a2c94266cd5836fa8d546e96f771300"
   ],
   "assets/img/posts/what-you-can-do/themes-ja.png": [
-    "de03e3df2f59bba8a6aa1e2c48220d02170b2184"
+    "de03e3df2f59bba8a6aa1e2c48220d02170b2184",
+    "06a3dd3b6718a030800f58c3fb987b25a4a729ef"
   ],
   "assets/img/posts/what-you-can-do/themes.png": [
-    "782c923e14ad01a431866b5c0d68c721cb556af7"
+    "782c923e14ad01a431866b5c0d68c721cb556af7",
+    "5abdd4890b5e01b3f118eb22c69a36cd2770c46b"
   ],
   "assets/img/posts/what-you-can-do/update-dark-en.png": [
     "2ef6eb6554d095cc4bab45623030de2a2b470db8",
@@ -400,7 +415,8 @@
     "9b2a54ddcee0a357337332f400571e1363983774",
     "71925b9640ad7ddc0829b0c79a41b9aa61c6b985",
     "dbb9ddd99507f404a1ff8ede461e2ee347ff32fa",
-    "5fa7841b58f7de043ee9362f0f534bc5d24c119d"
+    "5fa7841b58f7de043ee9362f0f534bc5d24c119d",
+    "7805ff918ce39085460b620b57d77f0925ebfc77"
   ],
   "assets/img/posts/what-you-can-do/update-dark-ja.png": [
     "ec401d94d5b8a62814c6b63be014b3deb95b5e84",
@@ -408,7 +424,8 @@
     "5c76cf0729be44d9d111b736f7f64809148032bb",
     "97d16f2697f951c7f68d0d113b554fc67c295712",
     "39686190b1f104cd5ef18c0c6c2362135463691f",
-    "63ef7a5f85d7ea69533df7190688d9f83e1e12ae"
+    "63ef7a5f85d7ea69533df7190688d9f83e1e12ae",
+    "a41d6307cdeafbe7e535492c6f017931710de8e8"
   ],
   "assets/img/posts/what-you-can-do/update-dark.png": [
     "0f62f79ef4f1ebad08665d85015a323529824060",
@@ -416,7 +433,8 @@
     "b0eb4ef398edc3cec87760a4150d18c3b884a2b2",
     "317d34792bb4c12236272f31d296b0f79ef186f7",
     "47e7dbf26cf2322fa930b241b24733fa977f4693",
-    "9c2667d4659908041168734309dd3adcdd685828"
+    "9c2667d4659908041168734309dd3adcdd685828",
+    "8d311e6b38daf93215d71c5f5c15d39345c39e6d"
   ],
   "assets/img/posts/what-you-can-do/update-light-en.png": [
     "3291a6369d82dfccea719109a24b1e0b320d805f",
@@ -424,7 +442,8 @@
     "fe61a8edcbba2416ec8a8f5e9b2653a0e657fb24",
     "96c62ea6f7b990ca2f678b285493f6e8c31dc9b8",
     "a6dac0b63401d1fd8b77258c0dd9cfb541e34014",
-    "f1de53045846d02d336c616ba15f853c754da0f7"
+    "f1de53045846d02d336c616ba15f853c754da0f7",
+    "a869d56bbd7a18402be2951b1c7ed14fe3dff00d"
   ],
   "assets/img/posts/what-you-can-do/update-light-ja.png": [
     "7e4b8f0cd79c22fa9c8de9d8e0a32e805abd60dd",
@@ -432,7 +451,8 @@
     "21db635a10b5f9432b556d14c3b4ef24711c411c",
     "0009521c3ef3d379285c5299a0e4415b302fe457",
     "c741f131650be1d727e2349d244b6884296b4fc8",
-    "58554afb78332f83bb8ee39676f4b2a68b59af60"
+    "58554afb78332f83bb8ee39676f4b2a68b59af60",
+    "6886f5a1fc75b2caf8409e5a7f7b7998d2afa3ae"
   ],
   "assets/img/posts/what-you-can-do/update-light.png": [
     "49d49f5dcefb382c46b7c1a1fb82b84b2ff43107",
@@ -440,7 +460,8 @@
     "fe7ee7c8f5fe4bc6663d261ac76d72cd5371f7a6",
     "b408faef0e916c53ff40846d93eeb6af8466591f",
     "759c94003c89e91c0c36be54c8b2f090bcdc105a",
-    "6c8f597f62dc336465062d92501a12dfce34fc51"
+    "6c8f597f62dc336465062d92501a12dfce34fc51",
+    "2c851e4b533f14b44c6f72a3edf9d1dd4a81897b"
   ],
   "assets/img/posts/writing-in-admin/cover.gif": [
     "66aa995c81e68a6fd15feb46f95d9a7aac12bbb3",

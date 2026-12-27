@@ -1,11 +1,11 @@
 "use client";
 
-import { useEffect, useEffectEvent, useRef, useState } from "react";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Icon } from "@/components/icons";
 import { Marked } from "@/components/ui/marked";
+import { More, PAGE } from "@/components/ui/more";
 import { useBodies } from "@/hooks/use-bodies";
-import { useNearScreen } from "@/hooks/use-near-screen";
 import type { SamplesChange, VisibilityChange } from "@/lib/admin/changes";
 import { toDeletion } from "@/lib/admin/discard";
 import { excerptOfSource } from "@/lib/search/match";
@@ -19,7 +19,7 @@ import { cn } from "@/lib/utils";
 import { buttonStyle, filterStyle } from "@/components/ui/button";
 import { ChangedDot } from "./changed-dot";
 import { ConfirmDialog, type Confirm } from "./confirm-dialog";
-import { LIST, PAGE, ROW, TOOLS } from "./post-list-style";
+import { LIST, ROW, TOOLS } from "./post-list-style";
 import { Samples } from "./samples";
 
 const FILTERS: { label: string; status?: PostStatus }[] = [
@@ -111,17 +111,6 @@ export function PostList({ rows, samples, removedSamples, visibility, drafts, to
       <ConfirmDialog confirm={deleting} onClose={() => setDeleting(null)} />
     </div>
   );
-}
-
-/** 목록의 끝에 가까워지면 다음 글을 이어 그린다 */
-function More({ onNear }: { onNear: () => void }) {
-  const end = useRef<HTMLDivElement>(null);
-  const near = useNearScreen(end);
-  const show = useEffectEvent(onNear);
-  useEffect(() => {
-    if (near) show();
-  }, [near]);
-  return <div ref={end} aria-hidden="true" className="h-px" />;
 }
 
 const ACTION = "relative flex items-center justify-center text-text-dim transition-colors hover:text-text-strong";

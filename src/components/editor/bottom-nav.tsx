@@ -35,7 +35,7 @@ export function BottomNav() {
         {link("tag", t("태그"), "/tags/")}
         {button("settings", t("설정"), "settings")}
       </BottomMenu>
-      <SettingsSheet open={panel === "settings"} onOpenChange={(open) => setPanel(open ? "settings" : null)} />
+      <SettingsSheet hasCredit open={panel === "settings"} onOpenChange={(open) => setPanel(open ? "settings" : null)} />
     </>
   );
 }

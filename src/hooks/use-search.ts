@@ -4,7 +4,9 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { withBase } from "@/config/base-path";
 import { defaultLanguage } from "@/lib/i18n";
+import { findTerms } from "@/lib/posts/terms";
 import { search, toWords, type SearchItem } from "@/lib/search/match";
+import { useTerms } from "./use-terms";
 
 const requests = new Map<string, Promise<SearchItem[]>>();
 
@@ -25,7 +27,8 @@ function loadItems(language: string) {
   return request;
 }
 
-export function useSearch(query: string) {
+/** limit 이 없으면 앞의 몇 개만 찾는다 */
+export function useSearch(query: string, limit?: number) {
   const { language } = useTranslation().i18n;
   const [items, setItems] = useState<SearchItem[]>();
   const [failed, setFailed] = useState(false);
@@ -39,8 +42,9 @@ export function useSearch(query: string) {
     );
   }, [language]);
   useEffect(load, [load]);
-  const results = useMemo(() => (items ? search(items, query) : []), [items, query]);
+  const results = useMemo(() => (items ? search(items, query, limit) : []), [items, query, limit]);
   const words = toWords(query);
+  const terms = findTerms(useTerms(), words);
   const status = words.length === 0 ? "idle" : items ? "ready" : failed ? "failed" : "loading";
-  return { status, results, words, retry: load } as const;
+  return { status, results, terms, words, retry: load } as const;
 }

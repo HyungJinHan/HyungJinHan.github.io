@@ -11,7 +11,7 @@ import { getOwner } from "@/lib/about";
 import { adScript } from "@/lib/ad-notice";
 import { getPosts } from "@/lib/posts";
 import { getExplorer, getRecentUpdates } from "@/lib/posts/explorer";
-import { getPopularTags } from "@/lib/posts/related";
+import { getTagCounts } from "@/lib/posts/related";
 import { RELEASES } from "@/lib/releases";
 import { ActivityBar } from "./activity-bar";
 import { BottomNav } from "./bottom-nav";
@@ -26,10 +26,9 @@ import { TitleBar } from "./title-bar";
 export function BlogShell({ children }: { children: ReactNode }) {
   const recent = getRecentUpdates();
   const postCount = getPosts().length;
-  const popularTags = getPopularTags().map(({ name }) => name);
   return (
     <PostCount value={postCount}>
-      <ShellProvider folders={getExplorer()} popularTags={popularTags}>
+      <ShellProvider folders={getExplorer()} tags={getTagCounts()}>
         {features.adsenseClient && (
           <script
             async

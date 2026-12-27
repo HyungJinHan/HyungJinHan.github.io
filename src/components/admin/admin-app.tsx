@@ -12,6 +12,7 @@ import { AdminShell } from "./admin-shell";
 import { ConnectScreen } from "./connect-screen";
 import { AccountStatus } from "./demo-badge";
 import { DemoScreen } from "./demo-screen";
+import { PostSidebarSkeleton } from "./editor/post-sidebar-skeleton";
 import { ExpiredDialog } from "./expired-dialog";
 import { ListScreen } from "./list-screen";
 import { CheckingScreen, DeniedScreen, LoginScreen } from "./login-screens";
@@ -49,6 +50,7 @@ function AdminScreen({ screen, calendar, state, login, demo, retry, logout, dism
       const account = { login: state.session.login, onLogout: logout };
       return (
         <AdminShell account={account} screen="list" status={<AccountStatus login={account.login} />} isLoading>
+          <PostSidebarSkeleton />
           <ListScreen account={account} isLoading>
             <PostListSkeleton />
           </ListScreen>

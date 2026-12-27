@@ -33,6 +33,12 @@ export const getPopularTags = (limit = POPULAR_LIMIT) =>
     .toSorted((a, b) => b.posts.length - a.posts.length)
     .slice(0, limit);
 
+/** 왼쪽 칸의 태그 목록. 글이 많은 것부터 */
+export const getTagCounts = () =>
+  getPopularTags(Infinity)
+    .filter(({ posts }) => posts.some((post) => post.listed))
+    .map(({ name, posts }) => ({ name, count: posts.length }));
+
 /** 이 카테고리 · 태그의 글에 많이 붙은 다른 태그 */
 export function getTagsUsedWith({ slug, posts }: Term) {
   const tags = Map.groupBy(posts.flatMap((post) => post.tags), (name) => name);

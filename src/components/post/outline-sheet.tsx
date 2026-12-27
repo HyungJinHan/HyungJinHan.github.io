@@ -12,9 +12,9 @@ export function OutlineSheet({ items }: { items: TocItem[] }) {
   const { t } = useTranslation();
   const { panel, setPanel } = useShell();
   const content = (
-    <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pt-2 pb-3.5">
+    <div data-toc-box="" className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pt-2 pb-3.5">
       <CommandLine command="toc" />
-      {items.length > 0 ? <Toc items={items} onNavigate={() => setPanel(null)} /> : <p className="text-text-dim">{t("이 글에는 목차가 없습니다.")}</p>}
+      {items.length > 0 ? <Toc look="sheet" items={items} onNavigate={() => setPanel(null)} /> : <p className="text-text-dim">{t("이 글에는 목차가 없습니다.")}</p>}
     </div>
   );
   return (

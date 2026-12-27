@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { Icon } from "@/components/icons";
 import { site } from "@/config/site";
 import { PANEL_BUTTONS, useShell } from "./shell-context";
+import { SidebarToggle } from "./sidebar-toggle";
 import { WindowButtons } from "./window-buttons";
 
 export function TitleBar() {
@@ -12,6 +13,7 @@ export function TitleBar() {
   return (
     <header className="fixed inset-x-0 top-0 z-30 hidden h-title items-center justify-center border-b bg-shell lg:flex">
       <WindowButtons />
+      <SidebarToggle />
       <button
         type="button"
         {...PANEL_BUTTONS}

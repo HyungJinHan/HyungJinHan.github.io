@@ -3,9 +3,11 @@
 import { RadioGroup } from "radix-ui";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
+import { Icon } from "@/components/icons";
 import { CommandLine } from "@/components/terminal/command-line";
 import { BottomPanel } from "@/components/ui/bottom-panel";
 import { site } from "@/config/site";
+import { template, templateLinks } from "@/config/template";
 import { useRootData, useSetting } from "@/hooks/use-root-data";
 import { LANGUAGES } from "@/lib/languages";
 import type { RootData } from "@/lib/preferences";
@@ -14,10 +16,10 @@ import { COLORS, THEMES } from "./settings-menu";
 const LANGUAGE_NAMES = Object.fromEntries(site.languages.map((language) => [language, LANGUAGES[language].name]));
 const SWATCHES = ["bg-syntax-keyword", "bg-syntax-string", "bg-syntax-function", "bg-syntax-number", "bg-hash"];
 
-type SettingsSheetProps = { open: boolean; onOpenChange: (open: boolean) => void; /** 고르는 것 위에 둘 것과 그 높이 */ head?: ReactNode; headHeight?: number };
+type SettingsSheetProps = { open: boolean; onOpenChange: (open: boolean) => void; /** 이 블로그를 만든 템플릿을 적는 탭 */ hasCredit?: boolean; /** 고르는 것 위에 둘 것과 그 높이 */ head?: ReactNode; headHeight?: number };
 
 /** 휴대폰 아래 메뉴의 «설정». 창 버튼이 없어 화면 모양은 고르지 않는다 */
-export const SettingsSheet = ({ headHeight = 0, ...props }: SettingsSheetProps) => {
+export const SettingsSheet = ({ headHeight = 0, hasCredit, ...props }: SettingsSheetProps) => {
   const { t } = useTranslation();
   return (
     <BottomPanel
@@ -30,8 +32,26 @@ export const SettingsSheet = ({ headHeight = 0, ...props }: SettingsSheetProps) 
         { label: t("밝기"), content: <BrightnessList /> },
         { label: t("색 테마"), content: <ColorList /> },
         ...(site.languages.length > 1 ? [{ label: t("언어"), content: <LanguageList /> }] : []),
+        ...(hasCredit ? [{ label: t("템플릿"), content: <Credit /> }] : []),
       ]}
     />
+  );
+};
+
+const Credit = () => {
+  const { t } = useTranslation();
+  return (
+    <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain pt-2">
+      <div className="px-4 pb-1">
+        <CommandLine command="credits" />
+      </div>
+      <a href={templateLinks.repo} target="_blank" rel="noopener noreferrer" className="flex h-11 items-center gap-3 px-4 font-mono text-[15px] text-link active:bg-selected">
+        <Icon name="code" className="text-text-dim" />
+        <span className="flex-1">{template.name}</span>
+        <Icon name="external" size={14} className="text-text-dim" />
+      </a>
+      <p className="px-4 pt-2.5 pb-1 text-[13px] leading-[1.6] break-keep text-text-dim">{t("이 블로그를 만든 템플릿입니다.")}</p>
+    </div>
   );
 };
 

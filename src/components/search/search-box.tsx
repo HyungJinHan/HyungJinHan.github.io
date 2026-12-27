@@ -6,7 +6,7 @@ import { Icon } from "@/components/icons";
 import { site } from "@/config/site";
 import { useSearch } from "@/hooks/use-search";
 import { SearchEmpty, SearchFailed, SearchLoading } from "./search-states";
-import { SearchResults } from "./search-results";
+import { firstTerms, SearchResults } from "./search-results";
 
 type SearchBoxProps = { popularTags: string[]; onClose: () => void };
 
@@ -17,7 +17,9 @@ export function SearchBox({ popularTags, onClose }: SearchBoxProps) {
   const list = useRef<HTMLDivElement>(null);
   const [query, setQuery] = useState("");
   const [active, setActive] = useState(0);
-  const { status, results, words, retry } = useSearch(query);
+  const { status, results, terms: found, words, retry } = useSearch(query);
+  const terms = status === "ready" ? firstTerms(found) : [];
+  const total = terms.length + results.length;
   const optionId = (index: number) => `${listId}-${index}`;
 
   const change = (value: string) => {
@@ -31,9 +33,9 @@ export function SearchBox({ popularTags, onClose }: SearchBoxProps) {
   }, [active, listId]);
 
   const onKeyDown = (event: KeyboardEvent) => {
-    if (event.nativeEvent.isComposing || results.length === 0) return;
-    if (event.key === "ArrowDown") setActive((active + 1) % results.length);
-    else if (event.key === "ArrowUp") setActive((active - 1 + results.length) % results.length);
+    if (event.nativeEvent.isComposing || total === 0) return;
+    if (event.key === "ArrowDown") setActive((active + 1) % total);
+    else if (event.key === "ArrowUp") setActive((active - 1 + total) % total);
     else if (event.key === "Enter") {
       document.getElementById(optionId(active))?.click();
     } else return;
@@ -57,9 +59,9 @@ export function SearchBox({ popularTags, onClose }: SearchBoxProps) {
             role="combobox"
             aria-label={t("검색어")}
             aria-autocomplete="list"
-            aria-expanded={results.length > 0}
+            aria-expanded={total > 0}
             aria-controls={listId}
-            aria-activedescendant={results.length > 0 ? optionId(active) : undefined}
+            aria-activedescendant={total > 0 ? optionId(active) : undefined}
             enterKeyHint="search"
             autoComplete="off"
             autoCorrect="off"
@@ -91,12 +93,13 @@ export function SearchBox({ popularTags, onClose }: SearchBoxProps) {
         >
           {status === "loading" && <SearchLoading />}
           {status === "failed" && <SearchFailed onRetry={retry} />}
-          {status === "ready" && results.length === 0 && (
+          {status === "ready" && total === 0 && (
             <SearchEmpty query={query.trim()} tags={popularTags} onNavigate={onClose} />
           )}
-          {results.length > 0 && (
+          {total > 0 && (
             <SearchResults
               id={listId}
+              terms={terms}
               results={results}
               words={words}
               active={active}

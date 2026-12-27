@@ -14,6 +14,18 @@ export function compareVersions(a: string, b: string) {
 /** 릴리스 노트에서 그 버전의 자리 */
 export const releaseId = (version: string) => `v${version}`;
 
+/** 1.14.0 과 1.14.1 은 한 묶음 */
+export const minorOf = (version: string) => version.split(".").slice(0, 2).join(".");
+
+export type ReleaseGroup = { id: string; /** 묶음의 처음 버전 */ main: Release; /** 그 뒤에 고친 버전, 나온 순서대로 */ updates: Release[] };
+
+/** 최신 것부터 묶는다 */
+export const groupReleases = (releases: Release[]): ReleaseGroup[] =>
+  [...Map.groupBy(releases, ({ version }) => minorOf(version))].map(([id, items]) => {
+    const [main, ...updates] = items.toReversed();
+    return { id, main, updates };
+  });
+
 /** 0.0.x 만 올랐으면 수정 버전, 그보다 크게 올랐으면 기능 버전 */
 export const isFeature = (from: string, to: string) => numbers(from).slice(0, 2).join() !== numbers(to).slice(0, 2).join();
 

@@ -91,6 +91,9 @@ function PanelBody({ size, maxHeight, onResize, onClose, closeBelow, resize = "f
     setDragged(null);
   };
 
+  /** 좁은 휴대폰에서 한 줄에 들어가게 간격을 줄인다. 그래도 넘치면 옆으로 민다 */
+  const isTight = tabs.length > 3;
+
   return (
     <Tabs.Root
       ref={box}
@@ -108,14 +111,14 @@ function PanelBody({ size, maxHeight, onResize, onClose, closeBelow, resize = "f
         <span aria-hidden="true" className="absolute top-[5px] left-1/2 h-[3px] w-9 -translate-x-1/2 rounded-full bg-guide" />
         {head}
         <div className="flex h-11 items-center justify-between px-4">
-          <Tabs.List aria-label={title(tabs)} className="flex gap-[22px]">
+          <Tabs.List aria-label={title(tabs)} className={cn("flex min-w-0 touch-pan-x gap-[22px] overflow-x-auto pr-2.5 [scrollbar-width:none]", isTight && "max-[400px]:gap-2.5")}>
             {tabs.map(({ label }, index) => (
-              <TabTrigger key={index} value={`${index}`} className="h-11 text-sm">
+              <TabTrigger key={index} value={`${index}`} className={cn("h-11 shrink-0 text-sm whitespace-nowrap", isTight && "max-[400px]:text-[13px]")}>
                 {label}
               </TabTrigger>
             ))}
           </Tabs.List>
-          <Dialog.Close aria-label={t("닫기")} className="-mr-3.5 flex size-11 items-center justify-center text-text-dim">
+          <Dialog.Close aria-label={t("닫기")} className="-mr-3.5 flex size-11 shrink-0 items-center justify-center text-text-dim">
             <Icon name="close" size={18} />
           </Dialog.Close>
         </div>

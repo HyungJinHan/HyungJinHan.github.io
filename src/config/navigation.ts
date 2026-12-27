@@ -11,6 +11,9 @@ export const navigation: NavigationItem[] = [
   { icon: "info", label: "정보", href: "/about/" },
 ];
 
+/** PC 의 왼쪽 메뉴에서 왼쪽 칸에 목록을 여는 것. 홈은 탭에, 정보는 프로필 메뉴에 있다 */
+export const sideLists = navigation.filter((item): item is NavigationItem & { icon: "category" | "tag" | "archive" } => ["category", "tag", "archive"].includes(item.icon));
+
 /** 홈은 2쪽부터 주소가 /page2/ 이고, 다른 언어의 첫 화면은 /en/ 이다 */
 export const isCurrent = (href: string, pathname: string) =>
   href === "/" ? /^\/((page\d+|ko|en|ja)\/?)?$/.test(pathname) : pathname.startsWith(href);
@@ -23,3 +26,6 @@ export const templateMenu: { icon: IconName; label: string; href: string }[] = i
       { icon: "talk", label: "문의하기", href: "/contact/" },
     ]
   : [];
+
+/** 왼쪽 메뉴에는 없지만 탭으로 열리는 화면 */
+export const templatePages = isTemplateSite ? [...templateMenu, { icon: "talk" as const, label: "문의 목록", href: "/contact/list/" }] : [];
