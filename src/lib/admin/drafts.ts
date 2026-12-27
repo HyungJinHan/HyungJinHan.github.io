@@ -35,6 +35,13 @@ const NEW = "new-";
 export const createId = () => `${NEW}${crypto.randomUUID()}`;
 export const isNew = (id: string) => id.startsWith(NEW);
 
+/** 새 글을 시작할 때 고르는 틀이 있는 폴더 */
+export const STARTERS = "_templates/";
+const NEW_STARTER = `${NEW}template-`;
+export const createStarterId = () => `${NEW_STARTER}${crypto.randomUUID()}`;
+/** 글이 아니라 틀 */
+export const isStarter = (id: string) => id.startsWith(STARTERS) || id.startsWith(NEW_STARTER);
+
 export const draftStore = createStore<Draft>("admin-draft:", (draft) => (draft.document ? draft : null));
 export const aboutStore = createStore<AboutDraft>("admin-about:", (draft) => {
   const { body, ...profile } = draft.document;

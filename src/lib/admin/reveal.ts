@@ -32,9 +32,13 @@ const FLASH = "color-mix(in srgb, var(--accent) 24%, transparent)";
 export function pointAt(scroller: HTMLElement, line: number) {
   const place = findPlace(scroller, line);
   if (!place) return;
+  show(scroller, place);
+}
+
+function show(scroller: HTMLElement, { element, top }: Place) {
   const isStill = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  moveTo(scroller, place.top, isStill ? "auto" : "smooth");
-  place.element.animate(
+  moveTo(scroller, top, isStill ? "auto" : "smooth");
+  element.animate(
     [
       { backgroundColor: FLASH, boxShadow: `0 0 0 4px ${FLASH}`, offset: 0 },
       { backgroundColor: FLASH, boxShadow: `0 0 0 4px ${FLASH}`, offset: 0.5 },
@@ -42,6 +46,34 @@ export function pointAt(scroller: HTMLElement, line: number) {
     ],
     1400,
   );
+}
+
+/** 누르면 하는 일이 따로 있는 것 */
+const BUSY = "a, button, summary, input, label, textarea, iframe, video, img[data-image], [data-copy]";
+
+/** 미리보기에서 누른 곳이 본문의 몇 번째 줄인지. 코드 상자는 누른 높이로 줄을 센다 */
+export function lineAtPoint(target: HTMLElement, y: number): number | null {
+  if (target.closest(BUSY) || getSelection()?.isCollapsed === false) return null;
+  const element = target.closest<HTMLElement>("[data-line]");
+  if (!element) return null;
+  const code = element.matches(".code-block") && element.querySelector("pre");
+  if (!code) return lineOf(element);
+  const { top, height } = code.getBoundingClientRect();
+  const count = code.textContent!.split("\n").length;
+  const { paddingTop, paddingBottom } = getComputedStyle(code);
+  const inner = height - parseFloat(paddingTop) - parseFloat(paddingBottom);
+  const row = Math.floor(((y - top - parseFloat(paddingTop)) / inner) * count);
+  return row < 0 ? lineOf(element) : lineOf(element) + 1 + Math.min(row, count - 1);
+}
+
+/** 본문의 그 줄 앞에 커서를 두고 잠깐 밝힌다 */
+export function editAt(field: HTMLTextAreaElement, line: number) {
+  const from = field.value.split("\n").slice(0, line - 1).join("\n").length + (line > 1 ? 1 : 0);
+  field.focus({ preventScroll: true });
+  field.setSelectionRange(from, from);
+  const scroller = field.parentElement?.parentElement;
+  const element = scroller?.querySelector<HTMLElement>(`[data-number="${line}"]`);
+  if (scroller && element) show(scroller, { element, top: element.getBoundingClientRect().top });
 }
 
 /** 미리보기를 열 때 고치던 줄부터 보인다. 위쪽 사진이 늦게 떠서 밀리면 다시 맞추고, 직접 움직이면 그만둔다 */

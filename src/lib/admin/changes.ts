@@ -5,7 +5,7 @@ import { toAboutFiles } from "./about";
 import { describeSettings } from "./blog-form";
 import { fileShaOf, isSameContent } from "./config-sha";
 import { titleOf } from "./document";
-import { isNew, ABOUT_ID, BLOG_ID, SAMPLES_ID, VISIBILITY_ID, type Draft, type AboutDraft, type BlogDraft, type Removal, type Visibility } from "./drafts";
+import { isNew, isStarter, ABOUT_ID, BLOG_ID, SAMPLES_ID, VISIBILITY_ID, type Draft, type AboutDraft, type BlogDraft, type Removal, type Visibility } from "./drafts";
 import type { RepoFile } from "./github";
 import type { TextChange } from "./plan";
 import type { ManagedPost } from "./posts";
@@ -50,7 +50,7 @@ export function toChanges(posts: ManagedPost[], drafts: Draft[], removals: Remov
     .map((draft): PostChange => {
       const { id, document, sha } = draft;
       const post = files.get(id);
-      const title = titleOf(document);
+      const title = titleOf(document, isStarter(id));
       return post ? { kind: "edit", id, title, draft, post, isStale: sha !== post.sha } : { kind: "new", id, title, draft, isStale: false };
     });
   const deleted = removals.filter(({ isSample }) => !isSample).flatMap((removal): PostChange[] => {
@@ -90,11 +90,12 @@ export const toBlogChange = (draft: BlogDraft | undefined, sha: string | undefin
   draft && sha ? [{ kind: "blog", id: BLOG_ID, title: t("블로그 설정"), draft, sha, isStale: !isSameContent(draft.sha, sha) }] : [];
 
 /** 올려도 블로그에는 나오지 않는 글 */
-export const isPrivate = (change: Change) => (change.kind === "new" || change.kind === "edit") && !change.draft.document.published;
+export const isPrivate = (change: Change) => !isStarter(change.id) && (change.kind === "new" || change.kind === "edit") && !change.draft.document.published;
 
 /** 무엇을 했는지 커밋 목록만 봐도 알게 적는다. 설정은 내용을 견주어 본 뒤에야 무엇을 켰는지 안다 */
 export function defaultMessage(change: Change, texts?: TextChange[]) {
   const { kind, title } = change;
+  if (isStarter(change.id)) return kind === "new" ? t("docs: {{title}} 틀 추가", { title }) : isRemovalKind(kind) ? t("docs: {{title}} 틀 삭제", { title }) : t("docs: {{title}} 틀 수정", { title });
   if (kind === "new") return t("docs: {{title}} 글 추가", { title });
   if (kind === "edit") return t("docs: {{title}} 글 수정", { title });
   if (kind === "delete") return t("docs: {{title}} 글 삭제", { title });
@@ -111,7 +112,7 @@ export function groupMessage(changes: Change[]) {
   const names = titles.slice(0, NAME_LIMIT).join(", ");
   const list = titles.length > NAME_LIMIT ? t("{{names}} 외 {{count}}개", { names, count: titles.length - NAME_LIMIT }) : names;
   if (changes.some(({ kind }) => kind === "blog")) return t("chore: {{names}} 수정", { names: list });
-  if (changes.every(({ kind }) => kind === "new")) return t("docs: {{names}} 글 추가", { names: list });
+  if (changes.every(({ kind }) => kind === "new")) return changes.some(({ id }) => isStarter(id)) ? t("docs: {{names}} 추가", { names: list }) : t("docs: {{names}} 글 추가", { names: list });
   if (changes.every(({ kind }) => isRemovalKind(kind))) return t("docs: {{names}} 삭제", { names: list });
   return t("docs: {{names}} 수정", { names: list });
 }

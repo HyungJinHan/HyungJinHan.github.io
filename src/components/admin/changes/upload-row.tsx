@@ -1,6 +1,7 @@
 import { useTranslation } from "react-i18next";
 import { Icon, MarkdownIcon } from "@/components/icons";
 import { isRemovalKind } from "@/lib/admin/changes";
+import { isStarter } from "@/lib/admin/drafts";
 import { isDemo } from "@/lib/admin/demo";
 import type { Upload, UploadItem } from "@/lib/admin/uploads";
 import { t } from "@/lib/i18n";
@@ -9,14 +10,15 @@ import { BLOG } from "../admin-shell";
 import { SMALL } from "./notices";
 import { Dot, STATUS, type Status } from "./step-list";
 
-const nameOf = ({ kind, title }: UploadItem) => (kind === "about" ? t("정보 화면") : kind === "blog" ? t("블로그 설정") : kind === "samples" || kind === "visibility" ? t("템플릿의 예시 글") : t("«{{title}}» 글", { title }));
+const nameOf = ({ id, kind, title }: UploadItem) => (isStarter(id) ? t("«{{title}}» 틀", { title }) : kind === "about" ? t("정보 화면") : kind === "blog" ? t("블로그 설정") : kind === "samples" || kind === "visibility" ? t("템플릿의 예시 글") : t("«{{title}}» 글", { title }));
 
 /** 앞의 것이 어느 배포에 담겼는지 */
 const nameOfAll = (items: UploadItem[]) => (items.length > 1 ? t("뒤에 올린 {{count}}개", { count: items.length }) : nameOf(items[0]));
 
-export function statusOf({ step, failure, joined }: Upload, { kind, isPrivate, isRevert }: UploadItem): Status {
+export function statusOf({ step, failure, joined }: Upload, { id, kind, isPrivate, isRevert }: UploadItem): Status {
   if (step === "save") return failure ? { state: "fail", text: t("저장하지 못했습니다") } : { state: "run", text: t("저장하는 중입니다") };
   if (isDemo && step === "done") return { state: "done", text: t("체험이라 저장하지 않았습니다") };
+  if (isStarter(id)) return { state: "done", text: isRemovalKind(kind) ? t("틀을 지웠습니다") : t("틀을 저장했습니다. 새 글을 쓸 때 고를 수 있습니다") };
   if (isPrivate) return { state: "done", text: t("비공개로 저장했습니다. 블로그에는 나오지 않습니다") };
   const name = joined && nameOfAll(joined.items);
   if (failure) {

@@ -1,3 +1,5 @@
+import { toPlainText } from "./text";
+
 export type SearchItem = { title: string; url: string; categories: string[]; tags: string[]; text: string };
 export type SearchResult = SearchItem & { excerpt: string };
 
@@ -46,7 +48,16 @@ function indexOfWord(text: string, word: string) {
   return index;
 }
 
-/** 본문에서 찾은 낱말의 조금 앞부터 자른다. 본문에 없으면 처음부터 */
+/** 줄 앞의 제목, 목록, 인용 표시 */
+const LINE_MARK = /^[ \t]*(?:#{1,6}|[-*>]|\d+\.)[ \t]+/gm;
+
+/** 마크다운으로 쓴 본문의 미리보기. 문법은 빼고 보이되, 문법 안에서 찾았으면 그대로 보인다 */
+export function excerptOfSource(source: string, word: string) {
+  const plain = toPlainText(source.replace(LINE_MARK, ""));
+  return excerptOf(plain.toLowerCase().includes(word) ? plain : source.replace(/\s+/g, " "), [word]);
+}
+
+/** 본문에서 찾은 낱말의 조금 앞부터 자른다. 본문에 없으면 처음부터. */
 function excerptOf(text: string, words: string[]) {
   const lower = text.toLowerCase();
   const positions = words.map((word) => {

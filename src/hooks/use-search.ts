@@ -40,7 +40,7 @@ export function useSearch(query: string) {
   }, [language]);
   useEffect(load, [load]);
   const results = useMemo(() => (items ? search(items, query) : []), [items, query]);
-  const idle = toWords(query).length === 0;
-  const status = idle ? "idle" : items ? "ready" : failed ? "failed" : "loading";
-  return { status, results, retry: load } as const;
+  const words = toWords(query);
+  const status = words.length === 0 ? "idle" : items ? "ready" : failed ? "failed" : "loading";
+  return { status, results, words, retry: load } as const;
 }

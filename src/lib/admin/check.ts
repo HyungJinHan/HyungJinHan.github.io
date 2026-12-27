@@ -7,6 +7,7 @@ import { isWebAddress } from "@/lib/sites";
 import { toSource } from "./about";
 import { findMistakes } from "./blog-form";
 import type { PostDocument } from "./document";
+import { isStarter } from "./drafts";
 import type { RepoFile } from "./github";
 import type { Plan } from "./plan";
 import type { ManagedPost } from "./posts";
@@ -103,6 +104,7 @@ export async function findProblems({ post, shown, about, blog, photos }: Plan, o
   }
   if (!post) return [];
   const { document } = post;
+  if (isStarter(post.file)) return document.title ? [] : [t("틀 이름을 적어 주세요.")];
   const problems = checkInfo(document, original?.file, posts);
   if (!document.published || problems.length) return problems;
   slugs.add(document.slug);

@@ -25,13 +25,15 @@ type InfoPaneProps = {
   used: Used[];
   /** 열면서 바로 채울 항목 */
   focusOn?: EditPart;
+  /** 글이 아니라 틀. 새 글에 옮겨지는 것만 적는다 */
+  isStarter: boolean;
   /** 블로그에 나온 글은 주소를 바꾸지 않는다 */
   isAddressFixed: boolean;
   onChange: (change: Partial<PostDocument>) => void;
   onCover: (files?: File[]) => void;
 };
 
-export function InfoPane({ document, used, focusOn, isAddressFixed, onChange, onCover }: InfoPaneProps) {
+export function InfoPane({ document, used, focusOn, isStarter, isAddressFixed, onChange, onCover }: InfoPaneProps) {
   const { t } = useTranslation();
   const { title, description, slug, categories, tags, image } = document;
   const [main = "", sub = "", ...rest] = categories;
@@ -47,14 +49,15 @@ export function InfoPane({ document, used, focusOn, isAddressFixed, onChange, on
   };
   return (
     <div ref={box} className="h-full overflow-x-hidden overflow-y-auto px-5 pt-4 pb-8 lg:px-6 lg:pt-[18px]">
-      <TextField label={t("제목")} placeholder={t("글 제목")} value={title} onValue={(value) => onChange({ title: value })} />
+      {isStarter && <p className="mb-3.5 text-[13px] leading-relaxed break-keep text-text-dim">{t("여기에 적은 것과 본문이 새 글에 채워집니다. 틀은 블로그에 나오지 않지만, 저장소가 공개라 GitHub에서는 볼 수 있습니다.")}</p>}
+      <TextField label={isStarter ? t("틀 이름") : t("제목")} placeholder={isStarter ? t("새 글을 쓸 때 고르는 이름") : t("글 제목")} value={title} onValue={(value) => onChange({ title: value })} />
       <TextField
         label={t("설명")}
         placeholder={t("목록과 검색 결과에 나오는 한 줄")}
         value={description}
         onValue={(value) => onChange({ description: value })}
       />
-      {isAddressFixed ? (
+      {isStarter ? null : isAddressFixed ? (
         <div className="mb-3.5 text-[13px] text-text-dim">
           {t("주소")}
           <div className="mt-[5px] font-mono text-sm text-text">{decodeURI(postPath(slug))}</div>
@@ -96,14 +99,16 @@ export function InfoPane({ document, used, focusOn, isAddressFixed, onChange, on
       </div>
       <TagField tags={tags} used={usedTags} onChange={(next) => onChange({ tags: next })} />
       <CoverField image={image} onPick={onCover} onRemove={() => onChange({ image: undefined })} />
-      <SwitchRow
-        label={t("공개")}
-        help={t("끄면 블로그에 나오지 않습니다. 저장소가 공개라 GitHub에서는 볼 수 있습니다")}
-        checked={document.published}
-        // 공개하는 글은 다 쓴 글이다. done 이 false 로 남으면 홈 목록에서 빠진다
-        onChange={(published) => onChange(published ? { published, done: true } : { published })}
-      />
-      {!document.published && (
+      {!isStarter && (
+        <SwitchRow
+          label={t("공개")}
+          help={t("끄면 블로그에 나오지 않습니다. 저장소가 공개라 GitHub에서는 볼 수 있습니다")}
+          checked={document.published}
+          // 공개하는 글은 다 쓴 글이다. done 이 false 로 남으면 홈 목록에서 빠진다
+          onChange={(published) => onChange(published ? { published, done: true } : { published })}
+        />
+      )}
+      {!isStarter && !document.published && (
         <SwitchRow
           label={t("작성 중")}
           help={t("목록에서 다 써 두고 숨긴 글과 구분합니다")}
@@ -111,7 +116,7 @@ export function InfoPane({ document, used, focusOn, isAddressFixed, onChange, on
           onChange={(writing) => onChange({ done: !writing })}
         />
       )}
-      {SWITCHES.map(({ key, label, help }) => (
+      {SWITCHES.filter(({ key }) => !isStarter || key !== "pin").map(({ key, label, help }) => (
         <SwitchRow key={key} label={t(label)} help={t(help)} checked={document[key]} onChange={(checked) => onChange({ [key]: checked })} />
       ))}
     </div>

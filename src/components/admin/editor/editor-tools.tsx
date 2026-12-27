@@ -34,9 +34,9 @@ const toPrompt = (type: string): Snippet => ({ before: "> ", text: "내용", aft
 const CODE: Snippet = { before: "```ts\n", text: "코드를 입력하세요", after: '\n```\n{: file="파일이름.ts"}', block: true };
 
 type PromptMenuProps = { onInsert: (snippet: Snippet) => void; onCancel: () => void };
-type EditorToolsProps = PromptMenuProps & { can: { undo: boolean; redo: boolean }; onUndo: () => void; onRedo: () => void; onPhoto: () => void; onLink: () => void; /** 정보 화면에만 있다 */ onSkills?: () => void };
+type EditorToolsProps = PromptMenuProps & { can: { undo: boolean; redo: boolean }; onUndo: () => void; onRedo: () => void; isFinding: boolean; onFind: () => void; onPhoto: () => void; onLink: () => void; /** 정보 화면에만 있다 */ onSkills?: () => void };
 
-export function EditorTools({ can, onUndo, onRedo, onInsert, onCancel, onPhoto, onLink, onSkills }: EditorToolsProps) {
+export function EditorTools({ can, onUndo, onRedo, isFinding, onFind, onInsert, onCancel, onPhoto, onLink, onSkills }: EditorToolsProps) {
   const { t } = useTranslation();
   const isMac = useIsMac();
   return (
@@ -49,6 +49,9 @@ export function EditorTools({ can, onUndo, onRedo, onInsert, onCancel, onPhoto, 
     >
       <HistoryButton icon="undo" label={t("실행 취소")} keys={shortcutText("undo", isMac)} isEnabled={can.undo} onClick={onUndo} />
       <HistoryButton icon="redo" label={t("다시 실행")} keys={shortcutText("redo", isMac)} isEnabled={can.redo} onClick={onRedo} />
+      <button type="button" aria-label={t("찾아 바꾸기")} title={`${t("찾아 바꾸기")} (${shortcutText("find", isMac)})`} aria-pressed={isFinding} onClick={onFind} className={cn(TOOL, "aria-pressed:bg-selected aria-pressed:text-text-strong")}>
+        <Icon name="search" size={16} />
+      </button>
       <Divider />
       <div className="flex min-w-0 flex-1 items-center overflow-x-auto [scrollbar-width:none] lg:gap-0.5">
         <div className="flex shrink-0 items-center max-lg:order-3 lg:gap-0.5">

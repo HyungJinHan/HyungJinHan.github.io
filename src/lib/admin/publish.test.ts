@@ -344,7 +344,7 @@ test("예시 글은 한꺼번에 비공개로 두었다가 처음 그대로 되�
   const { planned, files: next, posts: hidden } = await planAll([hide], { files, posts, photos: new Map() }, "t", { isFinal: true });
   expect(planned[0].plan.texts.map(({ after }) => read(after).published)).toEqual([false, false]);
   expect(hidden.map(({ file, status }) => [file, status])).toEqual([[FILE, "private"], [other, "private"]]);
-  const content = applyContent({ posts, samples: files }, planned);
+  const content = applyContent({ posts, samples: files, starters: [] }, planned);
   expect(content.samples).toEqual(next);
   expect(hidden.map(({ file, sha }) => ({ path: file, sha }))).toEqual(next);
 

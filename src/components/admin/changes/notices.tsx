@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { Icon } from "@/components/icons";
 import { buttonStyle } from "@/components/ui/button";
 import type { Blank } from "@/lib/admin/blanks";
+import { isStarter } from "@/lib/admin/drafts";
 import { isRemovalKind, isSetting, savedFiles, type Change } from "@/lib/admin/changes";
 import { findLinking } from "@/lib/admin/check";
 import type { ManagedPost } from "@/lib/admin/posts";
@@ -21,11 +22,11 @@ export function StaleNotice({ change, onAccept, onUndo }: { change: Change; onAc
   const { t } = useTranslation();
   return (
     <Notice color="border-syntax-number/60">
-      <p className="font-bold text-syntax-number">{change.kind === "about" ? t("그 사이 GitHub의 정보가 바뀌었습니다") : change.kind === "blog" ? t("그 사이 GitHub의 설정이 바뀌었습니다") : t("그 사이 GitHub의 글이 바뀌었습니다")}</p>
+      <p className="font-bold text-syntax-number">{change.kind === "about" ? t("그 사이 GitHub의 정보가 바뀌었습니다") : change.kind === "blog" ? t("그 사이 GitHub의 설정이 바뀌었습니다") : isStarter(change.id) ? t("그 사이 GitHub의 틀이 바뀌었습니다") : t("그 사이 GitHub의 글이 바뀌었습니다")}</p>
       <p className="mt-1">{t("달라진 부분을 확인하고 어떻게 할지 골라 주세요.")}</p>
       <div className="mt-2.5 flex gap-2">
         <button type="button" onClick={onAccept} className={SMALL}>
-          {isRemovalKind(change.kind) ? t("그래도 삭제") : isSetting(change) ? t("내 것으로 덮어쓰기") : t("내 글로 덮어쓰기")}
+          {isRemovalKind(change.kind) ? t("그래도 삭제") : isSetting(change) || isStarter(change.id) ? t("내 것으로 덮어쓰기") : t("내 글로 덮어쓰기")}
         </button>
         <button type="button" onClick={onUndo} className={SMALL}>
           {t("되돌리기")}

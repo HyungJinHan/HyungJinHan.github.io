@@ -28,7 +28,7 @@ test("내 컴퓨터의 글과 사진을 GitHub 처럼 보여 준다", async () =
   expect(find(files, ABOUT_FILE)?.sha).toBe(await contentSha(readFileSync(ABOUT_FILE, "utf8")));
   expect(files.some(({ path }) => path.startsWith("assets/img/"))).toBe(true);
   expect(files.some(({ path }) => path.startsWith("assets/img/"))).toBe(true);
-  expect(files.every(({ path }) => /^(_posts|assets)\//.test(path) || [CONFIG_FILE, ABOUT_FILE].includes(path))).toBe(true);
+  expect(files.every(({ path }) => /^(_posts|_templates|assets)\//.test(path) || [CONFIG_FILE, ABOUT_FILE].includes(path))).toBe(true);
 });
 
 test("올리면 목록만 바뀌고 파일은 그대로다", async () => {

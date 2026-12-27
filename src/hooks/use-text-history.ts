@@ -37,6 +37,9 @@ export function useTextHistory(field: RefObject<HTMLTextAreaElement | null>, val
     write: (after: string, isSameLetter: boolean) => {
       if (after !== latest.current) keep(record(history.current, { before: latest.current, after, at: Date.now(), isSameLetter }), after);
     },
+    replace: (after: string) => {
+      if (after !== latest.current) keep(record(history.current, { before: latest.current, after, at: Date.now(), isSameLetter: false, isReplaced: true }), after);
+    },
     undo: () => step(undo),
     redo: () => step(redo),
   };

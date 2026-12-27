@@ -33,7 +33,7 @@ test("글과 설정을 한 번에 올린다", async () => {
   const { planned, files: after } = await planAll([edit, blog], repository, "t", { isFinal: true });
   expect(planned.flatMap(({ plan }) => plan.files.map(({ path }) => path))).toEqual([FILE, CONFIG_FILE]);
   expect(after.map(({ path }) => path)).toEqual(files.map(({ path }) => path));
-  const content = applyContent({ posts: [post], blogSha: SET, aboutSha: "about", samples: [] }, planned);
+  const content = applyContent({ posts: [post], blogSha: SET, aboutSha: "about", samples: [], starters: [] }, planned);
   expect(content.posts!.map(({ title }) => title)).toEqual(["나무"]);
   expect(content.blogSha).toBe(planned[1].sha);
   expect(content).not.toHaveProperty("aboutSha");
@@ -97,7 +97,7 @@ test("주소나 카테고리를 비운 글도 견주어 볼 수 있다", async (
 });
 
 test("여러 개를 올리는 커밋 메시지", () => {
-  const change = (kind: string, title: string) => ({ kind, title }) as Change;
+  const change = (kind: string, title: string) => ({ id: title, kind, title }) as Change;
   expect(groupMessage([change("blog", "블로그 설정"), change("about", "정보 화면")])).toBe("chore: 블로그 설정, 정보 화면 수정");
   expect(groupMessage([change("new", "가"), change("new", "나")])).toBe("docs: 가, 나 글 추가");
   expect(groupMessage([change("delete", "가"), change("samples", "예시 글 3개")])).toBe("docs: 가, 예시 글 3개 삭제");

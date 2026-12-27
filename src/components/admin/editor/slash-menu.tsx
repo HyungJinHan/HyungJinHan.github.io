@@ -54,7 +54,7 @@ export function SlashMenu({ query, items, active, line, field, onChoose }: Slash
     >
       <div className="flex h-11 shrink-0 items-center gap-[9px] border-b px-3.5 text-[15px] text-text-dim lg:h-9 lg:text-sm">
         <Icon name="search" size={15} />
-        <span className={cn("min-w-0 flex-1 truncate", query && "text-text-strong")}>{query || t("이어서 입력해 찾기. 예: 표, 사진")}</span>
+        <span className={cn("min-w-0 flex-1 truncate", query && "text-text-strong")}>{query || t("이어서 입력해 찾기. 예: 표, 화살표")}</span>
         {query && items.length > 0 && <span className="text-xs">{t("{{count}}개", { count: items.length })}</span>}
       </div>
       {items.length === 0 && (

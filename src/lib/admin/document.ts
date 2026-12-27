@@ -27,7 +27,7 @@ export const BLANK: PostDocument = {
   body: "",
 };
 
-export const titleOf = ({ title }: Pick<PostDocument, "title">) => title.trim() || t("제목 없는 글");
+export const titleOf = ({ title }: Pick<PostDocument, "title">, isStarter = false) => title.trim() || (isStarter ? t("이름 없는 틀") : t("제목 없는 글"));
 
 /** 머리말을 읽을 수 없으면 오류를 낸다. 머리말을 모른 채 고치면 원래 있던 것이 사라진다 */
 export function toDocument(source: string, slug: string): PostDocument {

@@ -6,6 +6,7 @@ import { flushSync } from "react-dom";
 import { useTranslation } from "react-i18next";
 import { TabTrigger } from "@/components/ui/tab-trigger";
 import { useIsDesktop } from "@/hooks/use-media";
+import { lineAt, useFind } from "@/hooks/use-find";
 import { useInserts } from "@/hooks/use-inserts";
 import { useSaveShortcuts } from "@/hooks/use-save-shortcuts";
 import { useTextHistory } from "@/hooks/use-text-history";
@@ -13,12 +14,15 @@ import { lacksAlt } from "@/lib/admin/blanks";
 import type { PostDocument } from "@/lib/admin/document";
 import { insertSnippet, placeAfter, type Snippet } from "@/lib/admin/insert";
 import { findImages } from "@/lib/admin/photos/image-text";
+import { editAt } from "@/lib/admin/reveal";
+import { findAll } from "@/lib/search/find";
 import type { ManagedPost } from "@/lib/admin/posts";
 import type { EditPart } from "@/lib/admin/route";
 import { ABOUT_ID } from "@/lib/admin/drafts";
 import { ABOUT_SYNTAX, SYNTAX, type Syntax } from "@/lib/admin/syntax";
 import { writeSkills } from "@/lib/skills";
 import { EditorTools } from "./editor-tools";
+import { FindBar } from "./find-bar";
 import { GuidePane } from "./guide-pane";
 import { LinkDialog } from "./link-dialog";
 import { PhotoDialog } from "./photo/photo-dialog";
@@ -39,6 +43,8 @@ type WriterProps = {
   startTab: "write" | "info";
   /** 열면서 바로 갈 곳 */
   openPart?: EditPart;
+  /** 열면서 본문에서 찾을 말 */
+  find?: string;
   isChanged: boolean;
   hasFailed: boolean;
   onBody: (body: string) => void;
@@ -58,13 +64,13 @@ type WriterProps = {
 };
 
 /** 본문을 쓰는 곳. PC 는 왼쪽에 쓰고 오른쪽에서 확인한다. 휴대폰은 탭으로 한 번에 하나씩 본다 */
-export function Writer({ posts, id, document, startTab, openPart, isChanged, hasFailed, onBody, onCover, onRetry, onExpire, token, infoLabel, info, head, foot, calendar }: WriterProps) {
+export function Writer({ posts, id, document, startTab, openPart, find: first, isChanged, hasFailed, onBody, onCover, onRetry, onExpire, token, infoLabel, info, head, foot, calendar }: WriterProps) {
   const { t } = useTranslation();
   const { body, isAbout } = document;
   const syntax = isAbout ? ABOUT_SYNTAX : SYNTAX;
   const field = useRef<HTMLTextAreaElement>(null);
   /** 미리보기가 따라갈 본문의 줄 */
-  const caret = useRef<number | null>(null);
+  const caret = useRef<number | null>(first ? lineAt(body, findAll(body, first)[0]?.from ?? 0) : null);
   const [pointed, setPointed] = useState<{ line: number } | null>(null);
   const isDesktop = useIsDesktop();
   const [part, setPart] = useState(openPart);
@@ -75,7 +81,22 @@ export function Writer({ posts, id, document, startTab, openPart, isChanged, has
   const { request, skills, link, pickPhoto } = inserts;
   const pickers = { skills: inserts.pickSkills, link: () => inserts.pickLink(), post: () => inserts.pickLink(true) };
   const linkable = useMemo(() => posts.filter(({ status, file }) => status === "published" && file !== id), [posts, id]);
-  const saves = useSaveShortcuts({ id, isBlocked: request !== null || skills !== null || link !== null, isChanged, hasFailed, onRetry });
+  const isBlocked = request !== null || skills !== null || link !== null;
+  const findInput = useRef<HTMLInputElement>(null);
+  const find = useFind({
+    input: findInput,
+    field,
+    body,
+    first,
+    isBlocked,
+    onOpen: () => !isDesktop && setTab("write"),
+    onReplace: history.replace,
+    onMove: (line) => {
+      caret.current = line;
+      setPointed({ line });
+    },
+  });
+  const saves = useSaveShortcuts({ id, isBlocked, isChanged, hasFailed, onRetry });
 
   const insert = (snippet: Snippet) => {
     if (field.current) insertSnippet(field.current, snippet);
@@ -105,12 +126,14 @@ export function Writer({ posts, id, document, startTab, openPart, isChanged, has
           {/* 키보드가 있는 PC 에만 보인다 */}
           {isDesktop && <PaneTab value="shortcuts" label={t("단축키")} />}
         </Tabs.List>
-        <div hidden={!isDesktop && shown !== "write"} className="min-h-0 [grid-area:pane] lg:border-r lg:[grid-area:text]">
+        <div hidden={!isDesktop && shown !== "write"} className="flex min-h-0 flex-col [grid-area:pane] [&[hidden]]:hidden lg:border-r lg:[grid-area:text]">
+          {find.isOpen && <FindBar input={findInput} find={find} history={history} />}
           <TextEditor
             field={field}
             value={body}
             syntax={syntax}
             history={history}
+            find={find.isOpen ? find : undefined}
             onCaret={(line, isPressed) => {
               caret.current = line;
               if (isPressed) setPointed({ line });
@@ -124,6 +147,8 @@ export function Writer({ posts, id, document, startTab, openPart, isChanged, has
             can={history.can}
             onUndo={history.undo}
             onRedo={history.redo}
+            isFinding={find.isOpen}
+            onFind={find.isOpen ? find.close : find.open}
             onInsert={insert}
             onCancel={() => field.current?.focus()}
             onPhoto={() => pickPhoto({ for: "body" })}
@@ -143,6 +168,10 @@ export function Writer({ posts, id, document, startTab, openPart, isChanged, has
             onImage={(index, element) => {
               setPart(undefined);
               inserts.editImage(index, element);
+            }}
+            onLine={(line) => {
+              if (!isDesktop) flushSync(() => setTab("write"));
+              if (field.current) editAt(field.current, line);
             }}
           />
         </Tabs.Content>

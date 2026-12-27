@@ -8,10 +8,10 @@ import { DemoBar } from "./demo-badge";
 import { MobileNav } from "./mobile-nav";
 import { HelpSheet } from "./news/help-menu";
 
-type ListScreenProps = { account: Account; onNew?: () => void; changeCount?: number; isLoading?: boolean; children: ReactNode };
+type ListScreenProps = { account: Account; onNew?: () => void; /** 만든 틀이 없을 때만 준다. 있으면 «새 글 쓰기»의 창에서 만든다 */ onStarter?: () => void; changeCount?: number; isLoading?: boolean; children: ReactNode };
 
 /** 글 목록을 둘러싼 탭과 휴대폰의 위아래 메뉴 */
-export const ListScreen = ({ account, onNew, changeCount, isLoading, children }: ListScreenProps) => {
+export const ListScreen = ({ account, onNew, onStarter, changeCount, isLoading, children }: ListScreenProps) => {
   const { t } = useTranslation();
   return (
     <>
@@ -20,7 +20,13 @@ export const ListScreen = ({ account, onNew, changeCount, isLoading, children }:
           <AccountMenu {...account} side="bottom" className="flex size-12 items-center justify-center" imageClass="size-5" />
           <HelpSheet className="flex size-12 items-center justify-center text-text-dim" />
           <span className="flex-1 truncate text-center font-medium text-text-strong">{t("글 목록")}</span>
-          <span className="w-12" />
+          {onStarter ? (
+            <button type="button" aria-label={t("틀 만들기")} onClick={onStarter} className="flex size-12 items-center justify-center text-text-dim">
+              <Icon name="copy" size={19} />
+            </button>
+          ) : (
+            <span className="w-12" />
+          )}
           {onNew ? (
             <button type="button" aria-label={t("새 글 쓰기")} onClick={onNew} className="flex size-12 items-center justify-center text-link">
               <Icon name="plus" size={22} />

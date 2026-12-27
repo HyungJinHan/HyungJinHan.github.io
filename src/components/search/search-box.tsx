@@ -17,7 +17,7 @@ export function SearchBox({ popularTags, onClose }: SearchBoxProps) {
   const list = useRef<HTMLDivElement>(null);
   const [query, setQuery] = useState("");
   const [active, setActive] = useState(0);
-  const { status, results, retry } = useSearch(query);
+  const { status, results, words, retry } = useSearch(query);
   const optionId = (index: number) => `${listId}-${index}`;
 
   const change = (value: string) => {
@@ -98,6 +98,7 @@ export function SearchBox({ popularTags, onClose }: SearchBoxProps) {
             <SearchResults
               id={listId}
               results={results}
+              words={words}
               active={active}
               optionId={optionId}
               onActive={setActive}

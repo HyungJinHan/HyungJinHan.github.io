@@ -1,8 +1,9 @@
 import { tRaw } from "@/lib/i18n";
+import type { Range } from "@/lib/search/find";
 
 /** 본문에 넣는 문법. text 자리는 고른 글자가 있으면 그것으로 바뀐다 */
 export type Snippet = { before: string; text: string; after: string; block?: boolean };
-export type Range = { from: number; to: number };
+export type { Range };
 
 /** 넣어 둔 예시 말도 화면의 언어로 바꾼다. 본문의 {{ }} 는 문법이라 건드리지 않는다 */
 export const localize = <T extends Snippet>(snippet: T): T => ({

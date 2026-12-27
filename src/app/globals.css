@@ -295,14 +295,21 @@
 
   &::before {
     position: absolute;
-    left: 6px;
-    width: 26px;
+    left: 0;
+    width: 32px;
+    font-size: 13px;
+    /* 글자는 작아도 본문의 줄과 높이가 같다. 네 자리까지 한 줄에 들어간다 */
+    line-height: 27.2px;
     text-align: right;
+    white-space: nowrap;
     color: var(--line-number);
     content: attr(data-number) / "";
 
     @media (width >= 64rem) {
-      left: 14px;
+      left: 6px;
+      width: 34px;
+      font-size: inherit;
+      line-height: inherit;
     }
   }
 }

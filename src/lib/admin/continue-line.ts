@@ -16,11 +16,39 @@ export function continueLine(source: string, caret: number): Edit | null {
   if (!quote.includes(">") && !bullet && !number) return null;
 
   const isLineEnd = caret === source.length || source[caret] === "\n";
-  if (!line.slice(head.length).trim() && isLineEnd) return leave(source, from, caret);
+  if (!line.slice(head.length).trim() && isLineEnd) return withNumbers(source, leave(source, from, caret), caret, head, Number(number) + 1, -1);
   const next = bullet ? `${bullet}${space}${task ? "[ ] " : ""}` : number ? `${Number(number) + 1}${dot}${gap}` : "";
   const text = quote + next;
   const end = caret + text.length;
-  return { range: { from: caret, to: caret }, text, select: { from: end, to: end } };
+  const edit = { range: { from: caret, to: caret }, text, select: { from: end, to: end } };
+  return withNumbers(source, edit, caret, head, Number(number) + 1, 1);
+}
+
+/** 번호 목록 가운데에 줄을 넣거나 빼면 이어지는 번호도 함께 바꾼다. 1. 만 되풀이해 쓴 목록은 그대로 둔다 */
+function withNumbers(source: string, edit: Edit, caret: number, head: string, first: number, step: 1 | -1): Edit {
+  const [, quote, , , , number, dot] = MARK.exec(head)!;
+  if (!number) return edit;
+  const from = Math.max(source.indexOf("\n", caret) + 1 || source.length, edit.range.to);
+  let at = from;
+  let expected = first;
+  let changed = "";
+  let to = from;
+  for (const line of source.slice(from).split("\n")) {
+    const [, itsQuote, , , , itsNumber, itsDot] = MARK.exec(line)!;
+    const isItem = itsNumber && itsQuote === quote && itsDot === dot;
+    if (isItem && Number(itsNumber) !== expected) break;
+    // 안쪽에 들여 쓴 줄과 빈 줄은 지나간다
+    if (!isItem && line.trim() && !(line.startsWith(quote) && /^(?:\s|$)/.test(line.slice(quote.length)))) break;
+    if (isItem) {
+      const next = `${quote}${expected + step}${line.slice(quote.length + itsNumber.length)}`;
+      changed += source.slice(to, at) + next;
+      to = at + line.length;
+      expected++;
+    }
+    at += line.length + 1;
+  }
+  if (!changed) return edit;
+  return { ...edit, range: { from: edit.range.from, to }, text: edit.text + source.slice(edit.range.to, from) + changed };
 }
 
 /** 빈 줄을 남겨 다음 글과 나눈다. 안내 상자의 표시는 인용과 떨어지면 안 되므로 그 아래로 간다 */

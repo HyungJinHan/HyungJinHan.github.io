@@ -7,23 +7,27 @@ import { useTemplateUpdate } from "@/hooks/use-template-update";
 import { usePublish } from "@/hooks/use-publish";
 import { useRoute } from "@/hooks/use-route";
 import type { Session } from "@/lib/admin/auth";
+import { toStarterDeletion } from "@/lib/admin/discard";
+import { originalOf, startFrom, toChoices } from "@/lib/admin/starters";
 import { removedFiles, toChanges, toAboutChange, toBlogChange } from "@/lib/admin/changes";
 import type { Content } from "@/lib/admin/content";
-import { createId, draftStore, aboutStore, blogStore } from "@/lib/admin/drafts";
+import { createId, createStarterId, isStarter, draftStore, aboutStore, blogStore } from "@/lib/admin/drafts";
 import { photoStore } from "@/lib/admin/photos/store";
 import type { RepoFile } from "@/lib/admin/github";
 import type { ManagedPost } from "@/lib/admin/posts";
-import { editPath } from "@/lib/admin/route";
+import { editPath, startPath } from "@/lib/admin/route";
 import { findTarget, toRows } from "@/lib/admin/rows";
 import type { Calendar } from "@/lib/archive/calendar";
 import { AboutScreen } from "./about/about-screen";
 import { AdminShell } from "./admin-shell";
 import { BlogScreen } from "./blog/blog-screen";
 import { ChangesScreen } from "./changes/changes-screen";
+import { ConfirmDialog, type Confirm } from "./confirm-dialog";
 import { ContactScreen } from "./contact/contact-screen";
 import { AccountStatus } from "./demo-badge";
 import { EditScreen } from "./editor/edit-screen";
 import { ListScreen } from "./list-screen";
+import { NewPostDialog } from "./new-post-dialog";
 import { useTemplateNews } from "./news/template-news";
 import { PostList } from "./post-list";
 import { DoneToast } from "./update/done-toast";
@@ -41,19 +45,22 @@ type AdminHomeProps = {
   changeContent: (change: (content: Content) => Partial<Content>) => void;
 };
 
-const openNew = () => {
+const openBlank = () => {
   location.hash = editPath(createId());
+};
+const openStarter = () => {
+  location.hash = editPath(createStarterId());
 };
 
 /** 목록은 글을 고치는 동안에도 남겨 두어 돌아왔을 때 찾던 말과 보던 자리가 그대로다 */
-export function AdminHome({ session, content: { posts: saved, aboutSha, blogSha, samples }, calendar, onLogout, expire, renew, refresh, changeContent }: AdminHomeProps) {
-  const { t } = useTranslation();
+export function AdminHome({ session, content: { posts: saved, aboutSha, blogSha, samples, starters }, calendar, onLogout, expire, renew, refresh, changeContent }: AdminHomeProps) {
+  const { t, i18n } = useTranslation();
   const written = useDrafts();
   const removals = useRemovals();
   const visibilities = useVisibilities();
   const aboutDraft = useAboutDraft();
   const blogDraft = useBlogDraft();
-  const changes = [...toChanges(saved, written, removals, visibilities), ...toAboutChange(aboutDraft, aboutSha), ...toBlogChange(blogDraft, blogSha)];
+  const changes = [...toChanges([...saved, ...starters], written, removals, visibilities), ...toAboutChange(aboutDraft, aboutSha), ...toBlogChange(blogDraft, blogSha)];
   // 지우기로 한 글은 올리기 전에도 목록에서 뺀다
   const removed = new Set(changes.flatMap(removedFiles));
   const visibility = changes.find((change) => change.kind === "visibility");
@@ -61,9 +68,16 @@ export function AdminHome({ session, content: { posts: saved, aboutSha, blogSha,
   const posts = saved
     .filter(({ file }) => !removed.has(file))
     .map((post): ManagedPost => (visibility && switched.has(post.file) ? { ...post, status: visibility.published ? "published" : "private" } : post));
-  const drafts = written.filter(({ id }) => !removed.has(id));
+  const drafts = written.filter(({ id }) => !removed.has(id) && !isStarter(id));
+  const starterDrafts = written.filter(({ id }) => !removed.has(id) && isStarter(id));
+  const keptStarters = starters.filter(({ file }) => !removed.has(originalOf(file)));
+  const choices = toChoices(keptStarters, starterDrafts, i18n.language);
+  const [isChoosing, setChoosing] = useState(false);
+  const [deleting, setDeleting] = useState<Confirm | null>(null);
+  const openNew = choices.length ? () => setChoosing(true) : openBlank;
   const route = useRoute();
-  const target = findTarget(route.screen === "edit" ? route.id : null, posts, drafts);
+  const target = findTarget(route.screen === "edit" ? route.id : null, [...posts, ...keptStarters], [...drafts, ...starterDrafts]);
+  const start = route.screen === "edit" ? choices.find(({ id }) => id === route.from)?.document : undefined;
   const isList = !target && !["changes", "update", "about", "blog", "contact"].includes(route.screen);
   const publisher = usePublish({ posts: saved, token: session.token, renew, refresh, onContent: changeContent, onExpire: expire });
   const isUpdate = route.screen === "update";
@@ -95,8 +109,8 @@ export function AdminHome({ session, content: { posts: saved, aboutSha, blogSha,
             </>
           }
         >
-          <ListScreen account={account} onNew={openNew} changeCount={changes.length}>
-            <PostList rows={rows} samples={untouched} removedSamples={changes.find((change) => change.kind === "samples")} visibility={visibility} onNew={openNew} />
+          <ListScreen account={account} onNew={openNew} onStarter={choices.length ? undefined : openStarter} changeCount={changes.length}>
+            <PostList rows={rows} samples={untouched} removedSamples={changes.find((change) => change.kind === "samples")} visibility={visibility} drafts={drafts} token={session.token} onNew={openNew} onStarter={choices.length ? undefined : openStarter} onExpire={expire} />
           </ListScreen>
         </AdminShell>
       </div>
@@ -105,6 +119,8 @@ export function AdminHome({ session, content: { posts: saved, aboutSha, blogSha,
           key={target.id}
           target={target}
           openPart={route.screen === "edit" ? route.part : undefined}
+          find={route.screen === "edit" ? route.find : undefined}
+          start={start && startFrom(start)}
           posts={posts}
           drafts={drafts}
           token={session.token}
@@ -161,6 +177,18 @@ export function AdminHome({ session, content: { posts: saved, aboutSha, blogSha,
           onExpire={expire}
         />
       )}
+      <NewPostDialog
+        open={isChoosing}
+        choices={choices}
+        onStart={(choice) => {
+          setChoosing(false);
+          if (choice) location.hash = startPath(createId(), choice.id);
+          else openBlank();
+        }}
+        onDelete={(choice) => setDeleting(toStarterDeletion(choice))}
+        onClose={() => setChoosing(false)}
+      />
+      <ConfirmDialog confirm={deleting} onClose={() => setDeleting(null)} />
       {/* 글을 쓰는 중에는 미룬다 */}
       {updater.finished && !target && <DoneToast finished={updater.finished} onCelebrated={updater.celebrated} onClose={updater.dismiss} />}
     </>

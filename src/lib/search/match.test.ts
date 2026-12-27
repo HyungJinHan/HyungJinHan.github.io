@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { search, toWords, type SearchItem } from "./match";
+import { excerptOfSource, search, toWords, type SearchItem } from "./match";
 
 const item = (title: string, text = "", tags: string[] = []): SearchItem => ({
   title,
@@ -34,4 +34,10 @@ test("치는 중인 낱자는 빼고 찾는다", () => {
 test("미리보기는 찾은 낱말 가까이에서 시작한다", () => {
   const [result] = search([item("글", `${"앞말 ".repeat(50)}트리 뒷말`)], "트리");
   expect(result.excerpt).toMatch(/^…(앞말 )+트리 뒷말$/);
+});
+
+test("관리자의 미리보기는 문법을 빼고, 문법 안에서 찾았으면 그대로 보인다", () => {
+  const source = '#### 공격\n- IP <span class="blud">스푸핑</span>';
+  expect(excerptOfSource(source, "스푸핑")).toBe("공격 IP 스푸핑");
+  expect(excerptOfSource(source, "blud")).toContain('class="blud"');
 });

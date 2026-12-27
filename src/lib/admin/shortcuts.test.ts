@@ -57,6 +57,12 @@ test("이어서 친 글자는 한 번에, 쉬었다 친 글자와 넣은 문법�
   expect(undo(NO_HISTORY, "")).toBeNull();
 });
 
+test("찾아서 바꾼 것은 글자 수가 같아도 하나씩 되돌린다", () => {
+  const typed = record(NO_HISTORY, { before: "", after: "가", at: 1000, isSameLetter: false });
+  const replaced = record(typed, { before: "가", after: "나", at: 1100, isSameLetter: false, isReplaced: true });
+  expect(record(replaced, { before: "나", after: "다", at: 1200, isSameLetter: false, isReplaced: true }).past).toEqual(["", "가", "나"]);
+});
+
 test("되돌린 자리에 커서를 둔다", () => {
   expect(changeEnd("가 나", "가 다라 나")).toBe(5);
   expect(changeEnd("가 다라 나", "가 나")).toBe(2);

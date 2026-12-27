@@ -11,10 +11,10 @@ const LIMIT = 200;
 const PAUSE = 700;
 const GROUP_LENGTH = 30;
 
-type Change = { before: string; after: string; at: number; /** 한글 한 글자를 아직 만드는 중 */ isSameLetter: boolean };
+type Change = { before: string; after: string; at: number; /** 한글 한 글자를 아직 만드는 중 */ isSameLetter: boolean; /** 찾아서 바꿨다. 한 글자만 달라져도 친 것과 섞지 않는다 */ isReplaced?: boolean };
 
-export function record({ past, typedAt }: History, { before, after, at, isSameLetter }: Change): History {
-  const isTyped = isSameLetter || Math.abs(after.length - before.length) <= 1;
+export function record({ past, typedAt }: History, { before, after, at, isSameLetter, isReplaced }: Change): History {
+  const isTyped = !isReplaced && (isSameLetter || Math.abs(after.length - before.length) <= 1);
   const base = past.at(-1);
   const isJoined =
     isTyped &&

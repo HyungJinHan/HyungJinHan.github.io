@@ -9,3 +9,6 @@ export function parseFileName(path: string) {
   const [, date, slug] = FILE_NAME.exec(path) ?? [];
   return slug ? { date, slug, url: postPath(slug) } : null;
 }
+
+/** 주소로 쓰는 이름. 날짜가 없는 파일은 이름 그대로 */
+export const slugOf = (path: string) => parseFileName(path)?.slug ?? path.slice(path.lastIndexOf("/") + 1).replace(/\.md$/, "");

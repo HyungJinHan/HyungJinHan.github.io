@@ -1,4 +1,4 @@
-export type ShortcutId = "save" | "undo" | "redo" | "publish" | "bold" | "link" | "indent" | "outdent" | "moveUp" | "moveDown" | "comment";
+export type ShortcutId = "save" | "undo" | "redo" | "publish" | "find" | "bold" | "link" | "indent" | "outdent" | "moveUp" | "moveDown" | "comment";
 
 /** id 가 없는 것은 안내만 한다. Mod 는 맥에서 ⌘, 나머지에서 Ctrl */
 type Shortcut = { id?: ShortcutId; label: string; keys: string[] };
@@ -11,6 +11,7 @@ export const SHORTCUTS: { group: string; items: Shortcut[] }[] = [
       { id: "save", label: "저장", keys: ["Mod", "S"] },
       { id: "undo", label: "실행 취소", keys: ["Mod", "Z"] },
       { id: "redo", label: "다시 실행", keys: ["Mod", "Shift", "Z"] },
+      { id: "find", label: "찾아 바꾸기", keys: ["Mod", "F"] },
       { id: "publish", label: "업로드 준비로 가기", keys: ["Mod", "Enter"] },
     ],
   },

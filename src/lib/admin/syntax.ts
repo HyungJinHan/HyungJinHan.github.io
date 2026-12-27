@@ -52,6 +52,8 @@ const ENTRIES: Entry[] = [
   ["이미지", "설명 붙은 이미지", "image caption 사진 그림", "이미지 바로 아래 줄에 _ 로 감쌉니다", "![", "이미지 설명", "](/assets/img/이미지.png)\n_아래에 보일 설명_", true, "![트리 구조](/assets/img/computer-science/data-structure/tree/tree_1.png)\n_트리의 기본 구조_"],
   ["이미지", "테마별 이미지", "image light dark 사진 그림", "밝은 테마와 어두운 테마에서 다른 이미지를 보여 줍니다", "![", "밝은 이미지", "](/assets/img/밝은.png){: .light}\n![어두운 이미지](/assets/img/어두운.png){: .dark}", true, "![구조](/assets/img/cursor_light.png){: .light}\n![구조](/assets/img/cursor_dark.png){: .dark}"],
   ["공부용", "빈칸", "blank quiz 퀴즈", "채워 넣을 자리를 넓게 비워 둡니다", "(<span class=\"blank\">", "①", "</span>)", false, "3계층의 이름은 (<span class=\"blank\">①</span>)이다."],
+  ["공부용", "객관식 보기", "choices quiz 지문 문제 시험", "하나만 골라지는 보기입니다. 줄을 더하면 보기가 늘어납니다", "1. ", "보기 1", "\n2. 보기 2\n3. 보기 3\n4. 보기 4\n{: .choices}", true, "1. 스택\n2. 큐\n3. 트리\n4. 그래프\n{: .choices}"],
+  ["공부용", "메모", "memo note 답 적기", "읽는 사람이 적는 칸입니다. 적은 것은 그 브라우저에만 남습니다", "<div data-note=\"", "1번 답", "\"></div>", true, "<div data-note=\"1번 답\"></div>"],
   ["공부용", "각주", "footnote", "글 맨 아래에 설명을 답니다", "[^", "이름", "]", false, "트리는 `DAG`[^dag]의 한 종류이다.\n\n[^dag]: 방향성이 있고 순환하지 않는 그래프"],
 ];
 
@@ -102,15 +104,15 @@ export const ABOUT_SYNTAX: Syntax[] = [
   ...SYNTAX,
 ];
 
-const compact = (text: string) => text.toLowerCase().replace(/\s/g, "");
+export const compact = (text: string) => text.toLowerCase().replace(/\s/g, "");
 
 export function searchSyntax(syntax: Syntax[], query: string) {
   const word = compact(query);
   return syntax.filter(({ name, keywords, group }) => compact(`${name} ${t(name, { context: "syntax" })} ${keywords} ${t(keywords)} ${group} ${t(group)}`).includes(word));
 }
 
-/** 줄 맨 앞이나 빈칸 뒤에 / 를 쓰면 메뉴를 연다. 주소나 날짜 안의 / 는 아니다 */
+/** 줄 맨 앞이나 빈칸, 여는 괄호 뒤에 / 를 쓰면 메뉴를 연다. 주소나 날짜 안의 / 는 아니고, ]( 뒤는 링크의 주소를 적는 자리다 */
 export function findSlash(text: string, caret: number) {
-  const word = /(?:^|\s)\/([^\s/]*)$/.exec(text.slice(0, caret))?.[1];
+  const word = /(?:^|\s|(?:^|[^\]])[(「『“])\/([^\s/]*)$/.exec(text.slice(0, caret))?.[1];
   return word === undefined ? null : { from: caret - word.length - 1, query: word };
 }

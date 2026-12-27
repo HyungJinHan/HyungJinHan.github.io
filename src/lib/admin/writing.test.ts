@@ -4,8 +4,9 @@ import type { Draft } from "./drafts";
 import { placeAfter, planInsert } from "./insert";
 import { readLines } from "./lines";
 import type { ManagedPost } from "./posts";
-import { changesPath, editPath, readRoute } from "./route";
+import { changesPath, editPath, readRoute, findPath } from "./route";
 import { toRows } from "./rows";
+import { searchAll, searchSymbols } from "./symbols";
 import { findSlash, searchSyntax, SYNTAX } from "./syntax";
 
 const heading = { before: "## ", text: "제목", after: "", block: true };
@@ -68,4 +69,26 @@ test("저장했다가 꺼낸 글도 원래와 같다고 본다", () => {
   expect(document).toMatchObject({ slug: "slug", body: "본문\n", published: true });
   expect(isSame(JSON.parse(JSON.stringify(document)), document)).toBe(true);
   expect(isSame({ ...document, body: "" }, document)).toBe(false);
+});
+
+test("본문에서 찾은 말을 주소에 담아 연다", () => {
+  const id = "_posts/개발/2026-01-01-글.md";
+  expect(readRoute(findPath(id, "a/b 스푸핑"))).toMatchObject({ screen: "edit", id, find: "a/b 스푸핑", part: undefined });
+});
+
+test("/ 는 여는 괄호 뒤에서도 열리고 링크의 주소에서는 열리지 않는다", () => {
+  expect(findSlash("다음 (/1", 6)).toEqual({ from: 4, query: "1" });
+  expect(findSlash("[글](/posts", 11)).toBeNull();
+});
+
+test("특수문자를 번호, 자음, 이름, 비슷한 기호로 찾는다", () => {
+  const first = (query: string) => searchAll(SYNTAX, query)[0]?.name;
+  expect(["1", "2", "10", "ㄱ", "->", "곱하기", "이상", "참고"].map(first)).toEqual(["①", "②", "⑩", "㉠", "→", "×", "≥", "※"]);
+  expect(searchSymbols("화살표")).toHaveLength(8);
+  expect(searchSymbols("오른쪽화살표").map(({ name }) => name)).toEqual(["→"]);
+  expect(searchSymbols("특수문자").length).toBeGreaterThan(60);
+  // 이름이 같은 문법이 있으면 문법이 먼저다
+  expect(first("주의")).toBe("안내 상자 · 주의");
+  expect(first("표")).toBe("표");
+  expect(searchAll(SYNTAX, "")).toHaveLength(SYNTAX.length);
 });

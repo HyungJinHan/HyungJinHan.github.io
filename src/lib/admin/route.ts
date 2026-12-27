@@ -16,11 +16,15 @@ export type EditPart = (typeof PARTS)[number];
 export type Route =
   | { screen: "update"; /** 체험할 때 볼 경우 */ sample?: string }
   | { screen: "contact"; isList: boolean }
-  | { screen: "list" } | { screen: "about" } | { screen: "blog" } | { screen: "connect" } | { screen: "edit"; id: string; part?: EditPart } | { screen: "changes"; id: string };
+  | { screen: "list" } | { screen: "about" } | { screen: "blog" } | { screen: "connect" } | { screen: "edit"; id: string; part?: EditPart; /** 열면서 본문에서 찾을 말 */ find?: string; /** 새 글에 채워 넣을 틀 */ from?: string } | { screen: "changes"; id: string };
 
 /** 화면은 주소의 # 뒤로 정한다. 정적 사이트라 글마다 주소를 따로 만들 수 없다 */
 export const LIST_PATH = "#/";
 export const editPath = (id: string, part?: EditPart) => EDIT + encodeURIComponent(id) + (part ? `/${part}` : "");
+/** 본문에서 찾은 자리부터 연다 */
+export const findPath = (id: string, word: string) => `${editPath(id)}/find/${encodeURIComponent(word)}`;
+/** 틀의 내용을 채운 채로 새 글을 연다 */
+export const startPath = (id: string, starter: string) => `${editPath(id)}/from/${encodeURIComponent(starter)}`;
 /** 글을 정하지 않으면 바뀐 글 가운데 첫 번째를 보인다 */
 export const changesPath = (id = "") => CHANGES + encodeURIComponent(id);
 
@@ -32,8 +36,9 @@ export function readRoute(hash: string): Route {
   if (hash === UPDATE_PATH || hash.startsWith(`${UPDATE_PATH}/`)) return { screen: "update", sample: hash.slice(UPDATE_PATH.length + 1) || undefined };
   try {
     if (hash.startsWith(EDIT)) {
-      const [id, part] = hash.slice(EDIT.length).split("/");
-      return { screen: "edit", id: decodeURIComponent(id), part: PARTS.find((name) => name === part) };
+      const [id, part, word] = hash.slice(EDIT.length).split("/");
+      const detail = word && decodeURIComponent(word);
+      return { screen: "edit", id: decodeURIComponent(id), part: PARTS.find((name) => name === part), find: part === "find" ? detail : undefined, from: part === "from" ? detail : undefined };
     }
     if (hash.startsWith(CHANGES)) return { screen: "changes", id: decodeURIComponent(hash.slice(CHANGES.length)) };
   } catch {

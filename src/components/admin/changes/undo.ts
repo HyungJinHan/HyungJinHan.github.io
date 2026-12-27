@@ -1,4 +1,5 @@
 import type { Change } from "@/lib/admin/changes";
+import { isStarter } from "@/lib/admin/drafts";
 import { discardDraft } from "@/lib/admin/discard";
 import { t } from "@/lib/i18n";
 import type { Confirm } from "../confirm-dialog";
@@ -22,6 +23,21 @@ export function toUndo(change: Change): Confirm | null {
       action: t("되돌리기"),
       run,
     };
+  }
+  if (isStarter(change.id)) {
+    return change.kind === "new"
+      ? {
+          title: t("«{{title}}» 틀을 삭제할까요?", { title: change.title }),
+          description: t("아직 올리지 않은 틀이라 이 브라우저에서 바로 지워지고 되살릴 수 없습니다."),
+          action: t("삭제"),
+          run,
+        }
+      : {
+          title: t("«{{title}}» 틀을 되돌릴까요?", { title: change.title }),
+          description: t("이 브라우저에서 고친 내용을 버리고 GitHub에 있는 내용으로 돌아갑니다. 버린 내용은 되살릴 수 없습니다."),
+          action: t("되돌리기"),
+          run,
+        };
   }
   return change.kind === "new"
     ? {

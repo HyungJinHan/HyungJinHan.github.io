@@ -3,6 +3,7 @@
 import { useTranslation } from "react-i18next";
 import { Icon, MarkdownIcon } from "@/components/icons";
 import { isRemovalKind, type Change } from "@/lib/admin/changes";
+import { isStarter } from "@/lib/admin/drafts";
 import { pick, unpick } from "@/lib/admin/picks";
 import { changesPath } from "@/lib/admin/route";
 import { cn } from "@/lib/utils";
@@ -77,7 +78,7 @@ function Group({ name, changes, isPicked, current, onUndo }: GroupProps) {
               >
                 {change.title}
               </a>
-              <span className={color}>{t(label)}</span>
+              <span className={color}>{change.kind === "new" && isStarter(change.id) ? t("새 틀") : t(label)}</span>
               <button
                 type="button"
                 aria-label={t("{{title}} 되돌리기", { title: change.title })}

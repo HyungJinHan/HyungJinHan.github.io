@@ -1,4 +1,4 @@
-import { parseFileName } from "@/lib/posts/file-name";
+import { parseFileName, slugOf } from "@/lib/posts/file-name";
 import { toKstIso } from "@/lib/posts/date";
 import { findSamplePhotos, showSource } from "@/lib/template/samples";
 import { isTranslationOf } from "@/lib/posts/translation";
@@ -14,7 +14,9 @@ import { contentSha, readFile, type FileChange, type RepoFile } from "./github";
 import { ABOUT_PREFIX, ICON_PREFIX, nextNumber, photoPrefix, SHARE_PREFIX } from "./photos/library";
 import type { LocalPhoto } from "./photos/store";
 import type { ManagedPost } from "./posts";
+import { isStarter } from "./drafts";
 import { tidy, writeSource } from "./source";
+import { starterPath } from "./starters";
 
 /** 확인하는 사이에 저장소가 바뀌었다. 바뀐 것을 보고 다시 정해야 한다 */
 export class ConflictError extends Error {}
@@ -130,8 +132,6 @@ async function planBlog({ draft }: Extract<Change, { kind: "blog" }>, repository
   return { texts: [{ path: CONFIG_FILE, before, after }], blog: draft.document, current: await configSha("blog", before, sha), photos, files: [{ path: CONFIG_FILE, content: after }, ...toFiles(photos)] };
 }
 
-const slugOf = (file: string) => parseFileName(file)!.slug;
-
 /** 비공개는 머리말에 한 줄을 더하고, 공개는 그 줄을 빼서 처음 그대로 되돌린다 */
 async function planVisibility({ published, posts }: VisibilityChange, token: string): Promise<Plan> {
   const texts = await Promise.all(
@@ -171,11 +171,13 @@ export async function makePlan(change: Change, repository: Repository, token: st
   if (change.kind === "blog") return planBlog(change, repository, token);
   const { id, draft, post } = change;
   const now = toKstIso(new Date()).slice(0, 19).replace("T", " ");
-  const { document, used } = await placePostPhotos(tidy(draft.document), id, repository);
+  const written = tidy(draft.document);
+  const starter = isStarter(id) ? (post?.file ?? starterPath(written.title, repository.files)) : undefined;
+  const { document, used } = await placePostPhotos(starter ? { ...written, slug: slugOf(starter) } : written, id, repository);
   const original = post ? await readFile(token, post.sha) : null;
-  const before = original === null ? null : toDocument(original, parseFileName(post!.file)!.slug);
-  const after = writeSource(original, document, publishDate(before, document, now));
-  const file = filePath({ id, draft: { ...draft, document } }, repository.posts, now.slice(0, 10));
+  const before = original === null ? null : toDocument(original, slugOf(post!.file));
+  const after = writeSource(original, document, starter ? undefined : publishDate(before, document, now));
+  const file = starter ?? filePath({ id, draft: { ...draft, document } }, repository.posts, now.slice(0, 10));
   // 주소를 바꾸면 번역도 같은 이름을 따라간다
   const translations = post && post.file !== file ? repository.files.filter(({ path }) => isTranslationOf(path, post.file)) : [];
   const moved = translations.map(async ({ path, sha }) => ({ path: path.replace(post!.file.slice(0, -3), () => file.slice(0, -3)), content: await readFile(token, sha) }));
@@ -201,7 +203,7 @@ export function assertFresh(change: Change, { files: planned, post, current, rel
   const isOriginal = (path: string) => originals.some((file) => file.path === path);
   const isFree = (path: string) => !saved.has(path) || isOriginal(path);
   const isSame = isSetting(change) ? isSameContent(change.sha, current) : originals.every(({ path, sha }) => saved.get(path) === sha);
-  const slug = post && !isOriginal(post.file) && parseFileName(post.file)!.slug.toLowerCase();
+  const slug = post && !isStarter(post.file) && !isOriginal(post.file) && parseFileName(post.file)!.slug.toLowerCase();
   const hasTwin = slug && files.some(({ path }) => path.startsWith("_posts/") && !isOriginal(path) && parseFileName(path)?.slug.toLowerCase() === slug);
   if (!isSame || hasTwin || !planned.every(({ path }) => isFree(path))) throw new ConflictError();
 }

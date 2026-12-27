@@ -31,5 +31,8 @@ function renderCode({ code, lang, attrs: { file, class: names, ...attrs } }: Cod
 const wrapTables = (html: string) =>
   html.replace(/<table/g, '<div class="table-wrapper"><table').replace(/<\/table>/g, "</table></div>");
 
+/** 보기 하나. 같은 목록에서는 하나만 고른다 */
+const renderChoice = (html: string, group: number) => `<label><input type="radio" name="choice-${group}" /><span>${html}</span></label>`;
+
 export const renderMarkdown = (markdown: string, { image, diagram, lines }: RenderOptions) =>
-  wrapTables(renderKramdown(markdown, { code: (block) => renderCode(block, diagram), image, lines }));
+  wrapTables(renderKramdown(markdown, { code: (block) => renderCode(block, diagram), image, choice: renderChoice, lines }));

@@ -13,14 +13,14 @@ type Known = Map<string, { stamp: string; sha: string }>;
 const store = globalThis as { adminDemo?: { memory: Memory; /** 파일이 그대로면 지문을 다시 만들지 않는다 */ known: Known } };
 const { memory, known } = (store.adminDemo ??= { memory: createMemory(), known: new Map() });
 
-const FOLDERS = ["_posts", "assets"];
+const FOLDERS = ["_posts", "_templates", "assets"];
 
 /** 맥은 한글 이름의 자음과 모음을 풀어 적기도 한다. GitHub 처럼 합쳐서 적고, 읽을 때는 원래 이름을 쓴다 */
 const toRepoPath = (path: string) => path.replaceAll("\\", "/").normalize("NFC");
 
 async function findFiles() {
   const folders = FOLDERS.map(async (folder) => {
-    const entries = await readdir(folder, { recursive: true, withFileTypes: true });
+    const entries = await readdir(folder, { recursive: true, withFileTypes: true }).catch(() => []);
     return entries.filter((entry) => entry.isFile() && !entry.name.startsWith(".")).map((entry) => join(entry.parentPath, entry.name));
   });
   return [...(await Promise.all(folders)).flat(), CONFIG_FILE, ABOUT_FILE];

@@ -15,6 +15,8 @@ export interface RenderHooks {
   math?: (tex: string, display: boolean) => string;
   /** 이미 HTML 로 안전하게 바꾼 글자를 받는다 */
   text?: (html: string) => string;
+  /** {: .choices} 를 붙인 번호 목록의 보기 하나. group 은 몇 번째 목록인지 */
+  choice?: (html: string, group: number) => string;
   /** 덩어리마다 원문의 몇 번째 줄인지 data-line 에 적는다 */
   lines?: boolean;
 }
@@ -44,10 +46,13 @@ export function renderKramdown(source: string, hooks: RenderHooks = {}) {
   return new Renderer(new Parser(source), hooks).render();
 }
 
+const isChoices = ({ type, attr }: Node) => type === "ol" && /(?:^|\s)choices(?:\s|$)/.test(attr.class ?? "");
+
 class Renderer {
   private readonly notes = new Map<string, { number: number; repeat: number }>();
   private readonly path: Node[] = [];
   private readonly fallbackIds = new Map<string, number>();
+  private choices = 0;
 
   constructor(
     private readonly parser: Parser,
@@ -90,7 +95,13 @@ class Renderer {
         return `<hr${attributes(node.attr)} />\n`;
       case "codeblock":
         return `${this.code(node)}\n`;
-      case "blockquote": case "ul": case "ol": case "li": case "dl": case "dt": case "dd":
+      case "ol":
+        if (isChoices(node)) this.choices++;
+        return `${this.wrap("ol", node)}\n`;
+      case "li":
+        if (!this.hooks.choice || !isChoices(this.path[this.path.length - 1])) return `${this.wrap("li", node)}\n`;
+        return `<li${attributes(node.attr)}>${this.hooks.choice(this.inner(node), this.choices)}</li>\n`;
+      case "blockquote": case "ul": case "dl": case "dt": case "dd":
       case "table": case "thead": case "tbody": case "tfoot": case "tr":
         return `${this.wrap(node.type, node)}\n`;
       case "td":

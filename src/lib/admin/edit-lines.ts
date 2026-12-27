@@ -1,4 +1,5 @@
 import type { Range } from "./insert";
+import { readLines } from "./lines";
 
 /** range 자리를 text 로 바꾸고 select 를 고른다 */
 export type Edit = { range: Range; text: string; select: Range };
@@ -47,11 +48,36 @@ export function moveLines(source: string, selected: Range, direction: "up" | "do
   const next = linesAt(source, isUp ? { from: from - 1, to: from - 1 } : { from: to + 1, to: to + 1 });
   const other = source.slice(next.from, next.to);
   const shift = isUp ? next.from - from : next.to - to;
-  return {
-    range: { from: Math.min(from, next.from), to: Math.max(to, next.to) },
-    text: isUp ? `${lines}\n${other}` : `${other}\n${lines}`,
-    select: { from: selected.from + shift, to: Math.min(selected.to, to) + shift },
-  };
+  const range = { from: Math.min(from, next.from), to: Math.max(to, next.to) };
+  const moved = isUp ? `${lines}\n${other}` : `${other}\n${lines}`;
+  const kind = readLines(source.slice(0, range.from) + "가").at(-1)!.kind;
+  const text = kind === "code" ? moved : keepNumbers(source.slice(range.from, range.to), moved);
+  const place = (at: number) => range.from + sameColumn(moved, text, at + shift - range.from);
+  return { range, text, select: { from: place(selected.from), to: place(Math.min(selected.to, to)) } };
+}
+
+const NUMBER = /^(\s*(?:> ?)*)(\d{1,3})(?=[.)] )/;
+
+/** 번호 목록의 줄은 옮겨도 번호는 그 자리에 남긴다. 안쪽 목록은 따로 센다 */
+function keepNumbers(before: string, after: string) {
+  const numbers = new Map<string, string[]>();
+  for (const line of before.split("\n")) {
+    const [, head, number] = NUMBER.exec(line) ?? [];
+    if (number) numbers.set(head, [...(numbers.get(head) ?? []), number]);
+  }
+  return after
+    .split("\n")
+    .map((line) => line.replace(NUMBER, (_, head: string) => head + numbers.get(head)!.shift()))
+    .join("\n");
+}
+
+/** 번호가 한 자리에서 두 자리로 바뀌어도 커서는 보던 글자 옆에 둔다 */
+function sameColumn(before: string, after: string, at: number) {
+  const row = before.slice(0, at).split("\n").length - 1;
+  const [old, now] = [before, after].map((text) => text.split("\n"));
+  const start = (lines: string[]) => lines.slice(0, row).join("\n").length + (row ? 1 : 0);
+  const column = at - start(old);
+  return start(now) + (column ? Math.max(0, column + now[row].length - old[row].length) : 0);
 }
 
 /** 이미 굵은 글씨면 푼다 */

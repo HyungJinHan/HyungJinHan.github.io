@@ -5,7 +5,7 @@ import { useTranslation } from "react-i18next";
 import { FolderTree, TREE_ROW, useOpenFolders } from "@/components/editor/folder-tree";
 import { Icon, MarkdownIcon } from "@/components/icons";
 import { titleOf } from "@/lib/admin/document";
-import { isNew, type Draft } from "@/lib/admin/drafts";
+import { isNew, isStarter, type Draft } from "@/lib/admin/drafts";
 import type { ManagedPost } from "@/lib/admin/posts";
 import { editPath } from "@/lib/admin/route";
 import type { Target } from "@/lib/admin/rows";
@@ -24,7 +24,7 @@ export function PostSidebar({ target, posts, drafts, onNew }: PostSidebarProps) 
   const files = new Set(posts.map(({ file }) => file));
   const written = drafts.filter(({ id }) => !files.has(id)).map(({ id, document }) => ({ id, title: titleOf(document) }));
   // 아직 한 글자도 쓰지 않은 새 글
-  const isEmpty = isNew(target.id) && !target.draft;
+  const isEmpty = isNew(target.id) && !target.draft && !isStarter(target.id);
   const created = isEmpty ? [{ id: target.id, title: t("제목 없는 글") }, ...written] : written;
 
   return (

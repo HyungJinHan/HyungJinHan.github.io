@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import type { Blank } from "@/lib/admin/blanks";
 import { defaultMessage, groupMessage, isPrivate, isRemovalKind, isSetting, type Change } from "@/lib/admin/changes";
+import { isStarter } from "@/lib/admin/drafts";
 import type { Checked } from "@/hooks/use-plan";
 import { changesPath } from "@/lib/admin/route";
 import { isDemo } from "@/lib/admin/demo";
@@ -20,6 +21,7 @@ export function actionOf(targets: Change[], isPicked: boolean) {
   if (change && isPrivate(change)) return isDemo ? t("비공개로 저장해 보기") : t("비공개로 저장하기");
   if (change && isSetting(change)) return isDemo ? t("적용해 보기") : t("적용하기");
   if (change && isRemovalKind(change.kind)) return isDemo ? t("삭제해 보기") : t("삭제하기");
+  if (change && isStarter(change.id)) return isDemo ? t("저장해 보기") : t("저장하기");
   return isDemo ? t("업로드해 보기") : t("업로드하기");
 }
 
@@ -27,7 +29,8 @@ function savingOf([change]: Change[], isPicked: boolean) {
   if (isPicked) return t("올리는 중…");
   if (isPrivate(change)) return t("저장하는 중…");
   if (isSetting(change)) return t("적용하는 중…");
-  return isRemovalKind(change.kind) ? t("삭제하는 중…") : t("업로드하는 중…");
+  if (isRemovalKind(change.kind)) return t("삭제하는 중…");
+  return isStarter(change.id) ? t("저장하는 중…") : t("업로드하는 중…");
 }
 
 type PublishFormProps = {

@@ -7,8 +7,6 @@ import { calendarCells, type Calendar, type CalendarDay } from "@/lib/archive/ca
 import { localize } from "@/lib/posts/translation";
 import { cn } from "@/lib/utils";
 
-/** 글이 몇 개 없는 해는 거의 비어 보이므로 처음에는 이만큼 쓴 가장 최근 해를 보인다 */
-const ENOUGH_POSTS = 10;
 const CELL = 11;
 const STEP = 14;
 const TOP = 18;
@@ -28,7 +26,8 @@ export const PostCalendar = (calendar: Calendar) => {
 
 function Years({ years }: Calendar) {
   const { t } = useTranslation();
-  const [selected, setSelected] = useState((years.find(({ count }) => count >= ENOUGH_POSTS) ?? years[0]).year);
+  // 최신순이라 올해부터 보인다. 올해 쓴 글이 아직 없으면 글이 있는 가장 최근 해
+  const [selected, setSelected] = useState(years[0].year);
   const { year, count, days, legend } = years.find((item) => item.year === selected)!;
   return (
     <>
