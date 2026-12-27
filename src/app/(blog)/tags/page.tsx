@@ -14,11 +14,11 @@ export default function TagsPage() {
     <SectionPage href="/tags/">
       <ul className="flex flex-wrap gap-2.5 lg:gap-[9px]">
         {tags.map(({ name, slug, posts }) => (
-          <li key={slug}>
+          <li key={slug} className="max-w-full">
             <Link
               href={tagPath(name)}
               prefetch={false}
-              className="flex h-9 items-center gap-[7px] rounded border border-field-line px-[11px] text-[15px] text-link transition-colors hover:bg-hover active:bg-selected lg:h-[30px] lg:px-2.5 lg:text-sm"
+              className="flex min-h-9 items-center gap-[7px] rounded border border-field-line px-[11px] py-1 text-[15px] text-link transition-colors hover:bg-hover active:bg-selected lg:min-h-[30px] lg:py-[3px] lg:px-2.5 lg:text-sm"
             >
               <Name of={name} />
               <span className="text-xs text-text-dim">{posts.length}</span>

@@ -1448,5 +1448,15 @@
   "블로그 설정에서 바로 찾기": "Find your way around blog settings",
   "블로그 설정에서 이름이나 설명으로 찾을 수 있어요. 맞는 칸만 남고, 찾은 말에 색이 들어가요": "Search blog settings by name or description. Only the matching settings stay, with the words you searched for highlighted",
   "묶음으로 가기": "Jump to a group",
-  "위쪽 버튼을 누르면 기본, 공유 그림과 아이콘, 글 아래, 광고와 검색으로 바로 가요. 화면을 내려도 버튼은 위에 남아 있어요": "Use the buttons at the top to go straight to Basics, Share image and icon, On each post, or Ads and search. They stay at the top as you scroll"
+  "위쪽 버튼을 누르면 기본, 공유 그림과 아이콘, 글 아래, 광고와 검색으로 바로 가요. 화면을 내려도 버튼은 위에 남아 있어요": "Use the buttons at the top to go straight to Basics, Share image and icon, On each post, or Ads and search. They stay at the top as you scroll",
+  "이름이 길어도 반듯하게": "Tidy even with long names",
+  "칸이 좁으면 이름과 소개가 사진 아래로 내려가 더 넓게 보여요": "When space is narrow, your name and introduction move below the photo so they have more room",
+  "확인 창": "Confirmation window",
+  "글 제목이 길면 창의 제목이 위쪽 테두리에 붙던 문제를 고쳤어요": "Fixed the window's heading touching the top edge when a post title is long",
+  "창이 좁고 글 제목이 길면 «업로드 준비»가 가려지던 문제를 고쳤어요": "Fixed “Review & upload” being hidden in a narrow window when a post title is long",
+  "커밋 메시지가 길면 아래쪽이 잘려 보이던 문제를 고쳤어요": "Fixed the bottom of a long commit message being cut off",
+  "정보 미리보기": "About preview",
+  "창이 좁으면 링크 버튼이 겹치고 프로필의 주소 칸이 거의 보이지 않던 문제를 고쳤어요": "Fixed link buttons overlapping and the address fields under Profile being almost hidden in a narrow window",
+  "아카이브와 태그": "Archives and tags",
+  "이름이 길면 글 제목이 사라지거나 글자가 상자 밖으로 나가던 문제를 고쳤어요": "Fixed post titles disappearing or text spilling out of its box when a name is long"
 }

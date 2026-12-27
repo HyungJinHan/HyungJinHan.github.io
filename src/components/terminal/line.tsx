@@ -20,9 +20,9 @@ const TONE: Record<Tone, string> = {
 
 const isHeading = (line: Line) => line.some(({ tone }) => tone === "rule");
 
-/** 지금 폴더를 적는 줄은 오른쪽 끝까지 선을 긋는다 */
+/** 지금 폴더를 적는 줄은 오른쪽 끝까지 선을 긋는다. 길면 폴더 이름을 줄인다 */
 export const Row = ({ line, onFill }: { line: Line } & OnFill) => (
-  <div className={isHeading(line) ? "flex items-center pt-1 whitespace-pre first:pt-0" : "wrap-anywhere whitespace-pre-wrap"}>
+  <div className={isHeading(line) ? "flex items-center pt-1 whitespace-pre *:shrink-0 *:nth-[-n+2]:min-w-[2ch] *:nth-[-n+2]:shrink *:nth-[-n+2]:truncate first:pt-0" : "wrap-anywhere whitespace-pre-wrap"}>
     <Spans line={line} onFill={onFill} />
   </div>
 );

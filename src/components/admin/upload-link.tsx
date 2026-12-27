@@ -10,7 +10,7 @@ export const UploadLink = ({ id, label, isReady = true }: UploadLinkProps) => (
   <a
     // 주소가 없는 링크는 누를 수 없다
     {...(isReady ? { href: changesPath(id) } : { role: "link", "aria-disabled": true })}
-    className={cn(labeledToolStyle, "my-[3px] mr-2 ml-auto", !isReady && "pointer-events-none opacity-45")}
+    className={cn(labeledToolStyle, "my-[3px] mr-2 ml-auto shrink-0", !isReady && "pointer-events-none opacity-45")}
   >
     <Icon name="upload" size={16} className="text-link" />
     {label}

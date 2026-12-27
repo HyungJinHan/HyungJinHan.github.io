@@ -69,7 +69,7 @@ export function PublishForm({ change, targets, isPicked, results, blanks = [], c
         <textarea
           value={message}
           onChange={(event) => setTyped(event.target.value)}
-          className={cn(FIELD, "mt-1.5 block h-[76px] resize-none py-2 leading-normal lg:h-16")}
+          className={cn(FIELD, "field-sizing-content mt-1.5 block h-auto max-h-40 min-h-[76px] resize-none py-2 leading-normal lg:h-auto lg:min-h-16")}
         />
       </label>
       {isPrivate(change) && (

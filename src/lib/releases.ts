@@ -29,6 +29,29 @@ export const SECTION_TITLE: Record<SectionKind, string> = {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.14.1",
+    date: "2026-12-27",
+    title: "이름이 길어도 반듯하게",
+    sections: [
+      {
+        kind: "ui",
+        items: [
+          { title: "정보", text: "칸이 좁으면 이름과 소개가 사진 아래로 내려가 더 넓게 보여요" },
+        ],
+      },
+      {
+        kind: "fix",
+        items: [
+          { title: "확인 창", text: "글 제목이 길면 창의 제목이 위쪽 테두리에 붙던 문제를 고쳤어요" },
+          { title: "글 쓰기", text: "창이 좁고 글 제목이 길면 «업로드 준비»가 가려지던 문제를 고쳤어요" },
+          { title: "변경 사항", text: "커밋 메시지가 길면 아래쪽이 잘려 보이던 문제를 고쳤어요" },
+          { title: "정보 미리보기", text: "창이 좁으면 링크 버튼이 겹치고 프로필의 주소 칸이 거의 보이지 않던 문제를 고쳤어요" },
+          { title: "아카이브와 태그", text: "이름이 길면 글 제목이 사라지거나 글자가 상자 밖으로 나가던 문제를 고쳤어요" },
+        ],
+      },
+    ],
+  },
+  {
     version: "1.14.0",
     date: "2026-12-27",
     title: "블로그 설정에서 바로 찾기",

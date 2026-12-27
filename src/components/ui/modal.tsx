@@ -51,9 +51,9 @@ export function Modal({ open, title, isAlert, isFull, style, className, onClose,
               className,
             )}
           >
-            <div className={cn("flex min-h-12 shrink-0 items-center pr-1 pl-5", isFull && "max-lg:border-b max-lg:bg-shell max-lg:px-safe max-lg:pt-[env(safe-area-inset-top)]")}>
+            <div className={cn("flex shrink-0 items-start pr-1 pl-5", isFull && "max-lg:border-b max-lg:bg-shell max-lg:px-safe max-lg:pt-[env(safe-area-inset-top)]")}>
               {isFull && <span className="order-last w-12 lg:hidden" />}
-              <Dialog.Title className={cn("flex-1 font-bold text-text-strong", isFull && "max-lg:text-center max-lg:font-medium")}>{title}</Dialog.Title>
+              <Dialog.Title className={cn("min-w-0 flex-1 py-3 font-bold text-text-strong", isFull && "max-lg:text-center max-lg:font-medium")}>{title}</Dialog.Title>
               <Dialog.Close aria-label={t("닫기")} className={cn("flex size-12 shrink-0 items-center justify-center text-text-dim transition-colors hover:text-text-strong", isFull && "max-lg:order-first")}>
                 <Icon name="close" size={16} />
               </Dialog.Close>

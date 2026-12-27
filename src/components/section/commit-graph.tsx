@@ -74,10 +74,10 @@ function Commit({ post, lane, isTip }: { post: Post; lane: number; isTip: boolea
     <PostLink post={texts} prefetch={false} className={`${ROW} relative transition-colors hover:bg-hover active:bg-selected lg:pr-2.5`}>
       <Dot lane={lane} color={color} />
       <span className="flex min-w-0 flex-1 flex-col lg:flex-row lg:items-center lg:gap-2.5">
-        {label && <span className="hidden shrink-0 lg:flex">{label}</span>}
+        {label && <span className="hidden max-w-2/5 shrink-0 lg:flex">{label}</span>}
         <span className="truncate text-[15px] leading-[1.35] text-link lg:text-sm"><PostText post={texts} /></span>
         <span className="mt-0.5 flex items-center gap-2 text-xs leading-[18px] text-text-dim lg:hidden">
-          <time dateTime={toKstIso(date)}>{day.slice(5)}</time>
+          <time dateTime={toKstIso(date)} className="shrink-0">{day.slice(5)}</time>
           {label || <span className="truncate"><Name of={categories.at(-1)!} /></span>}
         </span>
       </span>
@@ -93,10 +93,10 @@ function BranchLabel({ name, color }: { name: string; color: string }) {
   return (
     <span
       style={{ borderColor: color, background: `color-mix(in srgb, ${color} 18%, transparent)` }}
-      className="flex h-[18px] items-center gap-1 rounded border px-[7px] text-[11px] leading-none text-text-strong"
+      className="flex h-[18px] min-w-0 items-center gap-1 rounded border px-[7px] text-[11px] leading-4 text-text-strong"
     >
-      <Icon name="branch" size={10} style={{ color }} />
-      <Name of={name} />
+      <Icon name="branch" size={10} className="shrink-0" style={{ color }} />
+      <span className="truncate"><Name of={name} /></span>
     </span>
   );
 }

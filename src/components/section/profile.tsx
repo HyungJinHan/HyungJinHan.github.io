@@ -22,7 +22,7 @@ export const LinkButtons = ({ links }: { links: ReturnType<typeof readLinks> }) 
       href={url}
       {...OUTSIDE}
       className={cn(
-        "flex h-10 items-center gap-[7px] rounded-[3px] px-[13px] text-sm/5 transition-[filter] hover:brightness-110 active:brightness-95 lg:h-7 lg:px-[11px] lg:text-[13px]/5",
+        "flex min-h-10 max-w-full items-center gap-[7px] rounded-[3px] px-[13px] py-1 text-sm/5 transition-[filter] hover:brightness-110 active:brightness-95 lg:min-h-7 lg:px-[11px] lg:text-[13px]/5",
         index === 0 ? "bg-remote text-white" : "bg-selected text-text-strong",
       )}
     >
@@ -37,8 +37,9 @@ type ProfileHeaderProps = { profile: Profile; /** 아직 올리지 않은 사진
 export function ProfileHeader({ profile, avatar = profile.avatar, postCount }: ProfileHeaderProps) {
   const links = readLinks(profile.links);
   return (
-    <>
+    <div className="@container">
       <DetailHeader
+        stacks
         icon={avatar && <img src={withBase(avatar)} alt="" width={128} height={128} className="size-full bg-white object-cover" />}
         name={profile.name}
         meta={[site.title, profile.job, <T key="posts" k="글 {{count}}" values={{ count: postCount }} />]}
@@ -46,7 +47,7 @@ export function ProfileHeader({ profile, avatar = profile.avatar, postCount }: P
         actions={links.length > 0 && <LinkButtons links={links} />}
       />
       <hr className="mt-1 mb-5 lg:mb-[26px]" />
-    </>
+    </div>
   );
 }
 

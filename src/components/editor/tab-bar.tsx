@@ -21,7 +21,7 @@ type FileTabProps = {
 
 /** 열려 있는 탭 */
 export const FileTab = ({ as: Tab = "div", icon, title, hint, className, children }: FileTabProps) => (
-  <Tab title={hint} className={cn(TAB, "border-t-accent bg-editor text-text-strong", className)}>
+  <Tab title={hint} className={cn(TAB, "min-w-0 border-t-accent bg-editor text-text-strong", className)}>
     {icon}
     <span className="truncate">{title}</span>
     {children}

@@ -42,7 +42,7 @@ export function LinksField({ links, onChange }: LinksFieldProps) {
 
   const shown = readLinks(links);
   return (
-    <div className="mb-5">
+    <div className="@container mb-5">
       <ul ref={list}>
         {links.map(({ name, url }, index) => {
           const site = findSite(url);
@@ -50,7 +50,7 @@ export function LinksField({ links, onChange }: LinksFieldProps) {
           return (
             <li
               key={index}
-              className="mb-2.5 grid grid-cols-[32px_1fr_auto] items-center gap-x-1 gap-y-2 rounded-md border p-2 lg:mb-2 lg:grid-cols-[28px_132px_1fr_auto] lg:gap-x-1.5 lg:rounded-none lg:border-0 lg:p-0"
+              className="mb-2.5 grid grid-cols-[32px_1fr_auto] items-center gap-x-1 gap-y-2 rounded-md border p-2 lg:@min-[380px]:mb-2 lg:@min-[380px]:grid-cols-[28px_132px_1fr_auto] lg:@min-[380px]:gap-x-1.5 lg:@min-[380px]:rounded-none lg:@min-[380px]:border-0 lg:@min-[380px]:p-0"
             >
               <span className="flex justify-center text-text-dim">
                 <SiteIcon icon={site?.icon} size={24} />
@@ -72,7 +72,7 @@ export function LinksField({ links, onChange }: LinksFieldProps) {
                 placeholder="https://"
                 value={url}
                 onChange={(event) => set(index, { url: event.target.value })}
-                className={cn(FIELD, "max-lg:order-last max-lg:col-span-full")}
+                className={cn(FIELD, "order-last col-span-full lg:@min-[380px]:order-none lg:@min-[380px]:col-span-1")}
               />
               <span className="flex">
                 <RowButton label={t("{{label}} 위로", { label })} data-step={-1} disabled={index === 0} onClick={() => move(index, -1)}>

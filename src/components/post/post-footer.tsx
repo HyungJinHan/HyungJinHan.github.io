@@ -31,7 +31,7 @@ export function PostFooter({ post }: { post: Post }) {
             parts={{ license: { as: "a", href: site.license.url, target: "_blank", rel: "noopener noreferrer", className: "font-bold hover:underline" } }}
           />
         </p>
-        <div className="flex items-center gap-4 max-lg:leading-[44px]">
+        <div className="flex flex-wrap items-center gap-x-4 whitespace-nowrap max-lg:leading-[44px] max-[359px]:gap-x-3">
           <span>
             <T k="공유하기" />
           </span>

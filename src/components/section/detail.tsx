@@ -9,24 +9,31 @@ type DetailHeaderProps = {
   meta: ReactNode[];
   description: ReactNode;
   actions?: ReactNode;
+  /** 칸이 좁으면 글을 그림 옆에 두지 않고 아래로 내린다 */
+  stacks?: boolean;
 };
 
-/** 확장 프로그램 상세 화면의 머리: 큰 그림, 이름, 간단한 정보, 버튼 */
-export function DetailHeader({ icon, name, meta, description, actions }: DetailHeaderProps) {
+const STACK = {
+  columns: "max-lg:@min-[300px]:grid-cols-[auto_1fr] lg:@min-[400px]:grid-cols-[auto_1fr]",
+  actions: "max-lg:@min-[300px]:col-span-2 lg:@min-[400px]:col-span-2",
+};
+
+/** 확장 프로그램 상세 화면의 머리: 큰 그림, 이름, 간단한 정보, 버튼. 놓인 칸이 좁으면 PC 에서도 작게 그린다 */
+export function DetailHeader({ icon, name, meta, description, actions, stacks }: DetailHeaderProps) {
   return (
-    <header className={cn("grid items-start gap-x-4 gap-y-4 pb-4 lg:items-center lg:gap-x-[26px] lg:gap-y-3.5 lg:pb-[22px]", icon && "grid-cols-[auto_1fr]")}>
+    <header className={cn("grid items-start gap-x-4 gap-y-4 pb-4 lg:@min-[480px]:items-center lg:@min-[480px]:gap-x-[26px] lg:@min-[480px]:gap-y-3.5 lg:@min-[480px]:pb-[22px]", icon && (stacks ? STACK.columns : "grid-cols-[auto_1fr]"))}>
       {icon && (
         <div
           className={cn(
-            "flex size-18 items-center justify-center overflow-hidden rounded-lg bg-selected lg:size-32",
-            actions && "lg:row-span-2",
+            "flex size-18 items-center justify-center overflow-hidden rounded-lg bg-selected lg:@min-[480px]:size-32",
+            actions && "lg:@min-[480px]:row-span-2",
           )}
         >
           {icon}
         </div>
       )}
-      <div className={cn("min-w-0", actions && "lg:self-end")}>
-        <h1 className="text-[23px] leading-[1.3] font-bold text-heading lg:text-[28px]">{name}</h1>
+      <div className={cn("min-w-0", actions && "lg:@min-[480px]:self-end")}>
+        <h1 className="text-[23px] leading-[1.3] font-bold text-heading lg:@min-[480px]:text-[28px]">{name}</h1>
         {/* 항목마다 앞에 막대를 두고 21px 을 가린다. 줄이 바뀌어도 막대가 줄 끝이나 앞에 남지 않는다 */}
         <div className="my-1.5 overflow-hidden text-sm text-text-dim">
           <p className="-ml-[21px] flex flex-wrap gap-y-1">
@@ -37,9 +44,9 @@ export function DetailHeader({ icon, name, meta, description, actions }: DetailH
             ))}
           </p>
         </div>
-        <p className="text-[15px] leading-normal break-keep lg:text-base">{description}</p>
+        <p className="text-[15px] leading-normal break-keep lg:@min-[480px]:text-base">{description}</p>
       </div>
-      {actions && <div className={cn("flex flex-wrap gap-2 lg:self-start", icon && "col-span-2 lg:col-span-1")}>{actions}</div>}
+      {actions && <div className={cn("flex flex-wrap gap-2 lg:@min-[480px]:self-start", icon && [stacks ? STACK.actions : "col-span-2", "lg:@min-[480px]:col-span-1"])}>{actions}</div>}
     </header>
   );
 }
