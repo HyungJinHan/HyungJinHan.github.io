@@ -17,7 +17,7 @@ import { RECENT_COUNT, RELEASES, type Release } from "@/lib/releases";
 import { fetchReleases } from "@/lib/template/fetch";
 import type { Notice } from "@/lib/template/notice";
 import { releasesBetween, particleOf, type VersionInfo } from "@/lib/template/versions";
-import { UPDATE_PATH } from "@/lib/admin/route";
+import { changesPath, UPDATE_PATH } from "@/lib/admin/route";
 import { createRemote } from "@/lib/update/remote";
 import { canRevert } from "@/lib/update/revert";
 import { cn } from "@/lib/utils";
@@ -96,7 +96,7 @@ function NewsPanel({ isNewer, canGoBack, open, onMute, onClose, children }: Fram
                       {t("이 버전은 알리지 않기")}
                     </button>
                   )}
-                  <a href={UPDATE_PATH} onClick={onClose} className={cn(buttonStyle(isNewer ? undefined : "outline"), action)}>
+                  <a href={isNewer ? UPDATE_PATH : changesPath()} onClick={onClose} className={cn(buttonStyle(isNewer ? undefined : "outline"), action)}>
                     {isNewer ? t("업데이트") : t("되돌리기")}
                   </a>
                 </div>
@@ -127,7 +127,7 @@ function NewsWindow({ isNewer, canGoBack, open, onMute, onClose, children }: Fra
         ) : (
           <>
             {canGoBack && (
-              <a href={UPDATE_PATH} onClick={onClose} className={buttonStyle("outline")}>
+              <a href={changesPath()} onClick={onClose} className={buttonStyle("outline")}>
                 {t("되돌리기")}
               </a>
             )}

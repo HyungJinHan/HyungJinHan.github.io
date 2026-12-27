@@ -1,13 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { MarkdownIcon } from "@/components/icons";
 import { useCurrentPath } from "@/hooks/use-navigation";
 import type { ExplorerFolder, ExplorerPost } from "@/lib/posts/explorer-tree";
 import { findPost, samePath } from "@/lib/posts/find";
 import { originalPath } from "@/lib/posts/translation";
-import { cn } from "@/lib/utils";
-import { FolderTree, TREE_ROW, useOpenFolders } from "./folder-tree";
+import { TreeLink } from "./explorer-frame";
+import { FolderTree, useOpenFolders } from "./folder-tree";
 
 /** 보고 있는 글의 폴더가 펼쳐진 탐색기 */
 export function useExplorer(folders: ExplorerFolder[]) {
@@ -29,17 +28,6 @@ export const ExplorerTree = ({ onNavigate, ...tree }: TreeProps) => (
 function PostRow({ post, indent, onNavigate }: { post: ExplorerPost; indent: number; onNavigate?: () => void }) {
   const current = samePath(originalPath(post.url), originalPath(useCurrentPath()));
   return (
-    <Link
-      href={post.url}
-      prefetch={false}
-      title={post.title}
-      onClick={onNavigate}
-      aria-current={current ? "page" : undefined}
-      style={{ paddingLeft: indent }}
-      className={cn(TREE_ROW, "transition-colors", current ? "bg-selected text-text-strong" : "hover:bg-hover active:bg-selected")}
-    >
-      <MarkdownIcon />
-      <span className="truncate">{post.title}</span>
-    </Link>
+    <TreeLink as={Link} href={post.url} prefetch={false} title={post.title} onClick={onNavigate} isCurrent={current} indent={indent} />
   );
 }

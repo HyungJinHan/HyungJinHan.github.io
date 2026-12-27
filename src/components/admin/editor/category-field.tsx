@@ -1,15 +1,14 @@
 "use client";
 
 import { Popover } from "radix-ui";
-import { useId, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
+import { useId, useRef, useState, type KeyboardEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { Icon } from "@/components/icons";
-import { BottomPanel } from "@/components/ui/bottom-panel";
-import { POPOVER } from "@/components/ui/menu";
 import { useIsDesktop } from "@/hooks/use-media";
 import { findSame, firstChoice, toChoices, type NameCount } from "@/lib/admin/category-names";
 import { FIELD } from "@/components/ui/field";
 import { cn } from "@/lib/utils";
+import { arrowMove, ChoicePanel, ChoicePopover, nextIndex } from "./choice-list";
 import { ChoiceRow, NoChoice } from "./choice-row";
 
 type CategoryFieldProps = {
@@ -56,11 +55,11 @@ function ComboBox({ label, placeholder, emptyText, value, options, canClear = fa
   };
   const handleKeyDown = (event: KeyboardEvent) => {
     if (event.nativeEvent.isComposing) return;
-    const move = { ArrowDown: 1, ArrowUp: -1 }[event.key];
+    const move = arrowMove(event);
     if (move) {
       event.preventDefault();
       if (!isOpen) return open();
-      const next = active < 0 && move < 0 ? choices.length - 1 : (active + move + choices.length) % Math.max(choices.length, 1);
+      const next = nextIndex(active, move, choices.length);
       setActive(next);
       list.current?.children[next]?.scrollIntoView({ block: "nearest" });
     } else if (event.key === "Enter" && isOpen) choose(choices[active]?.name ?? findSame(options, value)?.name ?? value.trim());
@@ -101,37 +100,24 @@ function ComboBox({ label, placeholder, emptyText, value, options, canClear = fa
           </span>
         </Popover.Anchor>
       </label>
-      <Popover.Portal>
-        <Popover.Content
-          align="start"
-          sideOffset={4}
-          collisionPadding={8}
-          onOpenAutoFocus={(event) => event.preventDefault()}
-          onCloseAutoFocus={(event) => event.preventDefault()}
-          // 다른 곳을 누르면 입력칸이 초점을 잃으면서 닫힌다. 입력칸을 다시 누른 것은 바깥이 아니다
-          onInteractOutside={(event) => event.preventDefault()}
-          // 누르는 동안 입력칸이 초점을 잃으면 목록이 닫힌다
-          onMouseDown={(event) => event.preventDefault()}
-          className={cn(POPOVER, "max-h-[min(300px,var(--radix-popover-content-available-height))] w-(--radix-popover-trigger-width) overflow-y-auto p-[5px]")}
-        >
-          {choices.length > 0 ? (
-            <div ref={list} id={id} role="listbox" aria-label={label}>
-              {choices.map((choice, index) => (
-                <ChoiceRow
-                  key={choice.kind + choice.name}
-                  id={`${id}-${index}`}
-                  choice={choice}
-                  isChosen={choice.kind === "used" && choice.name === value}
-                  isActive={index === active}
-                  onChoose={choose}
-                />
-              ))}
-            </div>
-          ) : (
-            <NoChoice text={emptyText} />
-          )}
-        </Popover.Content>
-      </Popover.Portal>
+      <ChoicePopover className="max-h-[min(300px,var(--radix-popover-content-available-height))] w-(--radix-popover-trigger-width)">
+        {choices.length > 0 ? (
+          <div ref={list} id={id} role="listbox" aria-label={label}>
+            {choices.map((choice, index) => (
+              <ChoiceRow
+                key={choice.kind + choice.name}
+                id={`${id}-${index}`}
+                choice={choice}
+                isChosen={choice.kind === "used" && choice.name === value}
+                isActive={index === active}
+                onChoose={choose}
+              />
+            ))}
+          </div>
+        ) : (
+          <NoChoice text={emptyText} />
+        )}
+      </ChoicePopover>
     </Popover.Root>
   );
 }
@@ -146,8 +132,7 @@ function PanelField({ label, placeholder, emptyText, value, options, canClear = 
     if (name !== value) onChoose(name, value);
     setIsOpen(false);
   };
-  const submit = (event: FormEvent) => {
-    event.preventDefault();
+  const submit = () => {
     if (word.trim()) choose(findSame(options, word)?.name ?? word.trim());
   };
   return (
@@ -169,47 +154,17 @@ function PanelField({ label, placeholder, emptyText, value, options, canClear = 
         </span>
         <Icon name="chevron" size={14} className="shrink-0 rotate-90 text-text-dim" />
       </button>
-      <BottomPanel
-        isEditor
-        open={isOpen}
-        onOpenChange={setIsOpen}
-        title={label}
-        height={420}
-        closeBelow={200}
-        tabs={[
-          {
-            label,
-            content: (
-              <>
-                <form onSubmit={submit} className="shrink-0 px-4 pt-3 pb-2">
-                  <input
-                    type="text"
-                    aria-label={t("찾거나 새 이름 입력")}
-                    placeholder={t("찾거나 새 이름 입력")}
-                    enterKeyHint="done"
-                    autoComplete="off"
-                    spellCheck={false}
-                    value={word}
-                    onChange={(event) => setWord(event.target.value)}
-                    className={FIELD}
-                  />
-                </form>
-                <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-[calc(12px+env(safe-area-inset-bottom))]">
-                  {choices.length > 0 ? (
-                    <div role="listbox" aria-label={label}>
-                      {choices.map((choice) => (
-                        <ChoiceRow key={choice.kind + choice.name} choice={choice} isChosen={choice.kind === "used" && choice.name === value} onChoose={choose} />
-                      ))}
-                    </div>
-                  ) : (
-                    <NoChoice text={emptyText ?? t("아직 없습니다. 이름을 입력하면 새로 만듭니다.")} />
-                  )}
-                </div>
-              </>
-            ),
-          },
-        ]}
-      />
+      <ChoicePanel label={label} open={isOpen} onOpenChange={setIsOpen} word={word} onWord={setWord} onSubmit={submit}>
+        {choices.length > 0 ? (
+          <div role="listbox" aria-label={label}>
+            {choices.map((choice) => (
+              <ChoiceRow key={choice.kind + choice.name} choice={choice} isChosen={choice.kind === "used" && choice.name === value} onChoose={choose} />
+            ))}
+          </div>
+        ) : (
+          <NoChoice text={emptyText ?? t("아직 없습니다. 이름을 입력하면 새로 만듭니다.")} />
+        )}
+      </ChoicePanel>
     </div>
   );
 }

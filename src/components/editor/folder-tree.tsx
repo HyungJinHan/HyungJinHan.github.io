@@ -10,7 +10,7 @@ export const TREE_ROW = "flex h-11 w-full items-center gap-[7px] pr-3.5 text-lef
 const INDENT = { base: 16, step: 12, post: 18 };
 
 /** ["CS", "OOP"] → ["CS", "CS/OOP"] */
-const ancestors = (path: string[]) => path.map((_, index) => path.slice(0, index + 1).join("/"));
+export const ancestors = (path: string[]) => path.map((_, index) => path.slice(0, index + 1).join("/"));
 
 /** current 가 바뀌면 그 글이 든 폴더(path)를 펼친다 */
 export function useOpenFolders(current: string, path: string[]) {
@@ -34,6 +34,8 @@ type TreeProps<T> = {
   open: Set<string>;
   onToggle: (key: string) => void;
   renderPost: (post: T, indent: number) => ReactNode;
+  /** 안에 고친 글이 있는 폴더(CS/OOP)에 붙이는 표시 */
+  markOf?: (key: string) => ReactNode;
 };
 
 export function FolderTree<T>(props: TreeProps<T>) {
@@ -45,6 +47,7 @@ type FolderProps<T> = TreeProps<T> & { folder: ExplorerFolder<T>; parent: string
 function Folder<T>({ folder, parent, depth, ...tree }: FolderProps<T>) {
   const key = parent ? `${parent}/${folder.name}` : folder.name;
   const open = tree.open.has(key);
+  const mark = tree.markOf?.(key);
   const indent = INDENT.base + depth * INDENT.step;
   return (
     <div>
@@ -57,7 +60,8 @@ function Folder<T>({ folder, parent, depth, ...tree }: FolderProps<T>) {
       >
         <Icon name="chevron" size={12} className={cn("shrink-0 text-text-dim transition-transform", open && "rotate-90")} />
         <FolderIcon />
-        <span className="flex-1 truncate">{folder.label ?? folder.name}</span>
+        <span className={cn("flex-1 truncate", mark && "text-syntax-number")}>{folder.label ?? folder.name}</span>
+        {mark}
         <span className="text-sm text-text-dim lg:text-xs">{folder.count}</span>
       </button>
       <Collapse open={open}>

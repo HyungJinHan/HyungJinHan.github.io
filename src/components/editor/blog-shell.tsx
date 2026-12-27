@@ -40,7 +40,7 @@ export function BlogShell({ children }: { children: ReactNode }) {
         <TitleBar />
         <ActivityBar version={RELEASES[0].version} />
         <Sidebar recent={recent} />
-        <div className="px-safe pb-nav transition-[padding] duration-200 lg:pt-title lg:pb-dock lg:pl-[calc(3rem+var(--spacing-sidebar))] lg:explorer-closed:pl-12">
+        <div className="px-safe pb-nav transition-[padding] duration-200 lg:pt-title lg:pb-dock lg:pl-side">
           <LoadingArea>{children}</LoadingArea>
         </div>
         <StatusBar postCount={postCount} />

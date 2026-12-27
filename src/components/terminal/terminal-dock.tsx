@@ -17,7 +17,7 @@ export function TerminalDock({ owner }: { owner: Owner }) {
     if (wasOpened) rememberOpened();
   }, [wasOpened]);
   return (
-    <TerminalFrame className="fixed right-0 bottom-status left-[calc(3rem+var(--spacing-sidebar))] z-20 transition-[left] duration-200 explorer-closed:left-12">
+    <TerminalFrame className="fixed right-0 bottom-status left-side z-20 transition-[left] duration-200">
       {wasOpened && <Terminal owner={owner} />}
     </TerminalFrame>
   );

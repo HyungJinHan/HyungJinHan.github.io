@@ -1,6 +1,8 @@
 "use client";
 
 import { useTranslation } from "react-i18next";
+import { FileTab, TabBar } from "@/components/editor/tab-bar";
+import { BackLink, TopBar } from "@/components/editor/top-bar";
 import { Icon } from "@/components/icons";
 import { smallButtonStyle } from "@/components/ui/button";
 import { useBlogForm } from "@/hooks/use-blog-form";
@@ -26,13 +28,12 @@ type BlogScreenProps = {
   token: string;
   account: Account;
   changeCount: number;
-  editPath?: string;
   postCount: number;
   onExpire: () => void;
 };
 
 /** 모든 방문자에게 적용되는 설정. 여기서는 고치기만 하고, 적용은 «변경 사항»에서 한다 */
-export function BlogScreen({ sha, draft, token, account, changeCount, editPath, postCount, onExpire }: BlogScreenProps) {
+export function BlogScreen({ sha, draft, token, account, changeCount, postCount, onExpire }: BlogScreenProps) {
   const { t } = useTranslation();
   const { document: form, update, changed, failure, retry } = useBlogForm({ sha, draft, token, onExpire });
   const hasFailed = useSaveFailed(blogStore);
@@ -46,7 +47,6 @@ export function BlogScreen({ sha, draft, token, account, changeCount, editPath, 
       account={account}
       screen="blog"
       changeCount={changeCount}
-      editPath={editPath}
       isLoading={isLoading}
       status={
         <>
@@ -59,13 +59,11 @@ export function BlogScreen({ sha, draft, token, account, changeCount, editPath, 
         </>
       }
     >
-      <div className="sticky top-0 z-20 border-b bg-shell px-safe pt-[env(safe-area-inset-top)] lg:hidden">
-        <div className="flex h-12 items-center">
-          <a href={LIST_PATH} aria-label={t("글 목록으로")} className="flex size-12 items-center justify-center text-text-dim">
-            <Icon name="back" size={20} />
-          </a>
-          <span className="flex-1 truncate text-center font-medium text-text-strong">{t("블로그 설정")}</span>
-          {changed && !count ? (
+      <TopBar
+        title={t("블로그 설정")}
+        left={<BackLink href={LIST_PATH} label={t("글 목록으로")} />}
+        right={
+          changed && !count ? (
             <a href={changesPath(BLOG_ID)} className="flex h-12 min-w-12 items-center justify-center px-2 text-[15px] text-link">
               {t("적용")}
             </a>
@@ -73,25 +71,24 @@ export function BlogScreen({ sha, draft, token, account, changeCount, editPath, 
             <span aria-disabled="true" className="flex h-12 min-w-12 items-center justify-center px-2 text-[15px] text-text-dim">
               {changed && t("적용")}
             </span>
-          )}
-        </div>
+          )
+        }
+      >
         {count > 0 && changed && <p className="border-t px-4 py-1.5 text-center text-[13px] text-hash">{t("고칠 곳이 {{count}}군데 있습니다", { count })}</p>}
         <DemoBar />
-      </div>
-      <main className="flex min-h-[calc(100dvh-var(--spacing-nav))] flex-col px-safe pb-nav lg:fixed lg:inset-x-0 lg:top-title lg:bottom-status lg:left-12 lg:min-h-0 lg:p-0">
-        <div className="hidden h-tabs shrink-0 bg-shell shadow-[inset_0_-1px_var(--line)] lg:flex">
-          <div className="flex items-center gap-2 border-t-2 border-r border-t-accent bg-editor px-3.5 text-[13px] text-text-strong">
-            <Icon name="sliders" size={14} />
-            {t("블로그 설정")}
+      </TopBar>
+      <main className="flex min-h-[calc(100dvh-var(--spacing-nav))] flex-col px-safe pb-nav lg:fixed lg:inset-x-0 lg:top-title lg:bottom-status transition-[left] duration-200 lg:left-side lg:min-h-0 lg:p-0">
+        <TabBar>
+          <FileTab icon={<Icon name="sliders" size={14} />} title={t("블로그 설정")}>
             {changed && <ChangedDot />}
-          </div>
+          </FileTab>
           {changed && (
             <div className="my-1 mr-2.5 ml-auto flex items-center gap-3">
               {count > 0 && <span className="text-[13px] text-hash">{t("고칠 곳이 {{count}}군데 있습니다", { count })}</span>}
               <ApplyLink isReady={!count} />
             </div>
           )}
-        </div>
+        </TabBar>
         {isLoading && <div aria-hidden="true" className="progress" />}
         {!form && failure && <LoadFailed title={t("설정을 불러오지 못했습니다")} message={failure} onRetry={retry} />}
         {form && (

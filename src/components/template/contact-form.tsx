@@ -31,6 +31,10 @@ type ContactFormProps = {
   installed?: string;
 };
 
+/** 다른 화면에 다녀와도 적던 문의가 남아 있게 한다. 새로고침하면 비운다 */
+const EMPTY = { kind: "bug" as Kind, title: "", body: "" };
+let written = EMPTY;
+
 export function ContactForm(props: ContactFormProps) {
   const [sentUrl, setSentUrl] = useState<string>();
   return (
@@ -42,9 +46,8 @@ export function ContactForm(props: ContactFormProps) {
 
 function Form({ versions = [], installed, onSent }: ContactFormProps & { onSent: (url: string) => void }) {
   const { t } = useTranslation();
-  const [kind, setKind] = useState<Kind>("bug");
-  const [title, setTitle] = useState("");
-  const [body, setBody] = useState("");
+  const [{ kind, title, body }, setWritten] = useState(written);
+  const write = (part: Partial<typeof EMPTY>) => setWritten((written = { ...written, ...part }));
   const [picked, setPicked] = useState<string>();
   const [status, setStatus] = useState<"idle" | "sending" | Problem>("idle");
   const isGitHubOnly = installed !== undefined || !hasServer;
@@ -67,7 +70,10 @@ function Form({ versions = [], installed, onSent }: ContactFormProps & { onSent:
     setStatus("sending");
     const token = await getToken();
     const result = token ? await sendContact(contact, token) : { error: "not_human" as const };
-    if ("url" in result) return onSent(result.url);
+    if ("url" in result) {
+      written = EMPTY;
+      return onSent(result.url);
+    }
     renew();
     setStatus(result.error);
   };
@@ -84,7 +90,7 @@ function Form({ versions = [], installed, onSent }: ContactFormProps & { onSent:
           <RadioGroup.Root
             aria-label={t("종류")}
             value={kind}
-            onValueChange={(value) => setKind(value as Kind)}
+            onValueChange={(value) => write({ kind: value as Kind })}
             className="flex rounded-md border border-field-line bg-field p-0.5"
           >
             {Object.entries(KINDS).map(([value, { name }]) => (
@@ -105,7 +111,7 @@ function Form({ versions = [], installed, onSent }: ContactFormProps & { onSent:
             required
             maxLength={LIMIT.title}
             value={title}
-            onChange={(event) => setTitle(event.target.value)}
+            onChange={(event) => write({ title: event.target.value })}
             placeholder={t(KINDS[kind].title)}
             className={FIELD}
           />
@@ -116,7 +122,7 @@ function Form({ versions = [], installed, onSent }: ContactFormProps & { onSent:
             required
             maxLength={LIMIT.body}
             value={body}
-            onChange={(event) => setBody(event.target.value)}
+            onChange={(event) => write({ body: event.target.value })}
             placeholder={t(KINDS[kind].body)}
             className={cn(FIELD, "h-auto min-h-[150px] py-2.5 leading-relaxed lg:h-auto lg:min-h-[170px]")}
           />

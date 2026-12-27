@@ -27,12 +27,11 @@ type AboutScreenProps = {
   token: string;
   account: Account;
   changeCount: number;
-  editPath?: string;
   onExpire: () => void;
 };
 
 /** 정보 화면을 글처럼 쓴다. 이름과 링크처럼 다른 화면에도 나오는 것만 칸으로 나누어 적는다 */
-export function AboutScreen({ sha, draft, postCount, posts, calendar, token, account, changeCount, editPath, onExpire }: AboutScreenProps) {
+export function AboutScreen({ sha, draft, postCount, posts, calendar, token, account, changeCount, onExpire }: AboutScreenProps) {
   const { t } = useTranslation();
   const { document, update, changed, failure, retry } = useAboutDocument({ sha, draft, token, onExpire });
   const saveFailed = useSaveFailed(aboutStore);
@@ -43,7 +42,6 @@ export function AboutScreen({ sha, draft, postCount, posts, calendar, token, acc
       account={account}
       screen="about"
       changeCount={changeCount}
-      editPath={editPath}
       title={t("정보")}
       icon={<Icon name="info" size={14} />}
       body={document?.body}

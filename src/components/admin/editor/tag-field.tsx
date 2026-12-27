@@ -1,16 +1,15 @@
 "use client";
 
 import { Popover } from "radix-ui";
-import { Fragment, useId, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
+import { Fragment, useId, useRef, useState, type KeyboardEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { Icon } from "@/components/icons";
-import { BottomPanel } from "@/components/ui/bottom-panel";
-import { POPOVER } from "@/components/ui/menu";
 import { useIsDesktop } from "@/hooks/use-media";
 import { findSame, firstChoice } from "@/lib/admin/category-names";
 import { toTagChoices, type TagCount } from "@/lib/admin/tag-names";
 import { FIELD } from "@/components/ui/field";
 import { cn } from "@/lib/utils";
+import { arrowMove, ChoicePanel, ChoicePopover, nextIndex } from "./choice-list";
 import { ChoiceRow, NoChoice } from "./choice-row";
 
 type TagFieldProps = { tags: string[]; used: TagCount[]; onChange: (tags: string[]) => void };
@@ -72,11 +71,11 @@ function TagBox(props: TagFieldProps) {
 
   const handleKeyDown = (event: KeyboardEvent) => {
     if (event.nativeEvent.isComposing) return;
-    const move = { ArrowDown: 1, ArrowUp: -1 }[event.key];
+    const move = arrowMove(event);
     if (move) {
       event.preventDefault();
       if (!isOpen) return setIsOpen(true);
-      const next = active < 0 && move < 0 ? choices.length - 1 : (active + move + choices.length) % Math.max(choices.length, 1);
+      const next = nextIndex(active, move, choices.length);
       setActive(next);
       list.current?.querySelectorAll("[role=option]")[next]?.scrollIntoView({ block: "nearest" });
     } else if (event.key === "Enter") {
@@ -119,33 +118,20 @@ function TagBox(props: TagFieldProps) {
           className={cn(FIELD, "w-[150px]")}
         />
       </Popover.Anchor>
-      <Popover.Portal>
-        <Popover.Content
-          align="start"
-          sideOffset={4}
-          collisionPadding={8}
-          onOpenAutoFocus={(event) => event.preventDefault()}
-          onCloseAutoFocus={(event) => event.preventDefault()}
-          // 다른 곳을 누르면 입력칸이 초점을 잃으면서 닫힌다. 입력칸을 다시 누른 것은 바깥이 아니다
-          onInteractOutside={(event) => event.preventDefault()}
-          // 누르는 동안 입력칸이 초점을 잃으면 목록이 닫힌다
-          onMouseDown={(event) => event.preventDefault()}
-          className={cn(POPOVER, "max-h-[min(320px,var(--radix-popover-content-available-height))] w-[260px] overflow-y-auto p-[5px]")}
-        >
-          <div ref={list}>
-            <TagList
-              id={id}
-              choices={choices}
-              tags={props.tags}
-              active={active}
-              onChoose={(name) => {
-                toggle(name);
-                setActive(-1);
-              }}
-            />
-          </div>
-        </Popover.Content>
-      </Popover.Portal>
+      <ChoicePopover className="max-h-[min(320px,var(--radix-popover-content-available-height))] w-[260px]">
+        <div ref={list}>
+          <TagList
+            id={id}
+            choices={choices}
+            tags={props.tags}
+            active={active}
+            onChoose={(name) => {
+              toggle(name);
+              setActive(-1);
+            }}
+          />
+        </div>
+      </ChoicePopover>
     </Popover.Root>
   );
 }
@@ -155,10 +141,6 @@ function TagPanel(props: TagFieldProps) {
   const { word, setWord, choices, toggle, add } = useTagChoices(props);
   const [isOpen, setIsOpen] = useState(false);
   const label = t("태그");
-  const submit = (event: FormEvent) => {
-    event.preventDefault();
-    add();
-  };
   return (
     <>
       <button
@@ -174,40 +156,9 @@ function TagPanel(props: TagFieldProps) {
         <Icon name="plus" size={12} />
         {t("태그 추가")}
       </button>
-      <BottomPanel
-        isEditor
-        open={isOpen}
-        onOpenChange={setIsOpen}
-        title={label}
-        height={420}
-        closeBelow={200}
-        tabs={[
-          {
-            label,
-            content: (
-              <>
-                <form onSubmit={submit} className="shrink-0 px-4 pt-3 pb-2">
-                  <input
-                    type="text"
-                    aria-label={t("찾거나 새 이름 입력")}
-                    placeholder={t("찾거나 새 이름 입력")}
-                    enterKeyHint="done"
-                    autoCapitalize="off"
-                    autoComplete="off"
-                    spellCheck={false}
-                    value={word}
-                    onChange={(event) => setWord(event.target.value)}
-                    className={FIELD}
-                  />
-                </form>
-                <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-[calc(12px+env(safe-area-inset-bottom))]">
-                  <TagList choices={choices} tags={props.tags} onChoose={toggle} />
-                </div>
-              </>
-            ),
-          },
-        ]}
-      />
+      <ChoicePanel label={label} open={isOpen} onOpenChange={setIsOpen} word={word} onWord={setWord} onSubmit={add} autoCapitalize="off">
+        <TagList choices={choices} tags={props.tags} onChoose={toggle} />
+      </ChoicePanel>
     </>
   );
 }

@@ -27,6 +27,7 @@ import { ConfirmDialog, type Confirm } from "./confirm-dialog";
 import { ContactScreen } from "./contact/contact-screen";
 import { AccountStatus } from "./demo-badge";
 import { EditScreen } from "./editor/edit-screen";
+import { PostSidebar } from "./editor/post-sidebar";
 import { ListScreen } from "./list-screen";
 import { NewPostDialog } from "./new-post-dialog";
 import { useTemplateNews } from "./news/template-news";
@@ -86,23 +87,20 @@ export function AdminHome({ session, content: { posts: saved, aboutSha, blogSha,
   const updater = useTemplateUpdate({ isOpen: isUpdate, isStatusOpen: route.screen === "changes", sample: isUpdate ? route.sample : undefined, installed, token: session.token, renew, onExpire: expire });
   const rows = toRows(posts, drafts);
   const untouched = rows.filter(({ id, sha, changed }) => !changed && samples.some((file) => file.path === id && file.sha === sha));
-  const [lastId, setLastId] = useState<string>();
-  if (target && target.id !== lastId) setLastId(target.id);
   useEffect(() => {
     photoStore.sweep([...draftStore.all(), ...aboutStore.all(), ...blogStore.all()].map(({ id }) => id)).catch(() => {});
   }, []);
   const list = useScrollMemory(isList);
 
   const account = { login: session.login, onLogout };
-  const last = findTarget(lastId ?? null, posts, drafts)?.id ?? rows[0]?.id;
   return (
     <PostCount value={posts.length}>
+      <PostSidebar target={target ?? undefined} posts={posts} drafts={drafts} isHidden={["changes", "update"].includes(route.screen)} onNew={openNew} />
       <div ref={list} hidden={!isList}>
         <AdminShell
           account={account}
           screen="list"
           changeCount={changes.length}
-          editPath={last && editPath(last)}
           status={
             <>
               <AccountStatus login={session.login} />
@@ -126,7 +124,6 @@ export function AdminHome({ session, content: { posts: saved, aboutSha, blogSha,
           drafts={drafts}
           token={session.token}
           account={account}
-          onNew={openNew}
           onExpire={expire}
           changeCount={changes.length}
         />
@@ -141,7 +138,6 @@ export function AdminHome({ session, content: { posts: saved, aboutSha, blogSha,
           token={session.token}
           account={account}
           changeCount={changes.length}
-          editPath={last && editPath(last)}
           onExpire={expire}
         />
       )}
@@ -152,16 +148,15 @@ export function AdminHome({ session, content: { posts: saved, aboutSha, blogSha,
           token={session.token}
           account={account}
           changeCount={changes.length}
-          editPath={last && editPath(last)}
           postCount={posts.length}
           onExpire={expire}
         />
       )}
       {route.screen === "contact" && (
-        <ContactScreen isList={route.isList} account={account} installed={installed} changeCount={changes.length} editPath={last && editPath(last)} postCount={posts.length} />
+        <ContactScreen isList={route.isList} account={account} installed={installed} changeCount={changes.length} postCount={posts.length} />
       )}
       {isUpdate && (
-        <UpdateScreen updater={updater} account={account} changeCount={changes.length} editPath={last && editPath(last)} postCount={posts.length} />
+        <UpdateScreen updater={updater} account={account} changeCount={changes.length} postCount={posts.length} />
       )}
       {route.screen === "changes" && (
         <ChangesScreen
@@ -170,7 +165,6 @@ export function AdminHome({ session, content: { posts: saved, aboutSha, blogSha,
           posts={saved}
           token={session.token}
           account={account}
-          editPath={last && editPath(last)}
           publisher={publisher}
           updater={updater}
           installed={installed}

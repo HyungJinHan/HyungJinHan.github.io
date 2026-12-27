@@ -5,7 +5,7 @@ import { Button, buttonStyle } from "@/components/ui/button";
 import { templateLinks } from "@/config/template";
 import type { useTemplateUpdate } from "@/hooks/use-template-update";
 import { isDemo } from "@/lib/admin/demo";
-import { CONTACT_PATH, LIST_PATH } from "@/lib/admin/route";
+import { CONTACT_PATH } from "@/lib/admin/route";
 import { particleOf } from "@/lib/template/versions";
 import { REVERT_DAYS } from "@/lib/update/revert";
 import { cn } from "@/lib/utils";
@@ -21,7 +21,7 @@ export function useActionName(kind: "update" | "revert" = "update") {
 type UpdateFormProps = { updater: ReturnType<typeof useTemplateUpdate>; onRevert: () => void };
 
 /** 지금 할 수 있는 일 하나와 그 까닭 */
-export function UpdateForm({ updater: { plan, progress, isLatest, isRunning, remaining, apply, reload }, onRevert }: UpdateFormProps) {
+export function UpdateForm({ updater: { plan, progress, isRunning, remaining, apply, reload }, onRevert }: UpdateFormProps) {
   const { t } = useTranslation();
   const isRevert = (progress ?? plan)?.kind === "revert";
   const action = useActionName(isRevert ? "revert" : "update");
@@ -31,15 +31,6 @@ export function UpdateForm({ updater: { plan, progress, isLatest, isRunning, rem
     </button>
   );
 
-  if (isLatest) {
-    return (
-      <Box tone="done" title={t("가장 새 버전입니다")} text={t("새 버전이 나오면 글 목록에서 알려 드립니다.")}>
-        <a href={LIST_PATH} className={cn(buttonStyle("outline"), BUTTON)}>
-          {t("글 목록")}
-        </a>
-      </Box>
-    );
-  }
   if (progress?.step === "done") {
     const version = { version: progress.to, particle: particleOf(progress.to, "로") };
     return isRevert ? (

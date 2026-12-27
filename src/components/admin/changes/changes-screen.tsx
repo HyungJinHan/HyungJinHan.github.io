@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { FileTab, TabBar } from "@/components/editor/tab-bar";
+import { TopBar } from "@/components/editor/top-bar";
 import { Icon } from "@/components/icons";
 import { useCommits } from "@/hooks/use-commits";
 import { usePicks } from "@/hooks/use-drafts";
@@ -41,7 +43,6 @@ type ChangesScreenProps = {
   posts: ManagedPost[];
   token: string;
   account: Account;
-  editPath?: string;
   publisher: ReturnType<typeof usePublish>;
   updater: ReturnType<typeof useTemplateUpdate>;
   installed: string;
@@ -50,7 +51,7 @@ type ChangesScreenProps = {
 };
 
 /** 담은 것을 한꺼번에 올린다. 담은 것이 없으면 보고 있는 것 하나만 올린다. 쓰다 만 다른 글이 함께 올라가지 않는다 */
-export function ChangesScreen({ id, changes, posts, token, account, editPath, publisher, updater, installed, refresh, onExpire }: ChangesScreenProps) {
+export function ChangesScreen({ id, changes, posts, token, account, publisher, updater, installed, refresh, onExpire }: ChangesScreenProps) {
   const { t } = useTranslation();
   const { uploads, shown, isSaving, publish, revert, clear } = publisher;
   const picks = usePicks();
@@ -83,7 +84,6 @@ export function ChangesScreen({ id, changes, posts, token, account, editPath, pu
       account={account}
       screen="changes"
       changeCount={changes.length}
-      editPath={editPath}
       progress={{ status }}
       isLoading={change && !checked && !failure}
       status={
@@ -93,12 +93,11 @@ export function ChangesScreen({ id, changes, posts, token, account, editPath, pu
         </>
       }
     >
-      <div className="sticky top-0 z-20 border-b bg-shell px-safe pt-[env(safe-area-inset-top)] lg:hidden">
-        <h1 className="flex h-12 items-center justify-center font-medium text-text-strong">{t("변경 사항")}</h1>
+      <TopBar as="h1" title={t("변경 사항")}>
         <DemoBar />
-      </div>
+      </TopBar>
       <main className="px-safe pb-nav lg:fixed lg:inset-x-0 lg:top-title lg:bottom-status lg:left-12 lg:flex lg:p-0">
-        <div className="lg:w-[300px] lg:shrink-0 lg:overflow-y-auto lg:border-r lg:bg-shell">
+        <div className="lg:w-sidebar lg:shrink-0 lg:overflow-y-auto lg:border-r lg:bg-shell">
           <div className="hidden h-9 items-center px-3.5 text-[13px] text-text-dim lg:flex">{t("변경 사항")}</div>
           {change && (
             <PublishForm
@@ -126,12 +125,9 @@ export function ChangesScreen({ id, changes, posts, token, account, editPath, pu
         </div>
         <div className="lg:flex lg:min-w-0 lg:flex-1 lg:flex-col">
           {change && (
-            <div className="hidden h-tabs shrink-0 bg-shell shadow-[inset_0_-1px_var(--line)] lg:flex">
-              <div className="flex max-w-80 items-center gap-2 border-t-2 border-r border-t-accent bg-editor px-3.5 text-[13px] text-text-strong">
-                <Icon name={change.kind === "blog" ? "sliders" : "branch"} size={14} />
-                <span className="truncate">{change.title}</span>
-              </div>
-            </div>
+            <TabBar>
+              <FileTab icon={<Icon name={change.kind === "blog" ? "sliders" : "branch"} size={14} />} title={change.title} />
+            </TabBar>
           )}
           {change && !checked && !failure && <div aria-hidden="true" className="progress" />}
           <section aria-label={t("달라진 부분")} className="flex min-h-0 flex-1 flex-col py-3.5 lg:overflow-y-auto">

@@ -6,9 +6,16 @@ import { Icon } from "@/components/icons";
 import { Toast } from "@/components/state/toast";
 import { Button } from "@/components/ui/button";
 import type { Finished } from "@/hooks/use-template-update";
+import { changesPath, readRoute } from "@/lib/admin/route";
 import { particleOf } from "@/lib/template/versions";
 import { REVERT_DAYS } from "@/lib/update/revert";
 import { Confetti, CONFETTI_TIME } from "./confetti";
+
+/** 끝난 업데이트 화면을 다시 열지 않고, 쓰고 있는 버전과 되돌리기가 있는 화면으로 연다 */
+function refresh() {
+  if (readRoute(location.hash).screen === "update") history.replaceState(null, "", changesPath());
+  location.reload();
+}
 
 type DoneToastProps = { finished: Finished; onCelebrated: () => void; onClose: () => void };
 
@@ -42,7 +49,7 @@ export function DoneToast({ finished: { kind, to, isNew }, onCelebrated, onClose
           <Button variant="outline" onClick={onClose}>
             {t("나중에")}
           </Button>
-          <Button onClick={() => location.reload()}>{t("새로고침")}</Button>
+          <Button onClick={refresh}>{t("새로고침")}</Button>
         </>
       }
     >

@@ -8,6 +8,7 @@ import { isDemo } from "@/lib/admin/demo";
 import { DeployError, type DeployStep } from "@/lib/admin/deploy";
 import { RequestError, TokenRejectedError } from "@/lib/admin/github";
 import { ConflictError } from "@/lib/admin/plan";
+import { changesPath, readRoute } from "@/lib/admin/route";
 import { t } from "@/lib/i18n";
 import { compareVersions, particleOf } from "@/lib/template/versions";
 import type { Pick } from "@/lib/update/merge";
@@ -58,6 +59,11 @@ async function planRevert(remote: Remote): Promise<Plan> {
   return finishPlan(remote, { kind: "revert", from: applied.to, to: applied.from, files: await makePlan({ base, theirs, mine }, read), read });
 }
 
+/** 업데이트할 것이 없으면 쓰고 있는 버전과 되돌리기가 있는 화면으로 보낸다. 그 사이 다른 화면으로 옮겼으면 그대로 둔다 */
+function leave() {
+  if (readRoute(location.hash).screen === "update") location.replace(changesPath());
+}
+
 const finishPlan = async (remote: Remote, plan: Omit<Plan, "permission">): Promise<Plan> => ({
   ...plan,
   permission: plan.files.some(isWorkflow) ? await remote.permission() : ALLOWED,
@@ -75,8 +81,6 @@ export function useTemplateUpdate({ isOpen, isStatusOpen, sample, installed, tok
   const [plan, setPlan] = useState<Plan | null>(null);
   const [progress, setProgress] = useState<Progress | null>(null);
   const [picks, setPicks] = useState<Picks>({});
-  /** 가장 새 버전을 쓰고 있다 */
-  const [isLatest, setIsLatest] = useState(false);
   const [failure, setFailure] = useState<string>();
   const [attempt, setAttempt] = useState(0);
   const [finished, setFinished] = useState<Finished | null>(null);
@@ -99,7 +103,6 @@ export function useTemplateUpdate({ isOpen, isStatusOpen, sample, installed, tok
     setPlan(null);
     setProgress(null);
     setPicks({});
-    setIsLatest(false);
     setFailure(undefined);
   };
   const reload = () => {
@@ -138,12 +141,9 @@ export function useTemplateUpdate({ isOpen, isStatusOpen, sample, installed, tok
       }
       const applied = await remote.current!.applied();
       if (signal.aborted) return;
-      if (applied?.to !== current) return setIsLatest(true);
-      const done: Progress = { kind: "update", from: applied.from, to: applied.to, step: "done" };
       // 저장소는 새 버전인데 열려 있는 화면은 이전 버전이다. 아직 만드는 중이거나 만들지 못했다
-      if (compareVersions(current, installed) > 0) await follow(applied.commit, done, signal);
-      else if (canRevert(applied)) setProgress(done);
-      else setIsLatest(true);
+      if (applied?.to === current && compareVersions(current, installed) > 0) await follow(applied.commit, { kind: "update", from: applied.from, to: applied.to, step: "build" }, signal);
+      else leave();
     } catch (error) {
       if (!signal.aborted) setFailure(fail(error));
     }
@@ -164,7 +164,8 @@ export function useTemplateUpdate({ isOpen, isStatusOpen, sample, installed, tok
     if (progress) {
       // 끝난 일을 보여 주고 있어도, 그 사이 더 새 버전이 나왔으면 그것을 준비한다
       const latest = await (await connect()).latest().catch(() => progress.to);
-      if (signal.aborted || compareVersions(latest, progress.to) <= 0) return;
+      if (signal.aborted) return;
+      if (compareVersions(latest, progress.to) <= 0) return leave();
       clear();
     } else await connect(sample);
     if (!signal.aborted) await load(signal);
@@ -246,7 +247,6 @@ export function useTemplateUpdate({ isOpen, isStatusOpen, sample, installed, tok
     plan,
     progress,
     picks,
-    isLatest,
     isRunning,
     failure,
     status,

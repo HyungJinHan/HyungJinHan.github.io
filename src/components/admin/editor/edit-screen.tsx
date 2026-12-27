@@ -13,7 +13,6 @@ import { toRows, type Target } from "@/lib/admin/rows";
 import type { Account } from "../account-menu";
 import { EditorFrame } from "./editor-frame";
 import { InfoPane } from "./info-pane";
-import { PostSidebar } from "./post-sidebar";
 import { Writer } from "./writer";
 
 type EditScreenProps = {
@@ -29,12 +28,11 @@ type EditScreenProps = {
   token: string;
   account: Account;
   changeCount: number;
-  onNew: () => void;
   onExpire: () => void;
 };
 
 /** 글 하나를 쓴다 */
-export function EditScreen({ target, openPart, find, start, posts, drafts, token, account, changeCount, onNew, onExpire }: EditScreenProps) {
+export function EditScreen({ target, openPart, find, start, posts, drafts, token, account, changeCount, onExpire }: EditScreenProps) {
   const { t } = useTranslation();
   const { document, update, changed, failure, retry } = usePostDocument({ target, start, token, onExpire });
   const saveFailed = useSaveFailed();
@@ -57,7 +55,6 @@ export function EditScreen({ target, openPart, find, start, posts, drafts, token
           </span>
         )
       }
-      sidebar={<PostSidebar target={target} posts={posts} drafts={drafts} onNew={onNew} />}
       body={document?.body}
       failureTitle={isStarter ? t("틀을 불러오지 못했습니다") : undefined}
       failure={failure}

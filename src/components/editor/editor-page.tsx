@@ -7,6 +7,7 @@ import { Icon } from "@/components/icons";
 import { site } from "@/config/site";
 import { cn } from "@/lib/utils";
 import { MobileBar } from "./mobile-bar";
+import { FileTab, TAB, TabBar } from "./tab-bar";
 
 type Crumb = { label: ReactNode; href?: string };
 
@@ -33,8 +34,6 @@ type EditorPageProps = {
   children: ReactNode;
 };
 
-const TAB = "flex h-tabs max-w-80 items-center gap-2 border-r border-t-2 px-3 text-[13px]";
-
 /** 편집기 한 칸: 탭, 위치 표시, 본문, 오른쪽 칸 */
 export function EditorPage({ title, isHome, icon, crumbs, beside, homeTab, aside, stackAside, panel, centered, hasProblem, isLoading, children }: EditorPageProps) {
   const { t } = useTranslation();
@@ -48,24 +47,22 @@ export function EditorPage({ title, isHome, icon, crumbs, beside, homeTab, aside
     >
       <MobileBar title={isHome ? site.title : title} />
       {isLoading && <div aria-hidden="true" className="progress lg:hidden" />}
-      <div className="sticky top-title z-10 hidden h-tabs bg-shell shadow-[inset_0_-1px_var(--line)] lg:flex">
+      <TabBar className="sticky top-title z-10">
         {homeTab && (
-          <Link href="/" className={cn(TAB, "border-t-transparent text-text-dim transition-colors hover:text-text-strong")}>
+          <Link href="/" className={cn(TAB, "border-t-transparent px-3 text-text-dim transition-colors hover:text-text-strong")}>
             {home}
             {t("홈")}
           </Link>
         )}
-        <div className={cn(TAB, "border-t-accent bg-editor", hasProblem ? "text-hash" : "text-text-strong")}>
-          {isHome ? home : icon}
-          <span className="truncate">{title}</span>
+        <FileTab icon={isHome ? home : icon} title={title} className={cn("px-3", hasProblem && "text-hash")}>
           {hasProblem && <span className="text-xs">1</span>}
           {!isHome && (
             <Link href="/" aria-label={t("탭 닫기")} title={t("탭 닫기")} className="rounded transition-colors hover:bg-hover">
               <Icon name="close" size={14} />
             </Link>
           )}
-        </div>
-      </div>
+        </FileTab>
+      </TabBar>
       <div className="-mb-3 flex lg:mb-0">
         <nav aria-label={t("현재 위치")} className="min-w-0 flex-1 truncate px-4 py-3 text-sm text-text-dim lg:py-[5px] lg:text-[13px]">
           {[{ label: site.title, href: "/" }, ...crumbs].map(({ label, href }, index) => (

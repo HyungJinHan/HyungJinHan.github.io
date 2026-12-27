@@ -2,6 +2,8 @@
 
 import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { FileTab, TabBar } from "@/components/editor/tab-bar";
+import { TopBar } from "@/components/editor/top-bar";
 import { Icon } from "@/components/icons";
 import { CommandLine } from "@/components/terminal/command-line";
 import { BottomPanel } from "@/components/ui/bottom-panel";
@@ -28,14 +30,13 @@ type UpdateScreenProps = {
   updater: ReturnType<typeof useTemplateUpdate>;
   account: Account;
   changeCount: number;
-  editPath?: string;
   postCount: number;
 };
 
 /** 템플릿의 새 버전을 가져온다. 바뀔 내용을 먼저 보이고, 누르기 전에는 아무것도 바꾸지 않는다 */
-export function UpdateScreen({ updater, account, changeCount, editPath, postCount }: UpdateScreenProps) {
+export function UpdateScreen({ updater, account, changeCount, postCount }: UpdateScreenProps) {
   const { t } = useTranslation();
-  const { plan, progress, picks, isLatest, failure, pick, revert, reload } = updater;
+  const { plan, progress, picks, failure, pick, revert, reload } = updater;
   const [selected, setSelected] = useState<string>();
   const [confirm, setConfirm] = useState<Confirm | null>(null);
   /** 휴대폰에서 창으로 보고 있는 파일 */
@@ -50,7 +51,7 @@ export function UpdateScreen({ updater, account, changeCount, editPath, postCoun
   const isChoosing = !progress && file !== undefined && clashKeys(file).length > 0;
   const viewed = files.find(({ path }) => path === opened);
   const versions = progress ?? plan;
-  const isLoading = !versions && !isLatest && !failure;
+  const isLoading = !versions && !failure;
 
   const question = useRevertQuestion(revert);
   /** 끝난 것을 화면에서 지웠다 */
@@ -63,7 +64,6 @@ export function UpdateScreen({ updater, account, changeCount, editPath, postCoun
       account={account}
       screen="update"
       changeCount={changeCount}
-      editPath={editPath}
       progress={{ status }}
       isLoading={isLoading}
       status={
@@ -73,12 +73,11 @@ export function UpdateScreen({ updater, account, changeCount, editPath, postCoun
         </>
       }
     >
-      <div className="sticky top-0 z-20 border-b bg-shell px-safe pt-[env(safe-area-inset-top)] lg:hidden">
-        <h1 className="flex h-12 items-center justify-center font-medium text-text-strong">{t("업데이트")}</h1>
+      <TopBar as="h1" title={t("업데이트")}>
         <DemoBar />
-      </div>
+      </TopBar>
       <main className="flex flex-col px-safe pb-nav lg:fixed lg:inset-x-0 lg:top-title lg:bottom-status lg:left-12 lg:flex-row lg:p-0">
-        <div className="max-lg:contents lg:w-[300px] lg:shrink-0 lg:overflow-y-auto lg:border-r lg:bg-shell lg:pb-3.5">
+        <div className="max-lg:contents lg:w-sidebar lg:shrink-0 lg:overflow-y-auto lg:border-r lg:bg-shell lg:pb-3.5">
           <div className="hidden h-9 items-center px-3.5 text-[13px] text-text-dim lg:flex">{t("업데이트")}</div>
           <div className="px-4 pt-4 break-keep lg:px-3.5 lg:pt-0">
             {versions && (
@@ -118,12 +117,9 @@ export function UpdateScreen({ updater, account, changeCount, editPath, postCoun
         </div>
         <div className={cn("lg:flex lg:min-w-0 lg:flex-1 lg:flex-col", isChoosing ? "order-1" : "order-4")}>
           {file && (
-            <div className="hidden h-tabs shrink-0 bg-shell shadow-[inset_0_-1px_var(--line)] lg:flex">
-              <div title={file.path} className="flex max-w-80 items-center gap-2 border-t-2 border-r border-t-accent bg-editor px-3.5 text-[13px] text-text-strong">
-                <Icon name="branch" size={14} />
-                <span className="truncate">{fileName(file.path)}</span>
-              </div>
-            </div>
+            <TabBar>
+              <FileTab icon={<Icon name="branch" size={14} />} title={fileName(file.path)} hint={file.path} />
+            </TabBar>
           )}
           {isLoading && <div aria-hidden="true" className="progress" />}
           <section
@@ -145,7 +141,7 @@ export function UpdateScreen({ updater, account, changeCount, editPath, postCoun
           <ProgressPanel onClear={shown && isFinished ? () => setCleared(shown) : undefined}>
             <CommandLine command={shown ? `${shown.kind} ${shown.from} ${shown.to}` : ""} />
             {shown && <PublishStepList at={shown} />}
-            {(shown || !progress) && !isLatest && !failure && (
+            {(shown || !progress) && !failure && (
               <p className="break-keep text-text-dim">
                 <Result updater={updater} />
               </p>
