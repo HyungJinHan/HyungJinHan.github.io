@@ -3,10 +3,12 @@
 import { useMemo, useRef, useState, type KeyboardEvent, type MouseEvent, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Icon } from "@/components/icons";
+import { LABEL } from "@/components/memo/labels";
 import { PostContent } from "@/components/post/post-content";
 import { AboutContent } from "@/components/section/about-content";
 import { withBase, withBaseInHtml } from "@/config/base-path";
 import { hasKatex } from "@/lib/admin/preview";
+import type { MemoField } from "@/lib/connect-memo";
 
 /** 각주로 가는 링크는 주소의 # 을 바꾸므로 직접 옮긴다. # 뒤는 글 관리 화면이 쓴다 */
 function followAnchor(event: MouseEvent<HTMLElement>) {
@@ -16,6 +18,10 @@ function followAnchor(event: MouseEvent<HTMLElement>) {
   const id = decodeURIComponent(href.slice(1));
   event.currentTarget.querySelector(`[id="${CSS.escape(id)}"]`)?.scrollIntoView({ block: "center" });
 }
+
+/** 연결 안내 글의 붙여 넣는 칸은 블로그에서만 채워진다. 미리보기에서는 메모 칸과 같은 모양으로 자리를 보인다 */
+const showMemoSlots = (html: string, nameOf: (field: MemoField) => string) =>
+  html.replace(/(<div[^>]*) data-memo="(\w+)"/g, (tag, before: string, field: string) => (field in LABEL ? `${before} data-note="${nameOf(field as MemoField)}"` : tag));
 
 const findImage = (target: EventTarget) => (target as HTMLElement).closest<HTMLImageElement>("img[data-image]");
 
@@ -33,7 +39,7 @@ export function PreviewContent({ html, isAbout, calendar, onImage }: PreviewCont
   const box = useRef<HTMLDivElement>(null);
   const [badge, setBadge] = useState<{ top: number; right: number } | null>(null);
 
-  const shown = useMemo(() => withBaseInHtml(html), [html]);
+  const shown = useMemo(() => showMemoSlots(withBaseInHtml(html), (field) => t(LABEL[field])), [html, t]);
 
   const open = (event: MouseEvent | KeyboardEvent) => {
     const image = onImage && findImage(event.target);

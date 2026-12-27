@@ -40,11 +40,17 @@ html {
   }
 }
 
+/* 끌어서 크기를 바꾸는 동안에는 손을 바로 따라간다 */
+[data-resizing] * {
+  transition: none !important;
+}
+
 @theme {
   --spacing-title: 36px;
   --spacing-tabs: 36px;
   --spacing-status: 24px;
-  --spacing-sidebar: 260px;
+  /* 끌어서 바꾼 너비. 창이 좁아져도 본문이 남게 한다 */
+  --spacing-sidebar: min(var(--sidebar-width, 260px), 33vw);
 }
 
 @theme inline {

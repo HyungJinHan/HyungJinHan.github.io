@@ -17,6 +17,9 @@ export type RootData = {
 /** 방문자가 바꿀 수 있는 것과 브라우저에 저장하는 이름 */
 export const STORAGE = { themeChoice: "theme", color: "color", osChoice: "os", explorer: "explorer", language: "language" } as const;
 
+/** 왼쪽 칸의 너비. 끌어서 바꾼 것은 이 이름으로 저장한다 */
+export const SIDEBAR_WIDTH = { key: "sidebar-width", first: 260, min: 200 } as const;
+
 /** 휴대폰 브라우저의 주소창 색. theme.css 의 --shell 과 같다 */
 export const BROWSER_COLOR: Record<RootData["color"], Record<RootData["theme"], string>> = {
   one: { dark: "#1e2227", light: "#eaeaeb" },
@@ -45,6 +48,7 @@ const languages=${JSON.stringify(site.languages)},first=location.pathname.slice(
 data.language=read("${STORAGE.language}",languages,languages.includes(first)?first:"${site.languages[0]}");
 root.lang=${JSON.stringify(Object.fromEntries(site.languages.map((language) => [language, LANGUAGES[language].tag])))}[data.language];
 if(data.language!=="${site.languages[0]}")data.translating="";
+try{const width=Number(localStorage.getItem("${SIDEBAR_WIDTH.key}"));if(width>=${SIDEBAR_WIDTH.min})root.style.setProperty("--sidebar-width",width+"px")}catch{}
 data.explorer=read("${STORAGE.explorer}",["closed"],"open");
 meta.name="theme-color";document.head.append(meta);apply();
 light.addEventListener("change",apply);

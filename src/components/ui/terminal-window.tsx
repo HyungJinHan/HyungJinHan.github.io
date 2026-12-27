@@ -1,16 +1,15 @@
 "use client";
 
-import { useEffect, type KeyboardEvent, type MouseEvent, type PointerEvent, type ReactNode } from "react";
+import { useEffect, type MouseEvent, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Icon } from "@/components/icons";
 import { useRootData } from "@/hooks/use-root-data";
 import { closeTerminal, resizeTerminal, toggleLargeTerminal, toggleTerminal, useIsLargeTerminal, useTerminalHeight } from "@/hooks/use-terminal";
 import { SHELL_NAME } from "@/lib/terminal/commands";
 import { cn } from "@/lib/utils";
+import { ResizeHandle } from "./resize-handle";
 
 const WIDE = "(width >= 64rem)";
-/** 화살표를 한 번 누를 때 바뀌는 높이 */
-const STEP = 24;
 const BUTTON = "rounded p-1.5 transition-colors hover:bg-hover hover:text-text-strong";
 
 /** 터미널이 놓이는 자리. 닫혀 있어도 위쪽 선을 끌어 올리거나 Ctrl+` 를 누르면 열린다. 블로그의 터미널과 글 관리의 진행 상황이 함께 쓴다 */
@@ -28,33 +27,17 @@ export function TerminalFrame({ className, children }: { className: string; chil
     return () => window.removeEventListener("keydown", onKeyDown);
   }, []);
 
-  const drag = (event: PointerEvent<HTMLDivElement>) => {
-    if (!event.currentTarget.hasPointerCapture(event.pointerId)) return;
-    resizeTerminal(event.currentTarget.parentElement!.getBoundingClientRect().bottom - event.clientY);
-  };
-  const onKeyDown = (event: KeyboardEvent) => {
-    const step = { ArrowUp: STEP, ArrowDown: -STEP }[event.key];
-    if (!step) return;
-    event.preventDefault();
-    resizeTerminal(height + step);
-  };
-
   return (
     <div className={cn("hidden lg:block", className)}>
-      <div
-        role="separator"
+      <ResizeHandle
+        of="height"
+        label={t("창 높이")}
+        value={height}
         // 닫았을 때는 상태 줄의 버튼으로 연다
-        tabIndex={height ? 0 : -1}
-        aria-orientation="horizontal"
-        aria-label={t("창 높이")}
-        aria-valuenow={height}
-        onKeyDown={onKeyDown}
-        onPointerDown={(event) => {
-          event.preventDefault();
-          event.currentTarget.setPointerCapture(event.pointerId);
-        }}
-        onPointerMove={drag}
-        className="absolute inset-x-0 -top-1 z-10 h-2 cursor-ns-resize touch-none outline-none after:absolute after:inset-x-0 after:top-[3px] after:h-0.5 after:bg-accent after:opacity-0 after:transition-opacity after:delay-100 hover:after:opacity-100 focus-visible:after:opacity-100 active:after:opacity-100"
+        isFocusable={height > 0}
+        onDrag={({ currentTarget, clientY }) => resizeTerminal(currentTarget.parentElement!.getBoundingClientRect().bottom - clientY)}
+        onStep={(step) => resizeTerminal(height + step)}
+        className="-top-1"
       />
       {children}
     </div>

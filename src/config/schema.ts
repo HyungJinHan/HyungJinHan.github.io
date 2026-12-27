@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { z } from "@/lib/zod";
 
 /**
  * blog.config.json 의 모양. VS Code 의 설명과 자동 완성(schema.json)도 여기서 만든다 (npm run config:schema).

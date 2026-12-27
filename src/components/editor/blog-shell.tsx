@@ -18,6 +18,7 @@ import { BottomNav } from "./bottom-nav";
 import { Drawer } from "./drawer";
 import { ShellProvider } from "./shell-context";
 import { Sidebar } from "./sidebar";
+import { SidebarResizer } from "./sidebar-resizer";
 import { StatusBar } from "./status-bar";
 import { TitleBar } from "./title-bar";
 
@@ -40,6 +41,7 @@ export function BlogShell({ children }: { children: ReactNode }) {
         <TitleBar />
         <ActivityBar version={RELEASES[0].version} />
         <Sidebar recent={recent} />
+        <SidebarResizer />
         <div className="px-safe pb-nav transition-[padding] duration-200 lg:pt-title lg:pb-dock lg:pl-side">
           <LoadingArea>{children}</LoadingArea>
         </div>

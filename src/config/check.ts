@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { z } from "@/lib/zod";
 import { configSchema, type BlogConfig } from "./schema";
 
 const TYPES: Record<string, string> = { string: "따옴표로 감싼 글자로", boolean: "true 나 false 로", array: "[ ] 목록으로", object: "{ } 묶음으로", int: "숫자로", number: "숫자로" };

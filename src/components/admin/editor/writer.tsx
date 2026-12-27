@@ -21,6 +21,7 @@ import type { EditPart } from "@/lib/admin/route";
 import { ABOUT_ID } from "@/lib/admin/drafts";
 import { ABOUT_SYNTAX, SYNTAX, type Syntax } from "@/lib/admin/syntax";
 import { writeSkills } from "@/lib/skills";
+import { cn } from "@/lib/utils";
 import { EditorTools } from "./editor-tools";
 import { FindBar } from "./find-bar";
 import { GuidePane } from "./guide-pane";
@@ -116,9 +117,9 @@ export function Writer({ posts, id, document, startTab, openPart, find: first, i
           setTab(next);
           setPart(undefined);
         }}
-        className="grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)] grid-rows-[auto_minmax(0,1fr)_auto] [grid-template-areas:'tabs'_'pane'_'tools'] lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:grid-rows-[40px_minmax(0,1fr)] lg:[grid-template-areas:'tools_tabs'_'text_pane']"
+        className="grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)] grid-rows-[auto_minmax(0,1fr)_auto] [grid-template-areas:'tabs'_'pane'_'tools'] lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:grid-rows-[40px_minmax(0,1fr)] lg:[grid-template-areas:'tools_pane'_'text_pane']"
       >
-        <Tabs.List aria-label={isAbout ? t("정보 쓰기") : t("글 쓰기")} className="flex border-b bg-shell [grid-area:tabs] lg:gap-6 lg:bg-transparent lg:px-[26px]">
+        <Tabs.List aria-label={isAbout ? t("정보 쓰기") : t("글 쓰기")} className="flex border-b bg-shell [grid-area:tabs] lg:@container lg:absolute lg:top-0 lg:right-0 lg:left-1/2 lg:h-tabs lg:border-b-0 lg:shadow-[inset_0_-1px_var(--line)]">
           {!isDesktop && <PaneTab value="write" label={t("쓰기")} />}
           <PaneTab value="preview" label={t("미리보기")} />
           <PaneTab value="info" label={infoLabel} />
@@ -206,8 +207,16 @@ export function Writer({ posts, id, document, startTab, openPart, find: first, i
   );
 }
 
+/** 휴대폰은 고른 탭 아래에 줄을 긋고, PC 는 글 탭과 같은 모양이다 */
 const PaneTab = ({ value, label }: { value: string; label: string }) => (
-  <TabTrigger value={value} className="h-11 flex-1 justify-center after:hidden lg:h-10 lg:flex-none lg:text-[13px]">
+  <TabTrigger
+    value={value}
+    className={cn(
+      "h-11 flex-1 justify-center whitespace-nowrap after:hidden max-[340px]:text-[13px]",
+      "lg:h-tabs lg:flex-none lg:border-t-2 lg:border-r lg:border-b-0 lg:border-r-line lg:px-2 lg:text-[13px] lg:@min-[360px]:px-3.5",
+      "lg:data-[state=active]:border-r-line lg:data-[state=active]:bg-editor",
+    )}
+  >
     {label}
   </TabTrigger>
 );

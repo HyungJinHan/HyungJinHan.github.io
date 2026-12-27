@@ -13,6 +13,11 @@ export const buttonStyle = (variant: "primary" | "outline" = "primary") =>
 /** 화면 안의 작은 버튼 */
 export const smallButtonStyle = (variant: "primary" | "outline" = "outline") => cn(buttonStyle(variant), "h-11 px-3.5 text-[15px] lg:h-8 lg:px-3 lg:text-[13px]");
 
+/** 배경 없이 아이콘이나 글자만 있는 도구 버튼 */
+export const toolStyle =
+  "flex h-11 min-w-11 shrink-0 items-center justify-center gap-1.5 rounded px-1.5 text-[15px] transition-colors hover:bg-hover active:bg-selected lg:h-[30px] lg:min-w-8 lg:text-sm";
+export const labeledToolStyle = cn(toolStyle, "px-2 text-sm lg:text-[13px]");
+
 type ButtonProps = { variant?: "primary" | "outline"; onClick: () => void; disabled?: boolean; children: ReactNode };
 
 export const Button = ({ variant, ...props }: ButtonProps) => (

@@ -6,6 +6,7 @@ import { Icon } from "@/components/icons";
 import { ExplorerToggle } from "@/components/editor/explorer-toggle";
 import { SIDE_ITEM } from "@/components/editor/nav-style";
 import { SideLink, SideMenu } from "@/components/editor/side-menu";
+import { SidebarResizer } from "@/components/editor/sidebar-resizer";
 import { StatusFrame, StatusLoading } from "@/components/editor/status-frame";
 import { WindowButtons } from "@/components/editor/window-buttons";
 import { admin } from "@/config/admin";
@@ -76,6 +77,7 @@ export function AdminShell({ account, screen, changeCount = 0, status, progress,
         </nav>
       </SideMenu>
       {children}
+      <SidebarResizer isAlwaysOpen={hasOwnSide} />
       <StatusFrame branch={admin.branch}>
         {progress && <ProgressButton {...progress} />}
         {status}

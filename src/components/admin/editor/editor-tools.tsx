@@ -5,14 +5,11 @@ import { useRef } from "react";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Icon } from "@/components/icons";
+import { labeledToolStyle, toolStyle } from "@/components/ui/button";
 import { useIsMac } from "@/hooks/use-is-mac";
 import { BOLD, type Snippet } from "@/lib/admin/insert";
 import { shortcutText } from "@/lib/admin/shortcuts";
 import { cn } from "@/lib/utils";
-
-const TOOL =
-  "flex h-11 min-w-11 shrink-0 items-center justify-center gap-1.5 rounded px-1.5 text-[15px] transition-colors hover:bg-hover active:bg-selected lg:h-[30px] lg:min-w-8 lg:text-sm";
-const LABELED = cn(TOOL, "px-2 text-sm lg:text-[13px]");
 
 const TEXT_TOOLS: { label: string; mark: ReactNode; snippet?: Snippet }[] = [
   { label: "소제목 넣기", mark: <b>H2</b>, snippet: { before: "## ", text: "제목", after: "", block: true } },
@@ -49,14 +46,14 @@ export function EditorTools({ can, onUndo, onRedo, isFinding, onFind, onInsert, 
     >
       <HistoryButton icon="undo" label={t("실행 취소")} keys={shortcutText("undo", isMac)} isEnabled={can.undo} onClick={onUndo} />
       <HistoryButton icon="redo" label={t("다시 실행")} keys={shortcutText("redo", isMac)} isEnabled={can.redo} onClick={onRedo} />
-      <button type="button" aria-label={t("찾아 바꾸기")} title={`${t("찾아 바꾸기")} (${shortcutText("find", isMac)})`} aria-pressed={isFinding} onClick={onFind} className={cn(TOOL, "aria-pressed:bg-selected aria-pressed:text-text-strong")}>
+      <button type="button" aria-label={t("찾아 바꾸기")} title={`${t("찾아 바꾸기")} (${shortcutText("find", isMac)})`} aria-pressed={isFinding} onClick={onFind} className={cn(toolStyle, "aria-pressed:bg-selected aria-pressed:text-text-strong")}>
         <Icon name="search" size={16} />
       </button>
       <Divider />
       <div className="flex min-w-0 flex-1 items-center overflow-x-auto [scrollbar-width:none] lg:gap-0.5">
         <div className="flex shrink-0 items-center max-lg:order-3 lg:gap-0.5">
           {TEXT_TOOLS.map(({ label, mark, snippet }) => (
-            <button key={label} type="button" aria-label={t(label)} title={t(label)} aria-haspopup={snippet ? undefined : "dialog"} onClick={() => (snippet ? onInsert(snippet) : onLink())} className={TOOL}>
+            <button key={label} type="button" aria-label={t(label)} title={t(label)} aria-haspopup={snippet ? undefined : "dialog"} onClick={() => (snippet ? onInsert(snippet) : onLink())} className={toolStyle}>
               {mark}
             </button>
           ))}
@@ -64,16 +61,16 @@ export function EditorTools({ can, onUndo, onRedo, isFinding, onFind, onInsert, 
         <Divider className="max-lg:order-2" />
         <div className="flex shrink-0 items-center max-lg:order-1 lg:gap-0.5">
           <PromptMenu onInsert={onInsert} onCancel={onCancel} />
-          <button type="button" onClick={() => onInsert(CODE)} className={LABELED}>
+          <button type="button" onClick={() => onInsert(CODE)} className={labeledToolStyle}>
             <Icon name="code" size={16} className="hidden lg:block" />
             {t("코드 상자")}
           </button>
-          <button type="button" aria-label={t("이미지")} aria-haspopup="dialog" onClick={onPhoto} className={LABELED}>
+          <button type="button" aria-label={t("이미지")} aria-haspopup="dialog" onClick={onPhoto} className={labeledToolStyle}>
             <Icon name="image" size={16} />
             <span className="hidden lg:inline">{t("이미지")}</span>
           </button>
           {onSkills && (
-            <button type="button" aria-haspopup="dialog" onClick={onSkills} className={LABELED}>
+            <button type="button" aria-haspopup="dialog" onClick={onSkills} className={labeledToolStyle}>
               <Icon name="plus" size={15} className="hidden lg:block" />
               {t("기술 아이콘")}
             </button>
@@ -92,7 +89,7 @@ type HistoryButtonProps = { icon: "undo" | "redo"; label: string; keys: string; 
 
 /** disabled 로 끄면 누를 때 입력칸이 초점을 잃어 휴대폰의 키보드가 내려간다 */
 const HistoryButton = ({ icon, label, keys, isEnabled, onClick }: HistoryButtonProps) => (
-  <button type="button" aria-label={label} title={`${label} (${keys})`} aria-disabled={!isEnabled} onClick={onClick} className={cn(TOOL, !isEnabled && "cursor-default opacity-35")}>
+  <button type="button" aria-label={label} title={`${label} (${keys})`} aria-disabled={!isEnabled} onClick={onClick} className={cn(toolStyle, !isEnabled && "cursor-default opacity-35")}>
     <Icon name={icon} size={16} />
   </button>
 );
@@ -102,7 +99,7 @@ function PromptMenu({ onInsert, onCancel }: PromptMenuProps) {
   const chosen = useRef<Snippet | null>(null);
   return (
     <DropdownMenu.Root modal={false}>
-      <DropdownMenu.Trigger className={LABELED}>
+      <DropdownMenu.Trigger className={labeledToolStyle}>
         <Icon name="info" size={16} />
         {t("안내 상자")}
       </DropdownMenu.Trigger>

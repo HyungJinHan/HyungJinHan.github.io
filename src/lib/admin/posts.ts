@@ -1,12 +1,8 @@
-import { z } from "zod";
 import { formatDate, parseKst } from "@/lib/posts/date";
 import { parseFileName } from "@/lib/posts/file-name";
 import { parseFrontMatter } from "@/lib/posts/front-matter";
 import { readFile, type RepoFile } from "./github";
 import { findPostLinks } from "./links";
-
-// zod 는 빠르게 하려고 코드를 만들어 실행하는데, 글 관리 화면은 그것을 막아 두었다 (config/admin.ts)
-z.config({ jitless: true });
 
 export type PostStatus = "published" | "private";
 export type ManagedPost = {

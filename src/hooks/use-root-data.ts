@@ -3,7 +3,8 @@
 import { useSyncExternalStore } from "react";
 import { STORAGE, type RootData } from "@/lib/preferences";
 
-function subscribe(notify: () => void) {
+/** <html> 의 속성이 바뀌면 알린다 */
+export function subscribeRoot(notify: () => void) {
   const observer = new MutationObserver(notify);
   observer.observe(document.documentElement, { attributes: true });
   return () => observer.disconnect();
@@ -12,7 +13,7 @@ function subscribe(notify: () => void) {
 /** <html> 의 data-* 를 화면 설정의 원본으로 쓴다. 첫 화면을 그리기 전에 스크립트가 먼저 채워 둔다 */
 export const useRootData = <K extends keyof RootData>(key: K, initial: RootData[K]) =>
   useSyncExternalStore(
-    subscribe,
+    subscribeRoot,
     () => (document.documentElement.dataset[key] as RootData[K] | undefined) ?? initial,
     () => initial,
   );

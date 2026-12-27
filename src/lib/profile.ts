@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { z } from "@/lib/zod";
 import { configSchema } from "@/config/schema";
 import { parseConfig, writeConfig } from "./config";
 

@@ -1,5 +1,5 @@
 import { load } from "js-yaml";
-import { z } from "zod";
+import { z } from "@/lib/zod";
 import { t } from "@/lib/i18n";
 
 const schema = z

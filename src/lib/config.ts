@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { z } from "@/lib/zod";
 import { CONFIG_FILE, configSchema, type BlogConfig } from "@/config/schema";
 import { t } from "@/lib/i18n";
 

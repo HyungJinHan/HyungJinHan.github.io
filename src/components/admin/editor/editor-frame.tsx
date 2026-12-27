@@ -4,8 +4,6 @@ import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { FileTab, TabBar } from "@/components/editor/tab-bar";
 import { BackLink, TopBar, TopSpace } from "@/components/editor/top-bar";
-import { Icon } from "@/components/icons";
-import { smallButtonStyle } from "@/components/ui/button";
 import { useIsDesktop } from "@/hooks/use-media";
 import { useVisibleArea } from "@/hooks/use-visible-area";
 import { changesPath, LIST_PATH } from "@/lib/admin/route";
@@ -14,6 +12,7 @@ import type { Account } from "../account-menu";
 import { AdminShell } from "../admin-shell";
 import { ChangedDot } from "../changed-dot";
 import { DemoBar } from "../demo-badge";
+import { UploadLink } from "../upload-link";
 import { blockFileDrop } from "./file-drop";
 import { LoadFailed } from "./load-failed";
 import { savedText } from "./saved-notice";
@@ -89,17 +88,13 @@ export function EditorFrame({ id, account, screen, changeCount, title, icon, bad
           >
             <DemoBar />
           </TopBar>
-          <TabBar>
+          {/* 오른쪽 절반에는 Writer 의 탭이 놓인다 */}
+          <TabBar className={cn(isReady && "w-1/2 border-r")}>
             <FileTab as="h1" icon={icon} title={title}>
               {badge}
               {isChanged && <ChangedDot />}
             </FileTab>
-            {isChanged && (
-              <a href={changesPath(id)} className={cn(smallButtonStyle("primary"), "my-0.5 mr-2.5 ml-auto")}>
-                <Icon name="upload" size={14} />
-                {screen === "about" ? t("적용 준비") : t("업로드 준비")}
-              </a>
-            )}
+            {isChanged && <UploadLink id={id} label={screen === "about" ? t("적용 준비") : t("업로드 준비")} />}
           </TabBar>
           {!isReady && !failure && <div aria-hidden="true" className="progress" />}
           {!isReady && failure && <LoadFailed title={failureTitle} message={failure} onRetry={onRetry} />}

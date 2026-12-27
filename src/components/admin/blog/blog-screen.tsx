@@ -4,14 +4,12 @@ import { useTranslation } from "react-i18next";
 import { FileTab, TabBar } from "@/components/editor/tab-bar";
 import { BackLink, TopBar } from "@/components/editor/top-bar";
 import { Icon } from "@/components/icons";
-import { smallButtonStyle } from "@/components/ui/button";
 import { useBlogForm } from "@/hooks/use-blog-form";
 import { useSaveFailed } from "@/hooks/use-drafts";
 import { useSaveShortcuts } from "@/hooks/use-save-shortcuts";
 import { findMistakes } from "@/lib/admin/blog-form";
 import { BLOG_ID, blogStore, type BlogDraft } from "@/lib/admin/drafts";
 import { changesPath, LIST_PATH } from "@/lib/admin/route";
-import { cn } from "@/lib/utils";
 import type { Account } from "../account-menu";
 import { AdminShell } from "../admin-shell";
 import { ChangedDot } from "../changed-dot";
@@ -19,6 +17,7 @@ import { DemoBar } from "../demo-badge";
 import { LoadFailed } from "../editor/load-failed";
 import { SavedNotice, savedText } from "../editor/saved-notice";
 import { MobileNav } from "../mobile-nav";
+import { UploadLink } from "../upload-link";
 import { BlogSettingsForm } from "./blog-settings-form";
 
 type BlogScreenProps = {
@@ -83,9 +82,9 @@ export function BlogScreen({ sha, draft, token, account, changeCount, postCount,
             {changed && <ChangedDot />}
           </FileTab>
           {changed && (
-            <div className="my-1 mr-2.5 ml-auto flex items-center gap-3">
+            <div className="ml-auto flex items-center gap-1">
               {count > 0 && <span className="text-[13px] text-hash">{t("고칠 곳이 {{count}}군데 있습니다", { count })}</span>}
-              <ApplyLink isReady={!count} />
+              <UploadLink id={BLOG_ID} label={t("적용 준비")} isReady={!count} />
             </div>
           )}
         </TabBar>
@@ -103,26 +102,5 @@ export function BlogScreen({ sha, draft, token, account, changeCount, postCount,
       <MobileNav screen="blog" changeCount={changeCount} />
       {saves > 0 && <SavedNotice key={saves} hasFailed={hasFailed} isChanged={changed} isSetting />}
     </AdminShell>
-  );
-}
-
-function ApplyLink({ isReady }: { isReady: boolean }) {
-  const { t } = useTranslation();
-  const label = (
-    <>
-      <Icon name="upload" size={14} />
-      {t("적용 준비")}
-    </>
-  );
-  const style = smallButtonStyle("primary");
-  // 주소가 없는 링크는 누를 수 없다
-  return isReady ? (
-    <a href={changesPath(BLOG_ID)} className={style}>
-      {label}
-    </a>
-  ) : (
-    <a role="link" aria-disabled="true" className={cn(style, "pointer-events-none opacity-45")}>
-      {label}
-    </a>
   );
 }
