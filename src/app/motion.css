@@ -262,21 +262,20 @@
   transition: grid-template-rows 0.22s ease, opacity 0.22s ease, visibility 0s;
 }
 
-/* 업데이트가 끝났을 때의 폭죽. 휴대폰에서는 상자가 화면을 다 차지해 아래쪽으로 터진다 */
+/* 업데이트가 끝났을 때의 폭죽. 알림이 화면 아래 구석에 있어 위쪽과 안쪽으로 터진다 */
 .confetti {
   --x: calc(var(--side) * (24px - var(--out) * 114px));
-  --y: calc(65px + var(--down) * 55px);
+  --y: calc(-70px + var(--down) * 55px);
   position: absolute;
-  top: 100%;
+  top: 0;
   opacity: 0;
   animation: confetti linear both;
 }
 
 @media (width >= 64rem) {
   .confetti {
-    --x: calc(var(--side) * var(--out) * 290px);
-    --y: calc(var(--down) * 217px);
-    top: 55%;
+    --x: calc(var(--side) * (24px - var(--out) * 200px));
+    --y: calc(-130px + var(--down) * 110px);
   }
 }
 

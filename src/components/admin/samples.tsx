@@ -3,7 +3,7 @@
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Icon, type IconName } from "@/components/icons";
-import { buttonStyle } from "@/components/ui/button";
+import { smallButtonStyle } from "@/components/ui/button";
 import type { SamplesChange, VisibilityChange } from "@/lib/admin/changes";
 import { restore } from "@/lib/admin/discard";
 import { removalStore, visibilityStore } from "@/lib/admin/drafts";
@@ -13,7 +13,7 @@ import { isSample } from "@/lib/template/samples";
 import { cn } from "@/lib/utils";
 import type { Confirm } from "./confirm-dialog";
 
-const BUTTON = "h-11 px-2.5 text-[15px] whitespace-nowrap max-lg:flex-1 lg:h-8 lg:px-3.5";
+const BUTTON = "whitespace-nowrap max-lg:flex-1 max-lg:px-2.5";
 /** 남는 글이 많으면 몇 개만 적는다 */
 const KEPT_LIMIT = 5;
 
@@ -44,10 +44,10 @@ export function Samples({ rows, samples, removed, visibility, isPrivateList, onA
           : t("예시 글 {{count}}개를 비공개로 바꿨습니다. «변경 사항»에서 «업로드하기»를 누르면 블로그에서 사라집니다.", { count });
     return (
       <Strip icon="check" color="text-code" text={text}>
-        <button type="button" onClick={() => restore(done)} className={cn(buttonStyle("outline"), BUTTON)}>
+        <button type="button" onClick={() => restore(done)} className={cn(smallButtonStyle(), BUTTON)}>
           {t("되돌리기")}
         </button>
-        <a href={changesPath(done.id)} className={cn(buttonStyle(), BUTTON)}>
+        <a href={changesPath(done.id)} className={cn(smallButtonStyle("primary"), BUTTON)}>
           {t("변경 사항 보기")}
         </a>
       </Strip>
@@ -73,10 +73,10 @@ export function Samples({ rows, samples, removed, visibility, isPrivateList, onA
     });
   return (
     <Strip icon="info" color="text-link" text={isPrivateList ? t("비공개로 둔 예시 글입니다. 블로그에는 나오지 않고, 언제든 다시 공개하거나 지울 수 있습니다.") : t("템플릿에 들어 있던 예시 글이 남아 있습니다. 다 읽었으면 비공개로 바꿔 두고 나중에 다시 보거나, 한 번에 지울 수 있습니다.")}>
-      <button type="button" onClick={change} className={cn(buttonStyle("outline"), BUTTON)}>
+      <button type="button" onClick={change} className={cn(smallButtonStyle(), BUTTON)}>
         {isPrivateList ? t("모두 공개로") : t("모두 비공개로")}
       </button>
-      <button type="button" onClick={ask} className={cn(buttonStyle("outline"), BUTTON)}>
+      <button type="button" onClick={ask} className={cn(smallButtonStyle(), BUTTON)}>
         {t("모두 지우기", { context: "samples" })}
       </button>
     </Strip>

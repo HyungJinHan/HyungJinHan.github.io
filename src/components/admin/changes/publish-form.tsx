@@ -10,8 +10,8 @@ import type { Checked } from "@/hooks/use-plan";
 import { changesPath } from "@/lib/admin/route";
 import { isDemo } from "@/lib/admin/demo";
 import { t } from "@/lib/i18n";
+import { FIELD } from "@/components/ui/field";
 import { cn } from "@/lib/utils";
-import { FIELD } from "../editor/field";
 import { BlankNotice, Notice, PrivateNotice } from "./notices";
 
 /** 버튼에 적힌 말. 진행 상황의 안내도 이 말을 따라 쓴다 */
@@ -69,7 +69,7 @@ export function PublishForm({ change, targets, isPicked, results, blanks = [], c
         <textarea
           value={message}
           onChange={(event) => setTyped(event.target.value)}
-          className={cn(FIELD, "mt-1.5 block h-[76px] resize-none py-2 leading-normal lg:h-16 lg:text-[13px]")}
+          className={cn(FIELD, "mt-1.5 block h-[76px] resize-none py-2 leading-normal lg:h-16")}
         />
       </label>
       {isPrivate(change) && (

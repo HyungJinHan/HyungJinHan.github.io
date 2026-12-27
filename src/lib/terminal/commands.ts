@@ -71,12 +71,18 @@ export function prompt(os: System, folders: string[]): Line {
 
 /** 명령을 치는 줄 위에 지금 폴더와 글의 수를 적는다. PowerShell 은 한 줄에 함께 적는다 */
 export function promptHeading(os: System, { folders, cwd }: Place): Line[] {
+  const inside = here({ folders, cwd });
+  return heading(os, cwd, allPosts(inside.folders).length + inside.posts.length);
+}
+
+export const homeHeading = (os: System, count?: number) => heading(os, [], count);
+
+function heading(os: System, cwd: string[], count?: number): Line[] {
   if (os === "windows") return [];
   const path = [HOST, ...cwd.map((name) => nameOf(name))];
   const parents = ["~", ...path.slice(0, -1)];
-  const inside = here({ folders, cwd });
-  const count = allPosts(inside.folders).length + inside.posts.length;
-  return [[span(`${parents.join("/")}/`, "link"), span(path.at(-1)!, "here"), span(" main", "string"), span("", "rule"), span(t("글 {{count}}개", { count }), "dim")]];
+  const line = [span(`${parents.join("/")}/`, "link"), span(path.at(-1)!, "here"), span(" main", "string"), span("", "rule")];
+  return [count === undefined ? line : [...line, span(t("글 {{count}}개", { count }), "dim")]];
 }
 
 /** 폴더 안에 바로 있는 것. 맨 위에는 글이 없다 */

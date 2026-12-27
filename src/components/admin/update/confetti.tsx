@@ -14,7 +14,7 @@ const noise = (index: number, salt: number) => {
   return value - Math.floor(value);
 };
 
-/** 양옆에서 터지는 조각. 거리는 1 을 가장 먼 곳으로 두고, 몇 px 인지는 motion.css 에서 화면 크기에 맞춘다 */
+/** 알림의 위쪽 두 모서리에서 터지는 조각. 거리는 1 을 가장 먼 곳으로 두고, 몇 px 인지는 motion.css 에서 화면 크기에 맞춘다 */
 const PIECES = Array.from({ length: 60 }, (_, index) => {
   const angle = (noise(index, 1) - 0.5) * 2.5;
   const distance = 0.3 + noise(index, 2) * 0.7;
@@ -38,7 +38,7 @@ const PIECES = Array.from({ length: 60 }, (_, index) => {
 /** 모두 떨어질 때까지 걸리는 시간 (ms) */
 export const CONFETTI_TIME = 2400;
 
-/** 상자의 양옆에서 한 번 터진다. 움직임을 줄인 기기에서는 나오지 않는다 */
+/** 알림이 화면 구석에 있어 위쪽과 안쪽으로 한 번 터진다. 움직임을 줄인 기기에서는 나오지 않는다 */
 export const Confetti = () => (
   <div aria-hidden="true" className="pointer-events-none absolute inset-0 motion-reduce:hidden">
     {PIECES.map((style, index) => (

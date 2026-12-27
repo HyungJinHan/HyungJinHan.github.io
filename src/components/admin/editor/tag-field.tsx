@@ -9,9 +9,9 @@ import { POPOVER } from "@/components/ui/menu";
 import { useIsDesktop } from "@/hooks/use-media";
 import { findSame, firstChoice } from "@/lib/admin/category-names";
 import { toTagChoices, type TagCount } from "@/lib/admin/tag-names";
+import { FIELD } from "@/components/ui/field";
 import { cn } from "@/lib/utils";
 import { ChoiceRow, NoChoice } from "./choice-row";
-import { FIELD } from "./field";
 
 type TagFieldProps = { tags: string[]; used: TagCount[]; onChange: (tags: string[]) => void };
 
@@ -116,7 +116,7 @@ function TagBox(props: TagFieldProps) {
             setIsOpen(false);
             setActive(-1);
           }}
-          className={cn(FIELD, "h-7 w-[150px] text-[13px]")}
+          className={cn(FIELD, "w-[150px]")}
         />
       </Popover.Anchor>
       <Popover.Portal>
@@ -197,7 +197,7 @@ function TagPanel(props: TagFieldProps) {
                     spellCheck={false}
                     value={word}
                     onChange={(event) => setWord(event.target.value)}
-                    className={cn(FIELD, "h-11")}
+                    className={FIELD}
                   />
                 </form>
                 <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-[calc(12px+env(safe-area-inset-bottom))]">

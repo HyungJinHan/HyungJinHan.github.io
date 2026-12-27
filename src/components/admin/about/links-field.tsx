@@ -4,13 +4,12 @@ import { useEffect, useRef, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Icon } from "@/components/icons";
 import { LinkButtons } from "@/components/section/profile";
-import { buttonStyle } from "@/components/ui/button";
+import { smallButtonStyle } from "@/components/ui/button";
 import { SiteIcon } from "@/components/ui/site-icon";
 import { findSite, readLinks, type SiteLink } from "@/lib/sites";
+import { FIELD } from "@/components/ui/field";
 import { cn } from "@/lib/utils";
-import { FIELD } from "../editor/field";
 
-const FIELD_HEIGHT = "h-11 lg:h-8";
 
 type LinksFieldProps = { links: SiteLink[]; onChange: (links: SiteLink[]) => void };
 
@@ -62,7 +61,7 @@ export function LinksField({ links, onChange }: LinksFieldProps) {
                 placeholder={site?.name ?? t("사이트 이름")}
                 value={name}
                 onChange={(event) => set(index, { name: event.target.value })}
-                className={cn(FIELD, FIELD_HEIGHT)}
+                className={FIELD}
               />
               <input
                 type="url"
@@ -73,7 +72,7 @@ export function LinksField({ links, onChange }: LinksFieldProps) {
                 placeholder="https://"
                 value={url}
                 onChange={(event) => set(index, { url: event.target.value })}
-                className={cn(FIELD, FIELD_HEIGHT, "max-lg:order-last max-lg:col-span-full")}
+                className={cn(FIELD, "max-lg:order-last max-lg:col-span-full")}
               />
               <span className="flex">
                 <RowButton label={t("{{label}} 위로", { label })} data-step={-1} disabled={index === 0} onClick={() => move(index, -1)}>
@@ -90,7 +89,7 @@ export function LinksField({ links, onChange }: LinksFieldProps) {
           );
         })}
       </ul>
-      <button type="button" data-add onClick={add} className={cn(buttonStyle("outline"), FIELD_HEIGHT, "px-3.5 text-base font-normal text-text lg:text-sm")}>
+      <button type="button" data-add onClick={add} className={smallButtonStyle()}>
         <Icon name="plus" size={14} />
         {t("링크 더하기")}
       </button>

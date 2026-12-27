@@ -3,14 +3,13 @@
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Icon } from "@/components/icons";
-import { buttonStyle } from "@/components/ui/button";
+import { smallButtonStyle } from "@/components/ui/button";
 import { usePhotos } from "@/hooks/use-photos";
 import { useProfilePhoto } from "@/hooks/use-profile-photo";
 import type { AboutDocument } from "@/lib/admin/about";
 import { hasCalendar, switchCalendar } from "@/lib/admin/calendar-text";
 import { toPhotoSrc } from "@/lib/admin/preview";
 import type { Profile } from "@/lib/profile";
-import { cn } from "@/lib/utils";
 import { SwitchRow } from "../editor/switch-row";
 import { TextField } from "../editor/text-field";
 import { FileButton } from "./file-button";
@@ -57,8 +56,6 @@ export function ProfilePane({ document: { body, ...profile }, token, onChange, o
 const Pair = ({ children }: { children: ReactNode }) => <div className="lg:flex lg:gap-3">{children}</div>;
 const Note = ({ children }: { children: ReactNode }) => <p className="mb-4 text-[13px] leading-relaxed text-text-dim">{children}</p>;
 
-const BUTTON = cn(buttonStyle("outline"), "h-11 px-3.5 text-base font-normal text-text lg:h-8 lg:text-sm");
-
 type AvatarFieldProps = { path: string; token: string; onExpire: () => void; onChange: (path: string) => void };
 
 function AvatarField({ path, token, onExpire, onChange }: AvatarFieldProps) {
@@ -83,12 +80,12 @@ function AvatarField({ path, token, onExpire, onChange }: AvatarFieldProps) {
         )}
         <div className="min-w-0">
           <div className="flex flex-wrap gap-2">
-            <FileButton label={path ? t("프로필 사진 바꾸기") : t("프로필 사진 고르기")} disabled={isPreparing} onFile={pick} className={BUTTON}>
+            <FileButton label={path ? t("프로필 사진 바꾸기") : t("프로필 사진 고르기")} disabled={isPreparing} onFile={pick} className={smallButtonStyle()}>
               <Icon name="image" size={15} />
               {isPreparing ? t("준비하는 중…") : path ? t("사진 바꾸기") : t("사진 고르기")}
             </FileButton>
             {path && (
-              <button type="button" disabled={isPreparing} onClick={() => onChange("")} className={BUTTON}>
+              <button type="button" disabled={isPreparing} onClick={() => onChange("")} className={smallButtonStyle()}>
                 {t("사진 빼기")}
               </button>
             )}

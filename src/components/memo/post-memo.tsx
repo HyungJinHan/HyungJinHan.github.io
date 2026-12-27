@@ -2,7 +2,9 @@
 
 import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
+import { FIELD } from "@/components/ui/field";
 import { loadNotes, saveNotes } from "@/lib/post-memo";
+import { cn } from "@/lib/utils";
 import { MemoRow } from "./memo-row";
 import { MemoWindow } from "./memo-window";
 
@@ -33,7 +35,7 @@ export default function PostMemo({ url }: { url: string }) {
             aria-label={name}
             value={notes[name] ?? ""}
             onChange={(event) => setNotes((before) => ({ ...before, [name]: event.target.value }))}
-            className="field-sizing-content min-h-11 min-w-[min(12rem,100%)] flex-1 resize-none rounded border border-field-line bg-field px-2.5 py-[9px] text-base leading-6 font-normal text-text-strong outline-none focus:border-accent lg:min-h-[34px] lg:py-[5px] lg:text-sm lg:leading-[22px]"
+            className={cn(FIELD, "field-sizing-content h-auto min-h-11 min-w-[min(12rem,100%)] flex-1 resize-none py-[9px] leading-6 font-normal lg:h-auto lg:min-h-[34px] lg:py-[5px] lg:leading-[22px]")}
           />,
           element,
           index,

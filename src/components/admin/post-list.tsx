@@ -14,6 +14,7 @@ import type { Draft } from "@/lib/admin/drafts";
 import { editPath, findPath } from "@/lib/admin/route";
 import type { PostStatus } from "@/lib/admin/posts";
 import type { Row } from "@/lib/admin/rows";
+import { FIELD } from "@/components/ui/field";
 import { cn } from "@/lib/utils";
 import { buttonStyle } from "@/components/ui/button";
 import { ChangedDot } from "./changed-dot";
@@ -56,7 +57,7 @@ export function PostList({ rows, samples, removedSamples, visibility, drafts, to
                 setStatus(filter.status);
                 setCount(PAGE);
               }}
-              className="h-10 shrink-0 rounded border border-field-line px-3 text-sm transition-colors hover:bg-hover aria-pressed:bg-selected aria-pressed:text-text-strong lg:h-8"
+              className="h-11 shrink-0 rounded border border-field-line px-3 text-sm transition-colors hover:bg-hover aria-pressed:bg-selected aria-pressed:text-text-strong lg:h-8"
             >
               {t(filter.label)}{" "}
               <span className="text-text-dim tabular-nums">
@@ -74,7 +75,7 @@ export function PostList({ rows, samples, removedSamples, visibility, drafts, to
             setQuery(event.target.value);
             setCount(PAGE);
           }}
-          className="h-11 w-full rounded border border-field-line bg-field px-3 text-base outline-none placeholder:text-text-dim focus:border-accent lg:h-8 lg:w-[300px] lg:text-sm"
+          className={cn(FIELD, "lg:w-[300px]")}
         />
       </div>
       <Samples rows={rows} samples={samples} removed={removedSamples} visibility={visibility} isPrivateList={status === "private"} onAsk={setDeleting} />

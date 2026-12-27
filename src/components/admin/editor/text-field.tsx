@@ -1,6 +1,6 @@
 import type { ComponentProps } from "react";
+import { FIELD } from "@/components/ui/field";
 import { cn } from "@/lib/utils";
-import { FIELD } from "./field";
 
 type TextFieldProps = Omit<ComponentProps<"input">, "onChange"> & { label: string; onValue: (value: string) => void };
 
@@ -8,6 +8,6 @@ type TextFieldProps = Omit<ComponentProps<"input">, "onChange"> & { label: strin
 export const TextField = ({ label, onValue, ...props }: TextFieldProps) => (
   <label className="mb-3.5 block flex-1 text-[13px] text-text-dim">
     {label}
-    <input type="text" {...props} onChange={(event) => onValue(event.target.value)} className={cn(FIELD, "mt-[5px] block h-11 lg:h-8")} />
+    <input type="text" {...props} onChange={(event) => onValue(event.target.value)} className={cn(FIELD, "mt-[5px] block")} />
   </label>
 );

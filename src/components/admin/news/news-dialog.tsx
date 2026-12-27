@@ -6,8 +6,10 @@ import { useEffect, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Icon } from "@/components/icons";
 import { ReleaseSections, ReleaseVersion } from "@/components/template/release-sections";
-import { BottomPanel, PromptLine } from "@/components/ui/bottom-panel";
+import { CommandLine } from "@/components/terminal/command-line";
+import { BottomPanel } from "@/components/ui/bottom-panel";
 import { buttonStyle } from "@/components/ui/button";
+import { Modal, ModalActions, ModalBody } from "@/components/ui/modal";
 import { Bone } from "@/components/state/bone";
 import { templateLinks } from "@/config/template";
 import { useIsDesktop } from "@/hooks/use-media";
@@ -84,7 +86,7 @@ function NewsPanel({ isNewer, canGoBack, open, onMute, onClose, children }: Fram
           content: (
             <>
               <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pt-2 pb-5 break-keep">
-                <PromptLine command={isNewer ? "update" : "releases"} />
+                <CommandLine command={isNewer ? "update" : "releases"} />
                 <div className="mt-2">{children}</div>
               </div>
               {(isNewer || canGoBack) && (
@@ -110,50 +112,30 @@ function NewsPanel({ isNewer, canGoBack, open, onMute, onClose, children }: Fram
 function NewsWindow({ isNewer, canGoBack, open, onMute, onClose, children }: FrameProps) {
   const { t } = useTranslation();
   return (
-    <Dialog.Root open={open} onOpenChange={(next) => !next && onClose()}>
-      <Dialog.Portal>
-        <Dialog.Overlay className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-5 data-[state=open]:animate-fade-in">
-          <Dialog.Content
-            aria-describedby={undefined}
-            // 첫 단추인 닫기가 골라진 채로 열리지 않게 한다
-            onOpenAutoFocus={(event) => {
-              event.preventDefault();
-              (event.currentTarget as HTMLElement).focus();
-            }}
-            className="flex max-h-[min(700px,100%)] w-[600px] flex-col rounded-lg border border-field-line bg-widget text-text shadow-[0_8px_28px_rgb(0_0_0/.4)] outline-none data-[state=open]:animate-pop-in"
-          >
-            <div className="flex h-14 shrink-0 items-center border-b pr-3 pl-6">
-              <Dialog.Title className="flex-1 text-lg font-bold text-text-strong">{isNewer ? t("새 버전이 나왔습니다") : t("새 소식")}</Dialog.Title>
-              <Dialog.Close aria-label={t("닫기")} className="flex size-8 items-center justify-center text-text-dim transition-colors hover:text-text-strong">
-                <Icon name="close" size={18} />
-              </Dialog.Close>
-            </div>
-            <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-6 pt-[18px] pb-[22px] break-keep">{children}</div>
-            <div className="flex shrink-0 justify-end gap-2 border-t px-6 py-3.5">
-              {isNewer ? (
-                <>
-                  <button type="button" onClick={onMute} className={buttonStyle("outline")}>
-                    {t("이 버전은 알리지 않기")}
-                  </button>
-                  <a href={UPDATE_PATH} onClick={onClose} className={buttonStyle()}>
-                    {t("업데이트")}
-                  </a>
-                </>
-              ) : (
-                <>
-                  {canGoBack && (
-                    <a href={UPDATE_PATH} onClick={onClose} className={buttonStyle("outline")}>
-                      {t("되돌리기")}
-                    </a>
-                  )}
-                  <Dialog.Close className={buttonStyle()}>{t("확인")}</Dialog.Close>
-                </>
-              )}
-            </div>
-          </Dialog.Content>
-        </Dialog.Overlay>
-      </Dialog.Portal>
-    </Dialog.Root>
+    <Modal open={open} title={isNewer ? t("새 버전이 나왔습니다") : t("새 소식")} className="max-h-[min(700px,100%)] max-w-[600px]" onClose={onClose}>
+      <ModalBody className="break-keep">{children}</ModalBody>
+      <ModalActions>
+        {isNewer ? (
+          <>
+            <button type="button" onClick={onMute} className={buttonStyle("outline")}>
+              {t("이 버전은 알리지 않기")}
+            </button>
+            <a href={UPDATE_PATH} onClick={onClose} className={buttonStyle()}>
+              {t("업데이트")}
+            </a>
+          </>
+        ) : (
+          <>
+            {canGoBack && (
+              <a href={UPDATE_PATH} onClick={onClose} className={buttonStyle("outline")}>
+                {t("되돌리기")}
+              </a>
+            )}
+            <Dialog.Close className={buttonStyle()}>{t("확인")}</Dialog.Close>
+          </>
+        )}
+      </ModalActions>
+    </Modal>
   );
 }
 

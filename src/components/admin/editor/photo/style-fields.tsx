@@ -3,8 +3,8 @@
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import type { ImageStyle } from "@/lib/admin/photos/image-text";
+import { FIELD } from "@/components/ui/field";
 import { cn } from "@/lib/utils";
-import { FIELD } from "../field";
 import { WidthField } from "./width-field";
 
 type StyleFieldsProps = { style: ImageStyle; isCover: boolean; onChange: (change: Partial<ImageStyle>) => void };
@@ -77,7 +77,7 @@ const TextField = ({ label, placeholder, value, onChange }: TextFieldProps) => (
       placeholder={placeholder}
       value={value}
       onChange={(event) => onChange(event.target.value)}
-      className={cn(FIELD, "mt-[5px] block h-11 lg:h-8")}
+      className={cn(FIELD, "mt-[5px] block")}
     />
   </label>
 );
@@ -87,7 +87,7 @@ type ChoiceProps<T> = { label: string; value: T; options: { value: T; label: Rea
 const Choice = <T,>({ label, value, options, onChange }: ChoiceProps<T>) => (
   <div className="flex-1 text-[13px] text-text-dim">
     {label}
-    <div role="group" aria-label={label} className="mt-[5px] flex h-11 divide-x divide-field-line overflow-hidden rounded border border-field-line lg:h-8">
+    <div role="group" aria-label={label} className="mt-[5px] flex h-11 divide-x divide-field-line overflow-hidden rounded border border-field-line lg:h-[34px]">
       {options.map((option) => (
         <button
           key={String(option.value)}

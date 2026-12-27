@@ -2,7 +2,7 @@
 
 import { useTranslation } from "react-i18next";
 import { Icon } from "@/components/icons";
-import { buttonStyle } from "@/components/ui/button";
+import { smallButtonStyle } from "@/components/ui/button";
 import { useBlogForm } from "@/hooks/use-blog-form";
 import { useSaveFailed } from "@/hooks/use-drafts";
 import { useSaveShortcuts } from "@/hooks/use-save-shortcuts";
@@ -117,7 +117,7 @@ function ApplyLink({ isReady }: { isReady: boolean }) {
       {t("적용 준비")}
     </>
   );
-  const style = cn(buttonStyle(), "lg:h-7 lg:px-3.5 lg:text-[13px]");
+  const style = smallButtonStyle("primary");
   // 주소가 없는 링크는 누를 수 없다
   return isReady ? (
     <a href={changesPath(BLOG_ID)} className={style}>

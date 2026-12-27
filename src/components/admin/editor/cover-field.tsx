@@ -2,7 +2,7 @@
 
 import { useTranslation } from "react-i18next";
 import { Icon } from "@/components/icons";
-import { buttonStyle } from "@/components/ui/button";
+import { smallButtonStyle } from "@/components/ui/button";
 import { usePhotos } from "@/hooks/use-photos";
 import type { PostDocument } from "@/lib/admin/document";
 import { toPhotoSrc } from "@/lib/admin/preview";
@@ -27,10 +27,10 @@ export function CoverField({ image, onPick, onRemove }: CoverFieldProps) {
                 className={cn("h-[130px] w-full rounded-md border bg-white object-contain", isOver > 0 && "border-accent")}
               />
               <div className="mt-2 flex gap-2">
-                <button type="button" onClick={() => onPick()} className={SMALL}>
+                <button type="button" onClick={() => onPick()} className={smallButtonStyle()}>
                   {t("바꾸기")}
                 </button>
-                <button type="button" onClick={onRemove} className={SMALL}>
+                <button type="button" onClick={onRemove} className={smallButtonStyle()}>
                   {t("빼기")}
                 </button>
               </div>
@@ -54,5 +54,3 @@ export function CoverField({ image, onPick, onRemove }: CoverFieldProps) {
     </div>
   );
 }
-
-const SMALL = cn(buttonStyle("outline"), "h-11 px-3.5 text-[15px] text-text lg:h-[30px] lg:px-3.5 lg:text-[13px]");

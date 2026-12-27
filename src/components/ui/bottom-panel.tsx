@@ -5,7 +5,6 @@ import { useRef, useState, type PointerEvent, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { keepForPanelButtons } from "@/components/editor/shell-context";
 import { Icon } from "@/components/icons";
-import { site } from "@/config/site";
 import { useVisibleArea } from "@/hooks/use-visible-area";
 import { cn } from "@/lib/utils";
 import { TabTrigger } from "./tab-trigger";
@@ -132,12 +131,3 @@ function PanelBody({ size, maxHeight, onResize, onClose, closeBelow, resize = "f
 }
 
 const title = (tabs: { label: string }[]) => tabs.map(({ label }) => label).join(" · ");
-
-/** 창의 내용이 어떤 명령에서 나온 것처럼 보이게 하는 첫 줄 */
-export const PromptLine = ({ command }: { command: string }) => (
-  <div aria-hidden="true" className="font-mono text-sm leading-7">
-    <span className="text-syntax-string">{site.title}</span>
-    <span className="text-text-dim"> % </span>
-    {command}
-  </div>
-);

@@ -7,8 +7,8 @@ import { Switch } from "@/components/ui/switch";
 import { admin } from "@/config/admin";
 import { hasAds, readComments, type BlogForm, type Field as FieldName } from "@/lib/admin/blog-form";
 import { LANGUAGES, type Language } from "@/lib/languages";
+import { FIELD } from "@/components/ui/field";
 import { cn } from "@/lib/utils";
-import { FIELD } from "../editor/field";
 import { Note } from "./note";
 import { PicturesField } from "./pictures-field";
 
@@ -120,7 +120,7 @@ function Field({ label, help, problem, onValue, ...props }: FieldProps) {
         aria-describedby={`${id}-note`}
         {...props}
         onChange={(event) => onValue(event.target.value)}
-        className={cn(FIELD, "block h-[46px] px-3 lg:h-9", problem && "border-hash")}
+        className={cn(FIELD, "block", problem && "border-hash")}
       />
       <Note id={`${id}-note`} problem={problem}>
         {help}
@@ -223,7 +223,7 @@ function CommentsField({ code, onChange }: { code: string; onChange: (code: stri
         value={code}
         placeholder={'<script src="https://giscus.app/client.js" …'}
         onChange={(event) => onChange(event.target.value)}
-        className={cn(FIELD, "block h-[168px] resize-none px-3 py-2.5 font-mono leading-[1.7] lg:text-[13px]", problem && "border-hash")}
+        className={cn(FIELD, "block h-[168px] resize-none py-2.5 lg:h-[168px] font-mono leading-[1.7] lg:text-[13px]", problem && "border-hash")}
       />
       {"comments" in read ? (
         <p id={`${id}-note`} role="status" className="mt-2 flex gap-[7px] text-sm leading-relaxed lg:text-[13px]">

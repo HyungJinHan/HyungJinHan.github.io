@@ -1,8 +1,8 @@
 "use client";
 
 import { useTranslation } from "react-i18next";
+import { FIELD } from "@/components/ui/field";
 import { cn } from "@/lib/utils";
-import { FIELD } from "../field";
 
 type YoutubePaneProps = { address: string; id: string | null; onChange: (address: string) => void };
 
@@ -21,7 +21,7 @@ export const YoutubePane = ({ address, id, onChange }: YoutubePaneProps) => {
           spellCheck={false}
           value={address}
           onChange={(event) => onChange(event.target.value)}
-          className={cn(FIELD, "mt-[5px] block h-11 lg:h-8")}
+          className={cn(FIELD, "mt-[5px] block")}
         />
       </label>
       {address.trim() && !id && (

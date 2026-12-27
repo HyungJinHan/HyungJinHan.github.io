@@ -8,9 +8,9 @@ import { BottomPanel } from "@/components/ui/bottom-panel";
 import { POPOVER } from "@/components/ui/menu";
 import { useIsDesktop } from "@/hooks/use-media";
 import { findSame, firstChoice, toChoices, type NameCount } from "@/lib/admin/category-names";
+import { FIELD } from "@/components/ui/field";
 import { cn } from "@/lib/utils";
 import { ChoiceRow, NoChoice } from "./choice-row";
-import { FIELD } from "./field";
 
 type CategoryFieldProps = {
   label: string;
@@ -95,9 +95,9 @@ function ComboBox({ label, placeholder, emptyText, value, options, canClear = fa
               }}
               onKeyDown={handleKeyDown}
               onBlur={() => choose(findSame(options, value)?.name ?? value.trim())}
-              className={cn(FIELD, "block h-8 pr-7")}
+              className={cn(FIELD, "block pr-7")}
             />
-            <Icon name="chevron" size={14} className="pointer-events-none absolute top-[9px] right-2 rotate-90" />
+            <Icon name="chevron" size={14} className="pointer-events-none absolute top-2.5 right-2 rotate-90" />
           </span>
         </Popover.Anchor>
       </label>
@@ -162,7 +162,7 @@ function PanelField({ label, placeholder, emptyText, value, options, canClear = 
           setWord("");
           setIsOpen(true);
         }}
-        className={cn(FIELD, "mt-[5px] flex h-11 items-center gap-1 text-left")}
+        className={cn(FIELD, "mt-[5px] flex items-center gap-1 text-left")}
       >
         <span id={`${id}-value`} className={cn("min-w-0 flex-1 truncate", !value && "text-text-dim")}>
           {value || placeholder}
@@ -191,7 +191,7 @@ function PanelField({ label, placeholder, emptyText, value, options, canClear = 
                     spellCheck={false}
                     value={word}
                     onChange={(event) => setWord(event.target.value)}
-                    className={cn(FIELD, "h-11")}
+                    className={FIELD}
                   />
                 </form>
                 <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-[calc(12px+env(safe-area-inset-bottom))]">

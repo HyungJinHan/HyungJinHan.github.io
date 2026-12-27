@@ -2,8 +2,8 @@
 
 import { useTranslation } from "react-i18next";
 import { MIN_WIDTH } from "@/lib/admin/photos/image-text";
+import { FIELD } from "@/components/ui/field";
 import { cn } from "@/lib/utils";
-import { FIELD } from "../field";
 
 /** 막대로 5%씩, 숫자로 1%씩 정한다 */
 export const WidthField = ({ width, onChange }: { width: number | null; onChange: (width: number | null) => void }) => {
@@ -41,7 +41,7 @@ export const WidthField = ({ width, onChange }: { width: number | null; onChange
             onChange={(event) => onChange(Math.min(100, parseInt(event.target.value.replace(/\D/g, "")) || 0) || null)}
             // 두 자리를 다 쓰기 전에는 고치지 않는다
             onBlur={() => width !== null && width < MIN_WIDTH && onChange(MIN_WIDTH)}
-            className={cn(FIELD, "h-11 w-[58px] px-2 text-right lg:h-8 lg:w-[54px]")}
+            className={cn(FIELD, "w-[58px] px-2 text-right lg:w-[54px]")}
           />
           %
         </span>

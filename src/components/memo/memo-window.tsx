@@ -4,7 +4,8 @@ import { useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { useShell } from "@/components/editor/shell-context";
 import { Icon } from "@/components/icons";
-import { BottomPanel, PromptLine } from "@/components/ui/bottom-panel";
+import { CommandLine } from "@/components/terminal/command-line";
+import { BottomPanel } from "@/components/ui/bottom-panel";
 import { useIsDesktop } from "@/hooks/use-media";
 import { cn } from "@/lib/utils";
 
@@ -77,7 +78,7 @@ export function MemoWindow({ onClear, children }: MemoWindowProps) {
             label: t("메모"),
             content: (
               <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pt-2 pb-1">
-                <PromptLine command="memo" />
+                <CommandLine command="memo" />
                 {rows}
               </div>
             ),

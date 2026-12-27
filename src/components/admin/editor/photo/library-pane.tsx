@@ -8,8 +8,7 @@ import { usePhotos } from "@/hooks/use-photos";
 import { fileName, groupPhotos, thumbnailPath } from "@/lib/admin/photos/library";
 import { toPhotoSrc } from "@/lib/admin/preview";
 import type { Written } from "./types";
-import { FIELD } from "../field";
-import { cn } from "@/lib/utils";
+import { FIELD } from "@/components/ui/field";
 
 type LibraryPaneProps = {
   document: Written;
@@ -41,7 +40,7 @@ export function LibraryPane({ document, token, chosen, onChoose, onExpire }: Lib
           spellCheck={false}
           value={query}
           onChange={(event) => setQuery(event.target.value)}
-          className={cn(FIELD, "h-11 lg:h-8")}
+          className={FIELD}
         />
       </div>
       <div className="min-h-0 flex-1 overflow-y-auto px-4 pb-4 lg:min-h-[380px] lg:px-5">

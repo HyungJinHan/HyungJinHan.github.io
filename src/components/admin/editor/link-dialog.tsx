@@ -4,14 +4,15 @@ import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Icon, MarkdownIcon } from "@/components/icons";
 import { buttonStyle } from "@/components/ui/button";
+import { ModalActions } from "@/components/ui/modal";
 import { useIsDesktop } from "@/hooks/use-media";
 import { isOutside, type FoundLink, type Link } from "@/lib/admin/link-text";
 import { findPostLinks } from "@/lib/admin/links";
 import type { ManagedPost } from "@/lib/admin/posts";
+import { FIELD } from "@/components/ui/field";
 import { cn } from "@/lib/utils";
 import { PAGE } from "../post-list-style";
 import { EditorDialog } from "./editor-dialog";
-import { FIELD } from "./field";
 import { SwitchRow } from "./switch-row";
 import { TextField } from "./text-field";
 
@@ -25,7 +26,7 @@ type LinkDialogProps = Omit<LinkFormProps, "request"> & { request: LinkRequest |
 export const LinkDialog = ({ request, onClosed, ...props }: LinkDialogProps) => {
   const { t } = useTranslation();
   return (
-    <EditorDialog open={request !== null} title={t("링크")} className="lg:w-[460px]" onClose={props.onClose} onClosed={onClosed}>
+    <EditorDialog open={request !== null} title={t("링크")} className="lg:max-w-[460px]" onClose={props.onClose} onClosed={onClosed}>
       {request && <LinkForm request={request} {...props} />}
     </EditorDialog>
   );
@@ -81,14 +82,14 @@ function LinkForm({ posts, request, onSubmit, onClose }: LinkFormProps) {
         )}
         <SwitchRow label={t("새 창에서 열기")} help={help} checked={isNewWindow} onChange={setChosen} />
       </div>
-      <div className="flex shrink-0 items-center gap-2 border-t px-4 pt-2.5 pb-[calc(10px+env(safe-area-inset-bottom))] max-lg:bg-shell lg:justify-end lg:px-5 lg:py-3">
+      <ModalActions isFull>
         <button type="button" onClick={onClose} className={cn(buttonStyle("outline"), "max-lg:hidden")}>
           {t("취소")}
         </button>
         <button type="submit" disabled={isEmpty} className={cn(buttonStyle(), "max-lg:flex-1")}>
           {request.found ? t("적용") : t("본문에 넣기")}
         </button>
-      </div>
+      </ModalActions>
     </form>
   );
 }
@@ -122,7 +123,7 @@ function PostPicker({ posts, onBack, onPick }: { posts: ManagedPost[]; onBack: (
             setCount(PAGE);
             list.current?.scrollTo(0, 0);
           }}
-          className={cn(FIELD, "h-11 lg:h-8")}
+          className={FIELD}
         />
       </div>
       <div

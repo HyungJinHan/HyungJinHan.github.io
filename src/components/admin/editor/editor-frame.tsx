@@ -3,7 +3,7 @@
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Icon } from "@/components/icons";
-import { buttonStyle } from "@/components/ui/button";
+import { smallButtonStyle } from "@/components/ui/button";
 import { useIsDesktop } from "@/hooks/use-media";
 import { useVisibleArea } from "@/hooks/use-visible-area";
 import { changesPath, LIST_PATH } from "@/lib/admin/route";
@@ -98,7 +98,7 @@ export function EditorFrame({ id, account, screen, changeCount, editPath, title,
               {isChanged && <ChangedDot />}
             </h1>
             {isChanged && (
-              <a href={changesPath(id)} className={cn(buttonStyle(), "my-1 mr-2.5 ml-auto lg:h-7 lg:px-3.5 lg:text-[13px]")}>
+              <a href={changesPath(id)} className={cn(smallButtonStyle("primary"), "my-0.5 mr-2.5 ml-auto")}>
                 <Icon name="upload" size={14} />
                 {screen === "about" ? t("적용 준비") : t("업로드 준비")}
               </a>

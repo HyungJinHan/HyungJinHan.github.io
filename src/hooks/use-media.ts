@@ -10,4 +10,5 @@ function subscribe(notify: () => void) {
   return () => media.removeEventListener("change", notify);
 }
 
-export const useIsDesktop = () => useSyncExternalStore(subscribe, () => matchMedia(DESKTOP).matches, () => true);
+export const isDesktop = () => matchMedia(DESKTOP).matches;
+export const useIsDesktop = () => useSyncExternalStore(subscribe, isDesktop, () => true);

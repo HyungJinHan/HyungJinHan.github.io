@@ -1,4 +1,3 @@
-import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { isDemo } from "@/lib/admin/demo";
 import { cn } from "@/lib/utils";
@@ -10,38 +9,47 @@ const STEPS = [
 ];
 
 export const STATUS = {
-  wait: { label: "대기", color: "text-text-dim", dot: "" },
-  run: { label: "진행 중", color: "text-link", dot: "animate-pulse" },
-  done: isDemo ? { label: "체험", color: "text-syntax-number", dot: "bg-current" } : { label: "완료", color: "text-code", dot: "bg-current" },
-  fail: { label: "실패", color: "text-hash", dot: "bg-current" },
+  wait: { mark: "○", label: "대기", color: "text-text-dim" },
+  run: { mark: "●", label: "진행 중", color: "text-link" },
+  done: { mark: "✓", ...(isDemo ? { label: "체험", color: "text-syntax-number" } : { label: "완료", color: "text-syntax-string" }) },
+  fail: { mark: "✕", label: "실패", color: "text-hash" },
 };
+type State = keyof typeof STATUS;
 
 /** 한 줄로 줄인 상태 */
-export type Status = { state: keyof typeof STATUS; text: string };
+export type Status = { state: State; text: string };
 
-/** 진행 상황의 앞에 붙는 동그라미 */
-export const Dot = ({ className }: { className?: string }) => <span aria-hidden="true" className={cn("size-[9px] shrink-0 rounded-full border-[1.5px] border-current", className)} />;
-
-export const Note = ({ children }: { children: ReactNode }) => <div className="mt-3.5 text-[13px] leading-relaxed text-text-dim">{children}</div>;
+/** 상태를 나타내는 글자 */
+export const Mark = ({ state }: { state: State }) => (
+  <span aria-hidden="true" className={cn("w-6 shrink-0", STATUS[state].color, state === "run" && "animate-pulse")}>
+    {STATUS[state].mark}
+  </span>
+);
 
 export type StepsAt = { step: "save" | "build" | "site" | "done"; failure?: unknown };
 
 /** 저장해서 블로그에 나올 때까지의 세 단계 */
-export const StepList = ({ at }: { at: StepsAt | null }) => {
+export const PublishStepList = ({ at: { step, failure } }: { at: StepsAt }) => (
+  <StepList names={STEPS.map(({ name }) => name)} current={step === "done" ? STEPS.length : STEPS.findIndex((item) => item.step === step)} failed={Boolean(failure)} />
+);
+
+type StepListProps = { names: string[]; /** 지금 하는 단계의 차례 */ current: number; failed: boolean };
+
+/** 터미널에 나온 것처럼 적은 단계 */
+export function StepList({ names, current, failed }: StepListProps) {
   const { t } = useTranslation();
-  const current = !at ? -1 : at.step === "done" ? STEPS.length : STEPS.findIndex(({ step }) => step === at.step);
   return (
-    <ol className="flex flex-col gap-3 text-[15px] lg:gap-2.5 lg:text-sm">
-      {STEPS.map(({ step, name }, index) => {
-        const { label, color, dot } = STATUS[index < current ? "done" : index > current ? "wait" : at?.failure ? "fail" : "run"];
+    <ol className="grid grid-cols-[auto_auto_1fr] font-mono text-sm leading-6">
+      {names.map((name, index) => {
+        const state = index < current ? "done" : index > current ? "wait" : failed ? "fail" : "run";
         return (
-          <li key={step} className="flex items-center gap-3">
-            <Dot className={cn(color, dot)} />
-            <span className="flex-1">{t(name)}</span>
-            <span className={cn("text-[13px]", color)}>{t(label)}</span>
+          <li key={name} className="contents">
+            <Mark state={state} />
+            <span className={cn("pr-6", state === "wait" && "text-text-dim")}>{t(name)}</span>
+            <span className={STATUS[state].color}>{t(STATUS[state].label)}</span>
           </li>
         );
       })}
     </ol>
   );
-};
+}

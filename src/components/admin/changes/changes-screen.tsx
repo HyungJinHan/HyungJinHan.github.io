@@ -29,7 +29,7 @@ import { CommitHistory } from "./commit-history";
 import { Differences } from "./diff-view";
 import { LinkNotice, StaleNotice } from "./notices";
 import { actionOf, PublishForm } from "./publish-form";
-import { ProgressPanel } from "./progress-panel";
+import { ProgressPanel, ProgressRow } from "./progress-panel";
 import { PublishSteps } from "./publish-steps";
 import { SettingTable } from "./setting-table";
 import { toUndo } from "./undo";
@@ -52,7 +52,7 @@ type ChangesScreenProps = {
 /** 담은 것을 한꺼번에 올린다. 담은 것이 없으면 보고 있는 것 하나만 올린다. 쓰다 만 다른 글이 함께 올라가지 않는다 */
 export function ChangesScreen({ id, changes, posts, token, account, editPath, publisher, updater, installed, refresh, onExpire }: ChangesScreenProps) {
   const { t } = useTranslation();
-  const { uploads, isSaving, publish, revert } = publisher;
+  const { uploads, shown, isSaving, publish, revert, clear } = publisher;
   const picks = usePicks();
   const picked = changes.filter((item) => isPicked(item, picks));
   const change = changes.find((item) => item.id === id) ?? picked[0] ?? changes[0];
@@ -76,13 +76,15 @@ export function ChangesScreen({ id, changes, posts, token, account, editPath, pu
       action: t("되돌리기"),
       run: () => void revert(revertible!.item.applied!),
     });
-  const steps = <PublishSteps uploads={uploads} action={actionOf(targets, picked.length > 0)} onRevert={revertible && { upload: revertible.upload, run: askRevert }} />;
+  const [latest] = shown;
+  const status = latest && statusOf(latest, latest.items.find(({ isPrivate }) => !isPrivate) ?? latest.items[0]);
   return (
     <AdminShell
       account={account}
       screen="changes"
       changeCount={changes.length}
       editPath={editPath}
+      progress={{ status }}
       isLoading={change && !checked && !failure}
       status={
         <>
@@ -117,7 +119,7 @@ export function ChangesScreen({ id, changes, posts, token, account, editPath, pu
               ))}
             </PublishForm>
           )}
-          {uploads.length > 0 && <div className={cn("px-4 pb-[18px] lg:hidden", !change && "pt-4")}>{steps}</div>}
+          <ProgressRow status={status} />
           <ChangeList changes={changes} picked={picked} current={change?.id} onUndo={undo} />
           <TemplateSection updater={updater} installed={installed} onAsk={setConfirm} />
           <CommitHistory commits={commits} className={cn(change && "max-lg:hidden")} />
@@ -151,8 +153,8 @@ export function ChangesScreen({ id, changes, posts, token, account, editPath, pu
               ))
             )}
           </section>
-          <ProgressPanel label={t("진행 상황")} status={uploads[0] && statusOf(uploads[0], uploads[0].items.find(({ isPrivate }) => !isPrivate) ?? uploads[0].items[0])}>
-            {steps}
+          <ProgressPanel onClear={clear}>
+            <PublishSteps uploads={shown} action={actionOf(targets, picked.length > 0)} onRevert={revertible && { upload: revertible.upload, run: askRevert }} />
           </ProgressPanel>
           {/* 휴대폰에서는 달라진 부분을 먼저 본다 */}
           {change && <CommitHistory commits={commits} className="lg:hidden" />}

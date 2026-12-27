@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { withBase } from "@/config/base-path";
-import { openProgress } from "@/hooks/use-progress-panel";
+import { openTerminal } from "@/hooks/use-terminal";
 import { ConnectionError } from "@/lib/admin/auth";
 import { applyContent, planAll, type Planned } from "@/lib/admin/batch";
 import { parseSettings, type BlogSettings } from "@/lib/blog-settings";
@@ -46,6 +46,8 @@ function urlOf({ change, post }: Planned, commit: string) {
 export function usePublish({ posts, token, renew, refresh, onContent, onExpire }: Options) {
   /** 이 화면을 연 뒤에 올린 것. 최신순 */
   const [uploads, setUploads] = useState<Upload[]>([]);
+  /** 화면을 지운 때. 그 전에 올린 것은 진행 상황에 보이지 않는다 */
+  const [clearedAt, setClearedAt] = useState(0);
   const following = useRef<AbortController>(null);
   const latestToken = useRef(token);
   useEffect(() => {
@@ -61,7 +63,7 @@ export function usePublish({ posts, token, renew, refresh, onContent, onExpire }
     const items = changes.map((change) => ({ id: change.id, title: change.title, kind: change.kind, isPrivate: isPrivate(change), isRevert }));
     // 저장하지 못한 것은 올린 것이 아니다. 다시 올리면 치운다
     setUploads((before) => [{ id, startedAt: Date.now(), items, step: "save" }, ...before.filter(({ step }) => step !== "save")]);
-    openProgress();
+    openTerminal();
     /** 함께 나가는 앞의 것도 같이 바뀐다 */
     const show = (next: Partial<Upload>) => setUploads((before) => before.map((upload) => (upload.id === id || upload.joined?.id === id ? { ...upload, ...next } : upload)));
     const controller = new AbortController();
@@ -105,5 +107,7 @@ export function usePublish({ posts, token, renew, refresh, onContent, onExpire }
       true,
     );
 
-  return { uploads, isSaving, publish, revert };
+  const isFinished = uploads.every(({ step, failure }) => step === "done" || failure);
+  const shown = uploads.filter(({ startedAt }) => startedAt > clearedAt);
+  return { uploads, shown, isSaving, publish, revert, clear: isFinished && shown.length ? () => setClearedAt(Date.now()) : undefined };
 }

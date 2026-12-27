@@ -2,6 +2,7 @@
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { PostCount } from "@/components/terminal/command-line";
 import { useDrafts, useAboutDraft, useBlogDraft, useRemovals, useVisibilities } from "@/hooks/use-drafts";
 import { useTemplateUpdate } from "@/hooks/use-template-update";
 import { usePublish } from "@/hooks/use-publish";
@@ -95,7 +96,7 @@ export function AdminHome({ session, content: { posts: saved, aboutSha, blogSha,
   const account = { login: session.login, onLogout };
   const last = findTarget(lastId ?? null, posts, drafts)?.id ?? rows[0]?.id;
   return (
-    <>
+    <PostCount value={posts.length}>
       <div ref={list} hidden={!isList}>
         <AdminShell
           account={account}
@@ -191,7 +192,7 @@ export function AdminHome({ session, content: { posts: saved, aboutSha, blogSha,
       <ConfirmDialog confirm={deleting} onClose={() => setDeleting(null)} />
       {/* 글을 쓰는 중에는 미룬다 */}
       {updater.finished && !target && <DoneToast finished={updater.finished} onCelebrated={updater.celebrated} onClose={updater.dismiss} />}
-    </>
+    </PostCount>
   );
 }
 

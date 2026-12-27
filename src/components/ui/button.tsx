@@ -10,6 +10,9 @@ export const buttonStyle = (variant: "primary" | "outline" = "primary") =>
       : "border border-field-line hover:bg-hover active:bg-selected",
   );
 
+/** 화면 안의 작은 버튼 */
+export const smallButtonStyle = (variant: "primary" | "outline" = "outline") => cn(buttonStyle(variant), "h-11 px-3.5 text-[15px] lg:h-8 lg:px-3 lg:text-[13px]");
+
 type ButtonProps = { variant?: "primary" | "outline"; onClick: () => void; disabled?: boolean; children: ReactNode };
 
 export const Button = ({ variant, ...props }: ButtonProps) => (

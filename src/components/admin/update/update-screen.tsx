@@ -3,6 +3,7 @@
 import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Icon } from "@/components/icons";
+import { CommandLine } from "@/components/terminal/command-line";
 import { BottomPanel } from "@/components/ui/bottom-panel";
 import { useIsDesktop } from "@/hooks/use-media";
 import type { Progress, useTemplateUpdate } from "@/hooks/use-template-update";
@@ -12,8 +13,8 @@ import { clashKeys } from "@/lib/update/plan";
 import { cn } from "@/lib/utils";
 import type { Account } from "../account-menu";
 import { AdminShell } from "../admin-shell";
-import { ProgressPanel } from "../changes/progress-panel";
-import { Note, StepList, type Status } from "../changes/step-list";
+import { ProgressPanel, ProgressRow } from "../changes/progress-panel";
+import { PublishStepList, type Status } from "../changes/step-list";
 import { ConfirmDialog, type Confirm } from "../confirm-dialog";
 import { AccountStatus, DemoBar } from "../demo-badge";
 import { LoadFailed } from "../editor/load-failed";
@@ -52,18 +53,18 @@ export function UpdateScreen({ updater, account, changeCount, editPath, postCoun
   const isLoading = !versions && !isLatest && !failure;
 
   const question = useRevertQuestion(revert);
-  const steps = !isLatest && !failure && (
-    <div aria-live="polite">
-      <StepList at={progress} />
-      <Result updater={updater} />
-    </div>
-  );
+  /** 끝난 것을 화면에서 지웠다 */
+  const [cleared, setCleared] = useState<Progress>();
+  const shown = progress && progress !== cleared ? progress : null;
+  const isFinished = progress?.step === "done" || progress?.failure;
+  const status = shown ? statusOf(shown) : undefined;
   return (
     <AdminShell
       account={account}
       screen="update"
       changeCount={changeCount}
       editPath={editPath}
+      progress={{ status }}
       isLoading={isLoading}
       status={
         <>
@@ -92,7 +93,7 @@ export function UpdateScreen({ updater, account, changeCount, editPath, postCoun
             )}
             <UpdateForm updater={updater} onRevert={() => setConfirm(question)} />
           </div>
-          {steps && !isChoosing && <div className="order-2 px-4 pt-[18px] pb-2 lg:hidden">{steps}</div>}
+          <ProgressRow status={status} className="order-2 mt-4" />
           {plan && (
             <div className="order-3">
               <UpdateFiles
@@ -141,11 +142,15 @@ export function UpdateScreen({ updater, account, changeCount, editPath, postCoun
               isLoading && <p className="m-auto py-12 text-[15px] text-text-dim">{t("바뀔 내용을 확인하고 있습니다.")}</p>
             )}
           </section>
-          {steps && (
-            <ProgressPanel label={t("업데이트 진행 상황")} status={progress ? statusOf(progress) : undefined}>
-              <div className="max-w-[460px]">{steps}</div>
-            </ProgressPanel>
-          )}
+          <ProgressPanel onClear={shown && isFinished ? () => setCleared(shown) : undefined}>
+            <CommandLine command={shown ? `${shown.kind} ${shown.from} ${shown.to}` : ""} />
+            {shown && <PublishStepList at={shown} />}
+            {(shown || !progress) && !isLatest && !failure && (
+              <p className="break-keep text-text-dim">
+                <Result updater={updater} />
+              </p>
+            )}
+          </ProgressPanel>
         </div>
       </main>
       {plan && viewed && (
@@ -183,29 +188,29 @@ function Result({ updater: { plan, progress } }: Pick<UpdateScreenProps, "update
   const { t } = useTranslation();
   const action = useActionName(plan?.kind);
   if (!progress) {
-    if (plan?.permission.isAllowed === false) return <Note>{t("GitHub에서 권한을 허용하면 이어서 진행합니다.")}</Note>;
-    return <Note>{t("{{action}}를 누르면 진행 상황이 여기에 나옵니다. 보통 몇 분 걸립니다.", { action })}</Note>;
+    if (plan?.permission.isAllowed === false) return t("GitHub에서 권한을 허용하면 이어서 진행합니다.");
+    return t("{{action}}를 누르면 진행 상황이 여기에 나옵니다. 보통 몇 분 걸립니다.", { action });
   }
   const { failure, step } = progress;
   if (failure) {
     return (
-      <Note>
+      <>
         <span className="text-hash">{failure.message}</span>
         {failure.url && (
-          <a href={failure.url} target="_blank" rel="noopener" className="ml-2 text-link">
+          <a href={failure.url} target="_blank" rel="noopener" className="ml-2 text-link hover:underline">
             {t("GitHub에서 까닭 보기")}
           </a>
         )}
-      </Note>
+      </>
     );
   }
   if (step === "save") {
     return (
-      <Note>
+      <>
         <b className="text-syntax-number">{t("저장이 끝날 때까지 닫지 마세요.")}</b> {t("그 뒤에는 닫아도 이어집니다.")}
-      </Note>
+      </>
     );
   }
-  if (step !== "done") return <Note>{t("보통 몇 분 걸립니다. 다른 화면으로 옮겨도 이어집니다.")}</Note>;
-  return <Note>{isDemo ? t("체험이라 블로그와 파일은 그대로입니다.") : t("블로그에 반영됐습니다.")}</Note>;
+  if (step !== "done") return t("보통 몇 분 걸립니다. 다른 화면으로 옮겨도 이어집니다.");
+  return isDemo ? t("체험이라 블로그와 파일은 그대로입니다.") : t("블로그에 반영됐습니다.");
 }

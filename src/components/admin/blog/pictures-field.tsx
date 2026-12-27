@@ -3,7 +3,7 @@
 import { RadioGroup } from "radix-ui";
 import { useId } from "react";
 import { useTranslation } from "react-i18next";
-import { buttonStyle } from "@/components/ui/button";
+import { smallButtonStyle } from "@/components/ui/button";
 import { withBase } from "@/config/base-path";
 import { site } from "@/config/site";
 import { useBlogPicture } from "@/hooks/use-blog-picture";
@@ -17,7 +17,6 @@ import { SharePreview } from "./share-preview";
 
 type PicturesFieldProps = { form: BlogForm; token: string; onExpire: () => void; onChange: (change: Partial<BlogForm>) => void };
 
-const BUTTON = cn(buttonStyle("outline"), "h-11 px-3.5 text-[15px] font-normal text-text-strong");
 const LABEL = "mb-1.5 text-[15px] lg:text-sm";
 
 /** 블로그 밖에서 블로그를 나타내는 그림. 고치는 대로 아래 미리보기에 나온다 */
@@ -58,7 +57,7 @@ export function PicturesField({ form, token, onExpire, onChange }: PicturesField
           ))}
         </RadioGroup.Root>
         {form.hasOwnShare && (
-          <FileButton label={t("공유 그림 고르기")} disabled={share.isPreparing} onFile={share.pick} className={BUTTON}>
+          <FileButton label={t("공유 그림 고르기")} disabled={share.isPreparing} onFile={share.pick} className={smallButtonStyle()}>
             {share.isPreparing ? t("준비하는 중…") : form.shareImage ? t("다른 그림 고르기") : t("그림 고르기")}
           </FileButton>
         )}
@@ -74,11 +73,11 @@ export function PicturesField({ form, token, onExpire, onChange }: PicturesField
       <p className={cn(LABEL, "mt-4.5")}>{t("아이콘 (파비콘)")}</p>
       <div className="flex flex-wrap items-center gap-3">
         <img src={iconUrl} alt={t("지금 아이콘")} width={44} height={44} className="size-11 rounded-md object-cover lg:size-[34px]" />
-        <FileButton label={t("아이콘 고르기")} disabled={icon.isPreparing} onFile={icon.pick} className={BUTTON}>
+        <FileButton label={t("아이콘 고르기")} disabled={icon.isPreparing} onFile={icon.pick} className={smallButtonStyle()}>
           {icon.isPreparing ? t("준비하는 중…") : form.icon ? t("다른 그림 고르기") : t("그림 고르기")}
         </FileButton>
         {form.icon && (
-          <button type="button" onClick={() => onChange({ icon: "" })} className={BUTTON}>
+          <button type="button" onClick={() => onChange({ icon: "" })} className={smallButtonStyle()}>
             {t("처음 아이콘으로")}
           </button>
         )}

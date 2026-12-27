@@ -3,7 +3,8 @@
 import { useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { Icon } from "@/components/icons";
-import { buttonStyle } from "@/components/ui/button";
+import { buttonStyle, smallButtonStyle } from "@/components/ui/button";
+import { ModalActions } from "@/components/ui/modal";
 import { CENTER, drawnSize, MAX_ZOOM, minZoom, settleFit, type Fit, type PhotoSize } from "@/lib/admin/photos/fit";
 import { cn } from "@/lib/utils";
 import { EditorDialog } from "../editor/editor-dialog";
@@ -17,7 +18,7 @@ type PhotoFitDialogProps = Omit<FitFormProps, "photo"> & { photo: PhotoToFit | n
 export const PhotoFitDialog = ({ photo, ...props }: PhotoFitDialogProps) => {
   const { t } = useTranslation();
   return (
-    <EditorDialog open={photo !== null} title={t("프로필 사진 맞추기")} className="lg:w-[580px]" onClose={props.onClose} onClosed={() => {}}>
+    <EditorDialog open={photo !== null} title={t("프로필 사진 맞추기")} className="lg:max-w-[580px]" onClose={props.onClose} onClosed={() => {}}>
       {photo && <FitForm key={photo.url} photo={photo} {...props} />}
     </EditorDialog>
   );
@@ -111,7 +112,7 @@ function FitForm({ photo, onSubmit, onClose }: FitFormProps) {
               className="h-11 min-w-0 flex-1 cursor-pointer accent-accent lg:h-8"
             />
             <ZoomButton icon="plus" label={t("크게")} onClick={() => zoomTo(fit.zoom * 1.1)} />
-            <button type="button" onClick={() => change({ ...fit, x: 0, y: 0 })} className={cn(buttonStyle("outline"), "ml-1.5 h-11 px-3 text-[15px] font-normal text-text lg:h-8 lg:text-[13px]")}>
+            <button type="button" onClick={() => change({ ...fit, x: 0, y: 0 })} className={cn(smallButtonStyle(), "ml-1.5 shrink-0")}>
               {t("가운데로")}
             </button>
           </div>
@@ -124,14 +125,14 @@ function FitForm({ photo, onSubmit, onClose }: FitFormProps) {
           </div>
         </div>
       </div>
-      <div className="flex shrink-0 items-center gap-2 border-t px-4 pt-2.5 pb-[calc(10px+env(safe-area-inset-bottom))] max-lg:bg-shell lg:justify-end lg:px-5 lg:py-3">
+      <ModalActions isFull>
         <button type="button" onClick={onClose} className={cn(buttonStyle("outline"), "max-lg:hidden")}>
           {t("취소")}
         </button>
         <button type="button" onClick={() => onSubmit(fit)} className={cn(buttonStyle(), "max-lg:flex-1")}>
           {t("이대로 쓰기")}
         </button>
-      </div>
+      </ModalActions>
     </>
   );
 }

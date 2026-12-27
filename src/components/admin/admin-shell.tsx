@@ -16,6 +16,8 @@ import { t } from "@/lib/i18n";
 import { CountBadge } from "@/components/ui/count-badge";
 import { cn } from "@/lib/utils";
 import { AccountMenu, type Account } from "./account-menu";
+import { ProgressButton } from "./changes/progress-panel";
+import type { Status } from "./changes/step-list";
 import { DemoBadge } from "./demo-badge";
 import { AdminSettings } from "./news/help-menu";
 
@@ -31,6 +33,8 @@ type AdminShellProps = {
   editPath?: string;
   /** 아래 상태 줄에 보일 것 */
   status: ReactNode;
+  /** 진행 상황 창이 있는 화면. 상태 줄에 여닫는 버튼을 둔다 */
+  progress?: { status?: Status };
   isLoading?: boolean;
   children: ReactNode;
 };
@@ -38,7 +42,7 @@ type AdminShellProps = {
 export const changesLabel = (count: number) => (count ? t("변경 사항 {{count}}개", { count }) : t("변경 사항"));
 
 /** 글 관리 화면의 PC 뼈대. 메뉴는 화면을 만들 때마다 하나씩 늘린다 */
-export function AdminShell({ account, screen, changeCount = 0, editPath, status, isLoading, children }: AdminShellProps) {
+export function AdminShell({ account, screen, changeCount = 0, editPath, status, progress, isLoading, children }: AdminShellProps) {
   const { t } = useTranslation();
   return (
     <>
@@ -83,6 +87,7 @@ export function AdminShell({ account, screen, changeCount = 0, editPath, status,
           <Icon name="branch" size={13} />
           {admin.branch}
         </span>
+        {progress && <ProgressButton {...progress} />}
         {status}
         {isLoading && (
           <span className="flex items-center gap-1.5">

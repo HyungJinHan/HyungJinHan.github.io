@@ -8,8 +8,8 @@ import { Avatar } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import type { CheckStep } from "@/hooks/use-admin";
-import { cn } from "@/lib/utils";
 import { BackToBlog, Card, Detail, Title } from "./card";
+import { StepList } from "./changes/step-list";
 
 export function LoginScreen({ onLogin }: { onLogin: (keep: boolean) => void }) {
   const { t } = useTranslation();
@@ -59,34 +59,17 @@ export function DeniedScreen({ onLogin }: { onLogin: () => void }) {
   );
 }
 
-const STATUS = {
-  done: { label: "완료", color: "text-code", mark: <Icon name="check" size={15} /> },
-  run: { label: "확인 중", color: "text-link", mark: <Icon name="sync" size={14} className="animate-spin" /> },
-  fail: { label: "실패", color: "text-hash", mark: <Icon name="close" size={15} /> },
-  wait: { label: "대기", color: "text-text-dim", mark: <span className="size-[9px] rounded-full border-[1.5px] border-current" /> },
-};
-
 const STEPS = ["GitHub 로그인", "블로그 주인인지 확인", "글 목록 불러오기"];
 
 export function CheckingScreen({ step, failed, onRetry }: { step: CheckStep; failed: boolean; onRetry: () => void }) {
   const { t } = useTranslation();
-  const current = step === "owner" ? 1 : 2;
   return (
     <Card>
       <Avatar className="size-16" />
       <Title>{failed ? t("로그인을 확인하지 못했습니다") : t("로그인을 확인하고 있습니다")}</Title>
-      <ol aria-live="polite" className="mt-5 flex flex-col gap-3 text-[15px] lg:gap-2.5 lg:text-sm">
-        {STEPS.map((name, index) => {
-          const { label, color, mark } = STATUS[index < current ? "done" : index > current ? "wait" : failed ? "fail" : "run"];
-          return (
-            <li key={name} className="flex items-center gap-2.5">
-              <span className={cn("flex w-4 justify-center", color)}>{mark}</span>
-              <span className="flex-1">{t(name)}</span>
-              <span className={cn("text-[13px]", color)}>{t(label)}</span>
-            </li>
-          );
-        })}
-      </ol>
+      <div aria-live="polite" className="mt-5">
+        <StepList names={STEPS} current={step === "owner" ? 1 : 2} failed={failed} />
+      </div>
       {failed ? (
         <div className="mt-[30px] grid">
           <Button onClick={onRetry}>

@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useEffectEvent, useRef, useState } from "react";
-import { openProgress } from "@/hooks/use-progress-panel";
+import { isDesktop } from "@/hooks/use-media";
+import { closeTerminal, openTerminal } from "@/hooks/use-terminal";
 import { ConnectionError } from "@/lib/admin/auth";
 import { isDemo } from "@/lib/admin/demo";
 import { DeployError, type DeployStep } from "@/lib/admin/deploy";
@@ -116,7 +117,10 @@ export function useTemplateUpdate({ isOpen, isStatusOpen, sample, installed, tok
     try {
       await remote.current!.follow(commit, (step) => show({ step }), signal);
       show({ step: "done" });
-      if (!signal.aborted) setFinished({ kind: first.kind, to: first.to, isNew: true });
+      if (signal.aborted) return;
+      setFinished({ kind: first.kind, to: first.to, isNew: true });
+      // 휴대폰에서는 진행 상황의 창이 다 끝났다는 알림을 누르지 못하게 막는다
+      if (!isDesktop()) closeTerminal();
     } catch (error) {
       if (signal.aborted) return;
       show({ failure: { message: fail(error), url: error instanceof DeployError ? error.url : undefined } });
@@ -198,7 +202,7 @@ export function useTemplateUpdate({ isOpen, isStatusOpen, sample, installed, tok
     const first: Progress = { kind, from, to, step: "save" };
     setFailure(undefined);
     setProgress(first);
-    openProgress();
+    openTerminal();
     try {
       if (!isDemo) {
         const token = await renew();

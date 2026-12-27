@@ -5,6 +5,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Icon } from "@/components/icons";
 import { buttonStyle } from "@/components/ui/button";
+import { ModalActions } from "@/components/ui/modal";
 import { TabTrigger } from "@/components/ui/tab-trigger";
 import { usePickedPhotos } from "@/hooks/use-picked-photos";
 import type { PostDocument } from "@/lib/admin/document";
@@ -151,7 +152,7 @@ type FooterProps = { label: string; disabled: boolean; onSubmit: () => void; onC
 const Footer = ({ label, disabled, onSubmit, onClose, onMore }: FooterProps) => {
   const { t } = useTranslation();
   return (
-    <div className="flex shrink-0 items-center gap-2 border-t px-4 pt-2.5 pb-[calc(14px+env(safe-area-inset-bottom))] max-lg:bg-shell lg:px-5 lg:py-3">
+    <ModalActions isFull>
       {onMore && (
         <button type="button" onClick={onMore} className={cn(buttonStyle("outline"), "shrink-0 px-3.5")}>
           <Icon name="plus" size={14} />{t("더 고르기")}
@@ -163,6 +164,6 @@ const Footer = ({ label, disabled, onSubmit, onClose, onMore }: FooterProps) => 
       <button type="button" disabled={disabled} onClick={onSubmit} className={cn(buttonStyle(), "max-lg:flex-1")}>
         {label}
       </button>
-    </div>
+    </ModalActions>
   );
 };

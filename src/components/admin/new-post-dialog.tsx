@@ -5,6 +5,7 @@ import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Icon } from "@/components/icons";
 import { buttonStyle } from "@/components/ui/button";
+import { Modal, ModalActions, ModalBody } from "@/components/ui/modal";
 import { createStarterId } from "@/lib/admin/drafts";
 import { editPath } from "@/lib/admin/route";
 import type { StarterChoice } from "@/lib/admin/starters";
@@ -19,36 +20,31 @@ type NewPostDialogProps = { open: boolean; choices: StarterChoice[]; onStart: (c
 export function NewPostDialog({ open, choices, onStart, onDelete, onClose }: NewPostDialogProps) {
   const { t } = useTranslation();
   return (
-    <Dialog.Root open={open} onOpenChange={(next) => !next && onClose()}>
-      <Dialog.Portal>
-        <Dialog.Overlay className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 px-5 data-[state=open]:animate-fade-in">
-          <Dialog.Content className="flex max-h-[92dvh] w-full max-w-[400px] flex-col rounded-lg border border-field-line bg-widget p-5 text-text shadow-[0_8px_28px_rgb(0_0_0/.4)] outline-none data-[state=open]:animate-pop-in">
-            <Dialog.Title className="font-bold text-text-strong">{t("새 글 쓰기")}</Dialog.Title>
-            <Dialog.Description className="mt-2 mb-3 text-sm leading-relaxed">{t("틀을 고르면 그 내용이 채워진 채로 시작합니다.")}</Dialog.Description>
-            <ul className="-mx-3 mb-4 flex min-h-0 flex-col gap-0.5 overflow-y-auto">
-              <Choice title={t("빈 글")} outline={t("아무것도 채우지 않고 시작")} onStart={() => onStart()} />
-              {choices.map((choice) => (
-                <Choice key={choice.id} {...choice} onStart={() => onStart(choice)}>
-                  <a href={editPath(choice.id)} onClick={onClose} aria-label={t("{{title}} 틀 고치기", { title: choice.title })} title={t("고치기")} className={ACTION}>
-                    <Icon name="pen" size={16} />
-                  </a>
-                  <button type="button" onClick={() => onDelete(choice)} aria-label={t("{{title}} 틀 삭제", { title: choice.title })} title={t("삭제")} className={ACTION}>
-                    <Icon name="trash" size={16} />
-                  </button>
-                </Choice>
-              ))}
-            </ul>
-            <div className="flex shrink-0 justify-between gap-2">
-              <a href={editPath(createStarterId())} onClick={onClose} className={cn(buttonStyle("outline"), "h-11 text-sm")}>
-                <Icon name="plus" size={15} />
-                {t("틀 만들기")}
+    <Modal open={open} title={t("새 글 쓰기")} onClose={onClose}>
+      <ModalBody>
+        <p>{t("틀을 고르면 그 내용이 채워진 채로 시작합니다.")}</p>
+        <ul className="-mx-3 mt-2.5 -mb-2 flex flex-col gap-0.5">
+          <Choice title={t("빈 글")} outline={t("아무것도 채우지 않고 시작")} onStart={() => onStart()} />
+          {choices.map((choice) => (
+            <Choice key={choice.id} {...choice} onStart={() => onStart(choice)}>
+              <a href={editPath(choice.id)} onClick={onClose} aria-label={t("{{title}} 틀 고치기", { title: choice.title })} title={t("고치기")} className={ACTION}>
+                <Icon name="pen" size={16} />
               </a>
-              <Dialog.Close className={cn(buttonStyle("outline"), "h-11 text-sm")}>{t("취소")}</Dialog.Close>
-            </div>
-          </Dialog.Content>
-        </Dialog.Overlay>
-      </Dialog.Portal>
-    </Dialog.Root>
+              <button type="button" onClick={() => onDelete(choice)} aria-label={t("{{title}} 틀 삭제", { title: choice.title })} title={t("삭제")} className={ACTION}>
+                <Icon name="trash" size={16} />
+              </button>
+            </Choice>
+          ))}
+        </ul>
+      </ModalBody>
+      <ModalActions>
+        <a href={editPath(createStarterId())} onClick={onClose} className={cn(buttonStyle("outline"), "mr-auto")}>
+          <Icon name="plus" size={15} />
+          {t("틀 만들기")}
+        </a>
+        <Dialog.Close className={buttonStyle("outline")}>{t("취소")}</Dialog.Close>
+      </ModalActions>
+    </Modal>
   );
 }
 

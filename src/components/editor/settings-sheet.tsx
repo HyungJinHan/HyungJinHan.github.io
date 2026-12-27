@@ -3,7 +3,8 @@
 import { RadioGroup } from "radix-ui";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { BottomPanel, PromptLine } from "@/components/ui/bottom-panel";
+import { CommandLine } from "@/components/terminal/command-line";
+import { BottomPanel } from "@/components/ui/bottom-panel";
 import { site } from "@/config/site";
 import { useRootData, useSetting } from "@/hooks/use-root-data";
 import { LANGUAGES } from "@/lib/languages";
@@ -22,7 +23,7 @@ export const SettingsSheet = ({ headHeight = 0, ...props }: SettingsSheetProps) 
     <BottomPanel
       {...props}
       title={t("설정")}
-      height={269 + headHeight}
+      height={293 + headHeight}
       closeBelow={190 + headHeight}
       resize="fixed"
       tabs={[
@@ -102,8 +103,8 @@ function ChoiceList<K extends ChoiceName>({ name, initial, label, command, optio
   const [value, setValue] = useSetting(name, initial);
   return (
     <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain pt-2">
-      <div className="px-4">
-        <PromptLine command={command} />
+      <div className="px-4 pb-1">
+        <CommandLine command={command} />
       </div>
       <RadioGroup.Root aria-label={label} value={value} onValueChange={(next) => setValue(next as RootData[K])}>
         {(Object.entries(options) as [RootData[K], string][]).map(([option, text]) => (

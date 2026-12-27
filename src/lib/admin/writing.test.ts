@@ -1,4 +1,5 @@
 import { expect, test } from "vitest";
+import { changeLanguage } from "@/lib/i18n";
 import { BLANK, isSame, toDocument } from "./document";
 import type { Draft } from "./drafts";
 import { placeAfter, planInsert } from "./insert";
@@ -6,8 +7,8 @@ import { readLines } from "./lines";
 import type { ManagedPost } from "./posts";
 import { changesPath, editPath, readRoute, findPath } from "./route";
 import { toRows } from "./rows";
-import { searchAll, searchSymbols } from "./symbols";
-import { findSlash, searchSyntax, SYNTAX } from "./syntax";
+import { searchAll, searchSymbols, SYMBOLS, typedOf } from "./symbols";
+import { findSlash, searchSyntax, SYNTAX, bundleSyntax } from "./syntax";
 
 const heading = { before: "## ", text: "제목", after: "", block: true };
 const bold = { before: "**", text: "굵게", after: "**" };
@@ -91,4 +92,23 @@ test("특수문자를 번호, 자음, 이름, 비슷한 기호로 찾는다", ()
   expect(first("주의")).toBe("안내 상자 · 주의");
   expect(first("표")).toBe("표");
   expect(searchAll(SYNTAX, "")).toHaveLength(SYNTAX.length);
+});
+
+test("특수문자 아래에 적힌 말을 치면 그 글자가 나온다", async () => {
+  for (const language of ["ko", "en", "ja"] as const) {
+    await changeLanguage(language);
+    const missing = SYMBOLS.filter((item) => {
+      const typed = typedOf(item);
+      return findSlash(`/${typed}`, typed.length + 1)?.query !== typed || !searchAll(SYNTAX, typed).includes(item);
+    });
+    expect(missing.map(({ name }) => `${language} ${name}`)).toEqual([]);
+  }
+  await changeLanguage("ko");
+});
+
+test("비슷한 문법을 한 줄로 묶어도 빠지는 것이 없다", () => {
+  const rows = bundleSyntax(SYNTAX);
+  expect(rows).toHaveLength(18);
+  expect(rows.flatMap(({ items }) => items.map(({ item }) => item))).toEqual(SYNTAX);
+  expect(rows.find(({ name }) => name === "강조")?.items.map(({ kind }) => kind)).toEqual(["굵게", "기울임", "밑줄", "색", "취소선"]);
 });

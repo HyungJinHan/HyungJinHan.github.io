@@ -3,17 +3,16 @@
 import type { KeyboardEvent, RefObject } from "react";
 import { useTranslation } from "react-i18next";
 import { Icon } from "@/components/icons";
-import { buttonStyle } from "@/components/ui/button";
+import { smallButtonStyle } from "@/components/ui/button";
 import type { useFind } from "@/hooks/use-find";
 import { useIsMac } from "@/hooks/use-is-mac";
 import type { useTextHistory } from "@/hooks/use-text-history";
 import { readShortcut } from "@/lib/admin/shortcuts";
+import { FIELD } from "@/components/ui/field";
 import { cn } from "@/lib/utils";
-import { FIELD } from "./field";
 
-const HEIGHT = "h-10 lg:h-7";
-const ICON = "flex size-10 shrink-0 items-center justify-center rounded transition-colors hover:bg-hover active:bg-selected aria-disabled:cursor-default aria-disabled:opacity-35 lg:size-7";
-const BUTTON = cn(buttonStyle("outline"), HEIGHT, "shrink-0 px-3 text-sm aria-disabled:cursor-default aria-disabled:opacity-50 lg:px-2.5 lg:text-[13px]");
+const ICON = "flex size-11 shrink-0 items-center justify-center rounded transition-colors hover:bg-hover active:bg-selected aria-disabled:cursor-default aria-disabled:opacity-35 lg:size-8";
+const BUTTON = cn(smallButtonStyle(), "shrink-0 px-2.5 aria-disabled:cursor-default aria-disabled:opacity-50");
 
 type FindBarProps = { input: RefObject<HTMLInputElement | null>; find: ReturnType<typeof useFind>; history: ReturnType<typeof useTextHistory> };
 
@@ -47,7 +46,7 @@ export function FindBar({ input, find, history }: FindBarProps) {
       className="grid shrink-0 grid-cols-1 gap-2 border-b bg-shell py-2 pr-1.5 pl-3 lg:gap-1.5 lg:pr-2"
     >
       <div className="flex items-center lg:gap-0.5">
-        <label className={cn(FIELD, HEIGHT, "mr-0.5 flex min-w-0 flex-1 items-center gap-2 focus-within:border-accent lg:mr-1")}>
+        <label className={cn(FIELD, "mr-0.5 flex min-w-0 flex-1 items-center gap-2 focus-within:border-accent lg:mr-1")}>
           <input
             ref={input}
             aria-label={t("찾을 말")}
@@ -88,7 +87,7 @@ export function FindBar({ input, find, history }: FindBarProps) {
           value={find.next}
           onChange={(event) => find.setNext(event.target.value)}
           onKeyDown={(event) => event.key === "Enter" && !event.nativeEvent.isComposing && find.replaceOne()}
-          className={cn(FIELD, HEIGHT, "min-w-0 flex-1")}
+          className={cn(FIELD, "min-w-0 flex-1")}
         />
         <button type="button" aria-disabled={isNone} onClick={find.replaceOne} className={BUTTON}>
           {t("바꾸기", { context: "text" })}

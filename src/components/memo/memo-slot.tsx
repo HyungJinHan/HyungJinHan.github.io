@@ -3,6 +3,7 @@
 import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { accountUrl, readValue, type MemoField } from "@/lib/connect-memo";
+import { FIELD } from "@/components/ui/field";
 import { cn } from "@/lib/utils";
 import { EXAMPLE, LABEL } from "./labels";
 
@@ -49,7 +50,8 @@ export function MemoSlot({ field, value, account, onValue }: MemoSlotProps) {
           onBlur={finish}
           onKeyDown={(event) => event.key === "Enter" && !event.nativeEvent.isComposing && finish()}
           className={cn(
-            "h-11 min-w-0 flex-1 rounded border border-field-line bg-field px-2.5 font-mono text-base text-text-strong outline-none placeholder:text-text-dim focus:border-accent lg:h-[34px] lg:text-[13px]",
+            FIELD,
+            "min-w-0 flex-1 font-mono",
             problem && "border-danger focus:border-danger",
           )}
         />

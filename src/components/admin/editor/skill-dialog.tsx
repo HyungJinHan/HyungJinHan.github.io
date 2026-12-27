@@ -3,11 +3,12 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Icon } from "@/components/icons";
-import { buttonStyle } from "@/components/ui/button";
+import { buttonStyle, smallButtonStyle } from "@/components/ui/button";
+import { ModalActions } from "@/components/ui/modal";
 import { findSkills, skillName, skillsImage } from "@/lib/skills";
+import { FIELD } from "@/components/ui/field";
 import { cn } from "@/lib/utils";
 import { EditorDialog } from "./editor-dialog";
-import { FIELD } from "./field";
 
 /** 고치던 아이콘. 새로 넣을 때는 비어 있다 */
 export type SkillRequest = { ids: string[]; isNew: boolean };
@@ -23,8 +24,6 @@ export const SkillDialog = ({ request, onClosed, ...props }: SkillDialogProps) =
     </EditorDialog>
   );
 };
-
-const SMALL = cn(buttonStyle("outline"), "h-11 px-3.5 text-base font-normal text-text lg:h-8 lg:px-3 lg:text-sm");
 
 const SkillImage = ({ id, size }: { id: string; size: number }) => (
   <img src={skillsImage([id])} alt="" width={size} height={size} loading="lazy" decoding="async" className="shrink-0" />
@@ -69,13 +68,13 @@ function SkillPicker({ request, onSubmit, onClose }: SkillPickerProps) {
         {current >= 0 && (
           <div className="mb-2.5 flex animate-fade-in flex-wrap items-center gap-2">
             <span className="mr-1.5 text-base text-text-strong max-lg:w-full lg:text-sm">{skillName(ids[current])}</span>
-            <button type="button" disabled={current === 0} onClick={() => move(-1)} className={SMALL}>
+            <button type="button" disabled={current === 0} onClick={() => move(-1)} className={smallButtonStyle()}>
               {t("앞으로")}
             </button>
-            <button type="button" disabled={current === ids.length - 1} onClick={() => move(1)} className={SMALL}>
+            <button type="button" disabled={current === ids.length - 1} onClick={() => move(1)} className={smallButtonStyle()}>
               {t("뒤로")}
             </button>
-            <button type="button" onClick={() => toggle(ids[current])} className={SMALL}>
+            <button type="button" onClick={() => toggle(ids[current])} className={smallButtonStyle()}>
               {t("빼기")}
             </button>
           </div>
@@ -88,7 +87,7 @@ function SkillPicker({ request, onSubmit, onClose }: SkillPickerProps) {
           spellCheck={false}
           value={query}
           onChange={(event) => setQuery(event.target.value)}
-          className={cn(FIELD, "mt-1.5 mb-2 h-11 shrink-0 lg:h-8")}
+          className={cn(FIELD, "mt-1.5 mb-2 shrink-0")}
         />
         <div role="group" aria-label={t("아이콘")} className="grid min-h-0 flex-1 grid-cols-2 content-start gap-0.5 overflow-y-auto lg:grid-cols-3">
           {found.map(({ id, name }) => (
@@ -107,7 +106,7 @@ function SkillPicker({ request, onSubmit, onClose }: SkillPickerProps) {
           {!found.length && <p className="col-span-full px-3 py-7 text-center text-sm leading-relaxed text-text-dim">{t("skillicons.dev에 없는 아이콘입니다.")}</p>}
         </div>
       </div>
-      <div className="flex shrink-0 items-center gap-2 border-t px-4 pt-2.5 pb-[calc(10px+env(safe-area-inset-bottom))] max-lg:bg-shell lg:px-5 lg:py-3">
+      <ModalActions isFull>
         <span role="status" className="flex-1 text-[13px] text-text-dim max-lg:hidden">
           {t("{{count}}개 골랐습니다", { count: ids.length })}
         </span>
@@ -117,7 +116,7 @@ function SkillPicker({ request, onSubmit, onClose }: SkillPickerProps) {
         <button type="button" disabled={!ids.length} onClick={() => onSubmit(ids)} className={cn(buttonStyle(), "max-lg:flex-1")}>
           {request.isNew ? t("본문에 넣기") : t("적용")}
         </button>
-      </div>
+      </ModalActions>
     </>
   );
 }

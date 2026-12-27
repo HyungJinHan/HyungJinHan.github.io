@@ -9,10 +9,8 @@ import { template } from "@/config/template";
 import { useCopied } from "@/hooks/use-copied";
 import { useTurnstile } from "@/hooks/use-turnstile";
 import { hasServer, KINDS, LIMIT, newIssueUrl, sendContact, type Kind, type SendError } from "@/lib/template/contact";
+import { FIELD } from "@/components/ui/field";
 import { cn } from "@/lib/utils";
-
-const FIELD =
-  "block w-full rounded border border-field-line bg-field px-3 text-base text-text-strong outline-none placeholder:text-text-dim focus:border-accent lg:text-sm";
 
 /** 문의 서버는 설명 사이트에서 온 것만 받으므로 로컬에서는 올리지 않는다 */
 const isLocal = process.env.NODE_ENV === "development";
@@ -109,7 +107,7 @@ function Form({ versions = [], installed, onSent }: ContactFormProps & { onSent:
             value={title}
             onChange={(event) => setTitle(event.target.value)}
             placeholder={t(KINDS[kind].title)}
-            className={cn(FIELD, "h-[46px] lg:h-9")}
+            className={FIELD}
           />
         </label>
         <label className="block">
@@ -120,7 +118,7 @@ function Form({ versions = [], installed, onSent }: ContactFormProps & { onSent:
             value={body}
             onChange={(event) => setBody(event.target.value)}
             placeholder={t(KINDS[kind].body)}
-            className={cn(FIELD, "min-h-[150px] py-2.5 leading-relaxed lg:min-h-[170px]")}
+            className={cn(FIELD, "h-auto min-h-[150px] py-2.5 leading-relaxed lg:h-auto lg:min-h-[170px]")}
           />
         </label>
         {installed ? (
@@ -132,7 +130,7 @@ function Form({ versions = [], installed, onSent }: ContactFormProps & { onSent:
           <label className="block">
             <Label>{t("쓰고 있는 버전")}</Label>
             <span className="relative block lg:w-[220px]">
-              <select value={version} onChange={(event) => setPicked(event.target.value)} className={cn(FIELD, "h-[46px] appearance-none pr-9 font-mono lg:h-9")}>
+              <select value={version} onChange={(event) => setPicked(event.target.value)} className={cn(FIELD, "appearance-none pr-9 font-mono")}>
                 {versions.map((option) => (
                   <option key={option}>{option}</option>
                 ))}
@@ -156,7 +154,7 @@ function Form({ versions = [], installed, onSent }: ContactFormProps & { onSent:
       )}
       <div className="flex gap-2 max-lg:flex-col">
         {!isGitHubOnly && (
-          <button type="submit" disabled={!isReady || status === "sending"} className={cn(buttonStyle(), "lg:h-9 lg:px-[22px]")}>
+          <button type="submit" disabled={!isReady || status === "sending"} className={buttonStyle()}>
             {status === "sending" && <Icon name="sync" size={15} className="animate-spin" />}
             {status === "sending" ? t("올리는 중") : t("문의 올리기")}
           </button>
@@ -165,7 +163,7 @@ function Form({ versions = [], installed, onSent }: ContactFormProps & { onSent:
           type={isGitHubOnly ? "submit" : "button"}
           onClick={isGitHubOnly ? undefined : openGitHub}
           disabled={!isReady || status === "sending"}
-          className={cn(buttonStyle(isGitHubOnly ? "primary" : "outline"), "lg:h-9")}
+          className={buttonStyle(isGitHubOnly ? "primary" : "outline")}
         >
           <GitHubIcon size={16} />{t("내 GitHub 계정으로 올리기")}
         </button>

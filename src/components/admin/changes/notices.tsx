@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Icon } from "@/components/icons";
-import { buttonStyle } from "@/components/ui/button";
+import { smallButtonStyle } from "@/components/ui/button";
 import type { Blank } from "@/lib/admin/blanks";
 import { isStarter } from "@/lib/admin/drafts";
 import { isRemovalKind, isSetting, savedFiles, type Change } from "@/lib/admin/changes";
@@ -16,8 +16,6 @@ export const Notice = ({ color, children }: { color: string; children: ReactNode
   </div>
 );
 
-export const SMALL = cn(buttonStyle("outline"), "h-11 px-3 text-sm lg:h-[30px] lg:px-3 lg:text-[13px]");
-
 export function StaleNotice({ change, onAccept, onUndo }: { change: Change; onAccept: () => void; onUndo: () => void }) {
   const { t } = useTranslation();
   return (
@@ -25,10 +23,10 @@ export function StaleNotice({ change, onAccept, onUndo }: { change: Change; onAc
       <p className="font-bold text-syntax-number">{change.kind === "about" ? t("그 사이 GitHub의 정보가 바뀌었습니다") : change.kind === "blog" ? t("그 사이 GitHub의 설정이 바뀌었습니다") : isStarter(change.id) ? t("그 사이 GitHub의 틀이 바뀌었습니다") : t("그 사이 GitHub의 글이 바뀌었습니다")}</p>
       <p className="mt-1">{t("달라진 부분을 확인하고 어떻게 할지 골라 주세요.")}</p>
       <div className="mt-2.5 flex gap-2">
-        <button type="button" onClick={onAccept} className={SMALL}>
+        <button type="button" onClick={onAccept} className={smallButtonStyle()}>
           {isRemovalKind(change.kind) ? t("그래도 삭제") : isSetting(change) || isStarter(change.id) ? t("내 것으로 덮어쓰기") : t("내 글로 덮어쓰기")}
         </button>
-        <button type="button" onClick={onUndo} className={SMALL}>
+        <button type="button" onClick={onUndo} className={smallButtonStyle()}>
           {t("되돌리기")}
         </button>
       </div>
@@ -50,7 +48,7 @@ export const PrivateNotice = ({ isLeaving, disabled, onMakePublic }: PrivateNoti
       <p className="mt-1 mb-2.5">
         {isLeaving ? t("지금 저장하면 블로그에 있던 글이 더는 나오지 않습니다.") : t("지금 저장하면 GitHub에만 올라가고 블로그에는 나오지 않습니다.")} {t("공개로 바꾸면 빠진 항목이 있는지 알려 드립니다.")}
       </p>
-      <button type="button" onClick={onMakePublic} disabled={disabled} className={cn(SMALL, "w-full")}>
+      <button type="button" onClick={onMakePublic} disabled={disabled} className={cn(smallButtonStyle(), "w-full")}>
         {t("공개로 바꾸기")}
       </button>
     </section>

@@ -1,84 +1,96 @@
 "use client";
 
-import { useId, type CSSProperties, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
+import { useEffect, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Icon } from "@/components/icons";
-import { PANEL_BUTTON, PanelHead } from "@/components/ui/panel-head";
-import { resizeProgress, toggleProgress, useProgressPanel } from "@/hooks/use-progress-panel";
+import { BottomPanel } from "@/components/ui/bottom-panel";
+import { TerminalButton, TerminalFrame, TerminalWindow } from "@/components/ui/terminal-window";
+import { closeTerminal, openTerminal, useTerminalHeight } from "@/hooks/use-terminal";
+import { isDesktop, useIsDesktop } from "@/hooks/use-media";
 import { cn } from "@/lib/utils";
-import { Dot, STATUS, type Status } from "./step-list";
+import { Mark, STATUS, type Status } from "./step-list";
 
-/** 화살표를 한 번 누를 때 바뀌는 높이 */
-const STEP = 24;
+type ProgressPanelProps = { /** 없으면 지울 수 없는 때다 */ onClear?: () => void; children: ReactNode };
 
-type ProgressPanelProps = { label: string; /** 접었을 때 이름 옆에 보이는 한 줄 */ status?: Status; children: ReactNode };
-
-/** 본문 아래의 진행 상황. 블로그의 터미널처럼 위쪽 선을 끌어 높이를 바꾼다. 휴대폰에서는 화면 안에 이어서 보인다 */
-export function ProgressPanel({ label, status, children }: ProgressPanelProps) {
+/** 진행 상황을 터미널에 나온 것처럼 보인다. PC 는 블로그의 터미널과 같은 창, 휴대폰은 아래에서 올라오는 창이다 */
+export function ProgressPanel({ onClear, children }: ProgressPanelProps) {
   const { t } = useTranslation();
-  const id = useId();
-  const { height, isOpen } = useProgressPanel();
-
-  const drag = (event: PointerEvent<HTMLDivElement>) => {
-    if (!event.currentTarget.hasPointerCapture(event.pointerId)) return;
-    resizeProgress(event.currentTarget.parentElement!.getBoundingClientRect().bottom - event.clientY);
-  };
-  const onKeyDown = (event: KeyboardEvent) => {
-    const step = { ArrowUp: STEP, ArrowDown: -STEP }[event.key];
-    if (!step) return;
-    event.preventDefault();
-    if (isOpen) resizeProgress(height + step);
-    else if (step > 0) toggleProgress();
-  };
-
+  const isOpen = useTerminalHeight() > 0;
+  const title = t("진행 상황");
+  // 휴대폰에서는 화면을 가리므로 다른 화면에 다녀오면 닫아 둔다
+  useEffect(
+    () => () => {
+      if (!isDesktop()) closeTerminal();
+    },
+    [],
+  );
+  const content = <div aria-live="polite">{children}</div>;
+  if (useIsDesktop()) {
+    return (
+      <TerminalFrame className="relative shrink-0">
+        {isOpen && (
+          <TerminalWindow title={title} onClear={onClear}>
+            {content}
+          </TerminalWindow>
+        )}
+      </TerminalFrame>
+    );
+  }
   return (
-    <section
-      aria-label={label}
-      style={{ "--height": `${height}px` } as CSSProperties}
-      // 창이 낮아져도 본문을 다 덮지 않게 한다
-      className={cn("relative hidden shrink-0 flex-col border-t bg-editor lg:flex", isOpen && "h-[min(var(--height),100dvh-200px)]")}
-    >
-      <div
-        role="separator"
-        tabIndex={0}
-        aria-orientation="horizontal"
-        aria-label={t("진행 상황의 높이")}
-        aria-controls={id}
-        aria-valuenow={isOpen ? height : 0}
-        onKeyDown={onKeyDown}
-        onPointerDown={(event) => {
-          event.preventDefault();
-          event.currentTarget.setPointerCapture(event.pointerId);
-        }}
-        onPointerMove={drag}
-        className="absolute inset-x-0 -top-1 z-10 h-2 cursor-ns-resize touch-none outline-none after:absolute after:inset-x-0 after:top-[3px] after:h-0.5 after:bg-accent after:opacity-0 after:transition-opacity after:delay-100 hover:after:opacity-100 focus-visible:after:opacity-100 active:after:opacity-100"
-      />
-      <div className="relative transition-colors hover:text-text-strong">
-        <PanelHead title={label} isOpen={isOpen}>
-          <p role="status" className="flex min-w-0 flex-1 items-center gap-2">
-            {!isOpen && status && (
-              <>
-                <Dot className={cn(STATUS[status.state].color, STATUS[status.state].dot)} />
-                <span className={cn("truncate", status.state === "fail" ? "text-hash" : "text-text")}>{status.text}</span>
-              </>
-            )}
-          </p>
-          {/* 줄 어디를 눌러도 접고 펼친다 */}
-          <button
-            type="button"
-            aria-label={isOpen ? t("진행 상황 접기") : t("진행 상황 펼치기")}
-            aria-expanded={isOpen}
-            aria-controls={id}
-            onClick={toggleProgress}
-            className={cn(PANEL_BUTTON, "after:absolute after:inset-0")}
-          >
-            <Icon name="chevron" size={16} className={isOpen ? "rotate-90" : "-rotate-90"} />
-          </button>
-        </PanelHead>
-      </div>
-      <div id={id} hidden={!isOpen} className="min-h-0 flex-1 overflow-y-auto px-5 pt-3 pb-3.5">
-        {children}
-      </div>
-    </section>
+    <BottomPanel
+      title={title}
+      height={330}
+      closeBelow={140}
+      open={isOpen}
+      onOpenChange={(open) => !open && closeTerminal()}
+      tabs={[
+        {
+          label: title,
+          // 거꾸로 쌓아서 새로 나온 글이 늘 보인다
+          content: (
+            <div className="flex min-h-0 flex-1 flex-col-reverse overflow-y-auto overscroll-contain px-4">
+              <div className="shrink-0 grow pt-2 pb-3.5 font-mono text-sm leading-6">{content}</div>
+            </div>
+          ),
+        },
+      ]}
+    />
   );
 }
+
+const Text = ({ status: { state, text } }: { status: Status }) => (
+  <span className="flex min-w-0 items-center">
+    <Mark state={state} />
+    <span className={cn("truncate", STATUS[state].color)}>{text}</span>
+  </span>
+);
+
+/** 상태 줄의 버튼. 창을 닫아 두면 어디까지 됐는지 옆에 짧게 보인다 */
+export const ProgressButton = ({ status }: { status?: Status }) => {
+  const { t } = useTranslation();
+  return (
+    <TerminalButton label={t("진행 상황")} title={t("진행 상황 (Ctrl+`)")}>
+      {status && (
+        <span className="ml-2.5 max-w-80">
+          <Text status={status} />
+        </span>
+      )}
+    </TerminalButton>
+  );
+};
+
+/** 휴대폰에는 상태 줄이 없어 화면 안의 줄로 다시 연다 */
+export const ProgressRow = ({ status, className }: { status?: Status; className?: string }) => {
+  const { t } = useTranslation();
+  return (
+    status && (
+      <button type="button" onClick={openTerminal} className={cn("flex h-12 w-full items-center gap-3 border-y px-4 text-left text-sm active:bg-selected lg:hidden", className)}>
+        <Icon name="terminal" size={16} className="shrink-0 text-text-dim" />
+        <span className="shrink-0 text-text-strong">{t("진행 상황")}</span>
+        <span className="flex min-w-0 flex-1 justify-end">
+          <Text status={status} />
+        </span>
+      </button>
+    )
+  );
+};

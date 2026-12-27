@@ -1,14 +1,11 @@
 import { useTranslation } from "react-i18next";
-import { Icon, MarkdownIcon } from "@/components/icons";
 import { isRemovalKind } from "@/lib/admin/changes";
 import { isStarter } from "@/lib/admin/drafts";
 import { isDemo } from "@/lib/admin/demo";
 import type { Upload, UploadItem } from "@/lib/admin/uploads";
 import { t } from "@/lib/i18n";
-import { cn } from "@/lib/utils";
 import { BLOG } from "../admin-shell";
-import { SMALL } from "./notices";
-import { Dot, STATUS, type Status } from "./step-list";
+import { Mark, type Status } from "./step-list";
 
 const nameOf = ({ id, kind, title }: UploadItem) => (isStarter(id) ? t("«{{title}}» 틀", { title }) : kind === "about" ? t("정보 화면") : kind === "blog" ? t("블로그 설정") : kind === "samples" || kind === "visibility" ? t("템플릿의 예시 글") : t("«{{title}}» 글", { title }));
 
@@ -35,31 +32,27 @@ type UploadRowProps = { upload: Upload; item: UploadItem; onRevert?: () => void 
 
 /** 올린 것 하나가 어떻게 됐는지 */
 export function UploadRow({ upload, item, onRevert }: UploadRowProps) {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const { state, text } = statusOf(upload, item);
-  const { color, dot } = STATUS[state];
-  const { kind, title, isRevert, url } = item;
+  const { kind, title, url } = item;
+  const action = "text-link hover:underline max-lg:-my-2.5 max-lg:py-2.5";
   return (
-    <li className="flex min-h-[60px] items-center gap-2.5 py-2 lg:min-h-0 lg:py-1.5">
-      <Dot className={cn(color, dot)} />
-      <div className="min-w-0 flex-1">
-        <p className="flex items-center gap-1.5 text-[15px] text-text-strong lg:text-sm">
-          {kind === "about" ? <Icon name="info" size={14} /> : kind === "blog" ? <Icon name="sliders" size={14} /> : <MarkdownIcon />}
-          <span className="truncate">{isRevert ? t("블로그 설정 되돌리기") : title}</span>
-          <time className="shrink-0 text-[13px] text-text-dim tabular-nums">{new Date(upload.startedAt).toLocaleTimeString(i18n.language, { hour: "2-digit", minute: "2-digit", hourCycle: "h23" })}</time>
-        </p>
-        <p className={cn("text-[13px]", state === "fail" ? "text-hash" : "text-text-dim")}>{text}</p>
+    <li className="flex">
+      <Mark state={state} />
+      <div className="flex min-w-0 flex-1 flex-wrap gap-x-3">
+        {upload.items.length > 1 && <span className="min-w-0 truncate text-text-strong">{title}</span>}
+        <span className={state === "fail" ? "text-hash" : undefined}>{text}</span>
+        {onRevert && (
+          <button type="button" onClick={onRevert} className={action}>
+            {t("되돌리기")}
+          </button>
+        )}
+        {url && upload.step === "done" && !isDemo && (
+          <a {...BLOG} href={url} className={action}>
+            {kind === "about" ? t("정보 보기") : t("글 보기")}
+          </a>
+        )}
       </div>
-      {onRevert && (
-        <button type="button" onClick={onRevert} className={cn(SMALL, "shrink-0")}>
-          {t("되돌리기")}
-        </button>
-      )}
-      {url && upload.step === "done" && !isDemo && (
-        <a {...BLOG} href={url} className="flex h-11 shrink-0 items-center px-1 text-sm text-link lg:h-[30px] lg:text-[13px]">
-          {kind === "about" ? t("정보 보기") : t("글 보기")}
-        </a>
-      )}
     </li>
   );
 }
