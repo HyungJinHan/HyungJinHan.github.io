@@ -12,6 +12,8 @@ import type { MemoField } from "@/lib/connect-memo";
 
 /** 각주로 가는 링크는 주소의 # 을 바꾸므로 직접 옮긴다. # 뒤는 글 관리 화면이 쓴다 */
 function followAnchor(event: MouseEvent<HTMLElement>) {
+  // 손가락으로 누른 각주는 그 자리에 떴다
+  if (event.defaultPrevented) return;
   const href = (event.target as HTMLElement).closest("a")?.getAttribute("href");
   if (!href?.startsWith("#")) return;
   event.preventDefault();
@@ -61,7 +63,8 @@ export function PreviewContent({ html, isAbout, calendar, onImage }: PreviewCont
   return (
     <div
       ref={box}
-      onClickCapture={(event) => open(event) || followAnchor(event)}
+      onClickCapture={open}
+      onClick={followAnchor}
       onKeyDownCapture={(event) => event.key === "Enter" && open(event)}
       onMouseOver={follow}
       onMouseLeave={() => setBadge(null)}

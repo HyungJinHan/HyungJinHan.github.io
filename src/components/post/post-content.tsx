@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next";
 import { defaultLanguage } from "@/lib/i18n";
 import { LANGUAGES, type Language } from "@/lib/languages";
 import { cn } from "@/lib/utils";
+import { FootnotePeek, useFootnotePeek } from "./footnote-peek";
 
 const SHOW_FOR = 2000;
 
@@ -24,13 +25,16 @@ function toggleChoice(input: HTMLInputElement) {
 
 type PostContentProps = { html: string; /** 글을 쓴 언어 */ language?: Language; className?: string };
 
-/** 미리 만든 글 HTML 을 그리고, 코드 복사, 보기 고르기, 이미지 크게 보기를 붙인다 */
+/** 미리 만든 글 HTML 을 그리고, 코드 복사, 보기 고르기, 이미지 크게 보기를 붙인다. 각주는 번호 옆에서 미리 보인다 */
 export function PostContent({ html, language = defaultLanguage, className }: PostContentProps) {
   const { t } = useTranslation();
   const dialog = useRef<HTMLDialogElement>(null);
   const [image, setImage] = useState<{ src: string; alt: string } | null>(null);
+  const { peek, contentProps, handleTap, ...peekProps } = useFootnotePeek();
+  const lang = LANGUAGES[language].tag;
 
   const handleClick = (event: MouseEvent) => {
+    if (handleTap(event)) return;
     const target = event.target as HTMLElement;
     const copy = target.closest<HTMLElement>("[data-copy]");
     if (copy) return void copyCode(copy);
@@ -43,7 +47,8 @@ export function PostContent({ html, language = defaultLanguage, className }: Pos
 
   return (
     <>
-      <div lang={LANGUAGES[language].tag} className={cn("post-content", className)} onClick={handleClick} dangerouslySetInnerHTML={{ __html: html }} />
+      <div lang={lang} className={cn("post-content", className)} onClick={handleClick} {...contentProps} dangerouslySetInnerHTML={{ __html: html }} />
+      {peek && <FootnotePeek {...peekProps} peek={peek} lang={lang} onClick={handleClick} />}
       <dialog
         ref={dialog}
         aria-label={t("이미지 크게 보기")}

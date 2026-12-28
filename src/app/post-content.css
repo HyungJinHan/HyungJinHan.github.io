@@ -635,6 +635,42 @@
   :is(.footnotes li, sup):target {
     background: var(--selected);
   }
+
+  .footnote[data-peeked] {
+    border-radius: 3px;
+    background: var(--selected);
+    box-shadow: 0 0 0 2px var(--selected);
+  }
+
+  /* 번호가 작아 손가락으로 누르기 쉽게 자리를 넓힌다 */
+  @media (pointer: coarse) {
+    .footnote {
+      position: relative;
+
+      &::after {
+        content: "";
+        position: absolute;
+        inset: -14px -8px;
+      }
+    }
+  }
+}
+
+/* 각주 번호 옆에 뜨는 설명 */
+.footnote-peek {
+  min-width: 0;
+  margin-top: 0;
+  font-size: 15px;
+  line-height: 24px;
+  overflow-wrap: anywhere;
+
+  > :last-child {
+    margin-bottom: 0;
+  }
+
+  @media (width >= 1024px) {
+    font-size: 14px;
+  }
 }
 
 /* 정보 화면: 그림을 글자처럼 왼쪽부터 놓는다 */

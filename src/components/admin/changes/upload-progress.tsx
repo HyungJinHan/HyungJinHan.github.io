@@ -16,11 +16,12 @@ type UploadProgressProps = {
   changes: Change[];
   /** 올리는 버튼에 적힌 말. 올린 것이 없을 때 보인다 */
   action?: string;
+  hidesClear?: boolean;
   className?: string;
 };
 
 /** 올린 것의 진행 상황 */
-export function UploadProgress({ publisher: { uploads, shown, isSaving, revert, clear }, changes, action = "", className }: UploadProgressProps) {
+export function UploadProgress({ publisher: { uploads, shown, isSaving, revert, clear }, changes, action = "", hidesClear, className }: UploadProgressProps) {
   const { t } = useTranslation();
   const [confirm, setConfirm] = useState<Confirm | null>(null);
   // 설정을 또 고치고 있으면 그것부터 올리거나 버려야 한다
@@ -34,7 +35,7 @@ export function UploadProgress({ publisher: { uploads, shown, isSaving, revert, 
     });
   return (
     <>
-      <ProgressPanel onClear={clear} className={className}>
+      <ProgressPanel onClear={clear} hidesClear={hidesClear} className={className}>
         <PublishSteps uploads={shown} action={action} onRevert={revertible && { upload: revertible.upload, run: askRevert }} />
       </ProgressPanel>
       <ConfirmDialog confirm={confirm} onClose={() => setConfirm(null)} />
@@ -55,7 +56,8 @@ export function ProgressDock({ publisher, changes, hasOwn, children }: ProgressD
   return (
     <ProgressContext value={isShown ? { status: latestStatus(publisher.shown) } : undefined}>
       <div className={isShown ? "contents [--progress-space:var(--terminal-space)]" : "contents"}>{children}</div>
-      {isShown && <UploadProgress publisher={publisher} changes={changes} className="fixed right-0 bottom-status left-side z-20 transition-[left] duration-200" />}
+      {/* 여기서 지우면 창과 다시 여는 버튼까지 사라진다. 지우기는 변경 사항에서 한다 */}
+      {isShown && <UploadProgress publisher={publisher} changes={changes} hidesClear className="fixed right-0 bottom-status left-side z-20 transition-[left] duration-200" />}
     </ProgressContext>
   );
 }

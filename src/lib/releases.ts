@@ -29,6 +29,21 @@ export const SECTION_TITLE: Record<SectionKind, string> = {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.18.0",
+    date: "2026-12-28",
+    title: "각주를 그 자리에서 읽기",
+    sections: [
+      {
+        kind: "new",
+        items: [
+          { title: "각주 미리보기", text: "글의 각주 번호에 마우스를 올리면 맨 아래로 내려가지 않고 바로 옆에서 설명을 읽어요. 휴대폰에서는 번호를 누르면 나와요. 이미 쓴 각주에도 그대로 적용돼요" },
+          { title: "글 관리의 미리보기", text: "글을 쓰면서도 각주가 어떻게 뜨는지 똑같이 볼 수 있어요" },
+        ],
+      },
+      { kind: "fix", items: [{ title: "진행 상황 터미널", text: "PC 글 관리의 글 목록이나 글 쓰기 화면에서 휴지통을 누르면 터미널과 다시 여는 버튼까지 사라지던 문제를 고쳤어요. 이제 기록은 변경 사항 화면에서만 지워요" }] },
+    ],
+  },
+  {
     version: "1.17.1",
     date: "2026-12-28",
     title: "어느 화면에서나 보이는 진행 상황",
