@@ -1555,5 +1555,13 @@
   "각주 설명": "Footnote text",
   "각주 번호에 마우스를 올리면 설명이 전보다 빨리 떠요": "When you move the mouse over a footnote number, its text now appears faster",
   "각주 번호": "Footnote numbers",
-  "각주 번호와 맨 아래의 돌아가는 화살표에서 밑줄을 없앴어요": "Footnote numbers and the return arrows at the bottom no longer have an underline"
+  "각주 번호와 맨 아래의 돌아가는 화살표에서 밑줄을 없앴어요": "Footnote numbers and the return arrows at the bottom no longer have an underline",
+  "거북이가 진심이 됐어요": "The tortoise means business now",
+  "숨은 게임 «헤엄치는 거북이»의 난이도를 조금 올렸어요. PC는 터미널에서 swim, 휴대폰은 첫 화면의 «게임»으로 만나요": "The hidden game, Swimming tortoise, is a little harder. Type swim in the terminal on a computer, or tap Games on the home screen on a phone",
+  "빨라진 출발": "A quicker start",
+  "처음부터 조금 더 빠르게 헤엄쳐요. 느긋하던 거북이는 이제 없어요": "The tortoise now swims a little faster right from the start. Its easygoing days are over",
+  "제각각인 틈": "Gaps of every size",
+  "괄호마다 틈의 너비가 달라요. 어디는 넉넉하고 어디는 빠듯하니 방심은 금물이에요. 최고 기록은 그대로 두었으니 새 거북이로 넘어 보세요": "Every pair of brackets now leaves a different gap. Some are roomy and some are tight, so stay sharp. Your best score is still there, so try to beat it with the new tortoise",
+  "거북이의 체력": "Tortoise stamina",
+  "멀리 가면 지쳐서 더 빨라지지 않던 문제를 고쳤어요. 이제 갈수록 빨라지고, 지칠 줄을 몰라요": "The tortoise used to run out of steam on long swims and stop getting faster. Now it speeds up the further it goes and never gets tired"
 }

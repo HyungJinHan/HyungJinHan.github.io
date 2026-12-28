@@ -1,5 +1,5 @@
 import { pixelsOf, TURTLE, type Sprite } from "@/lib/terminal/sprites";
-import { GATE_WIDTH, gapOf, speedOf, turtleX, type Size, type Swim } from "@/lib/terminal/swim";
+import { GATE_WIDTH, speedOf, turtleX, type Size, type Swim } from "@/lib/terminal/swim";
 
 const PAIRS = ["{}", "()", "[]", "<>"];
 const PAIR_COLORS = ["--folder", "--link", "--syntax-string", "--hash"];
@@ -30,8 +30,8 @@ export function drawSwim(canvas: HTMLCanvasElement, size: Size, swim: Swim, bubb
     context.strokeStyle = context.fillStyle = style.getPropertyValue(PAIR_COLORS[kind]);
     context.font = `700 26px ${style.fontFamily}`;
     const [open, close] = PAIRS[kind];
-    const top = gate.center - gapOf(size) / 2;
-    const bottom = gate.center + gapOf(size) / 2;
+    const top = gate.center - gate.gap / 2;
+    const bottom = gate.center + gate.gap / 2;
     drawPillar(context, gate.x, -OUTSIDE, top, open, top - 19);
     drawPillar(context, gate.x, bottom, size.height + OUTSIDE, close, bottom + 19);
   }

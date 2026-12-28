@@ -29,6 +29,27 @@ export const SECTION_TITLE: Record<SectionKind, string> = {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.19.1",
+    date: "2026-12-28",
+    title: "거북이가 진심이 됐어요",
+    intro: "숨은 게임 «헤엄치는 거북이»의 난이도를 조금 올렸어요. PC는 터미널에서 swim, 휴대폰은 첫 화면의 «게임»으로 만나요",
+    sections: [
+      {
+        kind: "ui",
+        items: [
+          { title: "빨라진 출발", text: "처음부터 조금 더 빠르게 헤엄쳐요. 느긋하던 거북이는 이제 없어요" },
+          { title: "제각각인 틈", text: "괄호마다 틈의 너비가 달라요. 어디는 넉넉하고 어디는 빠듯하니 방심은 금물이에요. 최고 기록은 그대로 두었으니 새 거북이로 넘어 보세요" },
+        ],
+      },
+      {
+        kind: "fix",
+        items: [
+          { title: "거북이의 체력", text: "멀리 가면 지쳐서 더 빨라지지 않던 문제를 고쳤어요. 이제 갈수록 빨라지고, 지칠 줄을 몰라요" },
+        ],
+      },
+    ],
+  },
+  {
     version: "1.19.0",
     date: "2026-12-28",
     title: "번호 목록을 단계로 나누기",
