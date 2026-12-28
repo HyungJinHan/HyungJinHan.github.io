@@ -26,6 +26,8 @@ export function Outline() {
 /** 글 화면이 떠 있는 동안 «개요»에 제목을 넘긴다 */
 export function ShowOutline({ items }: { items: TocItem[] | "loading" }) {
   const { addOutline } = useShell();
-  useEffect(() => addOutline(items), [items, addOutline]);
+  useEffect(() => {
+    return addOutline(items);
+  }, [items, addOutline]);
   return null;
 }

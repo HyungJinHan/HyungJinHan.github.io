@@ -29,6 +29,15 @@ export const SECTION_TITLE: Record<SectionKind, string> = {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.16.2",
+    date: "2026-12-28",
+    title: "릴리스 노트를 닫을 때 나던 오류 고치기",
+    sections: [
+      { kind: "ui", items: [{ title: "업데이트한 뒤", text: "글 관리를 처음 열면 릴리스 노트가 바로 열려요" }] },
+      { kind: "fix", items: [{ title: "릴리스 노트", text: "글 관리의 릴리스 노트 탭에서 다른 화면으로 가면 오류 화면이 뜨던 문제를 고쳤어요" }] },
+    ],
+  },
+  {
     version: "1.16.1",
     date: "2026-12-28",
     title: "탭으로 여는 릴리스 노트",

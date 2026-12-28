@@ -25,7 +25,9 @@ export default function PostMemo({ url }: { url: string }) {
   const first = useSyncExternalStore(noChanges, firstSlot);
   const slots = useMemo(() => (first ? findSlots() : []), [first]);
   const [notes, setNotes] = useState(() => loadNotes(url));
-  useEffect(() => saveNotes(url, notes), [url, notes]);
+  useEffect(() => {
+    saveNotes(url, notes);
+  }, [url, notes]);
   return (
     <>
       {slots.map(({ name, element }, index) =>

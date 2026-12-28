@@ -12,12 +12,8 @@ export type Memory = {
   latest?: VersionInfo;
 };
 
-export type Notice = {
-  /** updated 는 내 블로그를 새 버전으로 바꾼 뒤, available 은 새 버전이 나왔을 때 */
-  kind: "updated" | "available";
-  from: string;
-  to: VersionInfo;
-};
+/** 새 버전이 나왔다는 알림 */
+export type Notice = { from: string; to: VersionInfo };
 
 const KEY = storageName("template-news");
 
@@ -41,13 +37,11 @@ export function remember(changes: Memory) {
 export const findNewer = (installed: string, { latest, muted }: Memory) =>
   latest && latest.version !== muted && compareVersions(latest.version, installed) > 0 ? latest : null;
 
-/** 지금 알릴 것. 버전마다 한 번만 알리고, 바꾼 소식을 새 버전 소식보다 먼저 알린다 */
-export function findNotice(installed: VersionInfo, memory: Memory): Notice | null {
-  const { seen, notified } = memory;
-  if (seen && compareVersions(installed.version, seen) > 0) {
-    return { kind: "updated", from: seen, to: installed };
-  }
-  const newer = findNewer(installed.version, memory);
-  if (!newer || newer.version === notified) return null;
-  return { kind: "available", from: installed.version, to: newer };
+/** 지난번에 글 관리를 연 뒤로 내 블로그를 새 버전으로 바꿨는지 */
+export const wasUpdated = (installed: string, { seen }: Memory) => Boolean(seen && compareVersions(installed, seen) > 0);
+
+/** 지금 알릴 새 버전. 버전마다 한 번만 알린다 */
+export function findNotice(installed: string, memory: Memory): Notice | null {
+  const newer = findNewer(installed, memory);
+  return newer && newer.version !== memory.notified ? { from: installed, to: newer } : null;
 }

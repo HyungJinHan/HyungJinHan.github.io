@@ -25,8 +25,9 @@ type AdminAppProps = { deployed: DeployedPost[]; calendar: Calendar; /** 쓰고 
 export function AdminApp({ deployed, calendar, installed }: AdminAppProps) {
   const admin = useAdmin(deployed);
   const { screen } = useRoute();
+  const isReady = admin.state.name === "ready";
   return (
-    <TemplateNews installed={installed} canNotify={admin.state.name === "ready" && screen === "list"}>
+    <TemplateNews installed={installed} canNotify={isReady && screen === "list"} canOpenNotes={isReady && ["list", "changes"].includes(screen)}>
       <AdminScreen {...admin} screen={screen} calendar={calendar} />
     </TemplateNews>
   );

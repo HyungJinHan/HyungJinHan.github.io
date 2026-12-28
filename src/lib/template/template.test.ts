@@ -1,7 +1,7 @@
 import { expect, test } from "vitest";
 import type { Release } from "@/lib/releases";
 import { newIssueUrl, toPosted } from "./contact";
-import { findNewer, findNotice } from "./notice";
+import { findNewer, findNotice, wasUpdated } from "./notice";
 import { compareVersions, releasesBetween, toVersionInfo, particleOf } from "./versions";
 
 const info = (version: string) => ({ version, added: 0, fixed: 0 });
@@ -27,20 +27,22 @@ test("숫자에 맞는 조사를 붙인다", () => {
   expect(["1.0.1", "1.0.3", "1.1.0", "1.0.7"].map((version) => particleOf(version, "로"))).toEqual(["로", "으로", "으로", "로"]);
 });
 
-test("새 버전은 한 번만 알리고 크기에 따라 모양을 고른다", () => {
-  const installed = info("1.0.0");
+test("새 버전은 한 번만 알린다", () => {
+  const installed = "1.0.0";
   expect(findNotice(installed, {})).toBeNull();
   expect(findNotice(installed, { seen: "1.0.0", latest: info("1.0.0") })).toBeNull();
-  expect(findNotice(installed, { seen: "1.0.0", latest: info("1.0.1") })).toMatchObject({ kind: "available" });
-  expect(findNotice(installed, { seen: "1.0.0", latest: info("1.1.0") })).toMatchObject({ kind: "available" });
+  expect(findNotice(installed, { seen: "1.0.0", latest: info("1.0.1") })).toMatchObject({ from: "1.0.0" });
+  expect(findNotice(installed, { seen: "1.0.0", latest: info("1.1.0") })).toMatchObject({ from: "1.0.0" });
   expect(findNotice(installed, { seen: "1.0.0", latest: info("1.1.0"), notified: "1.1.0" })).toBeNull();
   expect(findNotice(installed, { seen: "1.0.0", latest: info("1.2.0"), notified: "1.1.0" })).not.toBeNull();
 });
 
-test("블로그를 새 버전으로 바꾸면 그 소식을 먼저 알린다", () => {
-  const memory = { seen: "1.0.0", latest: info("1.2.0") };
-  expect(findNotice(info("1.1.0"), memory)).toMatchObject({ kind: "updated", from: "1.0.0" });
-  expect(findNotice(info("1.0.1"), memory)).toMatchObject({ kind: "updated" });
+test("블로그를 새 버전으로 바꾼 뒤에만 릴리스 노트를 연다", () => {
+  expect(wasUpdated("1.0.1", { seen: "1.0.0" })).toBe(true);
+  expect(wasUpdated("1.0.0", { seen: "1.0.0" })).toBe(false);
+  // 처음 열었거나 되돌렸을 때
+  expect(wasUpdated("1.0.0", {})).toBe(false);
+  expect(wasUpdated("1.0.0", { seen: "1.0.1" })).toBe(false);
 });
 
 test("알리지 말라고 한 버전은 점도 찍지 않는다", () => {

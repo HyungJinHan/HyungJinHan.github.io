@@ -57,7 +57,9 @@ export function SettingsFinder({ groups, list, query, onQuery }: SettingsFinderP
     return () => cancelAnimationFrame(frame);
   }, [wanted, isSearching]);
 
-  useEffect(() => setSeenGroup(current), [current]);
+  useEffect(() => {
+    setSeenGroup(current);
+  }, [current]);
 
   return (
     <div className="max-lg:contents lg:sticky lg:top-0 lg:z-10 lg:mb-3 lg:flex lg:flex-row-reverse lg:items-center lg:justify-between lg:gap-4 lg:bg-editor">

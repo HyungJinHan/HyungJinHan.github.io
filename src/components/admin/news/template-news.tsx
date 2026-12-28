@@ -3,7 +3,8 @@
 import { createContext, useContext, useEffect, useEffectEvent, useRef, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { fetchLatest } from "@/lib/template/fetch";
-import { findNewer, findNotice, readMemory, remember, type Memory, type Notice } from "@/lib/template/notice";
+import { findNewer, findNotice, readMemory, remember, wasUpdated, type Memory, type Notice } from "@/lib/template/notice";
+import { RELEASES_PATH } from "@/lib/admin/route";
 import type { VersionInfo } from "@/lib/template/versions";
 import { NewsToast } from "./news-toast";
 
@@ -25,11 +26,13 @@ type TemplateNewsProps = {
   installed: VersionInfo;
   /** 지금 알려도 되는지. 글을 쓰는 중에는 알리지 않고 목록으로 돌아올 때까지 미룬다 */
   canNotify: boolean;
+  /** 업데이트한 뒤 릴리스 노트를 열어도 되는지 */
+  canOpenNotes: boolean;
   children: ReactNode;
 };
 
-/** 글 관리를 열 때마다 템플릿의 새 버전을 확인하고, 버전마다 한 번만 알린다. 확인하지 못하면 아무것도 보이지 않는다 */
-export function TemplateNews({ installed, canNotify, children }: TemplateNewsProps) {
+/** 업데이트한 뒤 처음 열면 릴리스 노트를 연다. 글 관리를 열 때마다 템플릿의 새 버전을 확인하고, 버전마다 한 번만 알린다. 확인하지 못하면 아무것도 보이지 않는다 */
+export function TemplateNews({ installed, canNotify, canOpenNotes, children }: TemplateNewsProps) {
   const [memory, setMemory] = useState<Memory>(readMemory);
   const [toast, setToast] = useState<Notice | null>(null);
   const newer = findNewer(installed.version, memory);
@@ -40,13 +43,18 @@ export function TemplateNews({ installed, canNotify, children }: TemplateNewsPro
     setMemory(readMemory());
   };
   const announce = () => {
-    const notice = findNotice(installed, readMemory());
-    save({ seen: installed.version, ...(notice?.kind === "available" && { notified: notice.to.version }) });
+    const notice = findNotice(installed.version, readMemory());
+    save({ seen: installed.version, ...(notice && { notified: notice.to.version }) });
     if (notice) setToast(notice);
     return notice !== null;
   };
   const check = useEffectEvent(async () => {
-    if (announce() || Date.now() - checkedAt.current < SHORTEST) return;
+    if (wasUpdated(installed.version, readMemory())) {
+      save({ seen: installed.version });
+      location.hash = RELEASES_PATH;
+      return;
+    }
+    if (!canNotify || announce() || Date.now() - checkedAt.current < SHORTEST) return;
     checkedAt.current = Date.now();
     try {
       remember({ latest: await fetchLatest() });
@@ -56,10 +64,10 @@ export function TemplateNews({ installed, canNotify, children }: TemplateNewsPro
     }
   });
   useEffect(() => {
-    if (!canNotify) return;
+    if (!canNotify && !canOpenNotes) return;
     const timer = setTimeout(check);
     return () => clearTimeout(timer);
-  }, [canNotify]);
+  }, [canNotify, canOpenNotes]);
 
   const context: NewsContext = {
     installed: installed.version,

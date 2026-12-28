@@ -39,7 +39,9 @@ export function SideSearch() {
   const pagedPosts = usePaged(posts, name);
 
   // 왼쪽 칸에 보일 때마다 바로 칠 수 있게 한다
-  useEffect(() => input.current?.focus(), []);
+  useEffect(() => {
+    input.current?.focus();
+  }, []);
 
   const toggle = (url: string) =>
     setClosed((all) => {

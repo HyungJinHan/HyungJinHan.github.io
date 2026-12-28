@@ -30,7 +30,9 @@ export function ReleasesScreen({ version, account, token, changeCount, postCount
   const newer = useNewerReleases();
   const groups = groupReleases([...(newer.releases ?? []), ...RELEASES]);
   // 휴대폰에서 목록을 내려 둔 채로 열어도 맨 위부터 보인다
-  useEffect(() => scrollTo(0, 0), []);
+  useEffect(() => {
+    scrollTo(0, 0);
+  }, []);
   return (
     <AdminShell
       account={account}

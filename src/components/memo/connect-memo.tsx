@@ -64,7 +64,9 @@ export default function ConnectMemo() {
   const [round, setRound] = useState(0);
   const memo = useMemo<Memo>(() => ({ ...known(), ...Object.fromEntries(Object.entries(written).filter(([, value]) => value)) }), [written]);
   const account = accountOf(memo);
-  useEffect(() => saveMemo(written), [written]);
+  useEffect(() => {
+    saveMemo(written);
+  }, [written]);
   useFilledCode(slots, memo, account);
 
   return (
