@@ -26,9 +26,6 @@ export const groupReleases = (releases: Release[]): ReleaseGroup[] =>
     return { id, main, updates };
   });
 
-/** 0.0.x 만 올랐으면 수정 버전, 그보다 크게 올랐으면 기능 버전 */
-export const isFeature = (from: string, to: string) => numbers(from).slice(0, 2).join() !== numbers(to).slice(0, 2).join();
-
 export function toVersionInfo({ version, sections }: Release): VersionInfo {
   const count = (isFix: boolean) => sections.filter(({ kind }) => (kind === "fix") === isFix).reduce((sum, { items }) => sum + items.length, 0);
   return { version, added: count(false), fixed: count(true) };

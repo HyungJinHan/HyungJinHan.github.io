@@ -31,6 +31,7 @@ import { EditScreen } from "./editor/edit-screen";
 import { PostSidebar } from "./editor/post-sidebar";
 import { ListScreen } from "./list-screen";
 import { NewPostDialog } from "./new-post-dialog";
+import { ReleasesScreen } from "./news/releases-screen";
 import { useTemplateNews } from "./news/template-news";
 import { PostList } from "./post-list";
 import { DoneToast } from "./update/done-toast";
@@ -81,7 +82,7 @@ export function AdminHome({ session, content: { posts: saved, aboutSha, blogSha,
   const route = useRoute();
   const target = findTarget(route.screen === "edit" ? route.id : null, [...posts, ...keptStarters], [...drafts, ...starterDrafts]);
   const start = route.screen === "edit" ? choices.find(({ id }) => id === route.from)?.document : undefined;
-  const isList = !target && !["changes", "update", "about", "blog", "contact"].includes(route.screen);
+  const isList = !target && !["changes", "update", "about", "blog", "contact", "releases"].includes(route.screen);
   const publisher = usePublish({ posts: saved, token: session.token, renew, refresh, onContent: changeContent, onExpire: expire });
   const isUpdate = route.screen === "update";
   const { installed } = useTemplateNews();
@@ -156,6 +157,9 @@ export function AdminHome({ session, content: { posts: saved, aboutSha, blogSha,
       )}
       {route.screen === "contact" && (
         <ContactScreen isList={route.isList} account={account} installed={installed} changeCount={changes.length} postCount={posts.length} />
+      )}
+      {route.screen === "releases" && (
+        <ReleasesScreen version={route.version} account={account} token={session.token} changeCount={changes.length} postCount={posts.length} />
       )}
       {isUpdate && (
         <UpdateScreen updater={updater} account={account} changeCount={changes.length} postCount={posts.length} />

@@ -29,6 +29,21 @@ export const SECTION_TITLE: Record<SectionKind, string> = {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.16.1",
+    date: "2026-12-28",
+    title: "탭으로 여는 릴리스 노트",
+    sections: [
+      {
+        kind: "ui",
+        items: [
+          { title: "릴리스 노트", text: "글 관리의 «새 소식»이 «릴리스 노트»로 바뀌고, 팝업 대신 탭으로 열려요. 한 버전씩 보고, 버전 목록에서 지난 버전도 골라 볼 수 있어요" },
+          { title: "새 버전 알림", text: "새 버전이 나오면 팝업 대신 작은 알림으로 알려 줘요" },
+          { title: "업데이트와 되돌리기", text: "버튼이 릴리스 노트 맨 위에 있어요" },
+        ],
+      },
+    ],
+  },
+  {
     version: "1.16.0",
     date: "2026-12-28",
     title: "새로 나눈 휴대폰 메뉴와 글 관리 메뉴",

@@ -6,6 +6,7 @@ import { filterStyle } from "@/components/ui/button";
 import { FIELD } from "@/components/ui/field";
 import { goToGroup, setSeenGroup, useAdminSide } from "@/hooks/use-admin-side";
 import { useScrollValue } from "@/hooks/use-scroll";
+import { scrollBoxOf } from "@/lib/scroll-box";
 import { cn } from "@/lib/utils";
 
 /** 옮겨 간 묶음과 버튼 줄 사이 */
@@ -75,13 +76,6 @@ export function SettingsFinder({ groups, list, query, onQuery }: SettingsFinderP
       </div>
     </div>
   );
-}
-
-/** 설정이 내려가는 칸. PC 는 화면 안의 칸, 휴대폰은 화면 전체다 */
-function scrollBoxOf(list: HTMLElement) {
-  let box = list.parentElement;
-  while (box && !/auto|scroll/.test(getComputedStyle(box).overflowY)) box = box.parentElement;
-  return box ?? document.documentElement;
 }
 
 /** 위에 붙은 버튼 줄에 가리지 않게 옮긴다. 휴대폰은 줄의 top 이 맨 윗줄의 높이다 */

@@ -1,10 +1,9 @@
 "use client";
 
 import { useTranslation } from "react-i18next";
-import type { ReactNode } from "react";
 import { SECTION_TITLE, type Release, type ReleaseItem } from "@/lib/releases";
 
-/** 릴리스 하나의 내용. 설명 사이트와 글 관리의 새 소식이 함께 쓴다 */
+/** 릴리스 하나의 내용. 설명 사이트와 글 관리가 함께 쓴다 */
 export const ReleaseSections = ({ release: { intro, sections } }: { release: Release }) => {
   const { t } = useTranslation();
   return (
@@ -19,16 +18,6 @@ export const ReleaseSections = ({ release: { intro, sections } }: { release: Rel
     </div>
   );
 };
-
-export const ReleaseVersion = ({ release: { version, date }, children }: { release: Release; children?: ReactNode }) => (
-  <p className="flex items-baseline gap-3 font-mono text-sm">
-    <span className="text-link">v{version}</span>
-    <time dateTime={date} className="text-text-dim">
-      {date.replaceAll("-", ".")}
-    </time>
-    {children}
-  </p>
-);
 
 export const ReleaseItems = ({ items }: { items: ReleaseItem[] }) => {
   const { t } = useTranslation();

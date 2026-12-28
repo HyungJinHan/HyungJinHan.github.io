@@ -9,6 +9,10 @@ export const CONTACT_LIST_PATH = "#/contact/list";
 /** 템플릿의 새 버전을 가져오는 화면 */
 export const UPDATE_PATH = "#/update";
 
+/** 템플릿의 릴리스 노트. 버전을 정하지 않으면 가장 새것을 보인다 */
+export const RELEASES_PATH = "#/releases";
+export const releasePath = (version: string) => `${RELEASES_PATH}/${version}`;
+
 /** 글 쓰기 화면을 열면서 바로 갈 곳 */
 const PARTS = ["cover", "tags", "photo"] as const;
 export type EditPart = (typeof PARTS)[number];
@@ -16,6 +20,7 @@ export type EditPart = (typeof PARTS)[number];
 export type Route =
   | { screen: "update"; /** 체험할 때 볼 경우 */ sample?: string }
   | { screen: "contact"; isList: boolean }
+  | { screen: "releases"; version?: string }
   | { screen: "list" } | { screen: "about" } | { screen: "blog" } | { screen: "connect" } | { screen: "edit"; id: string; part?: EditPart; /** 열면서 본문에서 찾을 말 */ find?: string; /** 새 글에 채워 넣을 틀 */ from?: string } | { screen: "changes"; id: string };
 
 /** 화면은 주소의 # 뒤로 정한다. 정적 사이트라 글마다 주소를 따로 만들 수 없다 */
@@ -34,6 +39,7 @@ export function readRoute(hash: string): Route {
   if (hash === CONNECT_PATH) return { screen: "connect" };
   if (hash === CONTACT_PATH || hash === CONTACT_LIST_PATH) return { screen: "contact", isList: hash === CONTACT_LIST_PATH };
   if (hash === UPDATE_PATH || hash.startsWith(`${UPDATE_PATH}/`)) return { screen: "update", sample: hash.slice(UPDATE_PATH.length + 1) || undefined };
+  if (hash === RELEASES_PATH || hash.startsWith(`${RELEASES_PATH}/`)) return { screen: "releases", version: hash.slice(RELEASES_PATH.length + 1) || undefined };
   try {
     if (hash.startsWith(EDIT)) {
       const [id, part, word] = hash.slice(EDIT.length).split("/");

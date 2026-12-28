@@ -26,7 +26,7 @@ export function AdminApp({ deployed, calendar, installed }: AdminAppProps) {
   const admin = useAdmin(deployed);
   const { screen } = useRoute();
   return (
-    <TemplateNews installed={installed} token={admin.state.name === "ready" ? admin.state.session.token : undefined} canNotify={admin.state.name === "ready" && screen === "list"}>
+    <TemplateNews installed={installed} canNotify={admin.state.name === "ready" && screen === "list"}>
       <AdminScreen {...admin} screen={screen} calendar={calendar} />
     </TemplateNews>
   );

@@ -1,5 +1,5 @@
 import { storageName } from "@/config/base-path";
-import { compareVersions, isFeature, type VersionInfo } from "./versions";
+import { compareVersions, type VersionInfo } from "./versions";
 
 /** 이 브라우저가 기억하는 것 */
 export type Memory = {
@@ -15,8 +15,6 @@ export type Memory = {
 export type Notice = {
   /** updated 는 내 블로그를 새 버전으로 바꾼 뒤, available 은 새 버전이 나왔을 때 */
   kind: "updated" | "available";
-  /** 기능 버전은 창으로, 수정 버전은 구석의 알림으로 보인다 */
-  shape: "dialog" | "toast";
   from: string;
   to: VersionInfo;
 };
@@ -39,8 +37,6 @@ export function remember(changes: Memory) {
   }
 }
 
-const shapeOf = (from: string, to: string): Notice["shape"] => (isFeature(from, to) ? "dialog" : "toast");
-
 /** 아직 가져오지 않은 새 버전. 알리지 말라고 한 것은 없는 것으로 본다 */
 export const findNewer = (installed: string, { latest, muted }: Memory) =>
   latest && latest.version !== muted && compareVersions(latest.version, installed) > 0 ? latest : null;
@@ -49,9 +45,9 @@ export const findNewer = (installed: string, { latest, muted }: Memory) =>
 export function findNotice(installed: VersionInfo, memory: Memory): Notice | null {
   const { seen, notified } = memory;
   if (seen && compareVersions(installed.version, seen) > 0) {
-    return { kind: "updated", shape: shapeOf(seen, installed.version), from: seen, to: installed };
+    return { kind: "updated", from: seen, to: installed };
   }
   const newer = findNewer(installed.version, memory);
   if (!newer || newer.version === notified) return null;
-  return { kind: "available", shape: shapeOf(installed.version, newer.version), from: installed.version, to: newer };
+  return { kind: "available", from: installed.version, to: newer };
 }

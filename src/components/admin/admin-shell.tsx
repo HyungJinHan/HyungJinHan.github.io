@@ -30,7 +30,7 @@ export const BLOG = { href: withBase("/"), target: "_blank", rel: "noopener" };
 
 type AdminShellProps = {
   account: Account;
-  screen: "list" | "edit" | "changes" | "update" | "about" | "blog" | "contact";
+  screen: "list" | "edit" | "changes" | "update" | "about" | "blog" | "contact" | "releases";
   /** 아직 올리지 않은 것의 수 */
   changeCount?: number;
   /** 아래 상태 줄에 보일 것 */

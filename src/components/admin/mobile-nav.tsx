@@ -7,7 +7,7 @@ import { ABOUT_PATH, BLOG_PATH, changesPath, LIST_PATH } from "@/lib/admin/route
 import { changesLabel } from "./admin-shell";
 
 /** 휴대폰의 아래 메뉴 */
-export const MobileNav = ({ screen, changeCount = 0 }: { screen: "list" | "changes" | "about" | "blog" | "contact"; changeCount?: number }) => {
+export const MobileNav = ({ screen, changeCount = 0 }: { screen: "list" | "changes" | "about" | "blog" | "contact" | "releases"; changeCount?: number }) => {
   const { t } = useTranslation();
   return (
     <BottomMenu>
