@@ -16,8 +16,8 @@ Front-End, Back-End 모두 관심을 가지고 있으며 끊임없이 노력하�
 
 ## Studying Tech ➕
 
-![JavaScript, Node.js, React, TypeScript, Electron, Next.js, Tailwind CSS, styled-components, Three.js, Python, AWS, Docker, Firebase, FastAPI](https://skillicons.dev/icons?i=javascript,nodejs,react,typescript,electron,nextjs,tailwindcss,styledcomponents,threejs,python,aws,docker,firebase,fastapi&perline=8)
+![TypeScript, JavaScript, Node.js, Next.js, React, Python, FastAPI, Electron, Tailwind CSS, styled-components, Three.js, AWS](https://skillicons.dev/icons?i=typescript,javascript,nodejs,nextjs,react,python,fastapi,electron,tailwindcss,styledcomponents,threejs,aws&perline=8)
 
 ## Tools ⚙️
 
-![VS Code, Figma, Git, GitHub, Grafana, Notion, Android Studio, GCP](https://skillicons.dev/icons?i=vscode,figma,git,github,grafana,notion,androidstudio,gcp&perline=8)
+![GitHub, Docker, VS Code, Git, Obsidian, Notion, Figma, Grafana, Android Studio, Cloudflare Workers](https://skillicons.dev/icons?i=github,docker,vscode,git,obsidian,notion,figma,grafana,androidstudio,workers&perline=8)
