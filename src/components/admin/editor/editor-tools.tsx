@@ -31,9 +31,9 @@ const toPrompt = (type: string): Snippet => ({ before: "> ", text: "내용", aft
 const CODE: Snippet = { before: "```ts\n", text: "코드를 입력하세요", after: '\n```\n{: file="파일이름.ts"}', block: true };
 
 type PromptMenuProps = { onInsert: (snippet: Snippet) => void; onCancel: () => void };
-type EditorToolsProps = PromptMenuProps & { can: { undo: boolean; redo: boolean }; onUndo: () => void; onRedo: () => void; isFinding: boolean; onFind: () => void; onPhoto: () => void; onLink: () => void; /** 정보 화면에만 있다 */ onSkills?: () => void };
+type EditorToolsProps = PromptMenuProps & { can: { undo: boolean; redo: boolean }; onUndo: () => void; onRedo: () => void; /** 휴대폰에서 목록을 쓰는 중일 때만 있다 */ moves: { in: boolean; out: boolean } | null; onIndent: () => void; onOutdent: () => void; isFinding: boolean; onFind: () => void; onPhoto: () => void; onLink: () => void; /** 정보 화면에만 있다 */ onSkills?: () => void };
 
-export function EditorTools({ can, onUndo, onRedo, isFinding, onFind, onInsert, onCancel, onPhoto, onLink, onSkills }: EditorToolsProps) {
+export function EditorTools({ can, onUndo, onRedo, moves, onIndent, onOutdent, isFinding, onFind, onInsert, onCancel, onPhoto, onLink, onSkills }: EditorToolsProps) {
   const { t } = useTranslation();
   const isMac = useIsMac();
   return (
@@ -44,12 +44,20 @@ export function EditorTools({ can, onUndo, onRedo, isFinding, onFind, onInsert, 
       onMouseDown={(event) => event.preventDefault()}
       className="flex items-center p-1 lg:h-10 lg:px-2.5 lg:py-0"
     >
-      <HistoryButton icon="undo" label={t("실행 취소")} keys={shortcutText("undo", isMac)} isEnabled={can.undo} onClick={onUndo} />
-      <HistoryButton icon="redo" label={t("다시 실행")} keys={shortcutText("redo", isMac)} isEnabled={can.redo} onClick={onRedo} />
+      <KeyButton icon="undo" label={t("실행 취소")} keys={shortcutText("undo", isMac)} isEnabled={can.undo} onClick={onUndo} />
+      <KeyButton icon="redo" label={t("다시 실행")} keys={shortcutText("redo", isMac)} isEnabled={can.redo} onClick={onRedo} />
       <button type="button" aria-label={t("찾아 바꾸기")} title={`${t("찾아 바꾸기")} (${shortcutText("find", isMac)})`} aria-pressed={isFinding} onClick={onFind} className={cn(toolStyle, "aria-pressed:bg-selected aria-pressed:text-text-strong")}>
         <Icon name="search" size={16} />
       </button>
       <Divider />
+      {/* 휴대폰에는 Tab 키가 없다 */}
+      {moves && (
+        <>
+          <KeyButton icon="outdent" label={t("내어쓰기")} keys={shortcutText("outdent", isMac)} isEnabled={moves.out} onClick={onOutdent} />
+          <KeyButton icon="indent" label={t("들여쓰기")} keys={shortcutText("indent", isMac)} isEnabled={moves.in} onClick={onIndent} />
+          <Divider />
+        </>
+      )}
       <div className="flex min-w-0 flex-1 items-center overflow-x-auto [scrollbar-width:none] lg:gap-0.5">
         <div className="flex shrink-0 items-center max-lg:order-3 lg:gap-0.5">
           {TEXT_TOOLS.map(({ label, mark, snippet }) => (
@@ -85,10 +93,10 @@ const Divider = ({ className }: { className?: string }) => (
   <span aria-hidden="true" className={cn("mx-1.5 h-[18px] w-px shrink-0 bg-line", className)} />
 );
 
-type HistoryButtonProps = { icon: "undo" | "redo"; label: string; keys: string; isEnabled: boolean; onClick: () => void };
+type KeyButtonProps = { icon: "undo" | "redo" | "outdent" | "indent"; label: string; keys: string; isEnabled: boolean; onClick: () => void };
 
 /** disabled 로 끄면 누를 때 입력칸이 초점을 잃어 휴대폰의 키보드가 내려간다 */
-const HistoryButton = ({ icon, label, keys, isEnabled, onClick }: HistoryButtonProps) => (
+const KeyButton = ({ icon, label, keys, isEnabled, onClick }: KeyButtonProps) => (
   <button type="button" aria-label={label} title={`${label} (${keys})`} aria-disabled={!isEnabled} onClick={onClick} className={cn(toolStyle, !isEnabled && "cursor-default opacity-35")}>
     <Icon name={icon} size={16} />
   </button>

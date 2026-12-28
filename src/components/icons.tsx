@@ -166,6 +166,16 @@ const PATHS = {
       <path d="M12 16V4M7 9l5-5 5 5M4 20h16" />
     </>
   ),
+  outdent: (
+    <>
+      <path d="M4 5h16M11 10h9M11 14h9M4 19h16M7 9.5l-3 2.5 3 2.5" />
+    </>
+  ),
+  indent: (
+    <>
+      <path d="M4 5h16M11 10h9M11 14h9M4 19h16M4 9.5l3 2.5-3 2.5" />
+    </>
+  ),
   list: (
     <><path d="M8.5 6H21M8.5 12H21M8.5 18H21"/><path d="M4 6h.01M4 12h.01M4 18h.01" strokeWidth={2.8}/></>
   ),

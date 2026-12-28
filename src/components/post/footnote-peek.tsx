@@ -4,7 +4,7 @@ import { Popover } from "radix-ui";
 import { useEffect, useRef, useState, type MouseEvent, type PointerEvent } from "react";
 
 /** 스쳐 지나갈 때는 뜨지 않고, 창으로 마우스를 옮기는 동안은 닫히지 않는다 */
-const OPEN_AFTER = 200;
+const OPEN_AFTER = 50;
 const CLOSE_AFTER = 250;
 const EDGE = 16;
 
@@ -120,7 +120,7 @@ export function FootnotePeek({ peek: { link, html, padding }, close, keep, leave
           onPointerEnter={keep}
           onPointerLeave={({ pointerType }) => pointerType !== "touch" && leave()}
           onClick={onClick}
-          className="z-50 flex max-h-(--radix-popover-content-available-height) w-max max-w-[min(440px,calc(100vw-32px))] animate-appear gap-2.5 overflow-y-auto rounded-md border border-field-line bg-widget px-3.5 py-2.5 shadow-[0_4px_16px_rgb(0_0_0/.35)] outline-none"
+          className="z-50 flex max-h-(--radix-popover-content-available-height) w-max max-w-[min(440px,calc(100vw-32px))] animate-appear gap-2.5 [animation-duration:80ms] overflow-y-auto rounded-md border border-field-line bg-widget px-3.5 py-2.5 shadow-[0_4px_16px_rgb(0_0_0/.35)] outline-none"
         >
           <span aria-hidden="true" className="shrink-0 font-mono text-[13px] leading-6 text-text-dim">
             [{link.textContent}]

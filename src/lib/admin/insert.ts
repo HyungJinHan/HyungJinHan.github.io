@@ -1,3 +1,4 @@
+import type { Edit } from "./edit-lines";
 import { tRaw } from "@/lib/i18n";
 import type { Range } from "@/lib/search/find";
 
@@ -60,3 +61,10 @@ export function replaceText(field: HTMLTextAreaElement, range: Range, text: stri
   }
   field.setSelectionRange(select.from, select.to);
 }
+
+/** 고친 결과를 입력칸에 넣는다. 고칠 것이 없으면 false */
+export const applyEdit = <T extends unknown[]>(edit: (source: string, selected: Range, ...rest: T) => Edit | null) => (field: HTMLTextAreaElement, ...rest: T) => {
+  const result = edit(field.value, { from: field.selectionStart, to: field.selectionEnd }, ...rest);
+  if (result) replaceText(field, result.range, result.text, result.select);
+  return result !== null;
+};

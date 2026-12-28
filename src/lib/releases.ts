@@ -29,6 +29,28 @@ export const SECTION_TITLE: Record<SectionKind, string> = {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.19.0",
+    date: "2026-12-28",
+    title: "번호 목록을 단계로 나누기",
+    sections: [
+      {
+        kind: "new",
+        items: [
+          { title: "번호 목록 단계 나누기", text: "글 관리에서 번호 목록을 쓰다가 Tab을 누르면 한 단계 안으로 들어가 1부터 다시 세고, Shift+Tab을 누르면 바깥 번호를 이어 가요. 뒤에 오는 번호도 저절로 맞춰져요" },
+          { title: "휴대폰의 들여쓰기 버튼", text: "휴대폰에서 목록을 쓰는 동안에는 도구 줄 앞쪽에 내어쓰기와 들여쓰기 버튼이 나와요" },
+        ],
+      },
+      {
+        kind: "ui",
+        items: [
+          { title: "단계마다 다른 번호", text: "글과 미리보기에서 번호 목록이 단계마다 1, a, i로 보여요. 더 깊이 들어가면 다시 1부터 되풀이돼요. 이미 쓴 글에도 그대로 적용돼요" },
+          { title: "각주 설명", text: "각주 번호에 마우스를 올리면 설명이 전보다 빨리 떠요" },
+          { title: "각주 번호", text: "각주 번호와 맨 아래의 돌아가는 화살표에서 밑줄을 없앴어요" },
+        ],
+      },
+    ],
+  },
+  {
     version: "1.18.1",
     date: "2026-12-28",
     title: "진행 상황 창 다듬기",

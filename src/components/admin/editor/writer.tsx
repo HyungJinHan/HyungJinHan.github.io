@@ -1,7 +1,7 @@
 "use client";
 
 import { Tabs } from "radix-ui";
-import { useMemo, useRef, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { flushSync } from "react-dom";
 import { useTranslation } from "react-i18next";
 import { TabTrigger } from "@/components/ui/tab-trigger";
@@ -12,7 +12,8 @@ import { useSaveShortcuts } from "@/hooks/use-save-shortcuts";
 import { useTextHistory } from "@/hooks/use-text-history";
 import { lacksAlt } from "@/lib/admin/blanks";
 import type { PostDocument } from "@/lib/admin/document";
-import { insertSnippet, placeAfter, type Snippet } from "@/lib/admin/insert";
+import { applyEdit, insertSnippet, placeAfter, type Snippet } from "@/lib/admin/insert";
+import { moveIn, moveOut, readMoves } from "@/lib/admin/list-level";
 import { findImages } from "@/lib/admin/photos/image-text";
 import { editAt } from "@/lib/admin/reveal";
 import { findAll } from "@/lib/search/find";
@@ -35,6 +36,9 @@ import { SkillDialog } from "./skill-dialog";
 import { TextEditor } from "./text-editor";
 
 const PANE = "min-h-0 outline-none [grid-area:pane] data-[state=inactive]:hidden";
+
+const goIn = applyEdit(moveIn);
+const goOut = applyEdit(moveOut);
 
 type WriterProps = {
   /** 링크로 이을 글을 고를 때 쓴다 */
@@ -102,6 +106,19 @@ export function Writer({ posts, id, document, startTab, openPart, find: first, i
   const insert = (snippet: Snippet) => {
     if (field.current) insertSnippet(field.current, snippet);
   };
+  const [moves, setMoves] = useState<ReturnType<typeof readMoves>>(null);
+  // onSelect 는 버튼으로 고친 뒤 옮겨진 커서를 알려 주지 않는다
+  useEffect(() => {
+    if (isDesktop) return;
+    const check = () => {
+      if (!field.current || window.document.activeElement !== field.current) return;
+      const { value, selectionStart: from, selectionEnd: to } = field.current;
+      const next = readMoves(value, { from, to });
+      setMoves((old) => (old?.in === next?.in && old?.out === next?.out ? old : next));
+    };
+    window.document.addEventListener("selectionchange", check);
+    return () => window.document.removeEventListener("selectionchange", check);
+  }, [isDesktop]);
   /** 문법 탭에서 고른 예시. 본문에 골라 둔 글자를 덮지 않는다. 휴대폰은 쓰기 탭으로 옮긴 다음 넣는다 */
   const insertExample = (item: Syntax) => {
     if (!isDesktop) flushSync(() => setTab("write"));
@@ -148,6 +165,9 @@ export function Writer({ posts, id, document, startTab, openPart, find: first, i
             can={history.can}
             onUndo={history.undo}
             onRedo={history.redo}
+            moves={isDesktop ? null : moves}
+            onIndent={() => field.current && goIn(field.current)}
+            onOutdent={() => field.current && goOut(field.current)}
             isFinding={find.isOpen}
             onFind={find.isOpen ? find.close : find.open}
             onInsert={insert}
