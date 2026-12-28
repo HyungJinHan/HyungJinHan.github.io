@@ -2,6 +2,7 @@
 
 import { isConnected } from "@/config/admin";
 import { useAdmin } from "@/hooks/use-admin";
+import { useAdminSide } from "@/hooks/use-admin-side";
 import { useRoute } from "@/hooks/use-route";
 import { isDemo } from "@/lib/admin/demo";
 import type { DeployedPost } from "@/lib/admin/posts";
@@ -34,6 +35,7 @@ export function AdminApp({ deployed, calendar, installed }: AdminAppProps) {
 type AdminScreenProps = ReturnType<typeof useAdmin> & { screen: ReturnType<typeof useRoute>["screen"]; calendar: Calendar };
 
 function AdminScreen({ screen, calendar, state, login, demo, retry, logout, dismissExpired, ...repository }: AdminScreenProps) {
+  const { side } = useAdminSide();
   if (!isConnected && screen === "connect") return <ConnectScreen />;
   switch (state.name) {
     case "starting":
@@ -50,7 +52,7 @@ function AdminScreen({ screen, calendar, state, login, demo, retry, logout, dism
       const account = { login: state.session.login, onLogout: logout };
       return (
         <AdminShell account={account} screen="list" status={<AccountStatus login={account.login} />} isLoading>
-          <PostSidebarSkeleton />
+          {side === "files" && <PostSidebarSkeleton />}
           <ListScreen account={account} isLoading>
             <PostListSkeleton />
           </ListScreen>

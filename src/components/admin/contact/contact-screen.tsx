@@ -2,14 +2,16 @@
 
 import { useTranslation } from "react-i18next";
 import { FileTab, TabBar } from "@/components/editor/tab-bar";
-import { BackLink, TopBar, TopSpace } from "@/components/editor/top-bar";
+import { BackLink } from "@/components/editor/top-bar";
 import { Icon } from "@/components/icons";
 import { ContactForm } from "@/components/template/contact-form";
 import { AskLink, ContactList, ContactListTitle, RecentContacts } from "@/components/template/posted-contacts";
-import { CONTACT_LIST_PATH, CONTACT_PATH, LIST_PATH } from "@/lib/admin/route";
+import { CONTACT_LIST_PATH, CONTACT_PATH } from "@/lib/admin/route";
 import type { Account } from "../account-menu";
+import { AdminBar } from "../admin-bar";
 import { AdminShell } from "../admin-shell";
 import { AccountStatus, DemoBar } from "../demo-badge";
+import { ListTab } from "../list-tab";
 import { MobileNav } from "../mobile-nav";
 
 type ContactScreenProps = {
@@ -40,11 +42,12 @@ export function ContactScreen({ isList, account, installed, changeCount, postCou
         </>
       }
     >
-      <TopBar title={title} left={<BackLink href={isList ? CONTACT_PATH : LIST_PATH} label={isList ? t("문의하기로") : t("글 목록으로")} />} right={<TopSpace />}>
+      <AdminBar account={account} title={title} back={isList && <BackLink href={CONTACT_PATH} label={t("문의하기로")} />}>
         <DemoBar />
-      </TopBar>
+      </AdminBar>
       <main className="flex min-h-[calc(100dvh-var(--spacing-nav))] flex-col px-safe pb-nav lg:fixed lg:inset-x-0 lg:top-title lg:bottom-status transition-[left] duration-200 lg:left-side lg:min-h-0 lg:p-0">
         <TabBar>
+          <ListTab />
           <FileTab icon={<Icon name="talk" size={14} />} title={title} />
         </TabBar>
         <div className="@container min-h-0 flex-1 px-4 pt-5 pb-8 lg:overflow-y-auto lg:px-9 lg:pt-6.5">

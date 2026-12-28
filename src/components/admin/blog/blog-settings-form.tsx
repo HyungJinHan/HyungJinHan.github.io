@@ -13,6 +13,7 @@ import { FindWord, Found } from "./found";
 import { Note } from "./note";
 import { IconField, PicturesPreview, ShareImageField, shareHelp } from "./pictures-field";
 import { SettingsFinder } from "./settings-finder";
+import { settingsGroups } from "./settings-groups";
 
 type FormProps = { form: BlogForm; /** 잘못 적은 칸과 그 까닭 */ mistakes: Partial<Record<FieldName, string>>; token: string; onExpire: () => void; onChange: (change: Partial<BlogForm>) => void };
 
@@ -29,10 +30,11 @@ export function BlogSettingsForm({ form, mistakes, token, onExpire, onChange }: 
   const word = query.trim().toLowerCase();
   const isFound = ({ label, help }: Names) => `${label}\n${help}`.toLowerCase().includes(word);
 
+  const names = settingsGroups(t);
   const picture = { form, token, onExpire, onChange };
   const groups: Group[] = [
     {
-      name: t("기본", { context: "settings" }),
+      name: names[0],
       items: [
         toItem(t("블로그 제목"), "", (names) => <Field {...names} value={form.title} problem={mistakes.title} onValue={(title) => onChange({ title })} />),
         toItem(t("블로그 소개"), t("검색 결과와 메신저에 함께 나옵니다."), (names) => (
@@ -46,7 +48,7 @@ export function BlogSettingsForm({ form, mistakes, token, onExpire, onChange }: 
       ],
     },
     {
-      name: t("공유 그림과 아이콘"),
+      name: names[1],
       items: [
         toItem(t("공유 그림"), shareHelp(form), (names) => (
           <div className="mb-4.5">
@@ -60,7 +62,7 @@ export function BlogSettingsForm({ form, mistakes, token, onExpire, onChange }: 
       extra: <PicturesPreview form={form} />,
     },
     {
-      name: t("글 아래"),
+      name: names[2],
       items: [
         toItem(t("댓글"), t("방문자가 GitHub 계정으로 씁니다. 댓글은 내 저장소에 쌓입니다."), (names) => (
           <SwitchField {...names} checked={form.hasComments} onChange={(hasComments) => onChange({ hasComments })}>
@@ -73,7 +75,7 @@ export function BlogSettingsForm({ form, mistakes, token, onExpire, onChange }: 
       ],
     },
     {
-      name: t("광고와 검색"),
+      name: names[3],
       items: [
         toItem(t("구글 애드센스 번호"), t("승인받은 뒤 적습니다. ads.txt 파일도 함께 만듭니다."), (names) => (
           <Field

@@ -3,7 +3,7 @@
 import type { CSSProperties } from "react";
 import { useTranslation } from "react-i18next";
 import { FileTab, TabBar } from "@/components/editor/tab-bar";
-import { BackLink, TopBar } from "@/components/editor/top-bar";
+import { TOP_TEXT } from "@/components/editor/top-bar";
 import { Icon } from "@/components/icons";
 import { useHeight } from "@/hooks/use-height";
 import { useBlogForm } from "@/hooks/use-blog-form";
@@ -11,13 +11,15 @@ import { useSaveFailed } from "@/hooks/use-drafts";
 import { useSaveShortcuts } from "@/hooks/use-save-shortcuts";
 import { findMistakes } from "@/lib/admin/blog-form";
 import { BLOG_ID, blogStore, type BlogDraft } from "@/lib/admin/drafts";
-import { changesPath, LIST_PATH } from "@/lib/admin/route";
+import { changesPath } from "@/lib/admin/route";
 import type { Account } from "../account-menu";
+import { AdminBar } from "../admin-bar";
 import { AdminShell } from "../admin-shell";
 import { ChangedDot } from "../changed-dot";
 import { DemoBar } from "../demo-badge";
 import { LoadFailed } from "../editor/load-failed";
 import { SavedNotice, savedText } from "../editor/saved-notice";
+import { ListTab } from "../list-tab";
 import { MobileNav } from "../mobile-nav";
 import { UploadLink } from "../upload-link";
 import { BlogSettingsForm } from "./blog-settings-form";
@@ -61,27 +63,25 @@ export function BlogScreen({ sha, draft, token, account, changeCount, postCount,
         </>
       }
     >
-      <TopBar
+      <AdminBar
+        account={account}
         ref={watchTopBar}
         title={t("블로그 설정")}
-        left={<BackLink href={LIST_PATH} label={t("글 목록으로")} />}
-        right={
-          changed && !count ? (
-            <a href={changesPath(BLOG_ID)} className="flex h-12 min-w-12 items-center justify-center px-2 text-[15px] text-link">
+        action={
+          changed &&
+          !count && (
+            <a href={changesPath(BLOG_ID)} className={TOP_TEXT}>
               {t("적용")}
             </a>
-          ) : (
-            <span aria-disabled="true" className="flex h-12 min-w-12 items-center justify-center px-2 text-[15px] text-text-dim">
-              {changed && t("적용")}
-            </span>
           )
         }
       >
         {count > 0 && changed && <p className="border-t px-4 py-1.5 text-center text-[13px] text-hash">{t("고칠 곳이 {{count}}군데 있습니다", { count })}</p>}
         <DemoBar />
-      </TopBar>
+      </AdminBar>
       <main className="flex min-h-[calc(100dvh-var(--spacing-nav))] flex-col px-safe pb-nav lg:fixed lg:inset-x-0 lg:top-title lg:bottom-status transition-[left] duration-200 lg:left-side lg:min-h-0 lg:p-0">
         <TabBar>
+          <ListTab />
           <FileTab icon={<Icon name="sliders" size={14} />} title={t("블로그 설정")}>
             {changed && <ChangedDot />}
           </FileTab>

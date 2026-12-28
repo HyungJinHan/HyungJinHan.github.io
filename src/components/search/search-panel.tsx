@@ -4,6 +4,7 @@ import { Dialog } from "radix-ui";
 import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { keepForPanelButtons, useShell } from "@/components/editor/shell-context";
+import { useBackToClose } from "@/hooks/use-back-to-close";
 import { SearchBox } from "./search-box";
 
 /** 넓은 화면에서는 제목 줄 아래로 펼치고, 휴대폰에서는 아래 메뉴만 남기고 화면을 채운다 */
@@ -12,6 +13,7 @@ export function SearchPanel() {
   const { panel, setPanel, tags } = useShell();
   const open = panel === "search";
   const close = () => setPanel(null);
+  useBackToClose(open, close);
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {

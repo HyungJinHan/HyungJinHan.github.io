@@ -3,6 +3,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { PostCount } from "@/components/terminal/command-line";
+import { useAdminSide } from "@/hooks/use-admin-side";
 import { useDrafts, useAboutDraft, useBlogDraft, useRemovals, useVisibilities } from "@/hooks/use-drafts";
 import { useTemplateUpdate } from "@/hooks/use-template-update";
 import { usePublish } from "@/hooks/use-publish";
@@ -92,10 +93,11 @@ export function AdminHome({ session, content: { posts: saved, aboutSha, blogSha,
   }, []);
   const list = useScrollMemory(isList);
 
+  const { side } = useAdminSide();
   const account = { login: session.login, onLogout };
   return (
     <PostCount value={posts.length}>
-      <PostSidebar target={target ?? undefined} posts={posts} drafts={drafts} isHidden={["changes", "update"].includes(route.screen)} onNew={openNew} />
+      <PostSidebar target={target ?? undefined} posts={posts} drafts={drafts} isHidden={side !== "files" || ["changes", "update"].includes(route.screen)} onNew={openNew} />
       <div ref={list} hidden={!isList}>
         <AdminShell
           account={account}

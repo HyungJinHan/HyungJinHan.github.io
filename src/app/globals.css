@@ -337,3 +337,18 @@ html {
     padding-inline: 41px 13px;
   }
 }
+
+/* 휴대폰의 정보 화면. 쓰기 시작하면 아래 메뉴 자리에 편집 도구가 온다 */
+@media (width < 64rem) {
+  main[data-about]:not(:has(:is(textarea, input):focus)) {
+    padding-bottom: var(--spacing-nav);
+
+    [data-tools] {
+      display: none;
+    }
+  }
+
+  main[data-about]:has(:is(textarea, input):focus) ~ nav {
+    display: none;
+  }
+}

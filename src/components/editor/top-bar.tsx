@@ -4,8 +4,9 @@ import { cn } from "@/lib/utils";
 
 /** 맨 윗줄 양쪽의 아이콘 버튼 */
 export const TOP_ITEM = "flex size-12 shrink-0 items-center justify-center text-text-dim";
-/** 버튼이 없는 쪽을 비워 제목을 가운데에 둔다 */
-export const TopSpace = () => <span className="w-12 shrink-0" />;
+
+/** 맨 윗줄의 글자 버튼 */
+export const TOP_TEXT = "flex h-12 shrink-0 items-center px-2 text-[15px] whitespace-nowrap text-link";
 
 type TopBarProps = {
   ref?: Ref<HTMLDivElement>;
@@ -24,7 +25,7 @@ export const TopBar = ({ ref, title, as: Title = "span", left, right, className,
   <div ref={ref} className={cn("sticky top-0 z-20 border-b bg-shell px-safe pt-[env(safe-area-inset-top)] lg:hidden", className)}>
     <div className="flex h-12 items-center">
       {left}
-      <Title className="flex-1 truncate text-center font-medium text-text-strong">{title}</Title>
+      <Title className="min-w-0 flex-1 truncate pl-1 font-medium text-text-strong">{title}</Title>
       {right}
     </div>
     {children}

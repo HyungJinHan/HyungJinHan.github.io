@@ -9,3 +9,5 @@ export const CURRENT = "border-accent text-text-strong";
 /** 톱니와 도움말 메뉴의 한 줄 */
 export const MENU_ITEM =
   "flex h-[50px] w-full items-center gap-3 rounded px-2.5 text-left text-base transition-colors hover:bg-hover active:bg-selected lg:h-[34px] lg:text-[13px]";
+/** 휴대폰에서 아래에서 올라오는 창의 한 줄 */
+export const SHEET_ROW = "flex h-11 w-full items-center gap-3 px-4 text-left text-[15px] active:bg-selected";

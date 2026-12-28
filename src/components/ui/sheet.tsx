@@ -3,11 +3,13 @@
 import { Dialog } from "radix-ui";
 import type { ReactNode } from "react";
 import { keepForPanelButtons } from "@/components/editor/shell-context";
+import { useBackToClose } from "@/hooks/use-back-to-close";
 
 type SheetProps = { open: boolean; onOpenChange: (open: boolean) => void; title: string; children: ReactNode };
 
 /** 휴대폰에서 왼쪽에서 밀려 나오는 창 */
 export function Sheet({ open, onOpenChange, title, children }: SheetProps) {
+  useBackToClose(open, () => onOpenChange(false));
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <Dialog.Portal>

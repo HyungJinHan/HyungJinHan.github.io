@@ -5,6 +5,7 @@ import { useRef, useState, type PointerEvent, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { keepForPanelButtons } from "@/components/editor/shell-context";
 import { Icon } from "@/components/icons";
+import { useBackToClose } from "@/hooks/use-back-to-close";
 import { useVisibleArea } from "@/hooks/use-visible-area";
 import { cn } from "@/lib/utils";
 import { TabTrigger } from "./tab-trigger";
@@ -36,6 +37,7 @@ type BottomPanelProps = {
 export function BottomPanel({ open, onOpenChange, title, height, isEditor = false, ...body }: BottomPanelProps) {
   const area = useVisibleArea(isEditor && open);
   const [size, setSize] = useState(height);
+  useBackToClose(open, () => onOpenChange(false));
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <Dialog.Portal>

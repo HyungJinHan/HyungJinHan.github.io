@@ -4,6 +4,7 @@ import { Dialog } from "radix-ui";
 import type { ComponentProps, ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Icon } from "@/components/icons";
+import { useBackToClose } from "@/hooks/use-back-to-close";
 import { cn } from "@/lib/utils";
 
 type ModalProps = Pick<ComponentProps<typeof Dialog.Content>, "style" | "className"> & {
@@ -25,6 +26,7 @@ const FULL =
 /** 가운데 창. 윗줄, 여백, 버튼 줄이 모두 같고 너비만 다르다 */
 export function Modal({ open, title, isAlert, isFull, style, className, onClose, onClosed, children }: ModalProps) {
   const { t } = useTranslation();
+  useBackToClose(open, onClose);
   return (
     <Dialog.Root open={open} onOpenChange={(next) => !next && onClose()}>
       <Dialog.Portal>

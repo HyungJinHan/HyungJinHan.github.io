@@ -1,7 +1,8 @@
 "use client";
 
 import { Popover } from "radix-ui";
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
+import { useBackToClose } from "@/hooks/use-back-to-close";
 import { cn } from "@/lib/utils";
 import { Tip } from "./tip";
 
@@ -23,13 +24,15 @@ type MenuProps = {
 
 /** 아이콘을 누르면 옆이나 아래에 열리는 작은 창 */
 export function Menu({ label, tip = label, side, className, icon, width = "w-[272px]", children }: MenuProps) {
+  const [open, setOpen] = useState(false);
+  useBackToClose(open, () => setOpen(false));
   const trigger = (
     <Popover.Trigger aria-label={label} className={className}>
       {icon}
     </Popover.Trigger>
   );
   return (
-    <Popover.Root>
+    <Popover.Root open={open} onOpenChange={setOpen}>
       {side === "right" ? <Tip label={tip}>{trigger}</Tip> : trigger}
       <Popover.Portal>
         <Popover.Content

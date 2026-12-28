@@ -143,7 +143,7 @@ export function Writer({ posts, id, document, startTab, openPart, find: first, i
             onDialog={(dialog) => pickers[dialog]()}
           />
         </div>
-        <div hidden={!isDesktop && shown !== "write"} className="min-w-0 border-t bg-shell [grid-area:tools] lg:border-t-0 lg:border-r lg:border-b lg:bg-transparent">
+        <div data-tools hidden={!isDesktop && shown !== "write"} className="min-w-0 border-t bg-shell [grid-area:tools] lg:border-t-0 lg:border-r lg:border-b lg:bg-transparent">
           <EditorTools
             can={history.can}
             onUndo={history.undo}

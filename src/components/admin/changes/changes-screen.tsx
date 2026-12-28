@@ -3,7 +3,6 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { FileTab, TabBar } from "@/components/editor/tab-bar";
-import { TopBar } from "@/components/editor/top-bar";
 import { Icon } from "@/components/icons";
 import { useCommits } from "@/hooks/use-commits";
 import { usePicks } from "@/hooks/use-drafts";
@@ -20,10 +19,12 @@ import { parseSettings } from "@/lib/blog-settings";
 import { accept, makePublic } from "@/lib/admin/settle";
 import { cn } from "@/lib/utils";
 import type { Account } from "../account-menu";
+import { AdminBar } from "../admin-bar";
 import { AdminShell } from "../admin-shell";
 import { ConfirmDialog, type Confirm } from "../confirm-dialog";
 import { AccountStatus, DemoBar } from "../demo-badge";
 import { LoadFailed } from "../editor/load-failed";
+import { ListTab } from "../list-tab";
 import { MobileNav } from "../mobile-nav";
 import { TemplateSection } from "../update/template-section";
 import { ChangeList } from "./change-list";
@@ -93,9 +94,9 @@ export function ChangesScreen({ id, changes, posts, token, account, publisher, u
         </>
       }
     >
-      <TopBar as="h1" title={t("변경 사항")}>
+      <AdminBar account={account} as="h1" title={t("변경 사항")}>
         <DemoBar />
-      </TopBar>
+      </AdminBar>
       <main className="px-safe pb-nav lg:fixed lg:inset-x-0 lg:top-title lg:bottom-status lg:left-12 lg:flex lg:p-0">
         <div className="lg:w-sidebar lg:shrink-0 lg:overflow-y-auto lg:border-r lg:bg-shell">
           <div className="hidden h-9 items-center px-3.5 text-[13px] text-text-dim lg:flex">{t("변경 사항")}</div>
@@ -124,11 +125,10 @@ export function ChangesScreen({ id, changes, posts, token, account, publisher, u
           <CommitHistory commits={commits} className={cn(change && "max-lg:hidden")} />
         </div>
         <div className="lg:flex lg:min-w-0 lg:flex-1 lg:flex-col">
-          {change && (
-            <TabBar>
-              <FileTab icon={<Icon name={change.kind === "blog" ? "sliders" : "branch"} size={14} />} title={change.title} />
-            </TabBar>
-          )}
+          <TabBar>
+            <ListTab />
+            {change && <FileTab icon={<Icon name={change.kind === "blog" ? "sliders" : "branch"} size={14} />} title={change.title} />}
+          </TabBar>
           {change && !checked && !failure && <div aria-hidden="true" className="progress" />}
           <section aria-label={t("달라진 부분")} className="flex min-h-0 flex-1 flex-col py-3.5 lg:overflow-y-auto">
             {!change ? (

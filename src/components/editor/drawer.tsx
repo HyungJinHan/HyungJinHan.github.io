@@ -1,15 +1,11 @@
 "use client";
 
-import Link from "next/link";
 import { useTranslation } from "react-i18next";
-import { Icon, type IconName } from "@/components/icons";
+import { Icon } from "@/components/icons";
 import { Sheet } from "@/components/ui/sheet";
-import { isCurrent, navigation, templateMenu } from "@/config/navigation";
 import { useCurrentPath } from "@/hooks/use-navigation";
 import { findPost } from "@/lib/posts/find";
-import { cn } from "@/lib/utils";
 import { ExplorerTree, useExplorer } from "./explorer";
-import { TemplateTitle } from "./settings-menu";
 import { useShell } from "./shell-context";
 import { Timeline, type RecentUpdate } from "./timeline";
 
@@ -21,7 +17,7 @@ function showCurrentPost(box: HTMLDivElement | null) {
   if (bottom > box.clientHeight) box.scrollTop = bottom - box.clientHeight / 2;
 }
 
-export function Drawer({ recent, version }: { recent: RecentUpdate[]; version: string }) {
+export function Drawer({ recent }: { recent: RecentUpdate[] }) {
   const { t } = useTranslation();
   const { panel, setPanel, folders } = useShell();
   const pathname = useCurrentPath();
@@ -33,12 +29,7 @@ export function Drawer({ recent, version }: { recent: RecentUpdate[]; version: s
         <div aria-hidden="true" className="px-4 pt-3.5 pb-2 text-sm text-text-dim">
           {t("탐색기")}
         </div>
-        <nav aria-label={t("메뉴")}>
-          {navigation.map((item) => (
-            <MenuRow key={item.href} {...item} pathname={pathname} onClick={close} />
-          ))}
-        </nav>
-        <div className="sticky top-0 z-10 mt-2 flex h-11 items-center border-t bg-shell pl-4 text-[15px] font-bold">
+        <div className="sticky top-0 z-10 flex h-11 items-center bg-shell pl-4 text-[15px] font-bold">
           <span className="flex-1">posts</span>
           <button
             type="button"
@@ -54,34 +45,6 @@ export function Drawer({ recent, version }: { recent: RecentUpdate[]; version: s
         </nav>
       </div>
       <Timeline post={findPost(folders, pathname)?.post} recent={recent} defaultOpen={false} onNavigate={close} />
-      {templateMenu.length > 0 && (
-        <nav aria-label={t("템플릿")} className="shrink-0 border-t">
-          <div className="px-1.5">
-            <TemplateTitle version={version} />
-          </div>
-          {templateMenu.map((item) => (
-            <MenuRow key={item.href} {...item} pathname={pathname} onClick={close} />
-          ))}
-        </nav>
-      )}
     </Sheet>
-  );
-}
-
-type MenuRowProps = { icon: IconName; label: string; href: string; pathname: string; onClick: () => void };
-
-function MenuRow({ icon, label, href, pathname, onClick }: MenuRowProps) {
-  const { t } = useTranslation();
-  const current = isCurrent(href, pathname);
-  return (
-    <Link
-      href={href}
-      onClick={onClick}
-      aria-current={current ? "page" : undefined}
-      className={cn("flex h-11 items-center gap-2 px-4 text-[15px]", current ? "bg-selected text-text-strong" : "active:bg-selected")}
-    >
-      <Icon name={icon} className="shrink-0 text-text-dim" />
-      {t(label)}
-    </Link>
   );
 }

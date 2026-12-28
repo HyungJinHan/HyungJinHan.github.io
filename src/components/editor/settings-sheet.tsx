@@ -1,37 +1,49 @@
 "use client";
 
-import { RadioGroup } from "radix-ui";
+import Link from "next/link";
+import { Dialog, RadioGroup } from "radix-ui";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Icon } from "@/components/icons";
 import { CommandLine } from "@/components/terminal/command-line";
 import { BottomPanel } from "@/components/ui/bottom-panel";
+import { templateMenu } from "@/config/navigation";
 import { site } from "@/config/site";
 import { template, templateLinks } from "@/config/template";
 import { useRootData, useSetting } from "@/hooks/use-root-data";
+import { cn } from "@/lib/utils";
 import { LANGUAGES } from "@/lib/languages";
 import type { RootData } from "@/lib/preferences";
+import { SHEET_ROW } from "./nav-style";
 import { COLORS, THEMES } from "./settings-menu";
 
 const LANGUAGE_NAMES = Object.fromEntries(site.languages.map((language) => [language, LANGUAGES[language].name]));
 const SWATCHES = ["bg-syntax-keyword", "bg-syntax-string", "bg-syntax-function", "bg-syntax-number", "bg-hash"];
 
-type SettingsSheetProps = { open: boolean; onOpenChange: (open: boolean) => void; /** 이 블로그를 만든 템플릿을 적는 탭 */ hasCredit?: boolean; /** 고르는 것 위에 둘 것과 그 높이 */ head?: ReactNode; headHeight?: number };
+type SettingsSheetProps = {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  /** 글 관리에만 있는 «도움말» 탭 */
+  help?: ReactNode;
+  /** 이 블로그를 만든 템플릿을 적는 탭 */
+  hasCredit?: boolean;
+};
 
-/** 휴대폰 아래 메뉴의 «설정». 창 버튼이 없어 화면 모양은 고르지 않는다 */
-export const SettingsSheet = ({ headHeight = 0, hasCredit, ...props }: SettingsSheetProps) => {
+/** 휴대폰 윗줄의 톱니. 창 버튼이 없어 화면 모양은 고르지 않는다 */
+export const SettingsSheet = ({ help, hasCredit, ...props }: SettingsSheetProps) => {
   const { t } = useTranslation();
   return (
     <BottomPanel
       {...props}
       title={t("설정")}
-      height={293 + headHeight}
-      closeBelow={190 + headHeight}
+      height={293}
+      closeBelow={190}
       resize="fixed"
       tabs={[
         { label: t("밝기"), content: <BrightnessList /> },
         { label: t("색 테마"), content: <ColorList /> },
         ...(site.languages.length > 1 ? [{ label: t("언어"), content: <LanguageList /> }] : []),
+        ...(help ? [{ label: t("도움말"), content: help }] : []),
         ...(hasCredit ? [{ label: t("템플릿"), content: <Credit /> }] : []),
       ]}
     />
@@ -45,7 +57,15 @@ const Credit = () => {
       <div className="px-4 pb-1">
         <CommandLine command="credits" />
       </div>
-      <a href={templateLinks.repo} target="_blank" rel="noopener noreferrer" className="flex h-11 items-center gap-3 px-4 font-mono text-[15px] text-link active:bg-selected">
+      {templateMenu.map(({ icon, label, href }) => (
+        <Dialog.Close key={href} asChild>
+          <Link href={href} className={SHEET_ROW}>
+            <Icon name={icon} className="text-text-dim" />
+            {t(label)}
+          </Link>
+        </Dialog.Close>
+      ))}
+      <a href={templateLinks.repo} target="_blank" rel="noopener noreferrer" className={cn(SHEET_ROW, "font-mono text-link")}>
         <Icon name="code" className="text-text-dim" />
         <span className="flex-1">{template.name}</span>
         <Icon name="external" size={14} className="text-text-dim" />

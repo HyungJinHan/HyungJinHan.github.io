@@ -1,9 +1,10 @@
 "use client";
 
-import { useEffect, useRef, useState, type RefObject } from "react";
+import { useEffect, useEffectEvent, useRef, useState, type RefObject } from "react";
 import { useTranslation } from "react-i18next";
 import { filterStyle } from "@/components/ui/button";
 import { FIELD } from "@/components/ui/field";
+import { goToGroup, setSeenGroup, useAdminSide } from "@/hooks/use-admin-side";
 import { useScrollValue } from "@/hooks/use-scroll";
 import { cn } from "@/lib/utils";
 
@@ -36,9 +37,26 @@ export function SettingsFinder({ groups, list, query, onQuery }: SettingsFinderP
   }, [current]);
 
   const go = (index: number) => {
-    scrollBelow(bar.current!, list.current!.children[index] as HTMLElement);
+    // 첫 묶음은 화면의 제목부터 보이게 한다
+    if (index === 0) scrollBoxOf(list.current!).scrollTop = 0;
+    else scrollBelow(bar.current!, list.current!.children[index] as HTMLElement);
     setPressed(index);
   };
+
+  // 왼쪽 칸에서 고른 묶음. 찾던 중이면 모두 보이게 한 다음 옮긴다
+  const { wanted } = useAdminSide();
+  const goWanted = useEffectEvent((index: number) => {
+    if (isSearching) return onQuery("");
+    go(index);
+    goToGroup(undefined);
+  });
+  useEffect(() => {
+    if (wanted === undefined) return;
+    const frame = requestAnimationFrame(() => goWanted(wanted));
+    return () => cancelAnimationFrame(frame);
+  }, [wanted, isSearching]);
+
+  useEffect(() => setSeenGroup(current), [current]);
 
   return (
     <div className="max-lg:contents lg:sticky lg:top-0 lg:z-10 lg:mb-3 lg:flex lg:flex-row-reverse lg:items-center lg:justify-between lg:gap-4 lg:bg-editor">

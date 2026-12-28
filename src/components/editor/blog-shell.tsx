@@ -51,7 +51,7 @@ export function BlogShell({ children }: { children: ReactNode }) {
         <OfflineToast />
         <UpdateToast />
         <AdNotice client={features.adBlockNotice ? features.adsenseClient : ""} />
-        <Drawer recent={recent} version={RELEASES[0].version} />
+        <Drawer recent={recent} />
       </ShellProvider>
     </PostCount>
   );
