@@ -1539,5 +1539,10 @@
   "글 관리의 미리보기": "Preview in the post manager",
   "글을 쓰면서도 각주가 어떻게 뜨는지 똑같이 볼 수 있어요": "See footnotes pop up the same way while you write",
   "진행 상황 터미널": "Progress terminal",
-  "PC 글 관리의 글 목록이나 글 쓰기 화면에서 휴지통을 누르면 터미널과 다시 여는 버튼까지 사라지던 문제를 고쳤어요. 이제 기록은 변경 사항 화면에서만 지워요": "Fixed an issue where clicking the trash icon on the post list or while writing on a computer removed both the terminal and the button that reopens it. You can now clear the record only on the Changes screen"
+  "PC 글 관리의 글 목록이나 글 쓰기 화면에서 휴지통을 누르면 터미널과 다시 여는 버튼까지 사라지던 문제를 고쳤어요. 이제 기록은 변경 사항 화면에서만 지워요": "Fixed an issue where clicking the trash icon on the post list or while writing on a computer removed both the terminal and the button that reopens it. You can now clear the record only on the Changes screen",
+  "진행 상황 창 다듬기": "Progress panel touch-ups",
+  "휴지통 버튼": "Trash button",
+  "PC 글 관리의 어느 화면에서나 진행 상황 창의 버튼이 같은 자리에 있어요. 지울 수 없는 화면에서는 휴지통이 흐리게 보여요": "On a computer, the progress panel keeps the same buttons on every screen of the post manager. Where you cannot clear it, the trash icon is dimmed",
+  "업데이트 문구": "Update command",
+  "업데이트할 때 터미널에 버전 숫자 두 개 대신 update template v1.18.1처럼 무엇을 어느 버전으로 바꾸는지 나와요": "When you update, the terminal shows what is changing and to which version, such as update template v1.18.1, instead of two bare version numbers"
 }

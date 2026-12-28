@@ -142,7 +142,7 @@ export function UpdateScreen({ updater, account, changeCount, postCount }: Updat
             )}
           </section>
           <ProgressPanel onClear={shown && isFinished ? () => setCleared(shown) : undefined}>
-            <CommandLine command={shown ? `${shown.kind} ${shown.from} ${shown.to}` : ""} />
+            <CommandLine command={shown ? `${shown.kind} template v${shown.to}` : ""} />
             {shown && <PublishStepList at={shown} />}
             {(shown || !progress) && !failure && (
               <p className="break-keep text-text-dim">

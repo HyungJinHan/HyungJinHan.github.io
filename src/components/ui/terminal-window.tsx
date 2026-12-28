@@ -48,14 +48,12 @@ type TerminalWindowProps = {
   title: string;
   /** 없으면 지울 수 없는 때다 */
   onClear?: () => void;
-  /** 지우는 버튼을 두지 않는다 */
-  hidesClear?: boolean;
   clearTitle?: string;
   onClick?: (event: MouseEvent<HTMLElement>) => void;
   children: ReactNode;
 };
 
-export function TerminalWindow({ title, onClear, hidesClear, clearTitle, onClick, children }: TerminalWindowProps) {
+export function TerminalWindow({ title, onClear, clearTitle, onClick, children }: TerminalWindowProps) {
   const { t } = useTranslation();
   const os = useRootData("os", "mac");
   const isLarge = useIsLargeTerminal();
@@ -68,11 +66,9 @@ export function TerminalWindow({ title, onClear, hidesClear, clearTitle, onClick
           <Icon name="terminal" size={14} />
           {SHELL_NAME[os]}
         </span>
-        {!hidesClear && (
-          <button type="button" aria-label={t("화면 지우기")} title={clearTitle ?? t("화면 지우기")} disabled={!onClear} onClick={onClear} className={cn(BUTTON, "disabled:pointer-events-none disabled:opacity-45")}>
-            <Icon name="trash" size={15} />
-          </button>
-        )}
+        <button type="button" aria-label={t("화면 지우기")} title={clearTitle ?? t("화면 지우기")} disabled={!onClear} onClick={onClear} className={cn(BUTTON, "disabled:pointer-events-none disabled:opacity-45")}>
+          <Icon name="trash" size={15} />
+        </button>
         <button type="button" aria-label={sizeLabel} title={sizeLabel} onClick={toggleLargeTerminal} className={BUTTON}>
           <Icon name={isLarge ? "shrink" : "expand"} size={14} />
         </button>

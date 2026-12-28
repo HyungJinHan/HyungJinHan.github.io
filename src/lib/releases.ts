@@ -29,6 +29,20 @@ export const SECTION_TITLE: Record<SectionKind, string> = {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.18.1",
+    date: "2026-12-28",
+    title: "진행 상황 창 다듬기",
+    sections: [
+      {
+        kind: "ui",
+        items: [
+          { title: "휴지통 버튼", text: "PC 글 관리의 어느 화면에서나 진행 상황 창의 버튼이 같은 자리에 있어요. 지울 수 없는 화면에서는 휴지통이 흐리게 보여요" },
+          { title: "업데이트 문구", text: "업데이트할 때 터미널에 버전 숫자 두 개 대신 update template v1.18.1처럼 무엇을 어느 버전으로 바꾸는지 나와요" },
+        ],
+      },
+    ],
+  },
+  {
     version: "1.18.0",
     date: "2026-12-28",
     title: "각주를 그 자리에서 읽기",
