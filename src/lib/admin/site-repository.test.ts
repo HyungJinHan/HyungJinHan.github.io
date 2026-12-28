@@ -68,3 +68,18 @@ test("실제 커밋을 읽지 못해도 체험은 이어진다", async () => {
   vi.stubGlobal("fetch", async () => Promise.reject(new Error("offline")));
   expect(await listCommits("demo")).toEqual([]);
 });
+
+test("체험하며 올린 커밋에서 바뀐 것을 본다", async () => {
+  const { commit, readCommit } = await import("./github");
+  await commit("demo", "첫째", async () => [{ path: "_posts/a.md", content: "# 글\n더함" }]);
+  const sha = await commit("demo", "둘째", async () => [
+    { path: "_posts/a.md", content: null },
+    { path: "assets/img/new.png", content: new Blob(["그림"]) },
+  ]);
+  const { commit: made, files } = await readCommit("demo", sha);
+  expect(made.message).toBe("둘째");
+  expect(files.map(({ filename, status, additions, deletions, patch }) => [filename, status, additions, deletions, Boolean(patch)])).toEqual([
+    ["_posts/a.md", "removed", 0, 2, true],
+    ["assets/img/new.png", "added", 0, 0, false],
+  ]);
+});

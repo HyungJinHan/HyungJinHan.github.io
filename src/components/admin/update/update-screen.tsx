@@ -6,6 +6,7 @@ import { FileTab, TabBar } from "@/components/editor/tab-bar";
 import { Icon } from "@/components/icons";
 import { CommandLine } from "@/components/terminal/command-line";
 import { BottomPanel } from "@/components/ui/bottom-panel";
+import { useAdminSide, useOpenChanges } from "@/hooks/use-admin-side";
 import { useIsDesktop } from "@/hooks/use-media";
 import type { Progress, useTemplateUpdate } from "@/hooks/use-template-update";
 import { isDemo } from "@/lib/admin/demo";
@@ -44,6 +45,8 @@ export function UpdateScreen({ updater, account, changeCount, postCount }: Updat
   const [opened, setOpened] = useState<string>();
   const [isViewing, setIsViewing] = useState(false);
   const isWide = useIsDesktop();
+  const { side } = useAdminSide();
+  useOpenChanges(true);
   const detail = useRef<HTMLElement>(null);
   const files = plan?.files ?? [];
   const file =
@@ -77,8 +80,8 @@ export function UpdateScreen({ updater, account, changeCount, postCount }: Updat
       <AdminBar account={account} as="h1" title={t("업데이트")}>
         <DemoBar />
       </AdminBar>
-      <main className="flex flex-col px-safe pb-nav lg:fixed lg:inset-x-0 lg:top-title lg:bottom-status lg:left-12 lg:flex-row lg:p-0">
-        <div className="max-lg:contents lg:w-sidebar lg:shrink-0 lg:overflow-y-auto lg:border-r lg:bg-shell lg:pb-3.5">
+      <main className="flex flex-col px-safe pb-nav lg:fixed lg:inset-x-0 lg:top-title lg:bottom-status lg:left-side lg:flex-row lg:p-0 lg:transition-[left] lg:duration-200">
+        <div className={cn("max-lg:contents lg:fixed lg:top-title lg:bottom-status lg:left-12 lg:w-sidebar lg:overflow-y-auto lg:border-r lg:bg-shell lg:pb-3.5 lg:explorer-closed:hidden", side !== "changes" && "lg:hidden")}>
           <div className="hidden h-9 items-center px-3.5 text-[13px] text-text-dim lg:flex">{t("업데이트")}</div>
           <div className="px-4 pt-4 break-keep lg:px-3.5 lg:pt-0">
             {versions && (

@@ -13,10 +13,13 @@ import type { Repository, TextChange } from "@/lib/admin/plan";
 import type { ManagedPost } from "@/lib/admin/posts";
 
 export type Checked = { change: Change; texts: TextChange[]; problems: string[]; blanks: Blank[] };
-type Options = { /** 보고 있는 것 */ change?: Change; /** 올릴 것 */ targets: Change[]; posts: ManagedPost[]; token: string; refresh: (token: string) => Promise<RepoFile[]>; onExpire: () => void };
+type Options = { /** 보고 있는 것 */ change?: Change; /** 올릴 것 */ targets: Change[]; posts: ManagedPost[]; token: string; refresh: (token: string) => Promise<RepoFile[]>; onExpire: () => void; /** 올릴 것을 보는 화면을 열었다 */ isReviewing: boolean };
 
-/** 올리면 무엇이 달라지는지와 올려도 되는지. 화면을 열 때마다 저장소를 새로 읽어 그 사이 바뀐 것을 알아챈다 */
-export function usePlan({ change, targets, posts, token, refresh, onExpire }: Options) {
+/** 글을 쓰다가 이만큼 멈추면 확인한다 */
+const TYPING = 400;
+
+/** 올리면 무엇이 달라지는지와 올려도 되는지. 옆 칸이나 화면을 열 때마다 저장소를 새로 읽어 그 사이 바뀐 것을 알아챈다 */
+export function usePlan({ change, targets, posts, token, refresh, onExpire, isReviewing }: Options) {
   const [files, setFiles] = useState<RepoFile[]>();
   const [checked, setChecked] = useState<{ key: string; list: Checked[] }>();
   const [failure, setFailure] = useState<string>();
@@ -46,7 +49,7 @@ export function usePlan({ change, targets, posts, token, refresh, onExpire }: Op
     return () => {
       stale = true;
     };
-  }, [token, refresh, attempt, fail]);
+  }, [token, refresh, attempt, fail, isReviewing]);
 
   // 보고 있는 것을 담지 않았으면 그것만 따로 견준다
   const groups = change && !targets.some(({ id }) => id === change.id) ? [targets, [change]] : [targets];
@@ -55,19 +58,23 @@ export function usePlan({ change, targets, posts, token, refresh, onExpire }: Op
   useEffect(() => {
     if (!files) return;
     let stale = false;
-    Promise.all(groups.map((group) => checkAll(group, { files, posts, photos }, token))).then(
-      (found) => {
-        if (stale) return;
-        setFailure(undefined);
-        setChecked({ key, list: found.flat() });
-      },
-      (error) => !stale && fail(error),
-    );
+    const check = () =>
+      Promise.all(groups.map((group) => checkAll(group, { files, posts, photos }, token))).then(
+        (found) => {
+          if (stale) return;
+          setFailure(undefined);
+          setChecked({ key, list: found.flat() });
+        },
+        (error) => !stale && fail(error),
+      );
+    // 옆 칸을 열어 둔 채 글을 쓰면 누를 때마다 바뀐다. 잠시 멈췄을 때 한 번만 확인한다
+    const timer = setTimeout(check, isReviewing ? 0 : TYPING);
     return () => {
       stale = true;
+      clearTimeout(timer);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps -- groups 대신 key 를 본다
-  }, [key, files, posts, photos, token, fail]);
+  }, [key, files, posts, photos, token, fail, isReviewing]);
 
   const find = ({ id, kind }: Change) => checked?.list.find(({ change }) => change.id === id && change.kind === kind);
   return {

@@ -29,6 +29,28 @@ export const SECTION_TITLE: Record<SectionKind, string> = {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.17.0",
+    date: "2026-12-28",
+    title: "글을 보면서 여는 변경 사항",
+    sections: [
+      {
+        kind: "new",
+        items: [
+          { title: "커밋 보기", text: "글 관리의 커밋 기록에서 한 줄을 누르면 그때 바뀐 글, 파일, 사진이 바로 열려요. GitHub로 나가지 않아도 돼요" },
+          { title: "글을 쓰면서 업로드", text: "PC에서 글을 열어 둔 채 왼쪽 칸에서 변경 사항을 보고 업로드해요" },
+        ],
+      },
+      {
+        kind: "ui",
+        items: [
+          { title: "변경 사항", text: "PC에서 메뉴를 누르면 왼쪽 칸만 바뀌고 보던 글이나 글 목록은 그대로 있어요. 다시 누르면 접혀요" },
+          { title: "업로드한 뒤", text: "PC에서는 빈 화면 대신 방금 올린 내용이 나와요" },
+        ],
+      },
+      { kind: "fix", items: [{ title: "광고", text: "글 관리에 로그인한 브라우저에서도 광고 코드를 부르던 문제를 고쳤어요. 내 블로그를 볼 때 내 광고가 뜨지 않아요" }] },
+    ],
+  },
+  {
     version: "1.16.2",
     date: "2026-12-28",
     title: "릴리스 노트를 닫을 때 나던 오류 고치기",

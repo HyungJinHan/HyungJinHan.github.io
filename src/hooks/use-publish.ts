@@ -77,6 +77,7 @@ export function usePublish({ posts, token, renew, refresh, onContent, onExpire }
         ({ planned, changed } = await planAll(changes, { files, posts, photos: photoStore.all() }, token, { isFinal: true }));
         return changed;
       });
+      show({ sha });
       onContent((content) => applyContent(content, planned));
       for (const { change, plan, sha } of planned) await cleanUp(change, plan, sha);
       // 앞의 배포는 GitHub 가 멈추고 이번 배포가 둘 다 담는다. 이제 이것만 지켜보면 된다

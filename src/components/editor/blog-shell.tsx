@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { AdNotice } from "@/components/ad-notice/ad-notice";
+import { AdScript } from "@/components/ad-notice/ad-script";
 import { SearchPanel } from "@/components/search/search-panel";
 import { LoadingArea } from "@/components/state/loading-area";
 import { OfflineToast } from "@/components/state/offline-toast";
@@ -8,7 +9,6 @@ import { PostCount } from "@/components/terminal/command-line";
 import { TerminalDock } from "@/components/terminal/terminal-dock";
 import { absoluteUrl, features, site } from "@/config/site";
 import { getOwner } from "@/lib/about";
-import { adScript } from "@/lib/ad-notice";
 import { getPosts } from "@/lib/posts";
 import { getExplorer, getRecentUpdates } from "@/lib/posts/explorer";
 import { getTagCounts } from "@/lib/posts/related";
@@ -29,13 +29,7 @@ export function BlogShell({ children }: { children: ReactNode }) {
   return (
     <PostCount value={postCount}>
       <ShellProvider folders={getExplorer()} tags={getTagCounts()}>
-        {features.adsenseClient && (
-          <script
-            async
-            src={adScript(features.adsenseClient)}
-            crossOrigin="anonymous"
-          />
-        )}
+        {features.adsenseClient && <AdScript client={features.adsenseClient} />}
         <link rel="alternate" type="application/atom+xml" title={site.title} href={absoluteUrl("/feed.xml")} />
         <TitleBar />
         <ActivityBar version={RELEASES[0].version} />

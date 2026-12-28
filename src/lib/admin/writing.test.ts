@@ -5,7 +5,7 @@ import type { Draft } from "./drafts";
 import { placeAfter, planInsert } from "./insert";
 import { readLines } from "./lines";
 import type { ManagedPost } from "./posts";
-import { changesPath, editPath, readRoute, findPath } from "./route";
+import { changesPath, commitPath, editPath, readRoute, findPath } from "./route";
 import { toRows } from "./rows";
 import { searchAll, searchSymbols, SYMBOLS, typedOf } from "./symbols";
 import { findSlash, searchSyntax, SYNTAX, bundleSyntax } from "./syntax";
@@ -50,6 +50,7 @@ test("글의 위치에 한글과 괄호가 있어도 주소로 오간다", () =>
   expect(readRoute(editPath(id, "tags"))).toEqual({ screen: "edit", id, part: "tags" });
   expect(readRoute(changesPath(id))).toEqual({ screen: "changes", id });
   expect(readRoute(changesPath())).toEqual({ screen: "changes", id: "" });
+  expect(readRoute(commitPath("8b8dba2"))).toEqual({ screen: "commit", sha: "8b8dba2" });
   expect(readRoute("#/edit/%")).toEqual({ screen: "list" });
 });
 

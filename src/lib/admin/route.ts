@@ -1,5 +1,6 @@
 const EDIT = "#/edit/";
 const CHANGES = "#/changes/";
+const COMMIT = "#/commit/";
 export const ABOUT_PATH = "#/about";
 export const BLOG_PATH = "#/blog";
 export const CONNECT_PATH = "#/connect";
@@ -21,7 +22,7 @@ export type Route =
   | { screen: "update"; /** 체험할 때 볼 경우 */ sample?: string }
   | { screen: "contact"; isList: boolean }
   | { screen: "releases"; version?: string }
-  | { screen: "list" } | { screen: "about" } | { screen: "blog" } | { screen: "connect" } | { screen: "edit"; id: string; part?: EditPart; /** 열면서 본문에서 찾을 말 */ find?: string; /** 새 글에 채워 넣을 틀 */ from?: string } | { screen: "changes"; id: string };
+  | { screen: "list" } | { screen: "about" } | { screen: "blog" } | { screen: "connect" } | { screen: "edit"; id: string; part?: EditPart; /** 열면서 본문에서 찾을 말 */ find?: string; /** 새 글에 채워 넣을 틀 */ from?: string } | { screen: "changes"; id: string } | { screen: "commit"; sha: string };
 
 /** 화면은 주소의 # 뒤로 정한다. 정적 사이트라 글마다 주소를 따로 만들 수 없다 */
 export const LIST_PATH = "#/";
@@ -33,6 +34,9 @@ export const startPath = (id: string, starter: string) => `${editPath(id)}/from/
 /** 글을 정하지 않으면 바뀐 글 가운데 첫 번째를 보인다 */
 export const changesPath = (id = "") => CHANGES + encodeURIComponent(id);
 
+/** 커밋 하나에서 바뀐 내용 */
+export const commitPath = (sha: string) => COMMIT + sha;
+
 export function readRoute(hash: string): Route {
   if (hash === ABOUT_PATH) return { screen: "about" };
   if (hash === BLOG_PATH) return { screen: "blog" };
@@ -40,6 +44,7 @@ export function readRoute(hash: string): Route {
   if (hash === CONTACT_PATH || hash === CONTACT_LIST_PATH) return { screen: "contact", isList: hash === CONTACT_LIST_PATH };
   if (hash === UPDATE_PATH || hash.startsWith(`${UPDATE_PATH}/`)) return { screen: "update", sample: hash.slice(UPDATE_PATH.length + 1) || undefined };
   if (hash === RELEASES_PATH || hash.startsWith(`${RELEASES_PATH}/`)) return { screen: "releases", version: hash.slice(RELEASES_PATH.length + 1) || undefined };
+  if (hash.startsWith(COMMIT)) return { screen: "commit", sha: hash.slice(COMMIT.length) };
   try {
     if (hash.startsWith(EDIT)) {
       const [id, part, word] = hash.slice(EDIT.length).split("/");

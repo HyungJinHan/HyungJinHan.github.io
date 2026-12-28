@@ -10,6 +10,7 @@ import type { Calendar } from "@/lib/archive/calendar";
 import type { VersionInfo } from "@/lib/template/versions";
 import { AdminHome } from "./admin-home";
 import { AdminShell } from "./admin-shell";
+import { ChangesSkeleton } from "./changes/changes-skeleton";
 import { ConnectScreen } from "./connect-screen";
 import { AccountStatus } from "./demo-badge";
 import { DemoScreen } from "./demo-screen";
@@ -27,7 +28,7 @@ export function AdminApp({ deployed, calendar, installed }: AdminAppProps) {
   const { screen } = useRoute();
   const isReady = admin.state.name === "ready";
   return (
-    <TemplateNews installed={installed} canNotify={isReady && screen === "list"} canOpenNotes={isReady && ["list", "changes"].includes(screen)}>
+    <TemplateNews installed={installed} canNotify={isReady && screen === "list"} canOpenNotes={isReady && ["list", "changes", "commit"].includes(screen)}>
       <AdminScreen {...admin} screen={screen} calendar={calendar} />
     </TemplateNews>
   );
@@ -54,6 +55,7 @@ function AdminScreen({ screen, calendar, state, login, demo, retry, logout, dism
       return (
         <AdminShell account={account} screen="list" status={<AccountStatus login={account.login} />} isLoading>
           {side === "files" && <PostSidebarSkeleton />}
+          {side === "changes" && <ChangesSkeleton />}
           <ListScreen account={account} isLoading>
             <PostListSkeleton />
           </ListScreen>

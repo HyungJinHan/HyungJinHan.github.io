@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, type MouseEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { FileTab, TabBar } from "@/components/editor/tab-bar";
 import { Icon } from "@/components/icons";
@@ -10,6 +10,9 @@ import { buttonStyle } from "@/components/ui/button";
 import { templateLinks } from "@/config/template";
 import { changesPath, CONTACT_PATH, releasePath, UPDATE_PATH } from "@/lib/admin/route";
 import { RECENT_COUNT, RELEASES, type Release } from "@/lib/releases";
+import { setAdminSide } from "@/hooks/use-admin-side";
+import { useSetting } from "@/hooks/use-root-data";
+import { isDesktop } from "@/hooks/use-media";
 import { fetchReleases } from "@/lib/template/fetch";
 import { groupReleases, releasesBetween } from "@/lib/template/versions";
 import { createRemote } from "@/lib/update/remote";
@@ -106,13 +109,21 @@ function VersionBar({ token, isFailed }: { token: string; isFailed: boolean }) {
   const { t } = useTranslation();
   const { installed, newer, mute } = useTemplateNews();
   const canGoBack = useCanGoBack(installed, token);
+  const [, setExplorer] = useSetting("explorer", "open");
+  /** PC 에서는 옆 칸만 연다 */
+  const openChanges = (event: MouseEvent) => {
+    if (!isDesktop()) return;
+    event.preventDefault();
+    setAdminSide("changes");
+    setExplorer("open");
+  };
   const current = t("쓰고 있는 버전은 {{version}}입니다.", { version: installed });
   if (!newer) {
     return (
       <div className="flex min-h-9 flex-wrap items-center justify-between gap-3 text-[15px] text-text-dim lg:text-sm">
         <p>{current}</p>
         {canGoBack && (
-          <a href={changesPath()} className={buttonStyle("outline")}>
+          <a href={changesPath()} onClick={openChanges} className={buttonStyle("outline")}>
             {t("되돌리기")}
           </a>
         )}

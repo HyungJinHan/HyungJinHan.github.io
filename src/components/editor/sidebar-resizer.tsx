@@ -6,7 +6,6 @@ import { ResizeHandle } from "@/components/ui/resize-handle";
 import { useSetting } from "@/hooks/use-root-data";
 import { resizeSidebar, useSidebarWidth } from "@/hooks/use-sidebar-width";
 import { SIDEBAR_WIDTH } from "@/lib/preferences";
-import { cn } from "@/lib/utils";
 
 /** 왼쪽 아이콘 줄의 너비 */
 const MENU = 48;
@@ -14,20 +13,20 @@ const MENU = 48;
 const CLOSE_BELOW = 120;
 
 /** PC 의 왼쪽 칸과 본문 사이의 선. 끌면 모든 화면의 왼쪽 칸이 함께 바뀌고, 접혀 있어도 끌면 열린다 */
-export function SidebarResizer({ isAlwaysOpen = false }: { /** 접지 않는 칸 */ isAlwaysOpen?: boolean }) {
+export function SidebarResizer() {
   const { t } = useTranslation();
   const width = useSidebarWidth();
   const [explorer, setExplorer] = useSetting("explorer", "open");
-  const isOpen = isAlwaysOpen || explorer === "open";
+  const isOpen = explorer === "open";
 
   const drag = ({ clientX }: PointerEvent) => {
     const wanted = clientX - MENU;
-    if (!isAlwaysOpen) setExplorer(wanted < CLOSE_BELOW ? "closed" : "open");
+    setExplorer(wanted < CLOSE_BELOW ? "closed" : "open");
     if (wanted >= CLOSE_BELOW) resizeSidebar(wanted);
   };
 
   return (
-    <div className={cn("fixed top-title bottom-status z-20 hidden lg:block", isAlwaysOpen ? "left-[calc(48px+var(--spacing-sidebar))]" : "left-side")}>
+    <div className="fixed top-title bottom-status left-side z-20 hidden lg:block">
       <ResizeHandle
         of="width"
         label={t("왼쪽 칸 너비")}

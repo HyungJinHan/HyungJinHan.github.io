@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Icon } from "@/components/icons";
 import { SIDE_ITEM } from "@/components/editor/nav-style";
-import { SideLink, SideMenu } from "@/components/editor/side-menu";
+import { SideMenu } from "@/components/editor/side-menu";
 import { SidebarToggle } from "@/components/editor/sidebar-toggle";
 import { SidebarResizer } from "@/components/editor/sidebar-resizer";
 import { StatusFrame, StatusLoading } from "@/components/editor/status-frame";
@@ -14,7 +14,6 @@ import { withBase } from "@/config/base-path";
 import { site } from "@/config/site";
 import { useAdminSide } from "@/hooks/use-admin-side";
 import { isDemo } from "@/lib/admin/demo";
-import { BLOG_PATH, changesPath, LIST_PATH } from "@/lib/admin/route";
 import { t } from "@/lib/i18n";
 import { CountBadge } from "@/components/ui/count-badge";
 import { AccountMenu, type Account } from "./account-menu";
@@ -30,7 +29,7 @@ export const BLOG = { href: withBase("/"), target: "_blank", rel: "noopener" };
 
 type AdminShellProps = {
   account: Account;
-  screen: "list" | "edit" | "changes" | "update" | "about" | "blog" | "contact" | "releases";
+  screen: "list" | "edit" | "changes" | "commit" | "update" | "about" | "blog" | "contact" | "releases";
   /** 아직 올리지 않은 것의 수 */
   changeCount?: number;
   /** 아래 상태 줄에 보일 것 */
@@ -47,13 +46,11 @@ export const changesLabel = (count: number) => (count ? t("변경 사항 {{count
 export function AdminShell({ account, screen, changeCount = 0, status, progress, isLoading, children }: AdminShellProps) {
   const { t } = useTranslation();
   const { side } = useAdminSide();
-  // 이 화면들의 왼쪽 칸에는 올릴 것과 버튼이 있어 접지 않는다
-  const hasOwnSide = screen === "changes" || screen === "update";
   return (
     <>
       <header className="fixed inset-x-0 top-0 z-30 hidden h-title items-center justify-center border-b bg-shell text-[13px] text-text-dim lg:flex">
         <WindowButtons />
-        {!hasOwnSide && <SidebarToggle />}
+        <SidebarToggle />
         {t("{{title}} 글 관리", { title: site.title })}
         <span className="ml-2.5">
           <DemoBadge />
@@ -71,17 +68,15 @@ export function AdminShell({ account, screen, changeCount = 0, status, progress,
           </>
         }
       >
-        <SideToggle side="files" icon="files" label={t("글 탐색기")} leaveTo={hasOwnSide ? LIST_PATH : undefined} />
-        <nav aria-label={t("메뉴")}>
-          <SideLink icon="branch" label={t("변경 사항")} description={changesLabel(changeCount)} href={changesPath()} isCurrent={hasOwnSide}>
-            {changeCount > 0 && <CountBadge count={changeCount} />}
-          </SideLink>
-        </nav>
-        <SideToggle side="blog" icon="sliders" label={t("블로그 관리")} leaveTo={hasOwnSide ? BLOG_PATH : undefined} />
+        <SideToggle side="files" icon="files" label={t("글 탐색기")} />
+        <SideToggle side="changes" icon="branch" label={t("변경 사항")} description={changesLabel(changeCount)}>
+          {changeCount > 0 && <CountBadge count={changeCount} />}
+        </SideToggle>
+        <SideToggle side="blog" icon="sliders" label={t("블로그 관리")} />
       </SideMenu>
-      {!hasOwnSide && side === "blog" && <BlogSidebar screen={screen} />}
+      {side === "blog" && <BlogSidebar screen={screen} />}
       {children}
-      <SidebarResizer isAlwaysOpen={hasOwnSide} />
+      <SidebarResizer />
       <StatusFrame branch={admin.branch}>
         {progress && <ProgressButton {...progress} />}
         {status}

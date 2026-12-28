@@ -19,6 +19,8 @@ export type UploadItem = {
 export type Upload = {
   id: string;
   startedAt: number;
+  /** 저장해서 생긴 커밋 */
+  sha?: string;
   items: UploadItem[];
   step: "save" | DeployStep | "done";
   failure?: { message: string; url?: string };

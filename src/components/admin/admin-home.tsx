@@ -1,10 +1,12 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { PostCount } from "@/components/terminal/command-line";
 import { useAdminSide } from "@/hooks/use-admin-side";
 import { useDrafts, useAboutDraft, useBlogDraft, useRemovals, useVisibilities } from "@/hooks/use-drafts";
+import { useIsDesktop } from "@/hooks/use-media";
+import { useScrollMemory } from "@/hooks/use-scroll-memory";
 import { useTemplateUpdate } from "@/hooks/use-template-update";
 import { usePublish } from "@/hooks/use-publish";
 import { useRoute } from "@/hooks/use-route";
@@ -13,7 +15,7 @@ import { toStarterDeletion } from "@/lib/admin/discard";
 import { originalOf, startFrom, toChoices } from "@/lib/admin/starters";
 import { removedFiles, toChanges, toAboutChange, toBlogChange } from "@/lib/admin/changes";
 import type { Content } from "@/lib/admin/content";
-import { createId, createStarterId, isStarter, draftStore, aboutStore, blogStore } from "@/lib/admin/drafts";
+import { ABOUT_ID, BLOG_ID, createId, createStarterId, isStarter, draftStore, aboutStore, blogStore } from "@/lib/admin/drafts";
 import { photoStore } from "@/lib/admin/photos/store";
 import type { RepoFile } from "@/lib/admin/github";
 import type { ManagedPost } from "@/lib/admin/posts";
@@ -23,7 +25,7 @@ import type { Calendar } from "@/lib/archive/calendar";
 import { AboutScreen } from "./about/about-screen";
 import { AdminShell } from "./admin-shell";
 import { BlogScreen } from "./blog/blog-screen";
-import { ChangesScreen } from "./changes/changes-screen";
+import { Changes } from "./changes/changes";
 import { ConfirmDialog, type Confirm } from "./confirm-dialog";
 import { ContactScreen } from "./contact/contact-screen";
 import { AccountStatus } from "./demo-badge";
@@ -82,11 +84,18 @@ export function AdminHome({ session, content: { posts: saved, aboutSha, blogSha,
   const route = useRoute();
   const target = findTarget(route.screen === "edit" ? route.id : null, [...posts, ...keptStarters], [...drafts, ...starterDrafts]);
   const start = route.screen === "edit" ? choices.find(({ id }) => id === route.from)?.document : undefined;
-  const isList = !target && !["changes", "update", "about", "blog", "contact", "releases"].includes(route.screen);
+  const isList = !target && !["changes", "commit", "update", "about", "blog", "contact", "releases"].includes(route.screen);
   const publisher = usePublish({ posts: saved, token: session.token, renew, refresh, onContent: changeContent, onExpire: expire });
   const isUpdate = route.screen === "update";
   const { installed } = useTemplateNews();
-  const updater = useTemplateUpdate({ isOpen: isUpdate, isStatusOpen: route.screen === "changes", sample: isUpdate ? route.sample : undefined, installed, token: session.token, renew, onExpire: expire });
+  const { side } = useAdminSide();
+  const isWide = useIsDesktop();
+  const changesScreen = route.screen === "changes" || route.screen === "commit" ? route.screen : undefined;
+  // 업데이트 화면의 «변경 사항»에는 업데이트로 바뀔 것이 나온다
+  const hasChanges = changesScreen !== undefined || (isWide && side === "changes" && !isUpdate);
+  /** 옆 칸에서 올릴 것. 고치고 있는 화면을 따라간다 */
+  const reviewed = route.screen === "changes" ? route.id : (target?.id ?? { about: ABOUT_ID, blog: BLOG_ID }[route.screen as string] ?? "");
+  const updater = useTemplateUpdate({ isOpen: isUpdate, isStatusOpen: hasChanges, sample: isUpdate ? route.sample : undefined, installed, token: session.token, renew, onExpire: expire });
   const rows = toRows(posts, drafts);
   const untouched = rows.filter(({ id, sha, changed }) => !changed && samples.some((file) => file.path === id && file.sha === sha));
   useEffect(() => {
@@ -94,11 +103,10 @@ export function AdminHome({ session, content: { posts: saved, aboutSha, blogSha,
   }, []);
   const list = useScrollMemory(isList);
 
-  const { side } = useAdminSide();
   const account = { login: session.login, onLogout };
   return (
     <PostCount value={posts.length}>
-      <PostSidebar target={target ?? undefined} posts={posts} drafts={drafts} isHidden={side !== "files" || ["changes", "update"].includes(route.screen)} onNew={openNew} />
+      <PostSidebar target={target ?? undefined} posts={posts} drafts={drafts} isHidden={side !== "files"} onNew={openNew} />
       <div ref={list} hidden={!isList}>
         <AdminShell
           account={account}
@@ -118,7 +126,8 @@ export function AdminHome({ session, content: { posts: saved, aboutSha, blogSha,
       </div>
       {target && (
         <EditScreen
-          key={target.id}
+          // 옆 칸의 «채우기»로 온 곳은 새로 열어야 간다
+          key={`${target.id} ${(route.screen === "edit" && route.part) || ""}`}
           target={target}
           openPart={route.screen === "edit" ? route.part : undefined}
           find={route.screen === "edit" ? route.find : undefined}
@@ -164,9 +173,11 @@ export function AdminHome({ session, content: { posts: saved, aboutSha, blogSha,
       {isUpdate && (
         <UpdateScreen updater={updater} account={account} changeCount={changes.length} postCount={posts.length} />
       )}
-      {route.screen === "changes" && (
-        <ChangesScreen
-          id={route.id}
+      {hasChanges && (
+        <Changes
+          screen={changesScreen}
+          id={reviewed}
+          sha={route.screen === "commit" ? route.sha : undefined}
           changes={changes}
           posts={saved}
           token={session.token}
@@ -194,22 +205,4 @@ export function AdminHome({ session, content: { posts: saved, aboutSha, blogSha,
       {updater.finished && !target && <DoneToast finished={updater.finished} onCelebrated={updater.celebrated} onClose={updater.dismiss} />}
     </PostCount>
   );
-}
-
-function useScrollMemory(shown: boolean) {
-  const top = useRef(0);
-  const box = useRef<HTMLDivElement>(null);
-  useLayoutEffect(() => {
-    if (shown) scrollTo(0, top.current);
-  }, [shown]);
-  useEffect(() => {
-    if (!shown) return;
-    const remember = () => {
-      // 목록을 감추면 화면이 짧아져 맨 위로 올라간다. 그것은 적지 않는다
-      if (!box.current?.hidden) top.current = scrollY;
-    };
-    addEventListener("scroll", remember, { passive: true });
-    return () => removeEventListener("scroll", remember);
-  }, [shown]);
-  return box;
 }

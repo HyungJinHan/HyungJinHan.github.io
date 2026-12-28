@@ -120,6 +120,26 @@ const COMMIT_LIMIT = 15;
 /** main 의 최근 커밋, 최신순 */
 export const listCommits = (token: string): Promise<Commit[]> => read(token, `/commits?sha=${admin.branch}&per_page=${COMMIT_LIMIT}`);
 
+export type CommitFile = {
+  filename: string;
+  status: string;
+  additions: number;
+  deletions: number;
+  /** 바뀐 뒤의 내용. 지웠으면 지우기 전의 내용 */
+  sha: string | null;
+  /** 그림이거나 너무 길면 없다 */
+  patch?: string;
+};
+export type CommitDetail = Commit & { files: CommitFile[] };
+
+/** GitHub 이 한 번에 알려 주는 파일의 수 */
+export const COMMIT_FILE_LIMIT = 300;
+/** 커밋 하나와 거기에서 바뀐 파일 */
+export const readCommit = async (token: string, sha: string): Promise<CommitDetail> => {
+  const { files = [], ...commit } = await read(token, `/commits/${encodeURIComponent(sha)}`);
+  return { ...commit, files };
+};
+
 export type Installation = { app_slug: string; html_url: string; account: { login: string }; permissions: Record<string, string> };
 
 /** 내 저장소에 설치한 글 관리 앱 */

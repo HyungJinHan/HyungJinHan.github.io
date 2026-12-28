@@ -91,6 +91,12 @@ const PATHS = {
       <path d="M3 6h7l2 2h9v11H3z"/>
     </>
   ),
+  commit: (
+    <>
+      <circle cx="12" cy="12" r="3.6" />
+      <path d="M3 12h5.4M15.6 12H21" />
+    </>
+  ),
   branch: (
     <><circle cx="7" cy="4.7" r="2.8"/><circle cx="7" cy="19.3" r="2.8"/><circle cx="17.3" cy="8.4" r="2.8"/><path d="M7 7.5v9M17.3 11.2c0 1.8-1.4 3.1-3.2 3.1H9.9A3 3 0 0 0 7 16.5"/></>
   ),
