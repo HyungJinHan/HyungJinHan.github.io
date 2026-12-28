@@ -45,7 +45,7 @@ export function ContactScreen({ isList, account, installed, changeCount, postCou
       <AdminBar account={account} title={title} back={isList && <BackLink href={CONTACT_PATH} label={t("문의하기로")} />}>
         <DemoBar />
       </AdminBar>
-      <main className="flex min-h-[calc(100dvh-var(--spacing-nav))] flex-col px-safe pb-nav lg:fixed lg:inset-x-0 lg:top-title lg:bottom-status transition-[left] duration-200 lg:left-side lg:min-h-0 lg:p-0">
+      <main className="flex min-h-[calc(100dvh-var(--spacing-nav))] flex-col px-safe pb-nav lg:fixed lg:inset-x-0 lg:top-title lg:bottom-progress transition-[left] duration-200 lg:left-side lg:min-h-0 lg:p-0">
         <TabBar>
           <ListTab />
           <FileTab icon={<Icon name="talk" size={14} />} title={title} />

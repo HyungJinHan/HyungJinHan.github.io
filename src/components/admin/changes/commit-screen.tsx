@@ -99,7 +99,7 @@ export function CommitScreen({ account, changeCount, ...view }: CommitScreenProp
       <AdminBar account={account} title={t("커밋")} back={<BackLink href={changesPath()} label={t("변경 사항으로")} />}>
         <DemoBar />
       </AdminBar>
-      <main className="flex min-h-[calc(100dvh-var(--spacing-nav))] flex-col px-safe pb-nav transition-[left] duration-200 lg:fixed lg:inset-x-0 lg:top-title lg:bottom-status lg:left-side lg:min-h-0 lg:p-0">
+      <main className="flex min-h-[calc(100dvh-var(--spacing-nav))] flex-col px-safe pb-nav transition-[left] duration-200 lg:fixed lg:inset-x-0 lg:top-title lg:bottom-progress lg:left-side lg:min-h-0 lg:p-0">
         <TabBar>
           <ListTab />
           <CommitTab {...view} />

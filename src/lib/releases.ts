@@ -29,6 +29,15 @@ export const SECTION_TITLE: Record<SectionKind, string> = {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.17.1",
+    date: "2026-12-28",
+    title: "어느 화면에서나 보이는 진행 상황",
+    sections: [
+      { kind: "ui", items: [{ title: "진행 상황", text: "PC 글 관리에서 업로드한 뒤 터미널을 닫아도, 어느 화면에서나 맨 아래 줄의 «진행 상황»을 눌러 다시 열어요" }] },
+      { kind: "fix", items: [{ title: "업로드 터미널", text: "PC에서 업로드하는 중에 다른 화면으로 가면 터미널이 사라지고, 변경 사항을 다시 눌러도 나오지 않던 문제를 고쳤어요" }] },
+    ],
+  },
+  {
     version: "1.17.0",
     date: "2026-12-28",
     title: "글을 보면서 여는 변경 사항",

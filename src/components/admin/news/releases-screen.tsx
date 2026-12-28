@@ -51,7 +51,7 @@ export function ReleasesScreen({ version, account, token, changeCount, postCount
       <AdminBar account={account} title={t("릴리스 노트")}>
         <DemoBar />
       </AdminBar>
-      <main className="flex min-h-[calc(100dvh-var(--spacing-nav))] flex-col px-safe pb-nav lg:fixed lg:inset-x-0 lg:top-title lg:bottom-status transition-[left] duration-200 lg:left-side lg:min-h-0 lg:p-0">
+      <main className="flex min-h-[calc(100dvh-var(--spacing-nav))] flex-col px-safe pb-nav lg:fixed lg:inset-x-0 lg:top-title lg:bottom-progress transition-[left] duration-200 lg:left-side lg:min-h-0 lg:p-0">
         <TabBar>
           <ListTab />
           <FileTab icon={<Icon name="news" size={14} />} title={t("릴리스 노트")} />

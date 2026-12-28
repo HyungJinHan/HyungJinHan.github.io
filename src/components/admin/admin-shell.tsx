@@ -1,6 +1,6 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useContext, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Icon } from "@/components/icons";
 import { SIDE_ITEM } from "@/components/editor/nav-style";
@@ -18,7 +18,7 @@ import { t } from "@/lib/i18n";
 import { CountBadge } from "@/components/ui/count-badge";
 import { AccountMenu, type Account } from "./account-menu";
 import { BlogSidebar } from "./blog-sidebar";
-import { ProgressButton } from "./changes/progress-panel";
+import { ProgressButton, ProgressContext } from "./changes/progress-panel";
 import type { Status } from "./changes/step-list";
 import { DemoBadge } from "./demo-badge";
 import { AdminSettings } from "./news/help-menu";
@@ -34,7 +34,7 @@ type AdminShellProps = {
   changeCount?: number;
   /** 아래 상태 줄에 보일 것 */
   status: ReactNode;
-  /** 진행 상황 창이 있는 화면. 상태 줄에 여닫는 버튼을 둔다 */
+  /** 진행 상황을 스스로 보이는 화면. 상태 줄에 여닫는 버튼을 둔다 */
   progress?: { status?: Status };
   isLoading?: boolean;
   children: ReactNode;
@@ -46,6 +46,8 @@ export const changesLabel = (count: number) => (count ? t("변경 사항 {{count
 export function AdminShell({ account, screen, changeCount = 0, status, progress, isLoading, children }: AdminShellProps) {
   const { t } = useTranslation();
   const { side } = useAdminSide();
+  const docked = useContext(ProgressContext);
+  const shownProgress = progress ?? docked;
   return (
     <>
       <header className="fixed inset-x-0 top-0 z-30 hidden h-title items-center justify-center border-b bg-shell text-[13px] text-text-dim lg:flex">
@@ -78,7 +80,7 @@ export function AdminShell({ account, screen, changeCount = 0, status, progress,
       {children}
       <SidebarResizer />
       <StatusFrame branch={admin.branch}>
-        {progress && <ProgressButton {...progress} />}
+        {shownProgress && <ProgressButton {...shownProgress} />}
         {status}
         {isLoading && <StatusLoading>{isDemo ? t("글을 불러오는 중") : t("GitHub에서 불러오는 중")}</StatusLoading>}
       </StatusFrame>

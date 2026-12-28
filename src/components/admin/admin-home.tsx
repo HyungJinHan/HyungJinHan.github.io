@@ -26,6 +26,7 @@ import { AboutScreen } from "./about/about-screen";
 import { AdminShell } from "./admin-shell";
 import { BlogScreen } from "./blog/blog-screen";
 import { Changes } from "./changes/changes";
+import { ProgressDock } from "./changes/upload-progress";
 import { ConfirmDialog, type Confirm } from "./confirm-dialog";
 import { ContactScreen } from "./contact/contact-screen";
 import { AccountStatus } from "./demo-badge";
@@ -106,103 +107,105 @@ export function AdminHome({ session, content: { posts: saved, aboutSha, blogSha,
   const account = { login: session.login, onLogout };
   return (
     <PostCount value={posts.length}>
-      <PostSidebar target={target ?? undefined} posts={posts} drafts={drafts} isHidden={side !== "files"} onNew={openNew} />
-      <div ref={list} hidden={!isList}>
-        <AdminShell
-          account={account}
-          screen="list"
-          changeCount={changes.length}
-          status={
-            <>
-              <AccountStatus login={session.login} />
-              <span className="ml-auto">{t("글 {{count}}개", { count: posts.length })}</span>
-            </>
-          }
-        >
-          <ListScreen account={account} onNew={openNew} onStarter={choices.length ? undefined : openStarter} changeCount={changes.length}>
-            <PostList rows={rows} samples={untouched} removedSamples={changes.find((change) => change.kind === "samples")} visibility={visibility} drafts={drafts} token={session.token} onNew={openNew} onStarter={choices.length ? undefined : openStarter} onExpire={expire} />
-          </ListScreen>
-        </AdminShell>
-      </div>
-      {target && (
-        <EditScreen
-          // 옆 칸의 «채우기»로 온 곳은 새로 열어야 간다
-          key={`${target.id} ${(route.screen === "edit" && route.part) || ""}`}
-          target={target}
-          openPart={route.screen === "edit" ? route.part : undefined}
-          find={route.screen === "edit" ? route.find : undefined}
-          start={start && startFrom(start)}
-          posts={posts}
-          drafts={drafts}
-          token={session.token}
-          account={account}
-          onExpire={expire}
-          changeCount={changes.length}
+      <ProgressDock publisher={publisher} changes={changes} hasOwn={route.screen === "changes" || isUpdate}>
+        <PostSidebar target={target ?? undefined} posts={posts} drafts={drafts} isHidden={side !== "files"} onNew={openNew} />
+        <div ref={list} hidden={!isList}>
+          <AdminShell
+            account={account}
+            screen="list"
+            changeCount={changes.length}
+            status={
+              <>
+                <AccountStatus login={session.login} />
+                <span className="ml-auto">{t("글 {{count}}개", { count: posts.length })}</span>
+              </>
+            }
+          >
+            <ListScreen account={account} onNew={openNew} onStarter={choices.length ? undefined : openStarter} changeCount={changes.length}>
+              <PostList rows={rows} samples={untouched} removedSamples={changes.find((change) => change.kind === "samples")} visibility={visibility} drafts={drafts} token={session.token} onNew={openNew} onStarter={choices.length ? undefined : openStarter} onExpire={expire} />
+            </ListScreen>
+          </AdminShell>
+        </div>
+        {target && (
+          <EditScreen
+            // 옆 칸의 «채우기»로 온 곳은 새로 열어야 간다
+            key={`${target.id} ${(route.screen === "edit" && route.part) || ""}`}
+            target={target}
+            openPart={route.screen === "edit" ? route.part : undefined}
+            find={route.screen === "edit" ? route.find : undefined}
+            start={start && startFrom(start)}
+            posts={posts}
+            drafts={drafts}
+            token={session.token}
+            account={account}
+            onExpire={expire}
+            changeCount={changes.length}
+          />
+        )}
+        {route.screen === "about" && (
+          <AboutScreen
+            sha={aboutSha}
+            draft={aboutDraft}
+            calendar={calendar}
+            postCount={saved.filter(({ status }) => status === "published").length}
+            posts={posts}
+            token={session.token}
+            account={account}
+            changeCount={changes.length}
+            onExpire={expire}
+          />
+        )}
+        {route.screen === "blog" && (
+          <BlogScreen
+            sha={blogSha}
+            draft={blogDraft}
+            token={session.token}
+            account={account}
+            changeCount={changes.length}
+            postCount={posts.length}
+            onExpire={expire}
+          />
+        )}
+        {route.screen === "contact" && (
+          <ContactScreen isList={route.isList} account={account} installed={installed} changeCount={changes.length} postCount={posts.length} />
+        )}
+        {route.screen === "releases" && (
+          <ReleasesScreen version={route.version} account={account} token={session.token} changeCount={changes.length} postCount={posts.length} />
+        )}
+        {isUpdate && (
+          <UpdateScreen updater={updater} account={account} changeCount={changes.length} postCount={posts.length} />
+        )}
+        {hasChanges && (
+          <Changes
+            screen={changesScreen}
+            id={reviewed}
+            sha={route.screen === "commit" ? route.sha : undefined}
+            changes={changes}
+            posts={saved}
+            token={session.token}
+            account={account}
+            publisher={publisher}
+            updater={updater}
+            installed={installed}
+            refresh={refresh}
+            onExpire={expire}
+          />
+        )}
+        <NewPostDialog
+          open={isChoosing}
+          choices={choices}
+          onStart={(choice) => {
+            setChoosing(false);
+            if (choice) location.hash = startPath(createId(), choice.id);
+            else openBlank();
+          }}
+          onDelete={(choice) => setDeleting(toStarterDeletion(choice))}
+          onClose={() => setChoosing(false)}
         />
-      )}
-      {route.screen === "about" && (
-        <AboutScreen
-          sha={aboutSha}
-          draft={aboutDraft}
-          calendar={calendar}
-          postCount={saved.filter(({ status }) => status === "published").length}
-          posts={posts}
-          token={session.token}
-          account={account}
-          changeCount={changes.length}
-          onExpire={expire}
-        />
-      )}
-      {route.screen === "blog" && (
-        <BlogScreen
-          sha={blogSha}
-          draft={blogDraft}
-          token={session.token}
-          account={account}
-          changeCount={changes.length}
-          postCount={posts.length}
-          onExpire={expire}
-        />
-      )}
-      {route.screen === "contact" && (
-        <ContactScreen isList={route.isList} account={account} installed={installed} changeCount={changes.length} postCount={posts.length} />
-      )}
-      {route.screen === "releases" && (
-        <ReleasesScreen version={route.version} account={account} token={session.token} changeCount={changes.length} postCount={posts.length} />
-      )}
-      {isUpdate && (
-        <UpdateScreen updater={updater} account={account} changeCount={changes.length} postCount={posts.length} />
-      )}
-      {hasChanges && (
-        <Changes
-          screen={changesScreen}
-          id={reviewed}
-          sha={route.screen === "commit" ? route.sha : undefined}
-          changes={changes}
-          posts={saved}
-          token={session.token}
-          account={account}
-          publisher={publisher}
-          updater={updater}
-          installed={installed}
-          refresh={refresh}
-          onExpire={expire}
-        />
-      )}
-      <NewPostDialog
-        open={isChoosing}
-        choices={choices}
-        onStart={(choice) => {
-          setChoosing(false);
-          if (choice) location.hash = startPath(createId(), choice.id);
-          else openBlank();
-        }}
-        onDelete={(choice) => setDeleting(toStarterDeletion(choice))}
-        onClose={() => setChoosing(false)}
-      />
-      <ConfirmDialog confirm={deleting} onClose={() => setDeleting(null)} />
-      {/* 글을 쓰는 중에는 미룬다 */}
-      {updater.finished && !target && <DoneToast finished={updater.finished} onCelebrated={updater.celebrated} onClose={updater.dismiss} />}
+        <ConfirmDialog confirm={deleting} onClose={() => setDeleting(null)} />
+        {/* 글을 쓰는 중에는 미룬다 */}
+        {updater.finished && !target && <DoneToast finished={updater.finished} onCelebrated={updater.celebrated} onClose={updater.dismiss} />}
+      </ProgressDock>
     </PostCount>
   );
 }

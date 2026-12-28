@@ -16,7 +16,6 @@ import { useScrollMemory } from "@/hooks/use-scroll-memory";
 import type { useTemplateUpdate } from "@/hooks/use-template-update";
 import { isSetting, type Change } from "@/lib/admin/changes";
 import { isPicked } from "@/lib/admin/picks";
-import { findRevertible } from "@/lib/admin/uploads";
 import { restore } from "@/lib/admin/discard";
 import type { RepoFile } from "@/lib/admin/github";
 import type { ManagedPost } from "@/lib/admin/posts";
@@ -40,11 +39,10 @@ import { CommitScreen, CommitTab, CommitView } from "./commit-screen";
 import { Differences } from "./diff-view";
 import { LinkNotice, Notice, StaleNotice } from "./notices";
 import { actionOf, PublishForm } from "./publish-form";
-import { ProgressPanel, ProgressRow } from "./progress-panel";
-import { PublishSteps } from "./publish-steps";
+import { ProgressRow } from "./progress-panel";
 import { SettingTable } from "./setting-table";
 import { toUndo } from "./undo";
-import { statusOf } from "./upload-row";
+import { latestStatus, UploadProgress } from "./upload-progress";
 
 type ChangesProps = {
   /** 열어 둔 화면. 옆 칸만 열려 있으면 없다 */
@@ -72,7 +70,7 @@ export function Changes({ screen, id, sha, changes, posts, token, account, publi
   const { t } = useTranslation();
   const isWide = useIsDesktop();
   const { side } = useAdminSide();
-  const { uploads, shown, isSaving, publish, revert, clear } = publisher;
+  const { uploads, shown, isSaving, publish } = publisher;
   const picks = usePicks();
   const picked = changes.filter((item) => isPicked(item, picks));
   const change = changes.find((item) => item.id === id) ?? picked[0] ?? changes[0];
@@ -96,17 +94,8 @@ export function Changes({ screen, id, sha, changes, posts, token, account, publi
   }, [isEmpty]);
   const list = useScrollMemory(screen === "changes" && !isWide);
 
-  // 설정을 또 고치고 있으면 그것부터 올리거나 버려야 한다
-  const revertible = isSaving || changes.some(({ kind }) => kind === "blog") ? undefined : findRevertible(uploads);
-  const askRevert = () =>
-    setConfirm({
-      title: t("적용하기 전으로 되돌릴까요?"),
-      description: t("블로그 설정만 되돌립니다. 그 뒤에 올린 글과 고친 내용은 그대로 둡니다."),
-      action: t("되돌리기"),
-      run: () => void revert(revertible!.item.applied!),
-    });
   const [latest] = shown;
-  const status = latest && statusOf(latest, latest.items.find(({ isPrivate }) => !isPrivate) ?? latest.items[0]);
+  const status = latestStatus(shown);
 
   const form = change && (
     <PublishForm
@@ -214,9 +203,7 @@ export function Changes({ screen, id, sha, changes, posts, token, account, publi
                   )}
                 </section>
               )}
-              <ProgressPanel onClear={clear}>
-                <PublishSteps uploads={shown} action={actionOf(targets, picked.length > 0)} onRevert={revertible && { upload: revertible.upload, run: askRevert }} />
-              </ProgressPanel>
+              <UploadProgress publisher={publisher} changes={changes} action={actionOf(targets, picked.length > 0)} />
               {/* 휴대폰에서는 달라진 부분을 먼저 본다 */}
               {!isWide && history}
             </main>

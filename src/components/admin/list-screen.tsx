@@ -38,7 +38,7 @@ export const ListScreen = ({ account, onNew, onStarter, changeCount, isLoading, 
       >
         <DemoBar />
       </AdminBar>
-      <div className="px-safe pb-nav transition-[padding] duration-200 lg:pt-title lg:pb-status lg:pl-side">
+      <div className="px-safe pb-nav transition-[padding] duration-200 lg:pt-title lg:pb-progress lg:pl-side">
         <TabBar className="sticky top-title z-10">
           <FileTab icon={<Icon name="list" size={14} />} title={t("글 목록")} />
         </TabBar>
