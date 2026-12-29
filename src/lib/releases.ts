@@ -29,6 +29,20 @@ export const SECTION_TITLE: Record<SectionKind, string> = {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.19.2",
+    date: "2026-12-29",
+    title: "블로그 설정이 미끄러지듯 움직여요",
+    sections: [
+      {
+        kind: "ui",
+        items: [
+          { title: "부드러운 이동", text: "블로그 설정에서 묶음 버튼을 누르면 뚝 끊기지 않고 그 자리까지 부드럽게 내려가요. 같은 화면 안에서 움직이는 것이 눈에 보여요" },
+          { title: "짧아진 안내", text: "설정을 찾는 칸의 안내 문구를 «설정 찾기»로 줄였어요. 이름이나 설명에 든 말로 찾는 것은 그대로예요" },
+        ],
+      },
+    ],
+  },
+  {
     version: "1.19.1",
     date: "2026-12-28",
     title: "거북이가 진심이 됐어요",

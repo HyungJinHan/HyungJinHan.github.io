@@ -6,7 +6,7 @@ import { filterStyle } from "@/components/ui/button";
 import { FIELD } from "@/components/ui/field";
 import { goToGroup, setSeenGroup, useAdminSide } from "@/hooks/use-admin-side";
 import { useScrollValue } from "@/hooks/use-scroll";
-import { scrollBoxOf } from "@/lib/scroll-box";
+import { glide, scrollBoxOf } from "@/lib/scroll-box";
 import { cn } from "@/lib/utils";
 
 /** 옮겨 간 묶음과 버튼 줄 사이 */
@@ -26,8 +26,10 @@ export function SettingsFinder({ groups, list, query, onQuery }: SettingsFinderP
   const { t } = useTranslation();
   const bar = useRef<HTMLDivElement>(null);
   const [pressed, setPressed] = useState(-1);
+  const [isMoving, setIsMoving] = useState(false);
+  const stopWaiting = useRef<() => void>(undefined);
   const isSearching = query.trim() !== "";
-  const seen = useScrollValue(() => readGroup(bar.current, list.current, pressed), 0);
+  const seen = useScrollValue(() => (isMoving ? pressed : readGroup(bar.current, list.current, pressed)), 0);
   const current = isSearching ? -1 : seen;
   // 다른 묶음으로 내려갔으면 누른 것은 잊는다
   if (pressed !== -1 && pressed !== seen) setPressed(-1);
@@ -39,10 +41,15 @@ export function SettingsFinder({ groups, list, query, onQuery }: SettingsFinderP
 
   const go = (index: number) => {
     // 첫 묶음은 화면의 제목부터 보이게 한다
-    if (index === 0) scrollBoxOf(list.current!).scrollTop = 0;
-    else scrollBelow(bar.current!, list.current!.children[index] as HTMLElement);
+    const top = index === 0 ? 0 : topBelow(bar.current!, list.current!.children[index] as HTMLElement);
     setPressed(index);
+    // 옮겨 가는 동안 지나치는 버튼이 차례로 켜지지 않게 누른 것만 켜 둔다
+    setIsMoving(true);
+    stopWaiting.current?.();
+    stopWaiting.current = glide(scrollBoxOf(list.current!), top, () => setIsMoving(false));
   };
+
+  useEffect(() => () => stopWaiting.current?.(), []);
 
   // 왼쪽 칸에서 고른 묶음. 찾던 중이면 모두 보이게 한 다음 옮긴다
   const { wanted } = useAdminSide();
@@ -63,7 +70,7 @@ export function SettingsFinder({ groups, list, query, onQuery }: SettingsFinderP
 
   return (
     <div className="max-lg:contents lg:sticky lg:top-0 lg:z-10 lg:mb-3 lg:flex lg:flex-row-reverse lg:items-center lg:justify-between lg:gap-4 lg:bg-editor">
-      <input type="search" aria-label={t("설정 찾기")} placeholder={t("이름과 설명으로 찾기")} value={query} onChange={(event) => onQuery(event.target.value)} className={cn(FIELD, "lg:w-60 lg:min-w-40")} />
+      <input type="search" aria-label={t("설정 찾기")} placeholder={t("설정 찾기")} value={query} onChange={(event) => onQuery(event.target.value)} className={cn(FIELD, "lg:w-60 lg:min-w-40")} />
       <div
         ref={bar}
         role="group"
@@ -80,12 +87,12 @@ export function SettingsFinder({ groups, list, query, onQuery }: SettingsFinderP
   );
 }
 
-/** 위에 붙은 버튼 줄에 가리지 않게 옮긴다. 휴대폰은 줄의 top 이 맨 윗줄의 높이다 */
-function scrollBelow(bar: HTMLElement, group: HTMLElement) {
+/** 위에 붙은 버튼 줄에 가리지 않는 자리. 휴대폰은 줄의 top 이 맨 윗줄의 높이다 */
+function topBelow(bar: HTMLElement, group: HTMLElement) {
   const box = scrollBoxOf(group);
   const top = box === document.documentElement ? 0 : box.getBoundingClientRect().top;
   const line = top + (parseFloat(getComputedStyle(bar).top) || 0) + bar.offsetHeight + GAP;
-  box.scrollTop += group.getBoundingClientRect().top - line;
+  return box.scrollTop + group.getBoundingClientRect().top - line;
 }
 
 /** 버튼 줄 바로 아래에 있는 묶음 */

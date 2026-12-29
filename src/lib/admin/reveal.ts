@@ -1,3 +1,5 @@
+import { scrollStyle } from "@/lib/scroll-box";
+
 type Place = { element: HTMLElement; top: number };
 
 const lineOf = (element: HTMLElement) => Number(element.dataset.line);
@@ -36,8 +38,7 @@ export function pointAt(scroller: HTMLElement, line: number) {
 }
 
 function show(scroller: HTMLElement, { element, top }: Place) {
-  const isStill = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  moveTo(scroller, top, isStill ? "auto" : "smooth");
+  moveTo(scroller, top, scrollStyle());
   element.animate(
     [
       { backgroundColor: FLASH, boxShadow: `0 0 0 4px ${FLASH}`, offset: 0 },
