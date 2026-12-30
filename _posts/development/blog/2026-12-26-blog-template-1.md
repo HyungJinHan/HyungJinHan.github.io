@@ -16,7 +16,9 @@ image:
 
 > [looks-like-code 템플릿](https://template.hyungjinhan.com/){: target="_blank" }
 >
-> 위 링크를 통해 블로그 템플릿을 체험할 수 있습니다.
+> 위 링크를 통해 블로그 템플릿을 체험할 수 있으며, Template Repository로 공개되어 있습니다.
+> 
+> 많은 이용 부탁드리며, 해당 템플릿은 꾸준히 업데이트 할 예정입니다.
 {: .prompt-tip}
 
 ## 블로그 리뉴얼을 시작하다
