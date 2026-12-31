@@ -88,10 +88,10 @@ Cloudflare Workers의 환경 변수로 깃허브 토큰을 비밀 값으로 넣�
 
 이제 준비는 완료했으니 기존의 md 글들을 리포에서 직접 불러와 게시글들의 목록을 만들었다.
 
-![PC 글 목록](/assets/img/posts/blog-template-2/blog-template-2-3.png){: width="70%" .align-left}
+![PC 글 목록](/assets/img/posts/blog-template-2/blog-template-2-3.png){: width="100%" .align-left}
 _PC 글 목록_
 
-![PC 글 쓰기](/assets/img/posts/blog-template-2/blog-template-2-4.png){: width="70%" .align-left}
+![PC 글 쓰기](/assets/img/posts/blog-template-2/blog-template-2-4.png){: width="100%" .align-left}
 _PC 글 쓰기_
 
 위와 같은 결과가 나왔고, 특히 여기서 신경을 많이 쓴 부분은 글 쓰기 부분이었다.
