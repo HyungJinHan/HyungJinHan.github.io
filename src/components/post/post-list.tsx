@@ -75,7 +75,7 @@ function PostRow({ post, number, isFirst }: { post: Post; number: number; isFirs
         </div>
       </div>
       {image && (
-        <span className="relative w-19 shrink-0 overflow-hidden rounded sm:w-30">
+        <span className="on-white w-19 shrink-0 rounded sm:w-30">
           <img
             src={still ?? withBase(image.path)}
             {...getImageSources(image.path, IMAGE_SIZES)}
@@ -83,7 +83,7 @@ function PostRow({ post, number, isFirst }: { post: Post; number: number; isFirs
             width={120}
             height={66}
             loading={isFirst ? "eager" : "lazy"}
-            className="h-auto max-h-[52px] w-full rounded bg-white object-contain sm:max-h-[66px]"
+            className="h-auto max-h-[52px] w-full object-contain sm:max-h-[66px]"
           />
           {/* GIF 는 마우스를 올린 글에서만 받아 움직인다 */}
           {still && <span className="gif-on-hover" style={{ "--gif": `url("${withBase(encodeURI(image.path))}")` } as CSSProperties} />}

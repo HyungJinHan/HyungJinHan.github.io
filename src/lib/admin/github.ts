@@ -116,7 +116,7 @@ export type Commit = { sha: string; /** 체험할 때 올린 것에는 없다 */
 export const lastCommit = async (token: string, path: string): Promise<Commit | undefined> =>
   (await read(token, `/commits?sha=${admin.branch}&path=${encodeURIComponent(path)}&per_page=1`))[0];
 
-const COMMIT_LIMIT = 15;
+export const COMMIT_LIMIT = 15;
 /** main 의 최근 커밋, 최신순 */
 export const listCommits = (token: string): Promise<Commit[]> => read(token, `/commits?sha=${admin.branch}&per_page=${COMMIT_LIMIT}`);
 

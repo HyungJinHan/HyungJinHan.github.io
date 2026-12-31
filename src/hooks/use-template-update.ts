@@ -10,8 +10,10 @@ import { RequestError, TokenRejectedError } from "@/lib/admin/github";
 import { ConflictError } from "@/lib/admin/plan";
 import { changesPath, readRoute } from "@/lib/admin/route";
 import { t } from "@/lib/i18n";
+import { holdRenewal } from "@/lib/renew";
 import { compareVersions, particleOf } from "@/lib/template/versions";
 import type { Pick } from "@/lib/update/merge";
+import type { MadeCommit } from "@/lib/update/made";
 import { clashKeys, isWorkflow, makePlan, mapFew, resolve, type Picks, type ReadBlob, type UpdateFile } from "@/lib/update/plan";
 import { createRemote, markUpdate, type Applied, type Permission, type Remote } from "@/lib/update/remote";
 import { canRevert } from "@/lib/update/revert";
@@ -25,7 +27,7 @@ export type Plan = {
   read: ReadBlob;
   permission: Permission;
 };
-export type Progress = { kind: Plan["kind"]; from: string; to: string } & { step: "save" | DeployStep | "done"; failure?: { message: string; url?: string } };
+export type Progress = { kind: Plan["kind"]; from: string; to: string; startedAt: number; /** 저장해서 생긴 커밋 */ sha?: string } & { step: "save" | DeployStep | "done"; failure?: { message: string; url?: string } };
 
 /** 방금 끝난 일. 열려 있는 화면은 아직 그 앞 버전이다 */
 export type Finished = { kind: Plan["kind"]; to: string } & { /** 아직 축하하지 않았다 */ isNew: boolean };
@@ -80,6 +82,10 @@ async function readVersion(remote: Remote) {
 export function useTemplateUpdate({ isOpen, isStatusOpen, sample, installed, token, renew, onExpire }: Options) {
   const [plan, setPlan] = useState<Plan | null>(null);
   const [progress, setProgress] = useState<Progress | null>(null);
+  /** 화면에서 지운 진행 상황 */
+  const [cleared, setCleared] = useState<Progress>();
+  /** 이 화면에서 업데이트하거나 되돌린 커밋, 최신순 */
+  const [made, setMade] = useState<MadeCommit[]>([]);
   const [picks, setPicks] = useState<Picks>({});
   const [failure, setFailure] = useState<string>();
   const [attempt, setAttempt] = useState(0);
@@ -116,7 +122,7 @@ export function useTemplateUpdate({ isOpen, isStatusOpen, sample, installed, tok
       state = { ...state, ...next };
       if (!signal.aborted) setProgress(state);
     };
-    show({ step: "build" });
+    show({ step: "build", sha: commit });
     try {
       await remote.current!.follow(commit, (step) => show({ step }), signal);
       show({ step: "done" });
@@ -142,7 +148,7 @@ export function useTemplateUpdate({ isOpen, isStatusOpen, sample, installed, tok
       const applied = await remote.current!.applied();
       if (signal.aborted) return;
       // 저장소는 새 버전인데 열려 있는 화면은 이전 버전이다. 아직 만드는 중이거나 만들지 못했다
-      if (applied?.to === current && compareVersions(current, installed) > 0) await follow(applied.commit, { kind: "update", from: applied.from, to: applied.to, step: "build" }, signal);
+      if (applied?.to === current && compareVersions(current, installed) > 0) await follow(applied.commit, { kind: "update", from: applied.from, to: applied.to, startedAt: Date.now(), step: "build" }, signal);
       else leave();
     } catch (error) {
       if (!signal.aborted) setFailure(fail(error));
@@ -200,7 +206,7 @@ export function useTemplateUpdate({ isOpen, isStatusOpen, sample, installed, tok
     running.current?.abort();
     const { signal } = (running.current = new AbortController());
     const { kind, from, to, files, read } = target;
-    const first: Progress = { kind, from, to, step: "save" };
+    const first: Progress = { kind, from, to, startedAt: Date.now(), step: "save" };
     setFailure(undefined);
     setProgress(first);
     openTerminal();
@@ -213,11 +219,15 @@ export function useTemplateUpdate({ isOpen, isStatusOpen, sample, installed, tok
       const resolved = await mapFew(files, async (file) => ({ path: file.path, content: await resolve(file, chosen, read) }));
       const version = { version: to, particle: particleOf(to, "로") };
       const title = kind === "update" ? t("chore: 템플릿 {{version}}{{particle}} 업데이트", version) : t("chore: 템플릿 {{version}}{{particle}} 되돌리기", version);
-      const commit = await remote.current!.commit(kind === "update" ? markUpdate(title, from, to) : title, async (now) => {
-        const shas = new Map(now.map(({ path, sha }) => [path, sha]));
-        if (files.some(({ path, mine }) => shas.get(path) !== mine)) throw new ConflictError();
-        return resolved.flatMap(({ path, content }) => (content === undefined ? [] : [{ path, content }]));
-      });
+      const message = kind === "update" ? markUpdate(title, from, to) : title;
+      const commit = await holdRenewal(() =>
+        remote.current!.commit(message, async (now) => {
+          const shas = new Map(now.map(({ path, sha }) => [path, sha]));
+          if (files.some(({ path, mine }) => shas.get(path) !== mine)) throw new ConflictError();
+          return resolved.flatMap(({ path, content }) => (content === undefined ? [] : [{ path, content }]));
+        }),
+      );
+      setMade((before) => [{ sha: commit, commit: { message, committer: { date: new Date().toISOString() } }, parents: [], files: remote.current!.changes?.(commit) }, ...before]);
       await follow(commit, first, signal);
     } catch (error) {
       if (!signal.aborted) setProgress({ ...first, failure: { message: fail(error) } });
@@ -243,9 +253,15 @@ export function useTemplateUpdate({ isOpen, isStatusOpen, sample, installed, tok
   };
 
   const isRunning = progress !== null && progress.step !== "done" && !progress.failure;
+  const shown = progress !== cleared ? progress : null;
   return {
     plan,
     progress,
+    /** 진행 상황에 보일 것 */
+    shown,
+    /** 끝난 것만 진행 상황에서 지운다 */
+    clear: shown && !isRunning ? () => setCleared(shown) : undefined,
+    made,
     picks,
     isRunning,
     failure,

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type MouseEvent } from "react";
+import { useEffect, useLayoutEffect, useState, type MouseEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { FileTab, TabBar } from "@/components/editor/tab-bar";
 import { Icon } from "@/components/icons";
@@ -21,7 +21,7 @@ import type { Account } from "../account-menu";
 import { AdminBar } from "../admin-bar";
 import { AdminShell } from "../admin-shell";
 import { AccountStatus, DemoBar } from "../demo-badge";
-import { ListTab } from "../list-tab";
+import { CloseTab, ListTab } from "../list-tab";
 import { MobileNav } from "../mobile-nav";
 import { useTemplateNews } from "./template-news";
 
@@ -33,9 +33,10 @@ export function ReleasesScreen({ version, account, token, changeCount, postCount
   const newer = useNewerReleases();
   const groups = groupReleases([...(newer.releases ?? []), ...RELEASES]);
   // 휴대폰에서 목록을 내려 둔 채로 열어도 맨 위부터 보인다
-  useEffect(() => {
+  const hasVersion = version !== undefined;
+  useLayoutEffect(() => {
     scrollTo(0, 0);
-  }, []);
+  }, [hasVersion]);
   return (
     <AdminShell
       account={account}
@@ -54,7 +55,9 @@ export function ReleasesScreen({ version, account, token, changeCount, postCount
       <main className="flex min-h-[calc(100dvh-var(--spacing-nav))] flex-col px-safe pb-nav lg:fixed lg:inset-x-0 lg:top-title lg:bottom-progress transition-[left] duration-200 lg:left-side lg:min-h-0 lg:p-0">
         <TabBar>
           <ListTab />
-          <FileTab icon={<Icon name="news" size={14} />} title={t("릴리스 노트")} />
+          <FileTab icon={<Icon name="news" size={14} />} title={t("릴리스 노트")}>
+            <CloseTab />
+          </FileTab>
         </TabBar>
         <div className="min-h-0 flex-1 px-4 pt-5 pb-8 lg:overflow-y-auto lg:px-9 lg:pt-6.5">
           <div className="mx-auto mb-6 max-w-[860px]">

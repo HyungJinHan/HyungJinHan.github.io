@@ -13,11 +13,10 @@ import { isPostPath } from "@/lib/posts/translation";
 import { isSameTab, nextOf, withTab } from "@/lib/tabs";
 import { cn } from "@/lib/utils";
 import { useShell } from "./shell-context";
-import { FileTab, TAB, TabBar } from "./tab-bar";
+import { CLOSE, FileTab, TAB, TabBar } from "./tab-bar";
 
 type OpenTabsProps = { title: ReactNode; icon: ReactNode; isHome?: boolean; hasProblem?: boolean; isLoading?: boolean };
 
-const CLOSE = "shrink-0 rounded transition-colors hover:bg-hover";
 /** 화면이 바뀌면 탭 줄도 새로 그려지므로 옆으로 밀어 둔 자리를 기억한다 */
 let scrolled = 0;
 

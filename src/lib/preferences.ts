@@ -6,7 +6,7 @@ import { LANGUAGES, type Language } from "@/lib/languages";
 export type RootData = {
   /** 지금 보이는 모양. 고른 것이 자동이면 기기를 따른다 */
   theme: "dark" | "light";
-  color: "one" | "github" | "dracula" | "catppuccin";
+  color: "one" | "github" | "dracula" | "catppuccin" | "solarized" | "tokyo-night" | "gruvbox" | "everforest";
   os: "mac" | "windows" | "linux";
   themeChoice: "auto" | RootData["theme"];
   osChoice: "auto" | RootData["os"];
@@ -26,6 +26,10 @@ export const BROWSER_COLOR: Record<RootData["color"], Record<RootData["theme"], 
   github: { dark: "#010409", light: "#f6f8fa" },
   dracula: { dark: "#21222c", light: "#efeddc" },
   catppuccin: { dark: "#181825", light: "#e6e9ef" },
+  solarized: { dark: "#00212b", light: "#eee8d5" },
+  "tokyo-night": { dark: "#16161e", light: "#d6d8df" },
+  gruvbox: { dark: "#1d2021", light: "#f2e5bc" },
+  everforest: { dark: "#232a2e", light: "#e1e7dd" },
 };
 
 /**

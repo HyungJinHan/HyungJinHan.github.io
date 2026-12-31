@@ -2,7 +2,7 @@ import { template } from "@/config/template";
 import { t } from "@/lib/i18n";
 import { ConnectionError } from "../admin/auth";
 import { followDeploy, type DeployStep } from "../admin/deploy";
-import { commit, findInstallation, lastCommit, listFiles, readBlob, RequestError, type FileChange, type RepoFile } from "../admin/github";
+import { commit, findInstallation, lastCommit, listFiles, readBlob, RequestError, type CommitFile, type FileChange, type RepoFile } from "../admin/github";
 import { fetchLatest } from "../template/fetch";
 
 export type Source = "mine" | "template";
@@ -20,6 +20,8 @@ export type Remote = {
   applied: () => Promise<Applied | null>;
   permission: () => Promise<Permission>;
   commit: (message: string, prepare: (files: RepoFile[]) => Promise<FileChange[]>) => Promise<string>;
+  /** 커밋에서 바뀐 파일. 체험할 때만 있고, 실제 커밋은 GitHub 에서 읽는다 */
+  changes?: (commit: string) => CommitFile[];
   follow: (commit: string, onStep: (step: DeployStep) => void, signal: AbortSignal) => Promise<void>;
 };
 

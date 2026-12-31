@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { BROWSER_COLOR } from "./preferences";
 
 const css = readFileSync("src/app/theme.css", "utf8");
-const palettes = [...css.matchAll(/^(?:\[data-color="(\w+)"\])?\[data-theme="(\w+)"\] \{([^}]+)\}/gm)].map(
+const palettes = [...css.matchAll(/^(?:\[data-color="([\w-]+)"\])?\[data-theme="(\w+)"\] \{([^}]+)\}/gm)].map(
   ([, color = "one", theme, body]) => ({
     name: `${color} ${theme}`,
     color,

@@ -9,7 +9,7 @@ import { withBase } from "@/config/base-path";
 import { toKstIso } from "@/lib/posts/date";
 import { Message } from "./message";
 
-/** 새로 배포한 뒤 옛 파일을 찾다가 멈춘 것일 수 있어 화면을 통째로 다시 받는다 */
+/** 새로 배포한 뒤 이전 파일을 찾다가 멈춘 것일 수 있어 화면을 통째로 다시 받는다. 처음 한 번은 저절로 받는다 (renew.ts) */
 const reload = () => location.reload();
 const goHome = () => {
   location.pathname = withBase("/");
@@ -17,8 +17,11 @@ const goHome = () => {
 
 export function ErrorMessage({ error }: { error: unknown }) {
   const { t } = useTranslation();
+  // 저절로 새로 받는 동안에는 오류 화면이 번쩍이지 않게 기다린다
+  const isRenewing = error instanceof Error && error.name === "ChunkLoadError";
   return (
     <Message
+      className={isRenewing ? "animate-[fade-in_0.2s_ease_2s_backwards]" : undefined}
       art={<Bug />}
       title={t("화면을 그리다가 문제가 생겼습니다.")}
       detail={t("잠깐 생긴 문제라면 다시 시도했을 때 열립니다.")}

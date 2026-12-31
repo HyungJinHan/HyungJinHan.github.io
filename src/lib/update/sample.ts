@@ -1,5 +1,6 @@
 import { DeployError } from "../admin/deploy";
-import type { FileChange, RepoFile } from "../admin/github";
+import type { CommitFile, FileChange, RepoFile } from "../admin/github";
+import { toPatch } from "../admin/patch";
 import { t } from "../i18n";
 import { readMark, type Applied, type Remote } from "./remote";
 
@@ -41,6 +42,13 @@ const wait = (time: number, signal: AbortSignal) =>
     signal.addEventListener("abort", () => (clearTimeout(timer), reject(signal.reason)), { once: true });
   });
 
+const createId = () => Array.from(crypto.getRandomValues(new Uint8Array(20)), (byte) => byte.toString(16).padStart(2, "0")).join("");
+
+const compare = (before: Tree, after: Tree): CommitFile[] =>
+  [...new Set([...Object.keys(before), ...Object.keys(after)])]
+    .filter((path) => before[path] !== after[path])
+    .map((path) => ({ filename: path, status: !(path in after) ? "removed" : path in before ? "modified" : "added", sha: null, ...toPatch(before[path] ?? "", after[path] ?? "") }));
+
 /** 새 버전이 나온 것처럼 보여 준다. 파일은 여기 적은 것뿐이고, 저장소와 내 컴퓨터는 읽지도 쓰지도 않는다 */
 export function createSample(name: string | undefined, installed: string): Remote {
   const kind = CASES.find((item) => item === name);
@@ -55,6 +63,7 @@ export function createSample(name: string | undefined, installed: string): Remot
     });
   const commits = new Map<string, Tree>([["main-0", mine]]);
   let head = "main-0";
+  const parents = new Map<string, string>();
   let applied: Applied | null = null;
   let asked = 0;
   return {
@@ -72,12 +81,14 @@ export function createSample(name: string | undefined, installed: string): Remot
         else tree[path] = String(content);
       }
       const parent = head;
-      head = `main-${commits.size}`;
+      head = createId();
+      parents.set(head, parent);
       commits.set(head, tree);
       const mark = readMark(message);
       applied = mark && { commit: head, parent, date: new Date().toISOString(), ...mark };
       return head;
     },
+    changes: (commit) => compare(commits.get(parents.get(commit)!)!, commits.get(commit)!),
     follow: async (_, onStep, signal) => {
       await wait(BUILD_TIME, signal);
       if (kind === "fail" && applied) throw new DeployError(t("블로그를 만들지 못했습니다."), "https://github.com");

@@ -11,7 +11,7 @@ import type { Account } from "../account-menu";
 import { AdminBar } from "../admin-bar";
 import { AdminShell } from "../admin-shell";
 import { AccountStatus, DemoBar } from "../demo-badge";
-import { ListTab } from "../list-tab";
+import { CloseTab, ListTab } from "../list-tab";
 import { MobileNav } from "../mobile-nav";
 
 type ContactScreenProps = {
@@ -48,7 +48,9 @@ export function ContactScreen({ isList, account, installed, changeCount, postCou
       <main className="flex min-h-[calc(100dvh-var(--spacing-nav))] flex-col px-safe pb-nav lg:fixed lg:inset-x-0 lg:top-title lg:bottom-progress transition-[left] duration-200 lg:left-side lg:min-h-0 lg:p-0">
         <TabBar>
           <ListTab />
-          <FileTab icon={<Icon name="talk" size={14} />} title={title} />
+          <FileTab icon={<Icon name="talk" size={14} />} title={title}>
+            <CloseTab />
+          </FileTab>
         </TabBar>
         <div className="@container min-h-0 flex-1 px-4 pt-5 pb-8 lg:overflow-y-auto lg:px-9 lg:pt-6.5">
           {/* 목록을 보고 돌아와도 적던 문의가 남아 있게 감추기만 한다 */}

@@ -19,7 +19,7 @@ import { ChangedDot } from "../changed-dot";
 import { DemoBar } from "../demo-badge";
 import { LoadFailed } from "../editor/load-failed";
 import { SavedNotice, savedText } from "../editor/saved-notice";
-import { ListTab } from "../list-tab";
+import { CloseTab, ListTab } from "../list-tab";
 import { MobileNav } from "../mobile-nav";
 import { UploadLink } from "../upload-link";
 import { BlogSettingsForm } from "./blog-settings-form";
@@ -84,6 +84,7 @@ export function BlogScreen({ sha, draft, token, account, changeCount, postCount,
           <ListTab />
           <FileTab icon={<Icon name="sliders" size={14} />} title={t("블로그 설정")}>
             {changed && <ChangedDot />}
+            <CloseTab />
           </FileTab>
           {changed && (
             <div className="ml-auto flex items-center gap-1">

@@ -36,6 +36,7 @@ export function PostHeader({ post, minutes, isExample }: PostHeaderProps) {
       <Name of={post.categories} />
     </>
   );
+  const size = post.image && getImageSize(post.image.path);
   const still = post.image && getStill(post.image.path);
   const published = formatDate(post.date);
   const updated = post.updatedAt && formatDate(post.updatedAt);
@@ -67,16 +68,20 @@ export function PostHeader({ post, minutes, isExample }: PostHeaderProps) {
       </div>
       {post.image && (
         <div {...part("image")}>
-          <picture>
+          {/* 그림이 뜨기 전에도 자리를 잡아 두어, 늦게 떠도 본문이 밀리지 않는다 */}
+          <picture
+            style={size ? { aspectRatio: size.width / size.height, width: `min(100%, ${size.width}px, var(--cover) * ${size.width / size.height})` } : undefined}
+            className="on-white mx-auto block w-fit max-w-full rounded-md [--cover:200px] lg:[--cover:340px]"
+          >
             {still && <source media="(prefers-reduced-motion: reduce)" srcSet={still} />}
             <img
               src={withBase(post.image.path)}
               alt={post.image.alt}
-              {...getImageSize(post.image.path)}
+              {...size}
               {...getImageSources(post.image.path)}
               fetchPriority={isExample ? undefined : "high"}
               loading={isExample ? "lazy" : undefined}
-              className="mx-auto h-auto max-h-[200px] w-auto max-w-full rounded-md bg-white lg:max-h-[340px]"
+              className={size ? "size-full" : "h-auto max-h-(--cover) w-auto max-w-full"}
             />
           </picture>
         </div>

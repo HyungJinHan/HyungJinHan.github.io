@@ -55,7 +55,11 @@ export function PostContent({ html, language = defaultLanguage, className }: Pos
         onClick={() => dialog.current?.close()}
         className="m-auto max-h-[92dvh] max-w-[94vw] cursor-zoom-out bg-transparent outline-none backdrop:bg-black/70 open:animate-fade-in"
       >
-        {image && <img src={image.src} alt={image.alt} className="max-h-[92dvh] max-w-full rounded-md bg-white object-contain" />}
+        {image && (
+          <span className="on-white block rounded-md">
+            <img src={image.src} alt={image.alt} className="max-h-[92dvh] max-w-full object-contain" />
+          </span>
+        )}
       </dialog>
     </>
   );

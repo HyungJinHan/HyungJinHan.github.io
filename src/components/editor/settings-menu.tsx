@@ -12,10 +12,10 @@ import { template, templateLinks } from "@/config/template";
 import { useSetting } from "@/hooks/use-root-data";
 import type { RootData } from "@/lib/preferences";
 import { cn } from "@/lib/utils";
+import { ColorChoice } from "./color-choice";
 import { LanguageMenu } from "./language-menu";
 
 export const THEMES: Record<RootData["themeChoice"], string> = { auto: "자동", light: "밝게", dark: "어둡게" };
-export const COLORS: Record<RootData["color"], string> = { one: "One", github: "GitHub", dracula: "Dracula", catppuccin: "Catppuccin" };
 const SYSTEMS: Record<RootData["osChoice"], string> = { auto: "자동", mac: "맥", windows: "윈도우", linux: "리눅스" };
 
 type SettingsMenuProps = {
@@ -49,7 +49,7 @@ export const SettingsMenu = ({ className, hasNews, version, hasCredit, children 
     >
       <div className="divide-y px-2.5">
         <Choice name="themeChoice" initial="auto" label={t("밝기")} options={THEMES} />
-        <Choice name="color" initial="one" label={t("색 테마")} options={COLORS} />
+        <Colors label={t("색 테마")} />
         <Choice name="osChoice" initial="auto" label={t("화면 모양")} options={SYSTEMS} />
       </div>
       {site.languages.length > 1 && (
@@ -83,7 +83,21 @@ export const TemplateTitle = ({ version }: { version: string }) => (
   </div>
 );
 
-type ChoiceName = "themeChoice" | "color" | "osChoice";
+const CHOICE_LABEL = "mb-[7px] text-xs text-text-dim";
+
+function Colors({ label }: { label: string }) {
+  const labelId = useId();
+  return (
+    <div className="py-2.5">
+      <div id={labelId} className={CHOICE_LABEL}>
+        {label}
+      </div>
+      <ColorChoice labelledBy={labelId} />
+    </div>
+  );
+}
+
+type ChoiceName = "themeChoice" | "osChoice";
 type ChoiceProps<K extends ChoiceName> = {
   name: K;
   initial: RootData[K];
@@ -97,7 +111,7 @@ function Choice<K extends ChoiceName>({ name, initial, label, options }: ChoiceP
   const [value, setValue] = useSetting(name, initial);
   return (
     <div className="py-2.5">
-      <div id={labelId} className="mb-[7px] text-xs text-text-dim">
+      <div id={labelId} className={CHOICE_LABEL}>
         {label}
       </div>
       <RadioGroup.Root

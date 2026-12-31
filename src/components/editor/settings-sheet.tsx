@@ -10,15 +10,15 @@ import { BottomPanel } from "@/components/ui/bottom-panel";
 import { templateMenu } from "@/config/navigation";
 import { site } from "@/config/site";
 import { template, templateLinks } from "@/config/template";
-import { useRootData, useSetting } from "@/hooks/use-root-data";
+import { useSetting } from "@/hooks/use-root-data";
 import { cn } from "@/lib/utils";
 import { LANGUAGES } from "@/lib/languages";
 import type { RootData } from "@/lib/preferences";
+import { ColorChoice } from "./color-choice";
 import { SHEET_ROW } from "./nav-style";
-import { COLORS, THEMES } from "./settings-menu";
+import { THEMES } from "./settings-menu";
 
 const LANGUAGE_NAMES = Object.fromEntries(site.languages.map((language) => [language, LANGUAGES[language].name]));
-const SWATCHES = ["bg-syntax-keyword", "bg-syntax-string", "bg-syntax-function", "bg-syntax-number", "bg-hash"];
 
 type SettingsSheetProps = {
   open: boolean;
@@ -89,27 +89,17 @@ const BrightnessList = () => {
   );
 };
 
-function ColorList() {
+const ColorList = () => {
   const { t } = useTranslation();
-  const theme = useRootData("theme", "dark");
   return (
-    <ChoiceList
-      name="color"
-      initial="one"
-      label={t("색 테마")}
-      command="theme --color"
-      options={COLORS}
-      renderNote={(option) => (
-        // 이 두 속성이 있으면 그 테마의 색으로 칠해진다 (theme.css)
-        <span aria-hidden="true" data-color={option} data-theme={theme} className="flex gap-[5px] rounded border border-line bg-editor px-[7px] py-[5px]">
-          {SWATCHES.map((color) => (
-            <span key={color} className={`size-2.5 rounded-xs ${color}`} />
-          ))}
-        </span>
-      )}
-    />
+    <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain pt-2">
+      <div className="px-4 pb-1">
+        <CommandLine command="theme --color" />
+      </div>
+      <ColorChoice label={t("색 테마")} isSheet />
+    </div>
   );
-}
+};
 
 const LanguageList = () => {
   const { t } = useTranslation();
@@ -126,7 +116,7 @@ const LanguageList = () => {
   );
 };
 
-type ChoiceName = "themeChoice" | "color" | "language";
+type ChoiceName = "themeChoice" | "language";
 type ChoiceListProps<K extends ChoiceName> = {
   name: K;
   initial: RootData[K];

@@ -8,25 +8,23 @@ import { CommandLine } from "@/components/terminal/command-line";
 import { BottomPanel } from "@/components/ui/bottom-panel";
 import { useAdminSide, useOpenChanges } from "@/hooks/use-admin-side";
 import { useIsDesktop } from "@/hooks/use-media";
-import type { Progress, useTemplateUpdate } from "@/hooks/use-template-update";
-import { isDemo } from "@/lib/admin/demo";
-import { t } from "@/lib/i18n";
+import type { useTemplateUpdate } from "@/hooks/use-template-update";
 import { clashKeys } from "@/lib/update/plan";
 import { cn } from "@/lib/utils";
 import type { Account } from "../account-menu";
 import { AdminBar } from "../admin-bar";
 import { AdminShell } from "../admin-shell";
 import { ProgressPanel, ProgressRow } from "../changes/progress-panel";
-import { PublishStepList, type Status } from "../changes/step-list";
 import { ConfirmDialog, type Confirm } from "../confirm-dialog";
 import { AccountStatus, DemoBar } from "../demo-badge";
 import { LoadFailed } from "../editor/load-failed";
-import { ListTab } from "../list-tab";
+import { CloseTab, ListTab } from "../list-tab";
 import { MobileNav } from "../mobile-nav";
 import { useRevertQuestion } from "./template-section";
 import { fileName, UpdateFiles } from "./update-files";
 import { UpdateFileView } from "./update-file";
 import { UpdateForm, useActionName } from "./update-form";
+import { UpdateSteps, updateStatus } from "./update-steps";
 
 type UpdateScreenProps = {
   updater: ReturnType<typeof useTemplateUpdate>;
@@ -38,7 +36,7 @@ type UpdateScreenProps = {
 /** 템플릿의 새 버전을 가져온다. 바뀔 내용을 먼저 보이고, 누르기 전에는 아무것도 바꾸지 않는다 */
 export function UpdateScreen({ updater, account, changeCount, postCount }: UpdateScreenProps) {
   const { t } = useTranslation();
-  const { plan, progress, picks, failure, pick, revert, reload } = updater;
+  const { plan, progress, shown, picks, failure, pick, revert, reload } = updater;
   const [selected, setSelected] = useState<string>();
   const [confirm, setConfirm] = useState<Confirm | null>(null);
   /** 휴대폰에서 창으로 보고 있는 파일 */
@@ -58,11 +56,8 @@ export function UpdateScreen({ updater, account, changeCount, postCount }: Updat
   const isLoading = !versions && !failure;
 
   const question = useRevertQuestion(revert);
-  /** 끝난 것을 화면에서 지웠다 */
-  const [cleared, setCleared] = useState<Progress>();
-  const shown = progress && progress !== cleared ? progress : null;
-  const isFinished = progress?.step === "done" || progress?.failure;
-  const status = shown ? statusOf(shown) : undefined;
+  const action = useActionName(plan?.kind);
+  const status = shown ? updateStatus(shown) : undefined;
   return (
     <AdminShell
       account={account}
@@ -122,7 +117,11 @@ export function UpdateScreen({ updater, account, changeCount, postCount }: Updat
         <div className={cn("lg:flex lg:min-w-0 lg:flex-1 lg:flex-col", isChoosing ? "order-1" : "order-4")}>
           <TabBar>
             <ListTab />
-            {file && <FileTab icon={<Icon name="branch" size={14} />} title={fileName(file.path)} hint={file.path} />}
+            {file && (
+              <FileTab icon={<Icon name="branch" size={14} />} title={fileName(file.path)} hint={file.path}>
+                <CloseTab />
+              </FileTab>
+            )}
           </TabBar>
           {isLoading && <div aria-hidden="true" className="progress" />}
           <section
@@ -141,12 +140,13 @@ export function UpdateScreen({ updater, account, changeCount, postCount }: Updat
               isLoading && <p className="m-auto py-12 text-[15px] text-text-dim">{t("바뀔 내용을 확인하고 있습니다.")}</p>
             )}
           </section>
-          <ProgressPanel onClear={shown && isFinished ? () => setCleared(shown) : undefined}>
-            <CommandLine command={shown ? `${shown.kind} template v${shown.to}` : ""} />
-            {shown && <PublishStepList at={shown} />}
-            {(shown || !progress) && !failure && (
+          <ProgressPanel onClear={updater.clear}>
+            {shown ? <UpdateSteps progress={shown} /> : <CommandLine command="" />}
+            {!progress && !failure && (
               <p className="break-keep text-text-dim">
-                <Result updater={updater} />
+                {plan?.permission.isAllowed === false
+                  ? t("GitHub에서 권한을 허용하면 이어서 진행합니다.")
+                  : t("{{action}}를 누르면 진행 상황이 여기에 나옵니다. 보통 몇 분 걸립니다.", { action })}
               </p>
             )}
           </ProgressPanel>
@@ -175,41 +175,4 @@ export function UpdateScreen({ updater, account, changeCount, postCount }: Updat
       <ConfirmDialog confirm={confirm} onClose={() => setConfirm(null)} />
     </AdminShell>
   );
-}
-
-function statusOf({ step, failure }: Progress): Status {
-  if (failure) return { state: "fail", text: failure.message };
-  if (step === "done") return { state: "done", text: isDemo ? t("체험이라 저장하지 않았습니다") : t("블로그에 반영됐습니다") };
-  return { state: "run", text: step === "save" ? t("저장하는 중입니다") : t("블로그를 만드는 중입니다") };
-}
-
-function Result({ updater: { plan, progress } }: Pick<UpdateScreenProps, "updater">) {
-  const { t } = useTranslation();
-  const action = useActionName(plan?.kind);
-  if (!progress) {
-    if (plan?.permission.isAllowed === false) return t("GitHub에서 권한을 허용하면 이어서 진행합니다.");
-    return t("{{action}}를 누르면 진행 상황이 여기에 나옵니다. 보통 몇 분 걸립니다.", { action });
-  }
-  const { failure, step } = progress;
-  if (failure) {
-    return (
-      <>
-        <span className="text-hash">{failure.message}</span>
-        {failure.url && (
-          <a href={failure.url} target="_blank" rel="noopener" className="ml-2 text-link hover:underline">
-            {t("GitHub에서 까닭 보기")}
-          </a>
-        )}
-      </>
-    );
-  }
-  if (step === "save") {
-    return (
-      <>
-        <b className="text-syntax-number">{t("저장이 끝날 때까지 닫지 마세요.")}</b> {t("그 뒤에는 닫아도 이어집니다.")}
-      </>
-    );
-  }
-  if (step !== "done") return t("보통 몇 분 걸립니다. 다른 화면으로 옮겨도 이어집니다.");
-  return isDemo ? t("체험이라 블로그와 파일은 그대로입니다.") : t("블로그에 반영됐습니다.");
 }

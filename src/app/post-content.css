@@ -386,6 +386,8 @@
     min-width: 100%;
     border: 1px solid var(--line);
     border-collapse: collapse;
+    /* 안내 상자 안에서도 상자의 색이 비치지 않게 */
+    background: var(--editor);
     font-size: 15px;
   }
 

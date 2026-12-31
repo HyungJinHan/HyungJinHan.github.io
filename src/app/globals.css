@@ -263,6 +263,22 @@ html {
 }
 
 /* 줄 번호 칸 다음에 두 칸 들여 쓴 자리 */
+/* 투명한 그림이 어두운 화면에 묻히지 않게 뒤에 까는 흰 배경. 둥근 모서리로 비치지 않게 1px 안쪽에 둔다 */
+@utility on-white {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 1px;
+    z-index: -1;
+    border-radius: inherit;
+    background: #fff;
+  }
+}
+
 @utility gif-on-hover {
   position: absolute;
   inset: 0;

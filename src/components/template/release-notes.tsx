@@ -1,17 +1,19 @@
 "use client";
 
-import { useEffect, useRef, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Icon } from "@/components/icons";
 import { template, templateLinks } from "@/config/template";
 import { SECTION_TITLE } from "@/lib/releases";
-import { scrollBoxOf } from "@/lib/scroll-box";
-import { minorOf, releaseId, type ReleaseGroup } from "@/lib/template/versions";
+import { scrollBoxOf, scrollStyle } from "@/lib/scroll-box";
+import { minorOf, type ReleaseGroup } from "@/lib/template/versions";
 import { cn } from "@/lib/utils";
 import { ReleaseItems, ReleaseSections } from "./release-sections";
 
 const LINK = "text-link hover:underline";
 const HEADING = "text-lg leading-[1.5] font-bold text-heading";
+
+const FLASH = "color-mix(in srgb, var(--accent) 14%, transparent)";
 
 type ReleaseNotesProps = {
   groups: ReleaseGroup[];
@@ -30,12 +32,19 @@ export function ReleaseNotes({ groups, hasOlder, version, toHref, contact }: Rel
   const { id, main, updates } = groups.find((group) => version && group.id === minorOf(version)) ?? groups[0];
   const [first, ...rest] = main.sections;
 
+  const lastId = useRef<string>(undefined);
+  /** 고른 버전으로 옮기고, 어디인지 알 수 있게 잠깐 밝힌다 */
+  const point = useCallback((version: string) => {
+    const target = root.current!.querySelector<HTMLElement>(`[data-release="${version}"]`);
+    if (!target) return void (scrollBoxOf(root.current!).scrollTop = 0);
+    // 다른 버전의 화면에서 왔으면 그 사이의 글은 보던 것이 아니다
+    target.scrollIntoView({ behavior: lastId.current === minorOf(version) ? scrollStyle() : "auto" });
+    target.firstElementChild!.animate([{ backgroundColor: FLASH }, { backgroundColor: FLASH, offset: 0.6 }, { backgroundColor: "transparent" }], 2000);
+  }, []);
   useEffect(() => {
-    if (!version) return;
-    const target = document.getElementById(releaseId(version));
-    if (target) target.scrollIntoView();
-    else scrollBoxOf(root.current!).scrollTop = 0;
-  }, [version]);
+    if (version) point(version);
+    lastId.current = id;
+  }, [version, id, point]);
 
   return (
     <div ref={root} className="mx-auto max-w-[860px] text-base leading-[1.75] break-keep lg:text-[15px]">
@@ -54,11 +63,12 @@ export function ReleaseNotes({ groups, hasOlder, version, toHref, contact }: Rel
       <p className="mt-2 text-text-dim italic">
         {t("릴리스 날짜")}: <time dateTime={main.date}>{main.date.replaceAll("-", ".")}</time>
       </p>
-      {updates.map(({ version, title }) => (
-        <p key={version} className="mt-2">
-          <b className="text-text-strong">{t("업데이트 {{version}}", { version })}:</b>{" "}
-          <a href={toHref(version)} className={LINK}>
-            {t(title)}
+      {updates.map((update) => (
+        <p key={update.version} className="mt-2">
+          <b className="text-text-strong">{t("업데이트 {{version}}", { version: update.version })}:</b>{" "}
+          {/* 이미 고른 것을 다시 누르면 주소가 그대로라 직접 옮긴다 */}
+          <a href={toHref(update.version)} onClick={() => update.version === version && point(version)} className={LINK}>
+            {t(update.title)}
           </a>
         </p>
       ))}
@@ -102,7 +112,8 @@ export function ReleaseNotes({ groups, hasOlder, version, toHref, contact }: Rel
             </section>
           ))}
           {updates.map((release) => (
-            <section key={release.version} id={releaseId(release.version)} className="scroll-mt-4">
+            <section key={release.version} data-release={release.version} className="relative isolate scroll-mt-6">
+              <span aria-hidden="true" className={cn("absolute -inset-x-3 -inset-y-2 -z-10 rounded-xs border-l-[3px]", release.version === version ? "border-accent" : "border-transparent")} />
               <h2 className={HEADING}>
                 {t("업데이트 {{version}}", { version: release.version })} <span className="font-medium">· {t(release.title)}</span>
               </h2>

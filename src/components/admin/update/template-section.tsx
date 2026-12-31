@@ -46,9 +46,12 @@ function Status({ updater: { status, progress, isRunning }, installed, onRevert 
   if (isRunning && progress) {
     return (
       <>
-        <Versions {...progress} />
+        <div className="flex items-center gap-3">
+          <Versions {...progress} />
+          <span className="ml-auto text-right text-[13px] text-link lg:text-xs">{progress.kind === "revert" ? t("되돌리는 중") : t("업데이트하는 중")}</span>
+        </div>
         <a href={UPDATE_PATH} className={cn(buttonStyle("outline"), BOX_BUTTON, "mt-2.5")}>
-          {progress.kind === "revert" ? t("되돌리는 중…") : t("업데이트하는 중…")}
+          {progress.kind === "revert" ? t("되돌리는 내용 보기") : t("업데이트 내용 보기")}
         </a>
       </>
     );

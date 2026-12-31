@@ -13,7 +13,7 @@ import { AdminBar } from "../admin-bar";
 import { AdminShell } from "../admin-shell";
 import { ChangedDot } from "../changed-dot";
 import { DemoBar } from "../demo-badge";
-import { ListTab } from "../list-tab";
+import { CloseTab, ListTab } from "../list-tab";
 import { MobileNav } from "../mobile-nav";
 import { UploadLink } from "../upload-link";
 import { blockFileDrop } from "./file-drop";
@@ -98,6 +98,7 @@ export function EditorFrame({ id, account, screen, changeCount, title, icon, bad
             <FileTab as="h1" icon={icon} title={title}>
               {badge}
               {isChanged && <ChangedDot />}
+              <CloseTab />
             </FileTab>
             {isChanged && <UploadLink id={id} label={isAbout ? t("적용 준비") : t("업로드 준비")} />}
           </TabBar>

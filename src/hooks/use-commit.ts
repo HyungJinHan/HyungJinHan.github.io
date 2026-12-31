@@ -5,10 +5,10 @@ import { ConnectionError } from "@/lib/admin/auth";
 import { readCommit, RequestError, TokenRejectedError, type CommitDetail } from "@/lib/admin/github";
 import { t } from "@/lib/i18n";
 
-type Options = { sha: string; token: string; onExpire: () => void };
+type Options = { sha: string; /** 바뀐 파일을 이미 알아 읽지 않아도 된다 */ isKnown: boolean; token: string; onExpire: () => void };
 
 /** 커밋 하나에서 바뀐 것. 다른 커밋을 고르면 앞의 것은 바로 치운다 */
-export function useCommit({ sha, token, onExpire }: Options) {
+export function useCommit({ sha, isKnown, token, onExpire }: Options) {
   const [found, setFound] = useState<{ sha: string; detail?: CommitDetail; failure?: string }>();
   const [attempt, setAttempt] = useState(0);
   const fail = useEffectEvent((error: unknown) => {
@@ -20,6 +20,7 @@ export function useCommit({ sha, token, onExpire }: Options) {
     return error instanceof ConnectionError ? t("GitHub에 연결하지 못했습니다.") : String(error);
   });
   useEffect(() => {
+    if (isKnown) return;
     let stale = false;
     readCommit(token, sha).then(
       (detail) => !stale && setFound({ sha, detail }),
@@ -28,7 +29,7 @@ export function useCommit({ sha, token, onExpire }: Options) {
     return () => {
       stale = true;
     };
-  }, [sha, token, attempt]);
+  }, [sha, isKnown, token, attempt]);
   const { detail, failure } = found?.sha === sha ? found : {};
   return {
     detail,

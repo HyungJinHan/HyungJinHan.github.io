@@ -22,6 +22,7 @@ import type { ManagedPost } from "@/lib/admin/posts";
 import { changesPath, LIST_PATH } from "@/lib/admin/route";
 import { parseSettings } from "@/lib/blog-settings";
 import { accept, makePublic } from "@/lib/admin/settle";
+import { withMade } from "@/lib/update/made";
 import { cn } from "@/lib/utils";
 import type { Account } from "../account-menu";
 import { AdminBar } from "../admin-bar";
@@ -30,7 +31,7 @@ import { ConfirmDialog, type Confirm } from "../confirm-dialog";
 import { AccountStatus, DemoBar } from "../demo-badge";
 import { LoadFailed } from "../editor/load-failed";
 import { SIDEBAR } from "../editor/sidebar-head";
-import { ListTab } from "../list-tab";
+import { CloseTab, ListTab } from "../list-tab";
 import { MobileNav } from "../mobile-nav";
 import { TemplateSection } from "../update/template-section";
 import { ChangeList } from "./change-list";
@@ -42,7 +43,7 @@ import { actionOf, PublishForm } from "./publish-form";
 import { ProgressRow } from "./progress-panel";
 import { SettingTable } from "./setting-table";
 import { toUndo } from "./undo";
-import { latestStatus, UploadProgress } from "./upload-progress";
+import { latestOf, UploadProgress } from "./upload-progress";
 
 type ChangesProps = {
   /** 열어 둔 화면. 옆 칸만 열려 있으면 없다 */
@@ -77,7 +78,7 @@ export function Changes({ screen, id, sha, changes, posts, token, account, publi
   const targets = picked.length || !change ? picked : [change];
   const { checked, results, failure, retry } = usePlan({ change, targets, posts, token, refresh, onExpire, isReviewing: screen === "changes" });
   // 올리거나 업데이트해서 커밋이 늘면 다시 읽는다
-  const commits = useCommits(token, `${uploads.filter(({ step }) => step !== "save").length} ${updater.isRunning}`);
+  const commits = useCommits(token, `${uploads.filter(({ step }) => step !== "save").length} ${updater.progress?.sha} ${updater.isRunning}`);
   const [confirm, setConfirm] = useState<Confirm | null>(null);
   const undo = (target: Change) => {
     const question = toUndo(target);
@@ -87,15 +88,14 @@ export function Changes({ screen, id, sha, changes, posts, token, account, publi
 
   // 글이나 설정에서 «업로드 준비»를 눌러 왔을 때도 옆 칸에 올리는 버튼이 보이게 한다
   useOpenChanges(screen !== undefined);
+  const latest = latestOf(shown, updater.shown);
+  const status = latest?.status;
   // PC 에서는 보일 것이 없으면 빈 화면 대신 글 목록을 보인다
-  const isEmpty = isWide && screen === "changes" && !change && !shown.length;
+  const isEmpty = isWide && screen === "changes" && !change && !latest;
   useEffect(() => {
     if (isEmpty) location.replace(LIST_PATH);
   }, [isEmpty]);
   const list = useScrollMemory(screen === "changes" && !isWide);
-
-  const [latest] = shown;
-  const status = latestStatus(shown);
 
   const form = change && (
     <PublishForm
@@ -138,8 +138,8 @@ export function Changes({ screen, id, sha, changes, posts, token, account, publi
   /** 다 올려서 남은 것이 없으면 방금 올린 커밋을 보인다. 휴대폰은 목록이 이어진다 */
   const uploaded = isWide && screen === "changes" && !change ? latest?.sha : undefined;
   const opened = sha ?? uploaded;
-  const commit = opened ? { sha: opened, known: commits?.find((item) => item.sha === opened), posts, token, onExpire } : undefined;
-  const history = <CommitHistory commits={commits} current={opened} />;
+  const commit = opened ? { sha: opened, known: withMade(commits ?? [], updater.made).find((item) => item.sha === opened), posts, token, onExpire } : undefined;
+  const history = <CommitHistory commits={commits} made={updater.made} current={opened} running={updater.isRunning ? updater.progress?.sha : undefined} />;
 
   return (
     <>
@@ -179,7 +179,11 @@ export function Changes({ screen, id, sha, changes, posts, token, account, publi
               )}
               <TabBar>
                 <ListTab />
-                {change && <FileTab icon={<Icon name={change.kind === "blog" ? "sliders" : "branch"} size={14} />} title={change.title} />}
+                {change && (
+                  <FileTab icon={<Icon name={change.kind === "blog" ? "sliders" : "branch"} size={14} />} title={change.title}>
+                    <CloseTab />
+                  </FileTab>
+                )}
                 {uploaded && commit && <CommitTab {...commit} />}
               </TabBar>
               {change && !checked && !failure && <div aria-hidden="true" className="progress" />}
@@ -203,7 +207,7 @@ export function Changes({ screen, id, sha, changes, posts, token, account, publi
                   )}
                 </section>
               )}
-              <UploadProgress publisher={publisher} changes={changes} action={actionOf(targets, picked.length > 0)} />
+              <UploadProgress publisher={publisher} updater={updater} changes={changes} action={actionOf(targets, picked.length > 0)} />
               {/* 휴대폰에서는 달라진 부분을 먼저 본다 */}
               {!isWide && history}
             </main>
@@ -211,7 +215,7 @@ export function Changes({ screen, id, sha, changes, posts, token, account, publi
           </AdminShell>
         </div>
       )}
-      {screen === "commit" && commit && <CommitScreen {...commit} account={account} changeCount={changes.length} />}
+      {screen === "commit" && commit && <CommitScreen {...commit} account={account} changeCount={changes.length} progress={updater.shown?.sha === sha && <ProgressRow status={status} className="border-t-0" />} />}
       <ConfirmDialog confirm={confirm} onClose={() => setConfirm(null)} />
     </>
   );

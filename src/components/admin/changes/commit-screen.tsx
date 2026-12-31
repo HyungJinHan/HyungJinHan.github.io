@@ -1,12 +1,13 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { FileTab, TabBar } from "@/components/editor/tab-bar";
 import { BackLink } from "@/components/editor/top-bar";
 import { Icon } from "@/components/icons";
 import { useCommit } from "@/hooks/use-commit";
 import { COMMIT_FILE_LIMIT, type Commit } from "@/lib/admin/github";
+import type { MadeCommit } from "@/lib/update/made";
 import type { ManagedPost } from "@/lib/admin/posts";
 import { changesPath } from "@/lib/admin/route";
 import type { Account } from "../account-menu";
@@ -14,7 +15,7 @@ import { AdminBar } from "../admin-bar";
 import { AdminShell } from "../admin-shell";
 import { AccountStatus, DemoBar } from "../demo-badge";
 import { LoadFailed } from "../editor/load-failed";
-import { ListTab } from "../list-tab";
+import { CloseTab, ListTab } from "../list-tab";
 import { MobileNav } from "../mobile-nav";
 import { CommitFileRow } from "./commit-file";
 import { toTime } from "./commit-history";
@@ -25,7 +26,7 @@ const FEW = 5;
 type CommitViewProps = {
   sha: string;
   /** 커밋 기록에서 이미 읽은 것. 바뀐 파일을 받는 동안 제목부터 보인다 */
-  known?: Commit;
+  known?: MadeCommit;
   posts: ManagedPost[];
   token: string;
   onExpire: () => void;
@@ -36,15 +37,19 @@ const titleOf = (sha: string, item?: Commit) => item?.commit.message.split("\n")
 /** 커밋의 탭. 머리말(feat: 등)은 뺀다 */
 export function CommitTab({ sha, known }: Pick<CommitViewProps, "sha" | "known">) {
   const title = titleOf(sha, known);
-  return <FileTab icon={<Icon name="commit" size={14} />} title={title.replace(/^[a-z]+(\([^)]*\))?!?: /, "")} hint={title} />;
+  return (
+    <FileTab icon={<Icon name="commit" size={14} />} title={title.replace(/^[a-z]+(\([^)]*\))?!?: /, "")} hint={title}>
+      <CloseTab />
+    </FileTab>
+  );
 }
 
 /** 커밋 하나에서 바뀐 글과 파일 */
 export function CommitView({ sha, known, posts, token, onExpire }: CommitViewProps) {
   const { t } = useTranslation();
-  const { detail, failure, retry } = useCommit({ sha, token, onExpire });
+  const { detail, failure, retry } = useCommit({ sha, token, onExpire, isKnown: known?.files !== undefined });
   const item = detail ?? known;
-  const files = detail?.files;
+  const files = detail?.files ?? known?.files;
   const titles = new Map(posts.map(({ file, title }) => [file, title]));
   return (
     <>
@@ -76,9 +81,9 @@ export function CommitView({ sha, known, posts, token, onExpire }: CommitViewPro
   );
 }
 
-type CommitScreenProps = CommitViewProps & { account: Account; changeCount: number };
+type CommitScreenProps = CommitViewProps & { account: Account; changeCount: number; /** 이 커밋을 반영하고 있을 때 휴대폰에 보일 줄 */ progress?: ReactNode };
 
-export function CommitScreen({ account, changeCount, ...view }: CommitScreenProps) {
+export function CommitScreen({ account, changeCount, progress, ...view }: CommitScreenProps) {
   const { t } = useTranslation();
   // 휴대폰에서 목록을 내려 둔 채로 열어도 맨 위부터 보인다
   useEffect(() => {
@@ -104,6 +109,7 @@ export function CommitScreen({ account, changeCount, ...view }: CommitScreenProp
           <ListTab />
           <CommitTab {...view} />
         </TabBar>
+        {progress}
         <CommitView {...view} />
       </main>
       <MobileNav screen="changes" changeCount={changeCount} />

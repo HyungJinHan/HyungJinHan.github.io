@@ -107,7 +107,7 @@ export function AdminHome({ session, content: { posts: saved, aboutSha, blogSha,
   const account = { login: session.login, onLogout };
   return (
     <PostCount value={posts.length}>
-      <ProgressDock publisher={publisher} changes={changes} hasOwn={route.screen === "changes" || isUpdate}>
+      <ProgressDock publisher={publisher} updater={updater} changes={changes} hasOwn={route.screen === "changes" || isUpdate}>
         <PostSidebar target={target ?? undefined} posts={posts} drafts={drafts} isHidden={side !== "files"} onNew={openNew} />
         <div ref={list} hidden={!isList}>
           <AdminShell

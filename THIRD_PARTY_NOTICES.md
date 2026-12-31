@@ -42,6 +42,10 @@ SOFTWARE.
 - [GitHub Theme](https://github.com/primer/github-vscode-theme): Copyright (c) 2020 Primer
 - [Dracula](https://github.com/dracula/dracula-theme): Copyright (c) 2023 Dracula Theme
 - [Catppuccin](https://github.com/catppuccin/palette): Copyright (c) 2021 Catppuccin
+- [Solarized](https://github.com/altercation/solarized): Copyright (c) 2011 Ethan Schoonover
+- [Tokyo Night](https://github.com/tokyo-night/tokyo-night-vscode-theme): Copyright (c) 2018-present Enkia
+- [Gruvbox](https://github.com/morhetz/gruvbox): morhetz
+- [Everforest](https://github.com/sainnhe/everforest): Copyright (c) 2019 sainnhe
 
 ## 글꼴
 
