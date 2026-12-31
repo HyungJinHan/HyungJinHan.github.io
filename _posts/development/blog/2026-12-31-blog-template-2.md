@@ -62,11 +62,11 @@ image:
 
 Cloudflare Workers의 환경 변수로 깃허브 토큰을 비밀 값으로 넣어두고 해당 블로그 리포의 주인이 현재 로그인된 깃허브 계정과 같은지 확인하고 안전하게 비밀 값을 해당 서버에 저장하도록 했고, 저장된 토큰으로 커밋 요청이 오면 짧은 코드를 실행시켜주는 기능을 하는 서버를 두었다.
 
-![PC 로그인](/assets/img/posts/blog-template-2/blog-template-2-1.png)
+![PC 로그인](/assets/img/posts/blog-template-2/blog-template-2-1.png){: .shadow}
 
 요렇게 깃허브로 로그인할 수 있는 기능을 추가했고, `/admin` 경로로 이동하면 이러한 화면과 함께 내 리포가 맞는지를 확인할 수 있도록 했다.
 
-![PC 다른 계정 로그인](/assets/img/posts/blog-template-2/blog-template-2-2.png)
+![PC 다른 계정 로그인](/assets/img/posts/blog-template-2/blog-template-2-2.png){: .shadow}
 
 위 이미지는 다른 계정으로의 접근일 때 화면이다.
 
@@ -88,10 +88,10 @@ Cloudflare Workers의 환경 변수로 깃허브 토큰을 비밀 값으로 넣�
 
 이제 준비는 완료했으니 기존의 md 글들을 리포에서 직접 불러와 게시글들의 목록을 만들었다.
 
-![PC 글 목록](/assets/img/posts/blog-template-2/blog-template-2-3.png){: width="100%" .align-left}
+![PC 글 목록](/assets/img/posts/blog-template-2/blog-template-2-3.png){: width="100%" .shadow}
 _PC 글 목록_
 
-![PC 글 쓰기](/assets/img/posts/blog-template-2/blog-template-2-4.png){: width="100%" .align-left}
+![PC 글 쓰기](/assets/img/posts/blog-template-2/blog-template-2-4.png){: width="100%" .shadow}
 _PC 글 쓰기_
 
 위와 같은 결과가 나왔고, 특히 여기서 신경을 많이 쓴 부분은 글 쓰기 부분이었다.
