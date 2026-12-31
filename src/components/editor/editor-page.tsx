@@ -46,7 +46,7 @@ export function EditorPage({ title, isHome, icon, crumbs, beside, aside, minimap
       <MobileBar title={isHome ? site.title : title} />
       {isLoading && <div aria-hidden="true" className="progress lg:hidden" />}
       <OpenTabs title={title} icon={icon} isHome={isHome} hasProblem={hasProblem} isLoading={isLoading} />
-      <div className={cn(minimap && "@container relative")}>
+      <div className={cn(minimap && "@container relative", centered && "flex flex-1 flex-col")}>
         <div className={cn("-mb-3 flex lg:mb-0", minimap && "lg:@min-[700px]:pr-minimap")}>
           <nav aria-label={t("현재 위치")} className="min-w-0 flex-1 truncate px-4 py-3 text-sm text-text-dim lg:py-[5px] lg:text-[13px]">
             {[{ label: site.title, href: "/" }, ...crumbs].map(({ label, href }, index) => (

@@ -41,7 +41,7 @@ export function Menu({ label, tip = label, side, className, icon, width = "w-[27
           align="end"
           sideOffset={6}
           collisionPadding={8}
-          className={cn(POPOVER, "p-1.5", width)}
+          className={cn(POPOVER, "max-h-(--radix-popover-content-available-height) overflow-y-auto p-1.5", width)}
         >
           {children}
         </Popover.Content>

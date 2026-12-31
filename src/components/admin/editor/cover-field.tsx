@@ -3,6 +3,7 @@
 import { useTranslation } from "react-i18next";
 import { Icon } from "@/components/icons";
 import { smallButtonStyle } from "@/components/ui/button";
+import { OnWhite } from "@/components/ui/on-white";
 import { usePhotos } from "@/hooks/use-photos";
 import type { PostDocument } from "@/lib/admin/document";
 import { toPhotoSrc } from "@/lib/admin/preview";
@@ -21,11 +22,9 @@ export function CoverField({ image, onPick, onRemove }: CoverFieldProps) {
         {(isOver) =>
           image ? (
             <>
-              <img
-                src={photos.get(image.path)?.url ?? toPhotoSrc(image.path)}
-                alt={image.alt}
-                className={cn("h-[130px] w-full rounded-md border bg-white object-contain", isOver > 0 && "border-accent")}
-              />
+              <OnWhite className={cn("block w-fit max-w-full rounded-md", isOver > 0 && "ring-2 ring-accent")}>
+                <img src={photos.get(image.path)?.url ?? toPhotoSrc(image.path)} alt={image.alt} className="max-h-[130px] max-w-full" />
+              </OnWhite>
               <div className="mt-2 flex gap-2">
                 <button type="button" onClick={() => onPick()} className={smallButtonStyle()}>
                   {t("바꾸기")}

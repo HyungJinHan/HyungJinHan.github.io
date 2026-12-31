@@ -1,6 +1,7 @@
 import type { CSSProperties, ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { site } from "@/config/site";
+import { useTerminalHeight } from "@/hooks/use-terminal";
 import { lastSegment } from "@/lib/posts/find";
 import { commonStart } from "@/lib/search/similar";
 
@@ -12,11 +13,14 @@ const shorten = (text: string) => (text.length > LONGEST ? `${text.slice(0, LONG
 /** 잘못된 주소를 열어 보고 비슷한 글을 찾는 과정을 터미널처럼 한 줄씩 보인다 */
 export function NotFoundTerminal({ address, found }: { address: string; found?: string }) {
   const { t } = useTranslation();
+  const isTerminalOpen = useTerminalHeight() > 0;
   const wrong = lastSegment(address);
   const open = `open ${shorten(decodeURIComponentSafe(address))}`;
   const find = `find posts -name "${shorten((found && commonStart(wrong, found)) || wrong)}*"`;
   const failedAt = 0.4 + open.length * TYPING + 0.3;
   const foundAt = failedAt + 0.6 + find.length * TYPING + 0.4;
+  // 진짜 터미널을 열면 자리를 내준다
+  if (isTerminalOpen) return null;
   return (
     <div aria-hidden="true" className="border-t bg-shell">
       <div className="hidden h-[34px] items-center px-5 text-xs lg:flex">

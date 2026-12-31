@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Icon } from "@/components/icons";
+import { OnWhite } from "@/components/ui/on-white";
 import { T } from "@/components/ui/t";
 import { withBase } from "@/config/base-path";
 import { features, site } from "@/config/site";
@@ -69,9 +70,10 @@ export function PostHeader({ post, minutes, isExample }: PostHeaderProps) {
       {post.image && (
         <div {...part("image")}>
           {/* 그림이 뜨기 전에도 자리를 잡아 두어, 늦게 떠도 본문이 밀리지 않는다 */}
-          <picture
+          <OnWhite
+            as="picture"
             style={size ? { aspectRatio: size.width / size.height, width: `min(100%, ${size.width}px, var(--cover) * ${size.width / size.height})` } : undefined}
-            className="on-white mx-auto block w-fit max-w-full rounded-md [--cover:200px] lg:[--cover:340px]"
+            className="mx-auto block w-fit max-w-full rounded-md [--cover:200px] lg:[--cover:340px]"
           >
             {still && <source media="(prefers-reduced-motion: reduce)" srcSet={still} />}
             <img
@@ -83,7 +85,7 @@ export function PostHeader({ post, minutes, isExample }: PostHeaderProps) {
               loading={isExample ? "lazy" : undefined}
               className={size ? "size-full" : "h-auto max-h-(--cover) w-auto max-w-full"}
             />
-          </picture>
+          </OnWhite>
         </div>
       )}
       <div className="mt-4 flex justify-between text-sm text-text-dim">

@@ -1,4 +1,5 @@
 import type { CSSProperties } from "react";
+import { OnWhite } from "@/components/ui/on-white";
 import { withBase } from "@/config/base-path";
 import { getImageSources, getStill } from "@/lib/markdown/image";
 import { toTexts, type Post } from "@/lib/posts";
@@ -75,7 +76,7 @@ function PostRow({ post, number, isFirst }: { post: Post; number: number; isFirs
         </div>
       </div>
       {image && (
-        <span className="on-white w-19 shrink-0 rounded sm:w-30">
+        <OnWhite className="w-19 shrink-0 rounded sm:w-30">
           <img
             src={still ?? withBase(image.path)}
             {...getImageSources(image.path, IMAGE_SIZES)}
@@ -87,7 +88,7 @@ function PostRow({ post, number, isFirst }: { post: Post; number: number; isFirs
           />
           {/* GIF 는 마우스를 올린 글에서만 받아 움직인다 */}
           {still && <span className="gif-on-hover" style={{ "--gif": `url("${withBase(encodeURI(image.path))}")` } as CSSProperties} />}
-        </span>
+        </OnWhite>
       )}
     </PostLink>
   );

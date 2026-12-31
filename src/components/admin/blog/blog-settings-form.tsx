@@ -3,9 +3,11 @@
 import { useId, useRef, useState, type ComponentProps, type ReactNode } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import { Icon } from "@/components/icons";
+import { ExternalLink } from "@/components/ui/external-link";
 import { Switch } from "@/components/ui/switch";
 import { admin } from "@/config/admin";
 import { hasAds, readComments, type BlogForm, type Field as FieldName } from "@/lib/admin/blog-form";
+import { googleStats, NAVER_STATS } from "@/lib/admin/search-stats";
 import { LANGUAGES, type Language } from "@/lib/languages";
 import { FIELD } from "@/components/ui/field";
 import { cn } from "@/lib/utils";
@@ -106,6 +108,7 @@ export function BlogSettingsForm({ form, mistakes, token, onExpire, onChange }: 
             value={form.googleVerification}
             problem={mistakes.googleVerification}
             onValue={(googleVerification) => onChange({ googleVerification })}
+            link={<ExternalLink href={googleStats()}>{t("서치 콘솔에서 검색 실적 보기")}</ExternalLink>}
           />
         )),
         toItem(t("네이버 검색 확인"), t("서치어드바이저에서 «HTML 태그»로 받은 줄을 그대로 붙여넣으면 됩니다."), (names) => (
@@ -117,6 +120,7 @@ export function BlogSettingsForm({ form, mistakes, token, onExpire, onChange }: 
             value={form.naverVerification}
             problem={mistakes.naverVerification}
             onValue={(naverVerification) => onChange({ naverVerification })}
+            link={<ExternalLink href={NAVER_STATS}>{t("서치어드바이저에서 검색 실적 보기")}</ExternalLink>}
           />
         )),
       ],
@@ -159,10 +163,10 @@ export function BlogSettingsForm({ form, mistakes, token, onExpire, onChange }: 
   );
 }
 
-type FieldProps = Omit<ComponentProps<"input">, "onChange"> & Names & { problem?: string; onValue: (value: string) => void };
+type FieldProps = Omit<ComponentProps<"input">, "onChange"> & Names & { problem?: string; /** 설명 아래에 두는 바깥 링크 */ link?: ReactNode; onValue: (value: string) => void };
 
 /** 잘못 적으면 설명이 있던 자리에 까닭을 보인다 */
-function Field({ label, help, problem, onValue, ...props }: FieldProps) {
+function Field({ label, help, problem, link, onValue, ...props }: FieldProps) {
   const id = useId();
   return (
     <div className="mb-4">
@@ -181,6 +185,7 @@ function Field({ label, help, problem, onValue, ...props }: FieldProps) {
       <Note id={`${id}-note`} problem={problem}>
         {help && <Found>{help}</Found>}
       </Note>
+      {link && <p className="mt-1 text-sm max-lg:[&>a]:flex max-lg:[&>a]:h-11 max-lg:[&>a]:items-center lg:text-[13px]">{link}</p>}
     </div>
   );
 }
@@ -239,13 +244,6 @@ function SwitchField({ label, help, checked, disabled, onChange, children }: Swi
     </div>
   );
 }
-
-const ExternalLink = ({ href, children }: { href: string; children?: ReactNode }) => (
-  <a href={href} target="_blank" rel="noopener" className="text-link hover:underline">
-    {children}
-    <Icon name="external" size={13} className="ml-1 inline align-[-1px]" />
-  </a>
-);
 
 /** 네 값을 옮겨 적는 대신 giscus.app 이 만든 코드를 통째로 받는다 */
 function CommentsField({ code, onChange }: { code: string; onChange: (code: string) => void }) {

@@ -4,9 +4,11 @@ import { useEffect, useMemo, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { countNames } from "@/lib/admin/category-names";
 import { countTags, type Used } from "@/lib/admin/tag-names";
+import { googleStats, NAVER_STATS } from "@/lib/admin/search-stats";
 import type { PostDocument } from "@/lib/admin/document";
 import type { EditPart } from "@/lib/admin/route";
 import { postPath } from "@/lib/posts/paths";
+import { ExternalLink } from "@/components/ui/external-link";
 import { CategoryField } from "./category-field";
 import { CoverField } from "./cover-field";
 import { SwitchRow } from "./switch-row";
@@ -62,6 +64,11 @@ export function InfoPane({ document, used, focusOn, isStarter, isAddressFixed, o
           {t("주소")}
           <div className="mt-[5px] font-mono text-sm text-text">{decodeURI(postPath(slug))}</div>
           <p className="mt-[3px] text-xs">{t("공개한 글은 검색 결과와 댓글이 끊기지 않게 주소를 바꾸지 않습니다.")}</p>
+          <p className="mt-1 flex flex-wrap items-center gap-x-4 lg:mt-2">
+            {t("검색 실적")}
+            <ExternalLink href={googleStats(postPath(slug))} className="flex h-11 items-center lg:h-auto">{t("구글")}</ExternalLink>
+            <ExternalLink href={NAVER_STATS} className="flex h-11 items-center lg:h-auto">{t("네이버")}</ExternalLink>
+          </p>
         </div>
       ) : (
         <TextField

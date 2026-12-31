@@ -275,6 +275,10 @@ html {
     inset: 1px;
     z-index: -1;
     border-radius: inherit;
+    background: var(--skeleton);
+  }
+
+  &[data-loaded]::before {
     background: #fff;
   }
 }

@@ -2,6 +2,7 @@
 
 import { useRef, useState, type MouseEvent } from "react";
 import { useTranslation } from "react-i18next";
+import { OnWhite } from "@/components/ui/on-white";
 import { defaultLanguage } from "@/lib/i18n";
 import { LANGUAGES, type Language } from "@/lib/languages";
 import { cn } from "@/lib/utils";
@@ -56,9 +57,9 @@ export function PostContent({ html, language = defaultLanguage, className }: Pos
         className="m-auto max-h-[92dvh] max-w-[94vw] cursor-zoom-out bg-transparent outline-none backdrop:bg-black/70 open:animate-fade-in"
       >
         {image && (
-          <span className="on-white block rounded-md">
+          <OnWhite className="block rounded-md">
             <img src={image.src} alt={image.alt} className="max-h-[92dvh] max-w-full object-contain" />
-          </span>
+          </OnWhite>
         )}
       </dialog>
     </>
